@@ -33,14 +33,17 @@ FONT_CATALOG: tuple[str, ...] = (
     "Unbounded",
 )
 
-# Aesthetic skill: только эти 5 sans (по референсам quiet-luxury editorial).
-AESTHETIC_FONT_CATALOG: tuple[str, ...] = (
+# Geometric / rounded sans in the Poppins–Nunito family.
+FRIENDLY_SANS: tuple[str, ...] = (
     "Poppins",
-    "Montserrat",
+    "Nunito",
     "Manrope",
-    "Raleway",
-    "Ubuntu",
+    "Montserrat",
+    "Rubik",
 )
+
+# Aesthetic skill stays inside that family.
+AESTHETIC_FONT_CATALOG: tuple[str, ...] = FRIENDLY_SANS
 
 _FONT_BY_LOWER = {f.lower(): f for f in FONT_CATALOG}
 
@@ -69,7 +72,7 @@ BASE_META = 20
 
 @dataclass(frozen=True)
 class Typography:
-    font_family: str = "Montserrat"
+    font_family: str = "Poppins"
     type_scale: str = DEFAULT_SCALE_ID
     head_size: int = BASE_HEAD
     body_size: int = BASE_BODY
@@ -157,8 +160,7 @@ def parse_typography(
         allowed=catalog,
     )
     if not font:
-        # Prefer Montserrat when present in the restricted catalog, else first entry.
-        font = resolve_font("Montserrat", allowed=catalog) or catalog[0]
+        font = resolve_font("Poppins", allowed=catalog) or resolve_font("Nunito", allowed=catalog) or catalog[0]
 
     scale_raw = str(data.get("typeScale") or data.get("type_scale") or DEFAULT_SCALE_ID).strip().lower()
     if scale_raw not in TYPE_SCALES:
@@ -182,6 +184,40 @@ def parse_typography(
         body_size=_int("bodySize", "body_size", sizes["body"], 16, BODY_SIZE_MAX),
         meta_size=_int("metaSize", "meta_size", sizes["meta"], 12, META_SIZE_MAX),
         show_handle=bool(show_handle),
+    )
+
+
+def quick_typography(
+    *,
+    topic: str,
+    mood: str = "",
+    show_handle: bool = True,
+    font_override: str | None = None,
+    allowed_fonts: tuple[str, ...] | list[str] | None = None,
+) -> Typography:
+    """Pick a Poppins-like face locally so generation does not wait on a second model call."""
+    catalog = tuple(allowed_fonts) if allowed_fonts else FRIENDLY_SANS
+    font = resolve_font(font_override) if font_override else None
+    if font and allowed_fonts is not None and font not in catalog:
+        font = resolve_font(font_override, allowed=catalog)
+    if not font:
+        # Prefer Poppins / Nunito; Manrope and Rubik stay in the same geometric family.
+        preferred = ("Poppins", "Poppins", "Nunito", "Nunito", "Manrope", "Rubik")
+        pool = [name for name in preferred if name in catalog] or list(catalog)
+        digest = sum(ord(c) for c in (topic or "deckva"))
+        font = pool[digest % len(pool)]
+    mood_l = (mood or "").lower()
+    if any(word in mood_l for word in ("editorial", "pinterest", "paper", "luxury")):
+        scale = "editorial"
+    elif len(topic or "") > 160:
+        scale = "compact"
+    else:
+        scale = "airy"
+    return parse_typography(
+        {"fontFamily": font, "typeScale": scale},
+        show_handle=show_handle,
+        font_override=font,
+        allowed_fonts=catalog if allowed_fonts is not None else None,
     )
 
 

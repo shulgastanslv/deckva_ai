@@ -144,16 +144,17 @@ _SKILL_SPECS: dict[str, dict[str, Any]] = {
         "midLayouts": ["statement", "tips", "quote", "statement"],
         "preferredContentLayouts": ["statement", "tips", "orange_quote"],
         "brief": (
-            "Aesthetic / editorial lifestyle carousel (quiet-luxury, lookbook, manifesto mood). "
-            "Cover layout is CHOSEN ON THE SERVER — write copy that works for any of: "
-            "centered poetic title, left cream hook with a [bracketed] word, vertical diptych "
-            "title, 2×2 collage bar, stacked manifesto slogan, or niche tags. "
-            "Cover heading: short poetic line (3–8 words); callout = soft /сохраняй/-style cue; "
-            "tag = blog footer or bio line; badges = optional 1–2 short meta labels; "
-            "items = optional 4–8 short niche/tag words (косметолог, фотограф…) when it fits. "
-            "Mid: one calm tip, frame idea, or stance line per slide. "
-            "image_prompt every photo slide (english Unsplash 4–8 words, lifestyle / flat-lay / "
-            "fashion / coffee / autumn). CTA: soft invitation, not salesy."
+            "Aesthetic paper carousel. The server picks the frame, so write copy that fits all of them: "
+            "a 2×2 of rounded tiles with a short title in the middle, a type slide with two small labels, "
+            "one big heading and two supporting lines, or three staggered tiles with a short heading beside them. "
+            "heading: 3–8 words, a real claim about the topic, not a mood word. "
+            "badges: exactly 2 short labels (2–4 words) that sit above the heading. "
+            "items: exactly 2 short supporting lines (3–6 words), concrete, not synonyms of the heading. "
+            "tag: footer caption, 2–5 words, no slashes. "
+            "body: one sentence that adds a fact or example the heading does not already say. "
+            "callout: only on the last slide, one calm action. "
+            "image_prompt: always empty. No stock-photo queries. "
+            "Do not write generic lifestyle filler (cozy, vibe, aesthetic, save this) unless the topic is actually about that."
         ),
     },
 }
@@ -208,7 +209,7 @@ def apply_skill_to_design(
     out["skillId"] = normalize_skill_id(skill_id)
     out["skillBrief"] = spec.get("brief") or ""
     if out.get("skillId") == "aesthetic":
-        out["mood"] = "pinterest_editorial"
+        out["mood"] = "paper_editorial"
         out["gridMode"] = "none"
         out["photoRatio"] = 1.0
         out["accentBias"] = 0.2

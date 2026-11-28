@@ -25,21 +25,30 @@ CAROUSEL_SYSTEM = """Ты копирайтер экспертных Threads/Pint
   ]
 }
 
+Правила смысла (важнее украшений):
+- Каждый слайд — одна законченная мысль по теме, а не ярлык.
+- heading: конкретный тезис. Запрещены «Совет 1», «Введение», «Листай», «Узнайте больше»,
+  «В современном мире», «Давайте разберёмся».
+- body: 1–2 предложения, которые объясняют тезис: факт, пример или действие.
+- items: 3 конкретных пункта, если layout = tips / funnel / results; иначе пустой массив
+  или 2 короткие опоры для эстетик-раскладки.
+- badges: 0–2 коротких ярлыка (2–4 слова), не повтор heading.
+- tag: короткая подпись для низа слайда, 2–5 слов, без слэшей.
+- callout: на cta — одно действие, которое читатель может сделать сразу.
+- Дуга: обложка обещает результат, середина даёт шаги и пример, финал — одно действие.
+- Не повторяй одну мысль разными словами. Пиши так, будто слайд можно прочитать отдельно.
+- Язык живой, без капса и без канцелярита.
+
 Правила структуры:
 - Ровно столько slides, сколько попросили.
 - layout и heading обязательны на каждом слайде.
 - title и category обязательны; category — одно слово без пробелов.
 - Последний слайд ВСЕГДА layout=cta.
-- Первый слайд: если design.hasCover=true → layout=cover (+ image_prompt).
-  Если design.hasCover=false → НЕ cover; бери statement / tips / results (текстовый hook без фото).
+- Первый слайд: если design.hasCover=true → layout=cover.
+  Если design.hasCover=false → НЕ cover; бери statement / tips / results.
 - Средние слайды: чередуй statement, tips, funnel, results, orange_quote — не делай все одинаковыми.
 - Хотя бы один orange_quote желателен, если слайдов >= 5.
-- image_prompt: короткий ENGLISH поисковый запрос для Unsplash,
-  4–8 слов, предметный (people, workspace, nature, product vibe) — НЕ художественный midjourney-промпт.
-  Cover: всегда заполняй image_prompt если hasCover=true.
-  Средние: на 1–2 слайдах (не на всех) тоже дай image_prompt для визуального разнообразия;
-  на остальных и на cta — пустая строка.
-- Тексты уникальные под тему и mood.
+- image_prompt всегда пустая строка. Картинки с сервера не ищутся.
 - items без стрелок в начале.
 - Без счётчиков слайдов.
 - Не выдумывай URL картинок."""
@@ -86,9 +95,9 @@ def carousel_user(
     lang = "русском" if language.startswith("ru") else "английском"
     extra = f"\nПлан объектов (briefs):\n{plan_briefs}\n" if plan_briefs else ""
     cover_line = (
-        "Первый слайд: layout=cover, добавь image_prompt (english stock search query)."
+        "Первый слайд: layout=cover. image_prompt оставь пустым."
         if has_cover
-        else "Первый слайд: БЕЗ cover — layout=statement (или tips/results), image_prompt пустой."
+        else "Первый слайд: БЕЗ cover — layout=statement (или tips/results). image_prompt пустой."
     )
     mood_line = f"Mood / тон визуала: {mood}\n" if mood else ""
     skill_line = f"Skill / структура карусели: {skill_brief}\n" if skill_brief.strip() else ""
@@ -105,7 +114,8 @@ def carousel_user(
         "Сгенерируй карусель. category — одно слово. "
         "Если задан skill — строго следуй его структуре ролей. "
         "Варьируй layout средних слайдов. Последний layout=cta. "
-        "На 1–2 средних слайдах добавь image_prompt для стокового фото; на остальных — пусто."
+        "image_prompt на всех слайдах — пустая строка. "
+        "Каждый heading должен быть понятен без соседних слайдов."
     )
 
 def carousel_extra_user(
@@ -171,7 +181,8 @@ TYPOGRAPHY_SYSTEM = """Ты арт-директор типографики дл�
 - Neutral UI sans (Inter, Roboto, Open Sans, Lato, Manrope, Raleway, Ubuntu, Noto Sans, IBM Plex Sans) —
   education, business, tips.
 - Condensed display (Oswald, Unbounded) — bold covers / poster; не для длинного body.
-- Не повторяй Montserrat каждый раз — варьируй под mood."""
+- Для lifestyle и каруселей предпочитай Poppins, Nunito, Manrope, Rubik, Montserrat.
+- Не ставь Montserrat по привычке."""
 
 
 def typography_user(
