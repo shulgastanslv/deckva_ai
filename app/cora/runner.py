@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import uuid
 from typing import Any
 
@@ -12,10 +13,9 @@ from app.cora.plan import bind_content_to_plan, build_skeleton_plan, decide_desi
 from app.cora.skills import normalize_skill_id, skill_prompt_brief
 from app.cora.store import save_run
 from app.cover_media import resolve_cover_src
-from app.fonts import generate_typography, resolve_font
-from app.palette import generate_palette
+from app.fonts import quick_typography, resolve_font
+from app.palette import DEFAULT_PALETTE, generate_palette
 from app.schemas import CoraRunRequest, CoraRunResponse
-from app.stock_photos import fill_slide_photos_from_prompts, stock_photos_enabled
 
 async def _resolve_images(req: CoraRunRequest) -> list[str]:
     """Cover + image attachments → data URLs (cover first when present)."""
@@ -185,6 +185,17 @@ async def run_cora_fast(req: CoraRunRequest) -> CoraRunResponse:
         )
         cover_src = slide_photos[0] if has_cover and slide_photos else ""
 
+        mood = str(design.get("mood") or "")
+        # Palette does not need the slide copy, so it runs while the carousel is written.
+        palette_task = asyncio.create_task(
+            generate_palette(
+                topic=req.topic,
+                language=req.language,
+                model_id=model_id,
+                mood=mood,
+            )
+        )
+
         topic_for_llm = req.topic
         skill_brief = skill_prompt_brief(skill_id) or str(design.get("skillBrief") or "")
         if skill_brief:
@@ -192,14 +203,19 @@ async def run_cora_fast(req: CoraRunRequest) -> CoraRunResponse:
         if seed_text:
             topic_for_llm = f"{topic_for_llm}\n\nSource copy:\n{seed_text}"
 
-        raw = await fill_and_layout(
-            topic=topic_for_llm,
-            slides_count=slides_count,
-            language=req.language,
-            handle=req.handle,
-            model_id=model_id,
-            plan=plan,
-        )
+        try:
+            raw = await fill_and_layout(
+                topic=topic_for_llm,
+                slides_count=slides_count,
+                language=req.language,
+                handle=req.handle,
+                model_id=model_id,
+                plan=plan,
+            )
+        except Exception:
+            if not palette_task.done():
+                palette_task.cancel()
+            raise
         slides = await normalize_slides(
             raw,
             topic=topic_for_llm,
@@ -210,32 +226,10 @@ async def run_cora_fast(req: CoraRunRequest) -> CoraRunResponse:
             plan=plan,
         )
 
-        use_stock = bool(req.stock_photos) and stock_photos_enabled()
         orientation = {
             "1:1": "square",
             "16:9": "landscape",
         }.get(req.ratio, "portrait")
-        if use_stock:
-            slide_photos = await fill_slide_photos_from_prompts(
-                slides=slides,
-                slide_photos=slide_photos,
-                topic=req.topic,
-                salt=cora_run_id,
-                has_cover=has_cover,
-                orientation=orientation,
-            )
-            # Скачать URL стока → data URL (как user cover), чтобы Fabric не упирался в CORS
-            resolved_photos: list[str] = []
-            for src in slide_photos:
-                if not (src or "").strip():
-                    resolved_photos.append("")
-                    continue
-                try:
-                    resolved_photos.append(await resolve_cover_src(src))
-                except Exception:
-                    resolved_photos.append("")
-            slide_photos = resolved_photos
-            cover_src = slide_photos[0] if has_cover and slide_photos else cover_src
 
         if skill_id == "aesthetic" and isinstance(design, dict):
             from app.cora.aesthetic import build_aesthetic_photo_sets
@@ -251,7 +245,7 @@ async def run_cora_fast(req: CoraRunRequest) -> CoraRunResponse:
                 seed=cora_run_id,
                 design=design,
                 orientation=orientation,
-                use_stock=use_stock,
+                use_stock=False,
             )
             design["slidePhotoSets"] = photo_sets
             if photo_sets and photo_sets[0] and photo_sets[0][0]:
@@ -265,23 +259,18 @@ async def run_cora_fast(req: CoraRunRequest) -> CoraRunResponse:
             handle=req.handle if req.show_handle else (req.handle or ""),
             cover_src=cover_src,
         )
-        mood = str(design.get("mood") or "")
-        palette = await generate_palette(
-            topic=req.topic,
-            language=req.language,
-            model_id=model_id,
-            mood=mood,
-        )
+        try:
+            palette = await palette_task
+        except Exception:
+            palette = DEFAULT_PALETTE
         typo_fonts = None
         if skill_id == "aesthetic":
             from app.fonts import AESTHETIC_FONT_CATALOG
 
             typo_fonts = AESTHETIC_FONT_CATALOG
-        typography = await generate_typography(
+        typography = quick_typography(
             topic=req.topic,
-            language=req.language,
             mood=mood,
-            model_id=model_id,
             show_handle=bool(req.show_handle),
             font_override=font_override,
             allowed_fonts=typo_fonts,
@@ -330,6 +319,13 @@ async def run_cora_fast(req: CoraRunRequest) -> CoraRunResponse:
         )
         return response
     except Exception as exc:
+        task = locals().get("palette_task")
+        if task is not None and not task.done():
+            task.cancel()
+            try:
+                await task
+            except (Exception, asyncio.CancelledError):
+                pass
         err = f"CORA failed ({status}): {exc}"
         save_run(
             {

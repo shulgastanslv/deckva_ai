@@ -21,12 +21,12 @@ from app.palette import Palette
 from app.schemas import CarouselContent, SlideContent
 
 # Back-compat alias: prefer current_font() / scaled_size()
-FONT = "Montserrat"
+FONT = "Poppins"
 SIZE_HEAD = 55
 SIZE_BODY = 25
 SIZE_META = 20
 GAP = 20
-LINE_HEIGHT = 0.90
+LINE_HEIGHT = 1.05
 # Faint decorative canvas grid — edit as one Group (swibpRole=canvas).
 GRID_OPACITY = 0.07
 PHOTO_TEXT_GAP = 2

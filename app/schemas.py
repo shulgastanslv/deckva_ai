@@ -76,9 +76,9 @@ class CoraRunRequest(BaseModel):
     )
     attachments: list[CoraAttachment] = Field(default_factory=list)
     stock_photos: bool = Field(
-        True,
+        False,
         alias="stockPhotos",
-        description="Искать фото в Unsplash по image_prompt, если своих картинок нет",
+        description="Не используется: поиск стоковых фото отключён, пустые слоты — плейсхолдеры",
     )
     save: bool = False
 
