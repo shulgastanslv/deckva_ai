@@ -160,13 +160,22 @@ def build_skeleton_plan(
                 "id": f"s{i}_headline",
                 "type": "text",
                 "role": "headline",
-                "brief": f"Headline for slide {i + 1} ({role}) about: {topic}",
+                "brief": (
+                    f"Слайд {i + 1} из {n}. Следующий шаг одной мысли про: {topic}. "
+                    "Не цитата и не слоган."
+                    if design.get("skillId") == "aesthetic"
+                    else f"Headline for slide {i + 1} ({role}) about: {topic}"
+                ),
             },
             {
                 "id": f"s{i}_body",
                 "type": "text",
                 "role": "body" if role != "cta" else "cta",
-                "brief": f"Supporting copy for slide {i + 1}",
+                "brief": (
+                    "Одно предложение, которое продолжает предыдущий слайд. Пустым не оставляй."
+                    if design.get("skillId") == "aesthetic"
+                    else f"Supporting copy for slide {i + 1}"
+                ),
             },
         ]
         if i == 0 and design.get("hasCover"):

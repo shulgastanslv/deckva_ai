@@ -209,6 +209,8 @@ def _design_from_plan(plan: dict[str, Any] | None) -> dict[str, Any]:
     return {
         "hasCover": bool(design.get("hasCover", analysis.get("hasCover", True))),
         "mood": str(design.get("mood") or analysis.get("mood") or ""),
+        "skillBrief": str(design.get("skillBrief") or ""),
+        "skillId": str(design.get("skillId") or ""),
     }
 
 

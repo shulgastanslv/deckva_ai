@@ -1,10 +1,34 @@
 # Deckva AI — CORA
 
-FastAPI-сервис: **CORA Fast** + каталог моделей + OpenRouter gateway.
+FastAPI-сервис: **CORA Fast** собирает карусель за один `POST /cora/run`.
 
-Все LLM-вызовы — только через **OpenRouter** (`OPENROUTER_API_KEY` на сервере).  
-Ollama / локальные веса / BYOK **не используются**.  
-Кредиты / биллинг — на **Next.js сервере**, здесь только генерация.
+Все LLM-вызовы идут через **OpenRouter** (`OPENROUTER_API_KEY` на сервере).
+Ollama, локальные веса и BYOK не используются.
+Кредиты и биллинг живут на **Next.js**, здесь только генерация.
+
+## Как устроена CORA
+
+![CORA: Intake, Plan, Execute, Assemble](docs/cora.svg)
+
+Один запрос проходит четыре фазы. Модель нужна только в Execute: тексты и палитра запускаются вместе, шрифт выбирается на месте.
+
+| фаза | что делает | модель |
+|------|------------|--------|
+| **Intake** | Тема, язык, skill, фото и текстовые заметки. Фото или непустой cover делает обложку обязательной. | нет |
+| **Plan** | Mood, сетка, роли и слоты `s*_headline` / `s*_body`. Выбор один и тот же для пары `coraRunId` + тема. Skill переписывает каркас. | нет |
+| **Execute** | `fill_and_layout` и палитра параллельно. Шрифт — `quick_typography`. В слайды попадают только фото пользователя. | да |
+| **Assemble** | Шаблон по `skillId`, Fabric-слои со стабильным `coraObjectId`. Затем плагины. | нет |
+
+Статусы: `planning` → `executing` → `assembling` → `done`. Сбой модели или сборки даёт `failed`. Ошибка плагина ответ не отменяет.
+
+**tRender** (`activation = auto`) после сборки пишет PNG в `renders/Имя карусели [дд.мм.гггг чч-мм]/`. Повтор в ту же минуту получает суффикс ` (2)`.
+
+Skills: `launch`, `howto`, `offer`, `tips`, `story`, `comparison`, `checklist`, `myths`, `framework`, `pricing`, `aesthetic`.
+`manifesto`, `niches` и `lookbook` — это `aesthetic`.
+
+`aesthetic` ведёт одну мысль по слайдам. Кадры `split`, `full` и `center` не повторяются у соседей. Пустой слот — пастельный плейсхолдер. Шрифт берётся из Poppins, Nunito, Manrope, Montserrat, Rubik.
+
+Пошаговый разбор: [docs/cora.md](docs/cora.md).
 
 ## Запуск
 
@@ -19,26 +43,40 @@ uvicorn app.main:app --reload --port 8000
 | модуль | роль |
 |--------|------|
 | `app/llm.py` | Model Gateway → OpenRouter |
-| `app/catalog.py` | каталог моделей + ACL планов |
-| `app/cora/` | CORA Fast: plan → execute → assemble |
-| `app/content.py` | tool `llm.fill_and_layout` |
-| `app/palette.py` / `templates/` | палитра + Fabric templates (OOP registry по skillId) |
-| `app/cora/aesthetic/` | multi-slot фото для aesthetic collage |
-| `app/stock_photos.py` | Unsplash search по `image_prompt` |
-| `app/templates/` | визуальные шаблоны по `skillId` (aesthetic/manifesto/niches/lookbook + …) |
+| `app/catalog.py` | каталог моделей |
+| `app/cora/runner.py` | оркестратор: intake → plan → execute → assemble |
+| `app/cora/plan.py` | design и слоты без LLM |
+| `app/cora/skills.py` | смысловой каркас skill |
+| `app/content.py` | `fill_and_layout` и добор недостающих слайдов |
+| `app/palette.py` | палитра |
+| `app/fonts.py` | каталог и локальный выбор шрифта |
+| `app/templates/` | Fabric-шаблоны по `skillId` |
+| `app/cora/aesthetic/` | раскладка своих фото по слотам aesthetic |
+| `app/cora/plugins/` | хуки после сборки, в том числе tRender |
 
 ## API
 
 ### `GET /health`
-Сервис + статус OpenRouter.
+
+Сервис и статус OpenRouter.
 
 ### `GET /models`
-Полный каталог моделей. Дневной лимит генераций — в Next.js.
+
+Каталог моделей. Дневной лимит генераций — в Next.js.
 
 ### `GET /fonts`
-20 шрифтов (2026) + список `typeScales`. Шрифт и размеры на run выбирает ИИ.
 
-### `POST /cora/run` — единственный путь генерации
+20 шрифтов с кириллицей и латиницей, плюс список `typeScales`.
+На запуске шрифт выбирается локально. Свой вариант: `"font": "Poppins"`.
+
+### `GET /cora/plugins`
+
+Установленные плагины. Новый плагин — пакет `app/cora/plugins/<id>/`, который вызывает `register()`.
+
+### `POST /cora/run`
+
+Единственный путь генерации.
+
 ```json
 {
   "userId": "u1",
@@ -48,43 +86,36 @@ uvicorn app.main:app --reload --port 8000
   "slidesCount": 7,
   "handle": "@coach",
   "showHandle": true,
-  "cover": "",
+  "skillId": "howto",
   "mode": "fast",
   "modelId": "gemini-flash",
   "save": false
 }
 ```
 
-Ответ: `coraRunId`, `CarouselPlan` с object ids, Fabric `carousel` (+ `typography` в design).
+Ответ: `coraRunId`, план со слотами, палитра, Fabric `carousel`, `pluginResults`.
 
-Плагины: `GET /cora/plugins`. На успешный билд auto-плагин **tRender** пишет PNG слайдов в `renders/Имя карусели [дд.мм.гггг чч-мм]/`. Выключить на запрос: `"skipPlugins": ["tRender"]`. Масштаб: `"pluginOptions": {"tRender": {"scale": 0.5}}`. Свой плагин — пакет в `app/cora/plugins/<id>/`, который вызывает `register()`.
+`showHandle: false` убирает хэндл со слайдов, и тогда `handle` не обязателен.
+`stockPhotos` ни на что не влияет: пустой слот остаётся плейсхолдером.
+Выключить tRender на один запрос: `"skipPlugins": ["tRender"]`.
+Масштаб PNG: `"pluginOptions": {"tRender": {"scale": 0.5}}`.
 
-Типографика: ИИ выбирает шрифт из каталога `GET /fonts` (все с кириллицей+латиницей) и шкалу размеров (`typeScale`).  
-Макс. размер заголовка — **70**. Опциональный override: `"font": "Poppins"`.  
-Author handle: `"showHandle": false` — не рисовать хэндл на слайдах (`handle` тогда не обязателен).
+### `GET /cora/runs/{coraRunId}` и `GET /cora/runs?userId=`
 
-### `GET /cora/runs/{coraRunId}` / `GET /cora/runs?userId=`
-Статус и история run.
+Статус одного запуска и история пользователя.
 
 ### `POST /internal/ai/complete`
+
 Внутренний gateway: `{ modelId, messages, responseFormat }`.
 
 ## Env
 
 | переменная | смысл |
 |------------|--------|
-| `OPENROUTER_API_KEY` | платформенный ключ (**обязателен**) |
-| `DECKVA_DEFAULT_MODEL_ID` | дефолт каталога (`gemini-flash`) |
-| `OPENROUTER_BASE_URL` | override API base |
-| `UNSPLASH_ACCESS_KEY` | поиск обложек/фото в Unsplash (**нужен** для автофото) |
-| `DECKVA_STOCK_PHOTOS` | `1`/`0` — автоподбор Unsplash по `image_prompt` (по умолчанию вкл., если есть ключ) |
-| `CORA_PLUGINS` | id плагинов через запятую, которые запускать на каждый билд помимо auto |
-| `TRENDER_ENABLED` | `0` — не рендерить карусели плагином tRender |
-| `TRENDER_DIR` | папка рендеров (по умолчанию `renders/`) |
-| `TRENDER_SCALE` | масштаб PNG, `0.25`–`1` (по умолчанию `1`) |
-
-### Сток-фото в карусели
-
-CORA просит у модели `image_prompt` (english search query). Если своих картинок в `cover` / `attachments` нет и задан `UNSPLASH_ACCESS_KEY`, сервис сам ищет фото в Unsplash и вставляет на cover + 1–2 mid-слайда.
-
-Отключить на запрос: `"stockPhotos": false` в `POST /cora/run`.
+| `OPENROUTER_API_KEY` | ключ OpenRouter, обязателен |
+| `DECKVA_DEFAULT_MODEL_ID` | модель по умолчанию (`gemini-flash`) |
+| `OPENROUTER_BASE_URL` | другой адрес API |
+| `CORA_PLUGINS` | id плагинов через запятую, дополнительно к auto |
+| `TRENDER_ENABLED` | `0` — не писать PNG |
+| `TRENDER_DIR` | папка рендеров, по умолчанию `renders/` |
+| `TRENDER_SCALE` | масштаб PNG, от `0.25` до `1` |

@@ -6,7 +6,7 @@ from typing import Any
 
 from app.cover_media import resolve_cover_src
 from app.schemas import SlideContent
-from app.templates.aesthetic import aesthetic_variant_for, photo_slot_count, pick_cover_variant
+from app.templates.aesthetic import aesthetic_variant_for, photo_slot_count
 
 
 async def _resolve_row(row: list[str]) -> list[str]:
@@ -36,8 +36,8 @@ async def build_aesthetic_photo_sets(
     """One photo list per slide. Only images the user already provided are filled in."""
     del topic, orientation, use_stock
     design = dict(design or {})
-    if not str(design.get("aestheticCoverVariant") or "").strip():
-        design["aestheticCoverVariant"] = pick_cover_variant(seed if seed is not None else salt)
+    if not str(design.get("aestheticSeed") or "").strip():
+        design["aestheticSeed"] = str(seed if seed is not None else salt)
 
     n = len(slides)
     sets: list[list[str]] = []

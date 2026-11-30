@@ -1,199 +1,85 @@
-# CORA — как работает генерация карусели
+# CORA — как собирается карусель
 
-**CORA Fast** = один запрос → готовая Fabric-карусель.  
-Все LLM-вызовы идут через **OpenRouter**. Биллинг снаружи (Next.js).
+**CORA Fast** берёт один запрос и отдаёт Fabric-карусель.
+Модели ходят только в **OpenRouter**. Биллинг снаружи, на Next.js.
 
 Точка входа: `POST /cora/run` → `run_cora_fast()`.
 
----
+![CORA: Intake, Plan, Execute, Assemble](cora.svg)
 
-## Большая картина
+Короткая версия этой же схемы — в [README](../README.md).
 
-```mermaid
-flowchart LR
-  A[Запрос] --> B[Intake]
-  B --> C[Plan]
-  C --> D[Execute]
-  D --> E[Assemble]
-  E --> F[Карусель JSON]
-```
-
-| Фаза | Что делает | LLM? |
-|------|------------|------|
-| **Intake** | Читает тему, фото, skill, handle | нет |
-| **Plan** | Решает структуру слайдов и mood | нет (рандом от runId) |
-| **Execute** | Пишет тексты, палитру, шрифт; ищет фото | да |
-| **Assemble** | Собирает Fabric-слайды по шаблону skill | нет |
-
-Статусы run: `planning` → `executing` → `assembling` → `done` / `failed`.
+Статусы запуска: `planning` → `executing` → `assembling` → `done`.
+Исключение на модели или сборке сохраняется как `failed`.
 
 ---
 
-## 1. Intake — что пришло
+## 1. Intake
 
-Из запроса берём:
+Из запроса читаются тема, язык, ratio, число слайдов (1–10), `handle`, `showHandle`, `skillId`, `font`, `brandKit`.
 
-- тему, язык, ratio, число слайдов (1–10)
-- `handle` + флаг `showHandle`
-- обложку / картинки / текстовые заметки
-- опционально `skillId`, `font`, `brandKit`, `stockPhotos`
+- Картинки из `cover` и вложений приводятся к data URL. Обложка идёт первой.
+- `seedText` и текстовые вложения склеиваются в один seed, не длиннее 8000 символов.
+- Если есть хотя бы одно фото или непустой `cover`, обложка обязательна (`forceCover`).
 
-```mermaid
-flowchart TD
-  R[CoraRunRequest] --> I[Картинки → data URL]
-  R --> S[Тексты → seed]
-  R --> K[skillId]
-  I --> D{Есть фото?}
-  D -->|да| FC[forceCover = true]
-  D -->|нет| NC[cover решает Plan]
-```
+`stockPhotos` сохраняется в intake, но на подбор картинок не влияет.
 
-- Картинки: cover / attachments → нормализуются в data URL.
-- Тексты: `seedText` + text-attachments → один seed для копирайтера.
-- Если есть любое фото или cover — обложка **обязательна**.
+## 2. Plan
 
----
+Планировщик модель не вызывает. `decide_design` берёт seed из `coraRunId` и темы, поэтому повтор того же id даёт тот же каркас.
 
-## 2. Plan — скелет карусели
+В design попадают `hasCover`, `mood`, `gridMode`, `accentBias`, `photoRatio`, место обложки, `midRoles` и `midLayouts`.
 
-Планировщик **не зовёт LLM**. Выбор детерминирован от `coraRunId + topic`.
+Без skill роли середины берутся из пулов: hook, offer, proof, howto, pain, story и другие.
+С заданным `skillId` skill переписывает роли, layouts и brief. `aesthetic` ещё ставит mood `pinterest_editorial`, убирает сетку и растягивает фото на весь кадр.
 
-### 2.1. Design
+Дальше `build_skeleton_plan` заводит пустые слоты со стабильными id:
 
-```mermaid
-flowchart TD
-  RNG[RNG от runId+topic] --> M[mood]
-  RNG --> C{hasCover?}
-  RNG --> G[gridMode]
-  RNG --> R[роли mid-слайдов]
-  RNG --> L[layouts mid-слайдов]
-  M --> DES[design]
-  C --> DES
-  G --> DES
-  R --> DES
-  L --> DES
-  SK[skillId?] -->|да| OVR[перезаписывает роли/cover/brief]
-  OVR --> DES
-```
-
-В `design` попадает:
-
-- `hasCover`, `mood`, `gridMode`, `accentBias`, `photoRatio`
-- `midRoles` / `midLayouts` — что делают средние слайды
-- если задан **skill** — жёсткая структура (howto, myths, pricing…)
-
-### 2.2. Skeleton plan
-
-На каждый слайд создаются объекты с **стабильными id**:
-
-```
+```text
 s0_headline, s0_body, s0_cover?
 s1_headline, s1_body
 …
-sN_headline, sN_body   ← последний = CTA
+sN_headline, sN_body    последний слайд — CTA
 ```
 
-```mermaid
-flowchart LR
-  subgraph slide0 [Слайд 0]
-    H0[headline]
-    B0[body]
-    C0[cover?]
-  end
-  subgraph mid [Средние]
-    Hi[headline]
-    Bi[body]
-  end
-  subgraph last [Последний]
-    Hn[headline]
-    Bn[cta]
-  end
-  slide0 --> mid --> last
-```
+Текстов в плане ещё нет. Это карта объектов, которые клиент потом сможет менять по id.
 
-План = карта «какие слоты заполнить». Тексты пока пустые.
+## 3. Execute
 
----
+Здесь два обязательных вызова OpenRouter, и они идут одновременно: палитра не ждёт тексты.
 
-## 3. Execute — контент и визуал
+1. `fill_and_layout` пишет `title`, `category`, `tagline` и слайды. В тему подмешиваются brief skill и seed.
+2. `generate_palette` параллельно собирает свежие hex под тему и mood. Если вызов падает, остаётся `DEFAULT_PALETTE`.
+3. `normalize_slides` добивает число слайдов до N. Если модель вернула меньше, чем просили, недостающие слайды дописывает ещё один вызов. Если и он не вышел, дырки закрываются локально.
+4. Первый слайд становится `cover`, когда обложка нужна, иначе cover с него снимается. Последний слайд всегда `cta`. Середина не получает cover и cta.
+5. `image_prompt` на слайдах пустой. Сервер картинки не ищет.
 
-Здесь работают модели.
+Фото раскладываются так: первое — на обложку, следующие — на средние слайды, CTA без фото.
+Для `aesthetic` тот же набор ещё режется по слотам кадра (`build_aesthetic_photo_sets`). Чужих фото туда не добавляется.
 
-```mermaid
-sequenceDiagram
-  participant C as CORA
-  participant L as OpenRouter
-  participant U as Unsplash
+Шрифт выбирает `quick_typography`, без модели. Override `font` или первый подходящий шрифт brand kit побеждает автовыбор. Потолок кегля заголовка в каталоге — 70. `showHandle: false` выключает хэндл.
 
-  C->>L: fill_and_layout (тексты + layouts + image_prompt)
-  L-->>C: raw JSON карусели
-  C->>C: normalize_slides (добить/починить число и layouts)
-  opt stockPhotos и нет своих фото
-    C->>U: поиск по image_prompt
-    U-->>C: URL → data URL
-  end
-  C->>L: generate_palette (цвета под mood)
-  L-->>C: palette
-  C->>L: generate_typography (шрифт + размеры ≤ 70)
-  L-->>C: typography
-```
+Если `fill_and_layout` падает, задача палитры отменяется, запуск становится `failed`.
 
-### Тексты
+## 4. Assemble
 
-1. В topic подмешиваются skill-brief и seed.
-2. LLM возвращает `title`, `category`, `slides[]` (`layout`, `heading`, `body`, `items`, `image_prompt`…).
-3. `normalize_slides` гарантирует:
-   - ровно N слайдов
-   - первый = cover (если `hasCover`) иначе не-cover
-   - последний = `cta`
-   - средние без случайного cover/cta
+1. Тексты слайдов записываются в слоты плана (`bind_content_to_plan`).
+2. Шаблон берётся по `skillId`. Неизвестный или пустой skill — шаблон по умолчанию. `manifesto`, `niches`, `lookbook` открывают aesthetic.
+3. Слайд собирается в Fabric-объекты: прямоугольники, текст, картинки. На текстовые и картиночные слои ставится `coraObjectId` из плана (`s0_headline` и дальше).
+4. `save: true` дополнительно пишет JSON в `output/`.
+5. Событие `carousel.built` уходит в плагины. Исключение плагина попадает в `pluginResults` и не меняет статус на `failed`.
 
-### Фото
-
-Порядок приоритета:
-
-1. Свои картинки пользователя  
-2. Unsplash по `image_prompt` (если `stockPhotos=true` и есть ключ)  
-3. Пусто → placeholder / текстовый слайд
-
-Раскладка: `[0]` = cover, дальше mid-слайды, **CTA без фото**.
-
-### Палитра и шрифт
-
-- Палитра — свежие hex под topic + mood.
-- Шрифт — из каталога `/fonts` (кириллица + латиница).
-- Размер заголовка ограничен **70**.
-- `showHandle=false` → хэндл не рисуется.
-
----
-
-## 4. Assemble — Fabric JSON
-
-```mermaid
-flowchart TD
-  BIND[bind_content_to_plan<br/>value в object ids]
-  TPL[Шаблон по skillId<br/>или default]
-  LAY[layout_cover / content / quote / cta]
-  STAMP[coraObjectId на Textbox/Image]
-  BIND --> TPL --> LAY --> STAMP --> OUT[carousel.slides]
-```
-
-1. Тексты из slides прописываются в plan-objects (`value`).
-2. Берётся визуальный шаблон (`skillId` → registry, иначе default).
-3. Каждый слайд собирается в Fabric-объекты (rect, textbox, image) с палитрой и типографикой.
-4. На слои ставится `coraObjectId` = id из плана (`s0_headline` …) — чтобы клиент мог править объект точечно.
-5. Опционально `save=true` → файл в `output/`.
-6. Событие `carousel.built` уходит в плагины (`app/cora/plugins/`).
-
-Ответ API: `plan` + `objectBindings` + `palette` + `carousel` + `pluginResults`.
+Ответ: `plan`, `objectBindings`, `palette`, `carousel`, `pluginResults`.
 
 ### Плагины
 
-Реестр сам подхватывает пакет `app/cora/plugins/<id>/`, если тот вызывает `register()`.
-Плагин с `activation = "auto"` работает на каждый успешный билд. `manual` — если id
-передан в `plugins` запроса или в `CORA_PLUGINS`. `skipPlugins` выключает плагин на один запрос.
+Реестр сам поднимает пакет `app/cora/plugins/<id>/`, если тот вызывает `register()`.
 
-**tRender** (`activation = auto`) рисует слайды в PNG и кладёт запрос в папку:
+- `activation = "auto"` — на каждый успешный билд.
+- `activation = "manual"` — только если id есть в `plugins` запроса или в `CORA_PLUGINS`.
+- `skipPlugins` выключает плагин на один запрос.
+
+**tRender** (`auto`) рисует слайды в PNG:
 
 ```text
 renders/Имя карусели [30.11.2026 21-05]/
@@ -202,70 +88,58 @@ renders/Имя карусели [30.11.2026 21-05]/
   meta.json
 ```
 
-Повтор в ту же минуту получает суффикс ` (2)`. Выключить: `TRENDER_ENABLED=0` или `"skipPlugins": ["tRender"]`.
-
----
-
-## Поток данных одной строкой
-
-```text
-тема + skill + фото
-    → design (mood, cover, роли)
-    → plan (слоты s*_headline / s*_body)
-    → LLM тексты
-    → фото (свои / Unsplash)
-    → LLM палитра + шрифт
-    → Fabric slides + coraObjectId
-```
-
----
+Папка с тем же именем и той же минутой получает суффикс ` (2)`.
+Выключить: `TRENDER_ENABLED=0` или `"skipPlugins": ["tRender"]`.
+Масштаб: `"pluginOptions": {"tRender": {"scale": 0.5}}` или `TRENDER_SCALE`.
 
 ## Skills
 
-`skillId` фиксирует **смысловую** структуру mid-слайдов и brief для копирайтера.
+`skillId` фиксирует роли середины и brief копирайтера.
 
-Примеры: `launch`, `howto`, `tips`, `myths`, `pricing`, `aesthetic`, `lookbook`…
+| skill | о чём каркас |
+|-------|----------------|
+| `launch` | хук, оффер, кому, пруф, CTA |
+| `howto` | шаги, в конце результат и CTA |
+| `offer` | боль, решение, пруф, CTA |
+| `tips` | обложка и по одному совету |
+| `story` | контекст, поворот, результат, CTA |
+| `comparison` | было / стало или A против B |
+| `checklist` | цель и пункты списка |
+| `myths` | миф, затем факт |
+| `framework` | имя модели и стадии |
+| `pricing` | тарифы и кому какой |
+| `aesthetic` | одна мысль на всю карусель |
 
-Без skill — CORA сама кидает роли из пулов (hook / offer / proof / …).
+Без skill роли выбираются из пулов.
 
 ### Skill `aesthetic`
 
-Как остальные skills: LLM пишет только тексты (`fill_and_layout`), геометрия — в
-`AestheticTemplate` (`app/templates/aesthetic.py`).
+Тексты по-прежнему пишет `fill_and_layout`. Геометрия живёт в `AestheticTemplate` (`app/templates/aesthetic.py`).
 
-Два ровных варианта по референсам (цикл mid + cover от runId):
+Три кадра: `split` (два слота рядом), `full` (один кадр), `center` (заголовок и продолжение по центру). Соседний слайд получает другой кадр. Пустой слот закрашивается одним из 25 пастельных цветов, без стоковой фотографии.
 
-- `portrait` — full-bleed фото, одинаковые отступы: top-left tagline, top-right `@handle`,
-  на cover — прямой центрированный заголовок + `/callout/`, на mid — left caption (2 строки)
-- `collage` — равный 2×2 grid, чёрная скруглённая плашка по центру, footer tag + `@handle`
-- CTA: `cta_soft`
+Серия стоит слева сверху, `@handle` или номер слайда — справа сверху. Блок текста держится рядом с местом, выбранным на первом слайде.
 
-Mood: `pinterest_editorial`. `collage` берёт 4 фото-слота
-(`design.slidePhotoSets`) через Unsplash.
+Mood: `pinterest_editorial`. `image_prompt` пустой. Слайды читаются по порядку: заголовок продолжает предыдущую мысль, `body` — одно предложение к ней, последний слайд закрывает её конкретным действием.
 
-Шрифты только из 5: Poppins, Montserrat, Manrope, Raleway, Ubuntu
-(`AESTHETIC_FONT_CATALOG` в `app/fonts.py`).
+Шрифт только из пяти: Poppins, Nunito, Manrope, Montserrat, Rubik (`AESTHETIC_FONT_CATALOG` в `app/fonts.py`).
 
----
+## Где это в коде
 
-## Что где в коде
-
-| Кусок | Файл |
+| кусок | файл |
 |-------|------|
 | Оркестратор | `app/cora/runner.py` |
-| Design + skeleton plan | `app/cora/plan.py` |
+| Design и слоты | `app/cora/plan.py` |
 | Skills | `app/cora/skills.py` |
-| Тексты LLM | `app/content.py` + `app/prompts.py` |
-| Aesthetic layouts | `app/templates/aesthetic.py` (`portrait` / `collage`) |
-| Aesthetic multi-slot photos | `app/cora/aesthetic/photos.py` |
+| Тексты | `app/content.py`, `app/prompts.py` |
 | Палитра | `app/palette.py` |
-| Шрифты | `app/fonts.py` |
-| Сборка Fabric | `app/cora/assemble.py` + `app/templates/` |
-| Плагины | `app/cora/plugins/` (`tRender` → `renders/`) |
-| Сток-фото | `app/stock_photos.py` |
-
----
+| Шрифт | `app/fonts.py` |
+| Сборка Fabric | `app/cora/assemble.py`, `app/templates/` |
+| Кадры aesthetic | `app/templates/aesthetic.py` |
+| Фото aesthetic | `app/cora/aesthetic/photos.py` |
+| Плагины | `app/cora/plugins/` |
 
 ## Коротко
 
-CORA сначала **жёстко планирует каркас** (без LLM), потом **трижды зовёт модель** (тексты → цвета → шрифт), подкладывает фото и **собирает** готовые слайды так, чтобы каждый текст имел стабильный object id.
+CORA сначала запирает каркас без модели: mood, роли и id слотов.
+Потом одновременно просит тексты и палитру, шрифт выбирает сама, кладёт только присланные фото и собирает Fabric так, чтобы у каждого текста остался стабильный `coraObjectId`.

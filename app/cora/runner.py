@@ -146,6 +146,7 @@ async def run_cora_fast(req: CoraRunRequest) -> CoraRunResponse:
             skill_id=skill_id,
             force_cover=force_cover,
         )
+        design["language"] = req.language
 
         plan = build_skeleton_plan(
             cora_run_id=cora_run_id,
@@ -234,9 +235,9 @@ async def run_cora_fast(req: CoraRunRequest) -> CoraRunResponse:
 
         if skill_id == "aesthetic" and isinstance(design, dict):
             from app.cora.aesthetic import build_aesthetic_photo_sets
-            from app.templates.aesthetic import pick_cover_variant
 
-            design["aestheticCoverVariant"] = pick_cover_variant(cora_run_id)
+            design["aestheticSeed"] = cora_run_id
+            design.pop("aestheticCoverVariant", None)
             design.pop("engine", None)
             photo_sets = await build_aesthetic_photo_sets(
                 slides=slides,
