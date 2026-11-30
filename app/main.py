@@ -10,6 +10,7 @@ load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
 from app.catalog import list_models, resolve_model_id
 from app.cora import get_run, list_runs_for_user, run_cora_fast
+from app.cora.plugins import list_plugins
 from app.fonts import TYPE_SCALES, list_fonts
 from app.llm import complete as gateway_complete
 from app.llm import health
@@ -26,7 +27,7 @@ app = FastAPI(
         "Единый путь генерации: POST /cora/run. Без Ollama / BYOK. "
         "Дневной лимит генераций — на Next.js сервере."
     ),
-    version="0.8.0",
+    version="0.9.0",
 )
 
 app.add_middleware(
@@ -78,6 +79,12 @@ async def fonts():
         "fonts": list_fonts(),
         "typeScales": sorted(TYPE_SCALES.keys()),
     }
+
+
+@app.get("/cora/plugins")
+async def cora_plugins():
+    """Установленные плагины. Новый плагин — пакет в app/cora/plugins/<id>/."""
+    return {"plugins": list_plugins()}
 
 
 @app.post("/cora/run", response_model=CoraRunResponse)

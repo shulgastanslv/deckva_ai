@@ -10,6 +10,7 @@ from app.catalog import resolve_model_id
 from app.content import fill_and_layout, normalize_slides
 from app.cora.assemble import assemble_carousel, content_from_raw
 from app.cora.plan import bind_content_to_plan, build_skeleton_plan, decide_design, object_bindings
+from app.cora.plugins import CAROUSEL_BUILT, CarouselBuilt, dispatch
 from app.cora.skills import normalize_skill_id, skill_prompt_brief
 from app.cora.store import save_run
 from app.cover_media import resolve_cover_src
@@ -294,6 +295,27 @@ async def run_cora_fast(req: CoraRunRequest) -> CoraRunResponse:
             typography=typography,
         )
         status = "done"
+        try:
+            plugin_results = await dispatch(
+                CAROUSEL_BUILT,
+                CarouselBuilt(
+                    cora_run_id=cora_run_id,
+                    user_id=req.user_id,
+                    topic=req.topic,
+                    language=req.language,
+                    title=str(assembled["title"] or ""),
+                    aspect_ratio=str(assembled["aspectRatio"] or req.ratio),
+                    width=int(assembled["width"]),
+                    height=int(assembled["height"]),
+                    carousel=assembled["carousel"],
+                    skill_id=skill_id,
+                    options=req.plugin_options,
+                ),
+                requested=req.plugins,
+                skip=req.skip_plugins,
+            )
+        except Exception as exc:  # noqa: BLE001 — рендер не должен ронять готовый билд
+            plugin_results = [{"id": "plugins", "ok": False, "error": str(exc)}]
         response = CoraRunResponse(
             coraRunId=cora_run_id,
             status=status,
@@ -309,6 +331,7 @@ async def run_cora_fast(req: CoraRunRequest) -> CoraRunResponse:
             palette=assembled["palette"],
             carousel=assembled["carousel"],
             llmProvider=provider,
+            pluginResults=plugin_results,
         )
         save_run(
             {

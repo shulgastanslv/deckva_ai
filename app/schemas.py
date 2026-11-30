@@ -81,6 +81,23 @@ class CoraRunRequest(BaseModel):
         description="Не используется: поиск стоковых фото отключён, пустые слоты — плейсхолдеры",
     )
     save: bool = False
+    plugins: list[str] | None = Field(
+        None,
+        description=(
+            "Дополнительные плагины на этот билд (id). "
+            "auto-плагины (tRender) запускаются и без этого списка."
+        ),
+    )
+    skip_plugins: list[str] = Field(
+        default_factory=list,
+        alias="skipPlugins",
+        description='Не запускать эти плагины. Пример: ["tRender"].',
+    )
+    plugin_options: dict[str, Any] = Field(
+        default_factory=dict,
+        alias="pluginOptions",
+        description='Опции плагинов. Пример: {"tRender": {"scale": 0.5}}.',
+    )
 
     model_config = {"populate_by_name": True}
 
@@ -151,3 +168,4 @@ class CoraRunResponse(BaseModel):
     carousel: dict[str, Any] | None = None
     error: str | None = None
     llmProvider: str | None = None
+    pluginResults: list[dict[str, Any]] = Field(default_factory=list)

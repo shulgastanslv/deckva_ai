@@ -183,8 +183,26 @@ flowchart TD
 3. Каждый слайд собирается в Fabric-объекты (rect, textbox, image) с палитрой и типографикой.
 4. На слои ставится `coraObjectId` = id из плана (`s0_headline` …) — чтобы клиент мог править объект точечно.
 5. Опционально `save=true` → файл в `output/`.
+6. Событие `carousel.built` уходит в плагины (`app/cora/plugins/`).
 
-Ответ API: `plan` + `objectBindings` + `palette` + `carousel`.
+Ответ API: `plan` + `objectBindings` + `palette` + `carousel` + `pluginResults`.
+
+### Плагины
+
+Реестр сам подхватывает пакет `app/cora/plugins/<id>/`, если тот вызывает `register()`.
+Плагин с `activation = "auto"` работает на каждый успешный билд. `manual` — если id
+передан в `plugins` запроса или в `CORA_PLUGINS`. `skipPlugins` выключает плагин на один запрос.
+
+**tRender** (`activation = auto`) рисует слайды в PNG и кладёт запрос в папку:
+
+```text
+renders/Имя карусели [30.11.2026 21-05]/
+  01.png
+  02.png
+  meta.json
+```
+
+Повтор в ту же минуту получает суффикс ` (2)`. Выключить: `TRENDER_ENABLED=0` или `"skipPlugins": ["tRender"]`.
 
 ---
 
@@ -243,6 +261,7 @@ Mood: `pinterest_editorial`. `collage` берёт 4 фото-слота
 | Палитра | `app/palette.py` |
 | Шрифты | `app/fonts.py` |
 | Сборка Fabric | `app/cora/assemble.py` + `app/templates/` |
+| Плагины | `app/cora/plugins/` (`tRender` → `renders/`) |
 | Сток-фото | `app/stock_photos.py` |
 
 ---

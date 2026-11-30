@@ -57,6 +57,8 @@ uvicorn app.main:app --reload --port 8000
 
 Ответ: `coraRunId`, `CarouselPlan` с object ids, Fabric `carousel` (+ `typography` в design).
 
+Плагины: `GET /cora/plugins`. На успешный билд auto-плагин **tRender** пишет PNG слайдов в `renders/Имя карусели [дд.мм.гггг чч-мм]/`. Выключить на запрос: `"skipPlugins": ["tRender"]`. Масштаб: `"pluginOptions": {"tRender": {"scale": 0.5}}`. Свой плагин — пакет в `app/cora/plugins/<id>/`, который вызывает `register()`.
+
 Типографика: ИИ выбирает шрифт из каталога `GET /fonts` (все с кириллицей+латиницей) и шкалу размеров (`typeScale`).  
 Макс. размер заголовка — **70**. Опциональный override: `"font": "Poppins"`.  
 Author handle: `"showHandle": false` — не рисовать хэндл на слайдах (`handle` тогда не обязателен).
@@ -76,6 +78,10 @@ Author handle: `"showHandle": false` — не рисовать хэндл на �
 | `OPENROUTER_BASE_URL` | override API base |
 | `UNSPLASH_ACCESS_KEY` | поиск обложек/фото в Unsplash (**нужен** для автофото) |
 | `DECKVA_STOCK_PHOTOS` | `1`/`0` — автоподбор Unsplash по `image_prompt` (по умолчанию вкл., если есть ключ) |
+| `CORA_PLUGINS` | id плагинов через запятую, которые запускать на каждый билд помимо auto |
+| `TRENDER_ENABLED` | `0` — не рендерить карусели плагином tRender |
+| `TRENDER_DIR` | папка рендеров (по умолчанию `renders/`) |
+| `TRENDER_SCALE` | масштаб PNG, `0.25`–`1` (по умолчанию `1`) |
 
 ### Сток-фото в карусели
 
