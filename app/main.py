@@ -3,14 +3,17 @@ from __future__ import annotations
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
-from app.catalog import list_models, resolve_model_id
+from app.catalog import list_models
 from app.cora import get_run, list_runs_for_user, run_cora_fast
 from app.cora.plugins import list_plugins
+from app.errors import format_exception
 from app.fonts import TYPE_SCALES, list_fonts
 from app.llm import complete as gateway_complete
 from app.llm import health
@@ -42,6 +45,49 @@ def _http_for_cora_error(msg: str) -> int:
     if "не даёт доступ" in msg or "отключена" in msg or "Неизвестная модель" in msg:
         return 403
     return 503
+
+
+def _error_response(status_code: int, detail: dict) -> JSONResponse:
+    return JSONResponse(status_code=status_code, content={"detail": detail})
+
+
+@app.exception_handler(HTTPException)
+async def http_exception_handler(_request: Request, exc: HTTPException):
+    detail = exc.detail
+    if isinstance(detail, dict) and "message" in detail:
+        body = detail
+    else:
+        message = detail if isinstance(detail, str) else str(detail)
+        body = format_exception(exc, code="http_error", message=message)
+        # Prefer the HTTP message; drop this handler's own frames noise.
+        body["message"] = message
+        body.pop("stack", None)
+        body.pop("frames", None)
+        if isinstance(detail, dict):
+            body = {**body, **detail}
+    return _error_response(exc.status_code, body)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(_request: Request, exc: RequestValidationError):
+    parts: list[str] = []
+    for err in exc.errors():
+        loc = ".".join(str(p) for p in err.get("loc", ()) if p != "body")
+        msg = str(err.get("msg") or "Invalid value")
+        parts.append(f"{loc}: {msg}" if loc else msg)
+    message = "; ".join(parts) if parts else "Request validation failed"
+    return _error_response(
+        422,
+        format_exception(exc, code="validation_error", message=message),
+    )
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(_request: Request, exc: Exception):
+    return _error_response(
+        500,
+        format_exception(exc, code="internal_error", message=f"Internal error: {exc}"),
+    )
 
 
 @app.get("/health")
@@ -92,16 +138,42 @@ async def cora_run(req: CoraRunRequest) -> CoraRunResponse:
     try:
         return await run_cora_fast(req)
     except RuntimeError as exc:
-        raise HTTPException(status_code=_http_for_cora_error(str(exc)), detail=str(exc)) from exc
+        msg = str(exc)
+        phase = None
+        if msg.startswith("CORA failed (") and "):" in msg:
+            phase = msg.split("(", 1)[1].split(")", 1)[0].strip() or None
+        raise HTTPException(
+            status_code=_http_for_cora_error(msg),
+            detail=format_exception(
+                exc,
+                code="cora_failed",
+                phase=phase,
+                message=msg,
+            ),
+        ) from exc
     except Exception as exc:  # noqa: BLE001
-        raise HTTPException(status_code=500, detail=f"CORA failed: {exc}") from exc
+        raise HTTPException(
+            status_code=500,
+            detail=format_exception(
+                exc,
+                code="cora_failed",
+                message=f"CORA failed: {exc}",
+            ),
+        ) from exc
 
 
 @app.get("/cora/runs/{cora_run_id}")
 async def cora_get(cora_run_id: str):
     row = get_run(cora_run_id)
     if not row:
-        raise HTTPException(status_code=404, detail="CORA run not found")
+        raise HTTPException(
+            status_code=404,
+            detail=format_exception(
+                RuntimeError("CORA run not found"),
+                code="not_found",
+                message="CORA run not found",
+            ),
+        )
     return row
 
 
@@ -119,6 +191,16 @@ async def internal_complete(req: GatewayCompleteRequest):
             response_format=req.response_format,
         )
     except RuntimeError as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
+        raise HTTPException(
+            status_code=503,
+            detail=format_exception(exc, code="gateway_failed", message=str(exc)),
+        ) from exc
     except Exception as exc:  # noqa: BLE001
-        raise HTTPException(status_code=500, detail=f"Gateway failed: {exc}") from exc
+        raise HTTPException(
+            status_code=500,
+            detail=format_exception(
+                exc,
+                code="gateway_failed",
+                message=f"Gateway failed: {exc}",
+            ),
+        ) from exc
