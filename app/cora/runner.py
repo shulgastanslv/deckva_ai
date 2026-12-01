@@ -27,7 +27,11 @@ async def _resolve_images(req: CoraRunRequest) -> list[str]:
         src = (raw or "").strip()
         if not src or src in seen:
             return
-        resolved = await resolve_cover_src(src)
+        try:
+            resolved = await resolve_cover_src(src)
+        except Exception:
+            # One bad URL/file must not abort aesthetic (or any) generation.
+            return
         if not resolved or resolved in seen:
             return
         seen.add(src)
@@ -215,9 +219,14 @@ async def run_cora_fast(req: CoraRunRequest) -> CoraRunResponse:
                 plan=plan,
             )
         except Exception:
-            if not palette_task.done():
-                palette_task.cancel()
-            raise
+            # Weak models (empty / non-JSON) still get a padded carousel instead
+            # of failing the whole aesthetic run with an opaque client error.
+            raw = {
+                "title": (req.topic or "Carousel").strip()[:90] or "Carousel",
+                "tagline": "",
+                "category": "Edit",
+                "slides": [],
+            }
         slides = await normalize_slides(
             raw,
             topic=topic_for_llm,

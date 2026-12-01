@@ -140,13 +140,30 @@ def content_from_raw(
     handle: str,
     cover_src: str,
 ) -> CarouselContent:
-    from app.content import require_category, require_str
+    """Build carousel content. Soft-fill title/category when weak models omit them."""
+    from app.content import require_category
+
+    title = str(raw.get("title") or "").strip()
+    if not title and slides:
+        title = str(slides[0].heading or "").strip()
+    if not title:
+        title = "Carousel"
+
+    tagline = str(raw.get("tagline", "")).strip()
+    category_raw = raw.get("category")
+    try:
+        category = require_category(category_raw)
+    except RuntimeError:
+        # Weak models often skip category or return a phrase — derive a one-word label.
+        fallback = str(category_raw or tagline or title).strip()
+        word = fallback.split()[0].strip(".,;:!?«»\"'") if fallback else ""
+        category = (word or title.split()[0] or "Edit")[:32]
 
     return CarouselContent(
-        title=require_str(raw.get("title"), "title"),
-        tagline=str(raw.get("tagline", "")).strip(),
+        title=title[:120],
+        tagline=tagline,
         handle=handle,
-        category=require_category(raw.get("category")),
+        category=category,
         cover=cover_src,
         slides=slides,
     )

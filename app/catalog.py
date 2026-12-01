@@ -38,15 +38,15 @@ class AiModel:
 
 
 _MODELS: tuple[AiModel, ...] = (
-    AiModel("gemini-flash-lite", "Gemini Flash Lite", "google/gemini-2.5-flash-lite", "economy", sort=20),
-    AiModel("gemini-flash", "Gemini Flash", "google/gemini-2.5-flash", "economy", sort=30),
+    AiModel("gemini-flash-lite", "Gemini Flash Lite", "google/gemini-3.1-flash-lite", "economy", sort=20),
+    AiModel("gemini-flash", "Gemini Flash", "google/gemini-3.5-flash", "economy", sort=30),
     AiModel("deepseek-chat", "DeepSeek Chat", "deepseek/deepseek-chat", "economy", sort=40),
     AiModel("gpt-4o-mini", "GPT-4o Mini", "openai/gpt-4o-mini", "economy", sort=50),
     AiModel("gpt-4.1-mini", "GPT-4.1 Mini", "openai/gpt-4.1-mini", "economy", sort=55),
     AiModel("claude-haiku", "Claude Haiku", "anthropic/claude-haiku-4.5", "economy", sort=60),
     AiModel("qwen-72b", "Qwen 2.5 72B", "qwen/qwen-2.5-72b-instruct", "economy", sort=70),
     AiModel("llama-3.3-70b", "Llama 3.3 70B", "meta-llama/llama-3.3-70b-instruct", "economy", sort=80),
-    AiModel("gemini-pro", "Gemini Pro", "google/gemini-2.5-pro", "standard", sort=110),
+    AiModel("gemini-pro", "Gemini Pro", "google/gemini-3.1-pro-preview", "standard", sort=110),
     AiModel("deepseek-v3", "DeepSeek V3", "deepseek/deepseek-chat-v3-0324", "standard", sort=120),
     AiModel("claude-sonnet", "Claude Sonnet", "anthropic/claude-sonnet-4.5", "standard", sort=130),
     AiModel("gpt-4.1", "GPT-4.1", "openai/gpt-4.1", "standard", sort=140),
