@@ -191,6 +191,7 @@ TYPOGRAPHY_SYSTEM = """Ты арт-директор типографики дл�
   education, business, tips.
 - Condensed display (Oswald, Unbounded) — bold covers / poster; не для длинного body.
 - Для lifestyle и каруселей предпочитай Poppins, Nunito, Manrope, Rubik, Montserrat.
+- Если язык русский или белорусский, Poppins запрещён: кириллицы нет. Бери Manrope — он читается и по-русски, и по-английски.
 - Не ставь Montserrat по привычке."""
 
 
@@ -203,7 +204,13 @@ def typography_user(
     scales: tuple[str, ...] | list[str],
     font_locked: str | None = None,
 ) -> str:
-    lang = "русском" if language.startswith("ru") else "английском"
+    code = language.lower().split("-", 1)[0]
+    lang = {"ru": "русском", "be": "белорусском"}.get(code, "английском")
+    cyrillic_line = (
+        "Язык с кириллицей: не выбирай Poppins. Для ru и en используй Manrope.\n"
+        if code in {"ru", "be"}
+        else ""
+    )
     mood_line = f"Mood: {mood}\n" if mood else ""
     fonts_line = ", ".join(fonts)
     scales_line = ", ".join(scales)
@@ -216,6 +223,7 @@ def typography_user(
     return (
         f"Тема карусели: {topic}\n"
         f"Язык: {lang}\n"
+        f"{cyrillic_line}"
         f"{mood_line}"
         f"{lock_line}"
         f"Допустимые шрифты: {fonts_line}\n"

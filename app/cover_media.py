@@ -9,7 +9,7 @@ from urllib.parse import urlparse
 
 import httpx
 
-MAX_BYTES = 8 * 1024 * 1024  # 8 MB
+MAX_BYTES = 10 * 1024 * 1024  # 10 MB
 
 
 def _guess_mime(url: str, content_type: str | None) -> str:
@@ -41,7 +41,7 @@ async def resolve_cover_src(cover: str) -> str:
     if local.is_file():
         data = local.read_bytes()
         if len(data) > MAX_BYTES:
-            raise RuntimeError("Файл cover слишком большой (макс. 8MB).")
+            raise RuntimeError("Файл cover слишком большой (макс. 10MB).")
         mime = _guess_mime(cover, None)
         return f"data:{mime};base64,{base64.b64encode(data).decode('ascii')}"
 
@@ -63,7 +63,7 @@ async def resolve_cover_src(cover: str) -> str:
     if not data:
         raise RuntimeError("Cover URL вернул пустое тело.")
     if len(data) > MAX_BYTES:
-        raise RuntimeError("Cover слишком большой (макс. 8MB).")
+        raise RuntimeError("Cover слишком большой (макс. 10MB).")
 
     mime = _guess_mime(cover, resp.headers.get("content-type"))
     return f"data:{mime};base64,{base64.b64encode(data).decode('ascii')}"

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from contextvars import ContextVar, Token
 from dataclasses import asdict, dataclass
 from typing import Any
@@ -41,6 +42,11 @@ FRIENDLY_SANS: tuple[str, ...] = (
     "Montserrat",
     "Rubik",
 )
+
+# Poppins has no Cyrillic. Manrope covers Russian, Belarusian, and English.
+BILINGUAL_SANS = "Manrope"
+_CYRILLIC_LANGS = {"ru", "be"}
+_FONT_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 .'+-]{0,63}$")
 
 # Aesthetic skill stays inside that family.
 AESTHETIC_FONT_CATALOG: tuple[str, ...] = FRIENDLY_SANS
@@ -128,6 +134,27 @@ def list_fonts() -> list[dict[str, str]]:
     return [{"id": f, "family": f} for f in FONT_CATALOG]
 
 
+def cyrillic_language(language: str | None) -> bool:
+    code = (language or "").strip().lower().replace("_", "-").split("-", 1)[0]
+    return code in _CYRILLIC_LANGS
+
+
+def safe_font_family(name: str | None) -> str | None:
+    """Catalog name, or any plain family the client can load from Google Fonts."""
+    text = str(name or "").strip()
+    if not text or not _FONT_NAME.match(text):
+        return None
+    return _FONT_BY_LOWER.get(text.lower()) or text
+
+
+def font_for_language(name: str | None, language: str | None) -> str | None:
+    """Drop Poppins for ru/be. Manrope has the same geometric voice in both scripts."""
+    font = safe_font_family(name)
+    if font and font.lower() == "poppins" and cyrillic_language(language):
+        return BILINGUAL_SANS
+    return font
+
+
 def resolve_font(
     name: str | None,
     *,
@@ -152,15 +179,26 @@ def parse_typography(
     show_handle: bool = True,
     font_override: str | None = None,
     allowed_fonts: tuple[str, ...] | list[str] | None = None,
+    language: str = "",
 ) -> Typography:
     data = raw if isinstance(raw, dict) else {}
     catalog = tuple(allowed_fonts) if allowed_fonts else FONT_CATALOG
-    font = resolve_font(font_override, allowed=catalog) or resolve_font(
+    font = font_for_language(font_override, language) or font_for_language(
         str(data.get("fontFamily") or data.get("font") or ""),
-        allowed=catalog,
+        language,
     )
+    if font and allowed_fonts is not None and resolve_font(font, allowed=catalog) is None:
+        # An explicit brand face stays, even when a skill narrowed the catalog.
+        if not font_override:
+            font = None
     if not font:
-        font = resolve_font("Poppins", allowed=catalog) or resolve_font("Nunito", allowed=catalog) or catalog[0]
+        fallback = BILINGUAL_SANS if cyrillic_language(language) else "Poppins"
+        font = (
+            resolve_font(fallback, allowed=catalog)
+            or resolve_font("Nunito", allowed=catalog)
+            or resolve_font(BILINGUAL_SANS, allowed=catalog)
+            or catalog[0]
+        )
 
     scale_raw = str(data.get("typeScale") or data.get("type_scale") or DEFAULT_SCALE_ID).strip().lower()
     if scale_raw not in TYPE_SCALES:
@@ -194,15 +232,19 @@ def quick_typography(
     show_handle: bool = True,
     font_override: str | None = None,
     allowed_fonts: tuple[str, ...] | list[str] | None = None,
+    language: str = "",
 ) -> Typography:
-    """Pick a Poppins-like face locally so generation does not wait on a second model call."""
+    """Pick a geometric sans locally so generation does not wait on a second model call."""
     catalog = tuple(allowed_fonts) if allowed_fonts else FRIENDLY_SANS
-    font = resolve_font(font_override) if font_override else None
-    if font and allowed_fonts is not None and font not in catalog:
-        font = resolve_font(font_override, allowed=catalog)
+    if cyrillic_language(language):
+        catalog = tuple(name for name in catalog if name.lower() != "poppins") or (BILINGUAL_SANS,)
+    font = font_for_language(font_override, language) if font_override else None
     if not font:
-        # Prefer Poppins / Nunito; Manrope and Rubik stay in the same geometric family.
-        preferred = ("Poppins", "Poppins", "Nunito", "Nunito", "Manrope", "Rubik")
+        preferred = (
+            (BILINGUAL_SANS, BILINGUAL_SANS, "Nunito", "Nunito", "Rubik", "Montserrat")
+            if cyrillic_language(language)
+            else ("Poppins", "Poppins", "Nunito", "Nunito", "Manrope", "Rubik")
+        )
         pool = [name for name in preferred if name in catalog] or list(catalog)
         digest = sum(ord(c) for c in (topic or "deckva"))
         font = pool[digest % len(pool)]
@@ -218,6 +260,7 @@ def quick_typography(
         show_handle=show_handle,
         font_override=font,
         allowed_fonts=catalog if allowed_fonts is not None else None,
+        language=language,
     )
 
 
@@ -256,6 +299,7 @@ async def generate_typography(
             show_handle=show_handle,
             font_override=locked,
             allowed_fonts=catalog,
+            language=language,
         )
 
     raw = await chat_json(
@@ -271,7 +315,13 @@ async def generate_typography(
         max_tokens=300,
         model_id=model_id,
     )
-    return parse_typography(raw, show_handle=show_handle, font_override=None, allowed_fonts=catalog)
+    return parse_typography(
+        raw,
+        show_handle=show_handle,
+        font_override=None,
+        allowed_fonts=catalog,
+        language=language,
+    )
 
 
 def scaled_size(base: int, *, kind: str = "head") -> int:

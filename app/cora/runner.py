@@ -14,8 +14,8 @@ from app.cora.plugins import CAROUSEL_BUILT, CarouselBuilt, dispatch
 from app.cora.skills import normalize_skill_id, skill_prompt_brief
 from app.cora.store import save_run
 from app.cover_media import resolve_cover_src
-from app.fonts import quick_typography, resolve_font
-from app.palette import DEFAULT_PALETTE, generate_palette
+from app.fonts import font_for_language, quick_typography
+from app.palette import DEFAULT_PALETTE, generate_palette, palette_from_brand
 from app.schemas import CoraRunRequest, CoraRunResponse
 
 async def _resolve_images(req: CoraRunRequest) -> list[str]:
@@ -177,10 +177,10 @@ async def run_cora_fast(req: CoraRunRequest) -> CoraRunResponse:
         design = plan.get("design") or {}
         has_cover = bool(design.get("hasCover", True))
 
-        font_override = resolve_font(req.font)
+        font_override = font_for_language(req.font, req.language)
         if not font_override and req.brand_kit and req.brand_kit.fonts:
             for candidate in req.brand_kit.fonts:
-                font_override = resolve_font(candidate)
+                font_override = font_for_language(candidate, req.language)
                 if font_override:
                     break
 
@@ -192,15 +192,18 @@ async def run_cora_fast(req: CoraRunRequest) -> CoraRunResponse:
         cover_src = slide_photos[0] if has_cover and slide_photos else ""
 
         mood = str(design.get("mood") or "")
-        # Palette does not need the slide copy, so it runs while the carousel is written.
-        palette_task = asyncio.create_task(
-            generate_palette(
-                topic=req.topic,
-                language=req.language,
-                model_id=model_id,
-                mood=mood,
+        brand_palette = palette_from_brand(req.brand_kit.palette if req.brand_kit else None)
+        # Brand colors are fixed. Otherwise the palette runs while the copy is written.
+        palette_task = None
+        if brand_palette is None:
+            palette_task = asyncio.create_task(
+                generate_palette(
+                    topic=req.topic,
+                    language=req.language,
+                    model_id=model_id,
+                    mood=mood,
+                )
             )
-        )
 
         topic_for_llm = req.topic
         skill_brief = skill_prompt_brief(skill_id) or str(design.get("skillBrief") or "")
@@ -270,10 +273,13 @@ async def run_cora_fast(req: CoraRunRequest) -> CoraRunResponse:
             handle=req.handle if req.show_handle else (req.handle or ""),
             cover_src=cover_src,
         )
-        try:
-            palette = await palette_task
-        except Exception:
-            palette = DEFAULT_PALETTE
+        if brand_palette is not None:
+            palette = brand_palette
+        else:
+            try:
+                palette = await palette_task
+            except Exception:
+                palette = DEFAULT_PALETTE
         typo_fonts = None
         if skill_id == "aesthetic":
             from app.fonts import AESTHETIC_FONT_CATALOG
@@ -285,6 +291,7 @@ async def run_cora_fast(req: CoraRunRequest) -> CoraRunResponse:
             show_handle=bool(req.show_handle),
             font_override=font_override,
             allowed_fonts=typo_fonts,
+            language=req.language,
         )
         if isinstance(design, dict):
             design["typography"] = typography.to_dict()

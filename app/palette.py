@@ -72,6 +72,52 @@ def _ensure_readable(fg: str, bg: str, *, prefer_light: bool | None = None) -> s
     return "#F5F5F5" if prefer_light else "#141414"
 
 
+def _normalize_hex(value: Any) -> str | None:
+    text = str(value or "").strip()
+    if text.startswith("#"):
+        text = text[1:]
+    if len(text) == 3 and re.fullmatch(r"[0-9A-Fa-f]{3}", text):
+        text = "".join(ch * 2 for ch in text)
+    if not re.fullmatch(r"[0-9A-Fa-f]{6}", text):
+        return None
+    return f"#{text.upper()}"
+
+
+def _mix(a: str, b: str, toward_b: float) -> str:
+    def channel(hex_color: str, index: int) -> int:
+        return int(hex_color.lstrip("#")[index : index + 2], 16)
+
+    amount = min(1.0, max(0.0, toward_b))
+    mixed = []
+    for index in (0, 2, 4):
+        left = channel(a, index)
+        right = channel(b, index)
+        mixed.append(round(left * (1 - amount) + right * amount))
+    return "#{:02X}{:02X}{:02X}".format(*mixed)
+
+
+def palette_from_brand(colors: list[str] | None) -> Palette | None:
+    """Map studio brand slots [background, text, accent, card] onto a carousel palette."""
+    if not colors:
+        return None
+    hexes = [item for item in (_normalize_hex(color) for color in colors) if item]
+    if len(hexes) < 3:
+        return None
+    bg, text, accent = hexes[0], hexes[1], hexes[2]
+    card = hexes[3] if len(hexes) > 3 else _mix(bg, accent, 0.18)
+    text = _ensure_readable(text, bg)
+    return Palette(
+        name="brand_kit",
+        bg=bg,
+        text=text,
+        muted=_mix(text, bg, 0.45),
+        accent=accent,
+        accent_text=_ensure_readable(text, accent),
+        grid=_mix(text, bg, 0.72),
+        photo=card,
+    )
+
+
 def parse_palette(raw: dict[str, Any]) -> Palette:
     name = str(raw.get("name") or "").strip()
     if not name:
