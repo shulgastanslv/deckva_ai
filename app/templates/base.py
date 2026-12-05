@@ -234,12 +234,13 @@ def counter(index: int, lay: L, *, fill: str) -> dict[str, Any]:
 
 def footer(lay: L, category: str, *, fill_cat: str, fill_arrow: str) -> list[dict[str, Any]]:
     meta = _meta_size()
+    del fill_arrow
     return [
         textbox(
             clip(category, 24),
             left=lay.pad,
             top=lay.h - lay.pad - meta,
-            width=lay.w * 0.45,
+            width=lay.w - lay.pad * 2,
             font_size=meta,
             font_family=_font(),
             fill=fill_cat,
@@ -247,20 +248,6 @@ def footer(lay: L, category: str, *, fill_cat: str, fill_arrow: str) -> list[dic
             text_align="left",
             line_height=LINE_HEIGHT,
             swibp_style="body",
-        ),
-        textbox(
-            "→",
-            left=lay.w - lay.pad - 48,
-            top=lay.h - lay.pad - meta - 4,
-            width=48,
-            font_size=32,
-            font_family=_font(),
-            fill=fill_arrow,
-            font_weight="bold",
-            text_align="right",
-            line_height=LINE_HEIGHT,
-            swibp_style="body",
-            swibp_slot="accent",
         ),
     ]
 
@@ -399,7 +386,8 @@ def _list_text_width(width: float, font_size: int, *, marker: str | None) -> flo
 
 
 def items_block_height(items: list[str], font_size: int, width: float, *, marker: str | None = None) -> float:
-    text_w = _list_text_width(width, font_size, marker=marker)
+    del marker
+    text_w = width
     rows = 0
     height = 0.0
     for raw in items:
@@ -426,15 +414,12 @@ def items_block(
     slide_index: int = 0,
     marker: str | None = None,
 ) -> tuple[list[dict[str, Any]], float]:
-    """One row per item. A list uses one marker, aligned to the first line."""
-    del slide_index
+    """One row per item. The words are the model's; no marker shape is added."""
+    del slide_index, marker_fill, marker
     x = lay.pad if left is None else left
     w = (lay.w - lay.pad * 2) if width is None else width
-    ink = marker_fill or fill
-    boxed = marker == "box"
-    mark_w = _marker_size(font_size) + 16 if boxed else _dash_width(font_size)
-    text_left = x + mark_w
-    text_w = max(40.0, w - mark_w)
+    text_left = x
+    text_w = max(40.0, w)
     gap = _list_gap(font_size)
     objs: list[dict[str, Any]] = []
     y = top
@@ -443,34 +428,6 @@ def items_block(
         t = clean_item(raw)
         if not t:
             continue
-        if boxed:
-            size = _marker_size(font_size)
-            objs.append(
-                marker_shape(
-                    "box",
-                    left=x,
-                    top=y + max(0.0, font_size * 0.22),
-                    size=size,
-                    fill=ink,
-                )
-            )
-        else:
-            objs.append(
-                textbox(
-                    "—",
-                    left=x,
-                    top=y,
-                    width=mark_w,
-                    font_size=font_size,
-                    font_family=_font(),
-                    fill=ink,
-                    font_weight="500",
-                    text_align="left",
-                    line_height=LINE_HEIGHT,
-                    swibp_style="body",
-                    swibp_slot="accent",
-                )
-            )
         block, _ = text_block(
             t,
             top=y,
@@ -509,7 +466,7 @@ def stack_height(
     elif body:
         h += GAP + text_h(body, body_size, text_w)
     if callout:
-        h += GAP + text_h(callout, body_size, max(40.0, text_w - 32)) + 28
+        h += GAP + text_h(callout, body_size, text_w)
     return h
 
 
@@ -644,62 +601,21 @@ def callout_block(
     left: float | None = None,
     width: float | None = None,
 ) -> tuple[list[dict[str, Any]], float]:
+    del label
     x = lay.pad if left is None else left
     w = (lay.w - lay.pad * 2) if width is None else width
-    pad_y = 14
-    body = _body_size()
-    meta = _meta_size()
-    label_h = 22 if label else 0
-    th = text_h(text, body, w - 32) + pad_y * 2 + label_h
-    objs: list[dict[str, Any]] = [
-        rect(
-            left=x,
-            top=top,
-            width=w,
-            height=th,
-            fill=palette.accent,
-            rx=0,
-            ry=0,
-            swibp_slot="accent",
-        ),
-    ]
-    y = top + pad_y
-    if label:
-        objs.append(
-            textbox(
-                label,
-                left=x + 16,
-                top=y,
-                width=w - 32,
-                font_size=meta,
-                font_family=_font(),
-                fill=palette.accent_text,
-                font_weight="600",
-                text_align="left",
-                line_height=LINE_HEIGHT,
-                swibp_style="body",
-                swibp_slot="accent",
-            )
-        )
-        y += label_h
-    objs.append(
-        textbox(
-            text,
-            left=x + 16,
-            top=y,
-            width=w - 32,
-            height=th - (y - top) - pad_y,
-            font_size=body,
-            font_family=_font(),
-            fill=palette.accent_text,
-            font_weight="700",
-            text_align="left",
-            line_height=LINE_HEIGHT,
-            swibp_style="heading",
-            swibp_slot="accent",
-        )
+    block, bottom = text_block(
+        text,
+        top=top,
+        lay=lay,
+        font_size=_body_size(),
+        font_weight="500",
+        fill=palette.text,
+        swibp_style="body",
+        left=x,
+        width=w,
     )
-    return objs, top + th
+    return [block], bottom
 
 
 def with_grid_for(index: int, total: int, grid_mode: str) -> bool:

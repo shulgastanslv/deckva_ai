@@ -145,16 +145,9 @@ def aesthetic_variant_for(
 
 
 def _maybe_wrap(text: str, rng: random.Random, *, chance: float) -> str:
-    """Wrap the first line in brackets, slashes or dashes. Sometimes leave it plain."""
-    if not text.strip() or rng.random() > chance:
-        return text
-    lines = text.split("\n")
-    for i, line in enumerate(lines):
-        raw = line.strip()
-        if raw:
-            lines[i] = rng.choice(_MARKS)(raw)
-            break
-    return "\n".join(lines)
+    """Keep the model's words. Brackets and dashes are not added here."""
+    del rng, chance
+    return text
 
 
 def _series_line(raw: str) -> str:
@@ -613,11 +606,9 @@ class AestheticTemplate(DefaultTemplate):
         phrase = _corner_source(s, design, index)
         use_phrase = corner == "phrase" and bool(phrase)
         if use_phrase:
-            phrase = clip(
-                _PHRASE_MARKS[random.Random(f"{_salt(design)}:phraseMark").randrange(len(_PHRASE_MARKS))](phrase),
-                42,
-            )
-        show_arrow = corner != "phrase"
+            phrase = clip(phrase, 42)
+        show_arrow = False
+        del corner
         mark_w = min(lay.w * 0.46, 240.0) if use_phrase else 72.0
         mark_h = 28.0 if use_phrase else float(_ARROW_SIZE)
         reserve = mark_w + 18 if ny >= 0.58 and (use_phrase or show_arrow) else 0
@@ -655,7 +646,7 @@ class AestheticTemplate(DefaultTemplate):
         if name == "split":
             series_w = min(series_w, lay.w / 2 - pad - 18)
         corner_w = lay.w * 0.34
-        heading_raw = clip(s.heading or series or "заметка", 64)
+        heading_raw = clip(s.heading or series, 64)
         heading = (
             heading_raw
             if text_align == "center" and len(heading_raw) > 28
