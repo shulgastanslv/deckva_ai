@@ -1,4 +1,4 @@
-"""Finished carousel copy for each skill. Built from the topic, not from the model."""
+"""Fallback carousel copy when the model misses the topic. Every arc is about the topic."""
 
 from __future__ import annotations
 
@@ -76,301 +76,317 @@ def _arc(cover: dict[str, Any], mids: list[dict[str, Any]], close: dict[str, Any
     return slides
 
 
+_HOLLOW_MARKS = (
+    "сузь до одного",
+    "первый кусок",
+    "четыре выхода",
+    "контент-план",
+    "контент план",
+    "допиши черновик",
+    "один день в неделю",
+    "narrow it to one",
+    "first piece today",
+    "content plan",
+    "four pieces are the month",
+)
+
+
+def copy_misses_topic(raw: dict[str, Any] | None, topic: str) -> bool:
+    """True when the draft is empty or still the generic essay about drafts and plans."""
+    del topic  # the ban list is enough: a real draft names its own subject
+    if not isinstance(raw, dict):
+        return True
+    slides = raw.get("slides")
+    if not isinstance(slides, list) or len(slides) < 1:
+        return True
+    chunks: list[str] = []
+    ready = 0
+    for slide in slides:
+        if not isinstance(slide, dict):
+            continue
+        heading = str(slide.get("heading") or "").strip()
+        body = str(slide.get("body") or "").strip()
+        callout = str(slide.get("callout") or "").strip()
+        items = slide.get("items") if isinstance(slide.get("items"), list) else []
+        item_text = " ".join(str(item).strip() for item in items if str(item).strip())
+        if heading and (body or item_text or callout):
+            ready += 1
+        chunks.append(f"{heading} {body} {callout} {item_text}")
+    if ready < max(1, (len(slides) + 1) // 2):
+        return True
+    blob = " ".join(chunks).lower().replace("ё", "е")
+    return any(mark in blob for mark in _HOLLOW_MARKS)
+
+
 def _pack(name: str, *, ru: bool) -> dict[str, dict[str, Any]]:
     """One finished arc per skill. `name` is the topic, already cut on a word boundary."""
     if ru:
         return {
             "launch": {
-                "tagline": "Один запуск",
+                "tagline": "Можно запускать",
                 "category": "Запуск",
-                "cover": _slide("cover", name, "Пять слайдов: что запускается, для кого это и с чего начать сегодня.", tag="запуск"),
+                "cover": _slide("cover", name, "Что начинает работать, кому это нужно и какой первый запуск уже можно сделать.", tag="запуск"),
                 "mids": [
-                    _slide("statement", "Что именно запускается", "Один результат, который можно назвать одной фразой. Набор идей запуском не считается."),
-                    _slide("tips", "Кому это подходит", items=("Тем, кто уже начинал и бросал на второй неделе.", "Тем, кому нужен первый законченный выход.", "Не тем, кто собирает план вместо материала.")),
-                    _slide("statement", "Почему это держится", "Один и тот же шаг раз в неделю даёт ряд. Разовый рывок заканчивается черновиком."),
-                    _slide("tips", "Что входит в запуск", items=("Одна тема без ответвлений.", "Один формат выпуска.", "Один день, когда материал выходит.")),
+                    _slide("statement", "Что начинает работать", f"«{name}» запущено, когда есть один видимый результат, а не список идей вокруг темы."),
+                    _slide("tips", "Кому это нужно", items=("Тем, кому нужен рабочий результат, а не обзор.", "Тем, кто остановился на подготовке.", "Не тем, кто собирает инструменты вместо запуска.")),
+                    _slide("statement", "Почему запуск держится", f"Повтор того же запуска по теме «{name}» показывает, что ответ не случайный."),
+                    _slide("tips", "Что входит в первый запуск", items=("Одна рабочая версия, без соседних задач.", "Один способ её запустить.", "Один признак, что она ответила.")),
                 ],
-                "close": _slide("cta", "Начни с одного выхода", "Не с контент-плана на месяц. С одного законченного материала по этой теме.", callout="Сделай его сегодня"),
+                "close": _slide("cta", "Запусти и посмотри ответ", f"Собери минимум по теме «{name}» и проверь его один раз.", callout="Запусти сейчас"),
             },
             "howto": {
                 "tagline": "Шаг за шагом",
                 "category": "Шаги",
-                "cover": _slide("cover", name, "Пять шагов. Каждый закрывается за один вечер, без подготовки на месяц вперёд.", tag="пять шагов"),
+                "cover": _slide("cover", name, "Каждый слайд — отдельный шаг. В конце есть что запустить и чем проверить, что это работает.", tag="шаги"),
                 "mids": [
-                    _slide("statement", "Выбери один формат", "Текст, голос или короткое видео. Второй формат отложи, пока не соберётся ряд из четырёх выходов."),
-                    _slide("statement", "Поставь день выхода", "Один день в неделю. Если день сорвался, материал переносится на него же, а не заменяется новым планом."),
-                    _slide("statement", "Начни с вопроса читателя", "До черновика запиши, что человек сможет сделать после текста. Если ответа нет, тему не открывай."),
-                    _slide("statement", "Доведи текст до точки", "Материал выходит, когда мысль закончена. Правка идёт после публикации, а не вместо неё."),
-                    _slide("statement", "Сверь четыре выхода", "Если четыре материала вышли в свой день, ритм уже есть. Это и есть результат месяца."),
+                    _slide("statement", "Подготовь то, без чего старт невозможен", f"Инструмент и место, где живёт «{name}». Пока этого нет, следующий шаг не на чем делать."),
+                    _slide("statement", "Собери минимальную версию", f"Один законченный вариант «{name}», который уже можно запустить. Не полная версия и не чертёж."),
+                    _slide("statement", "Добейся одного ответа", "Один запрос и один видимый результат. Молчание значит, что этот шаг ещё не закрыт."),
+                    _slide("statement", "Закрой типичный сбой", f"Одна причина, из-за которой «{name}» не отвечает, и что поставить вместо неё."),
+                    _slide("statement", "Повтори тот же запуск", "Если ответ тот же, минимальная версия уже есть. Новый слой добавляй только после этого."),
                 ],
-                "close": _slide("cta", "Выпусти первый материал", "Один законченный кусок, не расписание. Открой черновик и поставь точку.", callout="Поставь точку сегодня"),
+                "close": _slide("cta", "Повтори первый запуск", f"Открой то, что собрал по теме «{name}», и проверь ответ ещё раз.", callout="Проверь ответ"),
             },
             "offer": {
                 "tagline": "Один контур",
                 "category": "Оффер",
-                "cover": _slide("cover", name, "Сначала сбой, потом один способ его закрыть: формат, день и точка.", tag="один контур"),
+                "cover": _slide("cover", name, f"Сначала место, где «{name}» молчит, потом один способ это закрыть.", tag="один контур"),
                 "mids": [
-                    _slide("statement", "Ряд обрывается на старте", "Тема открыта, формат не выбран, день выхода не назначен. Поэтому первый материал не доходит до людей."),
-                    _slide("statement", "Один контур вместо плана", "Три решения: чем выпускать, в какой день и где у текста точка. После этого тема перестаёт расползаться.", callout="Формат, день и точка"),
-                    _slide("statement", "Результат виден без отчёта", "Четыре выхода в свой день либо есть, либо их нет. Этого достаточно, чтобы понять, что контур работает."),
+                    _slide("statement", "Где это обычно молчит", f"Тема открыта, а рабочего результата нет: нечем проверить, что «{name}» отвечает."),
+                    _slide("statement", "Один рабочий контур", "Минимум, способ запуска и признак успеха. После этого тема перестаёт быть намерением.", callout="Минимум, запуск, ответ"),
+                    _slide("statement", "Ответ виден без отчёта", f"Либо «{name}» ответило, либо нет. Этого достаточно, чтобы понять, что контур работает."),
                 ],
-                "close": _slide("cta", "Собери контур сегодня", "Запиши формат и день. Первый текст выпусти в этот день, не на следующей неделе.", callout="Запиши формат и день"),
+                "close": _slide("cta", "Собери минимум сегодня", "Запусти его и посмотри ответ. Схему рисуй после, если ответ уже был.", callout="Запусти минимум"),
             },
             "tips": {
                 "tagline": "Пять приёмов",
                 "category": "Советы",
-                "cover": _slide("cover", name, "Пять приёмов. Каждый можно применить к ближайшему материалу, не ко всему году.", tag="пять приёмов"),
+                "cover": _slide("cover", name, f"Пять приёмов, которые можно применить к «{name}» сразу.", tag="пять приёмов"),
                 "mids": [
-                    _slide("statement", "Одна тема на месяц", "Новую не открывай, пока по этой не вышли четыре материала. Иначе ряд не начинается."),
-                    _slide("statement", "Пиши меньше, чем хочется", "Один тезис и один пример. Всё, что не служит тезису, вычеркни до публикации."),
-                    _slide("statement", "Держи список вопросов", "Десять вопросов читателя. Каждый выход закрывает один вопрос, а не все сразу."),
-                    _slide("statement", "Публикуй в тот же день", "Текст, который переночевал в черновиках, обычно не выходит. Точка ставится сегодня."),
-                    _slide("statement", "Отмечай выход, не охват", "Галочка за опубликованный материал. Цифры смотри раз в месяц, не после каждого поста."),
+                    _slide("statement", "Держи одну версию", "Не открывай соседнюю задачу, пока эта не отвечает."),
+                    _slide("statement", "Убери всё, без чего оно молчит", f"Оставь то, без чего «{name}» не работает. Остальное вычеркни до запуска."),
+                    _slide("statement", "Проверяй одним запросом", "Один вход и один ожидаемый ответ. Так видно, сломался шаг или нет."),
+                    _slide("statement", "Чини молчание, не надстройку", "Если ответа нет, чини текущий шаг. Новый слой маскирует поломку."),
+                    _slide("statement", "Запиши то, что сработало", "Команда, настройка или порядок. Иначе следующий запуск начнётся с нуля."),
                 ],
-                "close": _slide("cta", "Оставь один приём", "Не все пять. Тот, который ты сделаешь на этой неделе, и только его.", callout="Выбери приём сейчас"),
+                "close": _slide("cta", "Оставь один приём", f"Тот, который ты применишь к «{name}» сейчас, и только его.", callout="Примени один приём"),
             },
             "story": {
                 "tagline": "Как дошло",
                 "category": "История",
-                "cover": _slide("cover", name, "История одного брошенного старта, который дошёл до месяца без нового плана.", tag="одна история"),
+                "cover": _slide("cover", name, f"Как «{name}» дошло от намерения до одного рабочего ответа.", tag="одна история"),
                 "mids": [
-                    _slide("statement", "Старт был на каждый день", "Тема нравилась, расписание стояло плотное. Через две недели остались только черновики."),
-                    _slide(
-                        "orange_quote",
-                        "План на каждый день не переживает первую пропущенную дату.",
-                        "После первого пропуска график рассыпается, и тема остаётся в черновиках.",
-                    ),
-                    _slide("tips", "Остался узкий контур", items=("Один формат вместо трёх.", "Один день в календаре.", "Текст до точки именно в этот день.")),
-                    _slide("statement", "Через месяц ряд был виден", "Четыре материала вышли в свой день. Не идеальные. Законченные, и этого хватило."),
+                    _slide("statement", "Сначала было слишком много сразу", "Несколько версий параллельно, и ни одна не отвечала."),
+                    _slide("orange_quote", "Пока нет ответа, это ещё не результат.", "Намерение не заменяет запуск."),
+                    _slide("tips", "Что осталось в рабочей версии", items=("Одна версия вместо трёх.", "Один способ запуска.", "Один признак ответа.")),
+                    _slide("statement", "Ответ стал повторяемым", f"Тот же запуск «{name}» дал тот же результат. Этого хватило, чтобы тема стала рабочей."),
                 ],
-                "close": _slide("cta", "Повтори узкий контур", "Не чужой объём. Свой день и один формат на ближайшие четыре выхода.", callout="Поставь день на эту неделю"),
+                "close": _slide("cta", "Повтори этот запуск", f"Не чужой объём. Свой минимум по теме «{name}».", callout="Запусти ещё раз"),
             },
             "comparison": {
                 "tagline": "Два режима",
                 "category": "Выбор",
-                "cover": _slide("cover", name, "Два режима одной темы: она либо расползается, либо доходит до конца.", tag="два режима"),
+                "cover": _slide("cover", name, f"Два режима «{name}»: она либо остаётся намерением, либо начинает отвечать.", tag="два режима"),
                 "mids": [
-                    _slide(
-                        "tips",
-                        "Бросить или довести",
-                        items=(
-                            "Новая тема каждую неделю.",
-                            "Черновик без даты выхода.",
-                            "Одна тема на четыре выхода.",
-                            "День выхода назначен заранее.",
-                        ),
-                    ),
-                    _slide(
-                        "tips",
-                        "Что меняется в работе",
-                        items=(
-                            "План на месяц вперёд.",
-                            "Правка вместо публикации.",
-                            "Один вопрос на один текст.",
-                            "Публикация в тот же день.",
-                        ),
-                    ),
-                    _slide("statement", "Какой режим оставить", "Тот, где у материала есть день и точка. Второй режим копит черновики и не доходит до людей."),
+                    _slide("tips", "Бросить или довести", items=("Новая ветка до первого ответа.", "Запуск без проверки.", "Одна рабочая версия.", "Ответ уже виден.")),
+                    _slide("tips", "Что меняется в работе", items=("Схема вместо запуска.", "Надстройка поверх молчания.", "Один запрос на одну проверку.", "Починка шага, который молчит.")),
+                    _slide("statement", "Какой режим оставить", f"Тот, где «{name}» отвечает. Второй копит заготовки и не даёт результата."),
                 ],
-                "close": _slide("cta", "Оставь режим, который дописывает", "Вычеркни лишний формат. Оставь один день и доведи ближайший текст до точки.", callout="Вычеркни лишний формат"),
+                "close": _slide("cta", "Оставь режим, который отвечает", "Вычеркни лишнюю ветку и проверь текущую версию.", callout="Проверь текущую версию"),
             },
             "checklist": {
-                "tagline": "Перед стартом",
+                "tagline": "Перед запуском",
                 "category": "Список",
-                "cover": _slide("cover", name, "Четыре пункта. Тема готова к ряду, когда отмечен каждый.", tag="четыре пункта"),
+                "cover": _slide("cover", name, f"Четыре пункта. «{name}» можно запускать, когда отмечен каждый.", tag="четыре пункта"),
                 "mids": [
-                    _slide("tips", "Формат", "Выбран один способ: текст, голос или короткое видео.", callout="Второй формат не добавлен."),
-                    _slide("tips", "День", "В календаре стоит один день выхода на ближайшие четыре недели.", callout="День не звучит как «когда будет время»."),
-                    _slide("tips", "Вопрос", "У первого материала есть один вопрос читателя, записанный до черновика.", callout="Вопрос лежит рядом с текстом."),
-                    _slide("tips", "Точка", "Последнее предложение закрывает мысль, а не обещает продолжение.", callout="Текст можно опубликовать сегодня."),
+                    _slide("tips", "Инструмент", "Есть то, без чего запуск невозможен.", callout="Соседние инструменты не добавлены."),
+                    _slide("tips", "Минимум", "Собрана одна версия, которую уже можно запустить.", callout="Это не чертёж и не список задач."),
+                    _slide("tips", "Запрос", "Известно, что отправить и какой ответ ждать.", callout="Запрос записан рядом."),
+                    _slide("tips", "Ответ", "Ответ уже был виден хотя бы один раз.", callout="Запуск можно повторить."),
                 ],
-                "close": _slide("cta", "Можно выпускать", "Если четыре пункта отмечены, первый материал выходит сегодня, а не после ещё одного плана.", callout="Открой черновик"),
+                "close": _slide("cta", "Можно проверять", f"Если четыре пункта отмечены, запусти «{name}» ещё раз.", callout="Запусти ещё раз"),
             },
             "myths": {
                 "tagline": "Четыре мифа",
                 "category": "Мифы",
-                "cover": _slide("cover", name, "Четыре мифа, из-за которых тема не доживает до второго месяца.", tag="четыре мифа"),
+                "cover": _slide("cover", name, f"Четыре мифа, из-за которых «{name}» так и не начинает отвечать.", tag="четыре мифа"),
                 "mids": [
-                    _slide("statement", "Нужно писать каждый день", "Один законченный выход в неделю держит ряд. Семь начатых текстов его не держат."),
-                    _slide("statement", "Сначала нужен план на месяц", "План без первого текста ничего не запускает. Текст можно выпустить в тот же день."),
-                    _slide("statement", "Короткий текст не считается", "Считается законченная мысль. Длина не заменяет точку в конце."),
-                    _slide("statement", "Пропуск обнуляет всё", "Пропуск переносится на тот же день. Тема не меняется из-за одной пропущенной даты."),
+                    _slide("statement", "Сначала нужна полная версия", "Минимум, который отвечает, уже двигает тему. Полная версия без ответа не двигает."),
+                    _slide("statement", "Сначала нужна схема", f"Схема без запуска ничего не проверяет. Минимум «{name}» можно собрать и проверить сразу."),
+                    _slide("statement", "Маленький результат не считается", "Считается ответ. Размер не заменяет проверку."),
+                    _slide("statement", "Один сбой обнуляет всё", "Сбой чинится в текущей версии. Тема не меняется из-за одной ошибки."),
                 ],
-                "close": _slide("cta", "Оставь ритм, не объём", "Назначь один день и допиши ближайший текст. Остальное для старта не нужно.", callout="Назначь день"),
+                "close": _slide("cta", "Оставь рабочий минимум", f"Запусти «{name}» и посмотри ответ. Остальное для старта не нужно.", callout="Посмотри ответ"),
             },
             "framework": {
-                "tagline": "Контур месяца",
+                "tagline": "Четыре стадии",
                 "category": "Схема",
-                "cover": _slide("cover", name, "Четыре стадии. Тема проходит их по порядку, без параллельных веток.", tag="четыре стадии"),
+                "cover": _slide("cover", name, f"Четыре стадии. «{name}» проходит их по порядку, без параллельных веток.", tag="четыре стадии"),
                 "mids": [
-                    _slide("statement", "Тема", "Одна тема на четыре выхода. Новая ждёт, пока эти четыре не вышли."),
-                    _slide("statement", "Формат", "Один способ выпуска. Смена формата на середине обнуляет ритм, даже если тема та же."),
-                    _slide("statement", "День", "Один день в неделе. Материал выходит в этот день или переносится на него же."),
-                    _slide("statement", "Точка", "Каждый материал кончается выводом. Без точки он остаётся черновиком, даже если он длинный."),
-                    _slide("statement", "Как применить", "Запиши четыре слова: тема, формат, день, точка. Это и есть контур на месяц."),
+                    _slide("statement", "Предмет", "Одна задача. Соседняя ждёт, пока эта не отвечает."),
+                    _slide("statement", "Минимум", "Одна версия, которую можно запустить. Смена версии на середине обнуляет проверку."),
+                    _slide("statement", "Запуск", "Один и тот же способ. Если он молчит, чини его, а не придумывай новый."),
+                    _slide("statement", "Ответ", "У результата есть признак успеха. Без него даже длинная версия ещё не работает."),
+                    _slide("statement", "Как применить", f"Запиши четыре слова под «{name}»: предмет, минимум, запуск, ответ."),
                 ],
-                "close": _slide("cta", "Собери контур на бумаге", "Четыре слова, без расписания на каждый день. Первый выход поставь на ближайший назначенный день.", callout="Запиши четыре слова"),
+                "close": _slide("cta", "Запиши четыре слова", "Первый запуск сделай на том минимуме, который уже можно проверить.", callout="Запиши четыре слова"),
             },
             "pricing": {
-                "tagline": "Два тарифа",
+                "tagline": "Два формата",
                 "category": "Тариф",
-                "cover": _slide("cover", name, "Два тарифа. Разница не в количестве текстов, а в том, кто держит ритм.", tag="два тарифа"),
+                "cover": _slide("cover", name, f"Два формата работы с «{name}». Разница в том, кто проверяет ответ.", tag="два формата"),
                 "mids": [
-                    _slide("tips", "Сам", callout="Сам", items=("Сам", "Один формат на месяц.", "Свой день выхода.", "Четыре текста без разбора.")),
-                    _slide("tips", "Вместе", callout="Вместе", items=("Вместе", "Разбор одного текста в неделю.", "День выхода согласован.", "Правка после публикации.")),
-                    _slide("statement", "Как выбрать", "Если день уже стоит в календаре, хватит первого тарифа. Если тексты застревают в черновике, нужен второй."),
+                    _slide("tips", "Сам", callout="Сам", items=("Сам", "Одна версия.", "Свой запуск.", "Проверка без разбора.")),
+                    _slide("tips", "Вместе", callout="Вместе", items=("Вместе", "Разбор одного запуска.", "Запуск согласован.", "Правка после проверки.")),
+                    _slide("statement", "Как выбрать", "Если запуск уже повторяется, хватит первого. Если версия молчит, нужен второй."),
                 ],
-                "close": _slide("cta", "Начни с тарифа «Сам»", "Поставь день на эту неделю и выпусти один текст. Ко второму тарифу переходи, только если день сорвался дважды.", callout="Поставь день"),
+                "close": _slide("cta", "Начни сам", f"Запусти «{name}» и посмотри ответ. Ко второму формату переходи, если запуск срывается дважды.", callout="Запусти сам"),
             },
             "aesthetic": {
-                "tagline": "До точки",
+                "tagline": "До ответа",
                 "category": "Заметка",
-                "cover": _slide("cover", name, "Месяц держится не на новом плане, а на тексте, который уже начат.", tag="одна мысль"),
+                "cover": _slide("cover", name, "Держится на версии, которая уже отвечает, а не на новой схеме.", tag="одна мысль"),
                 "mids": [
-                    _slide("statement", "Второй заход подменяет тему", "Первый черновик ещё про дело. Второй уже про то, как сказать лучше, и дело остаётся без точки.", tag="второй заход"),
-                    _slide("statement", "План на каждый день рвётся первым", "Пропущенная дата отменяет весь график. Один день в неделю пережить проще, и ряд не обнуляется.", tag="один день"),
-                    _slide("statement", "Точка важнее удачной фразы", "Слабый законченный текст продолжает тему. Сильный черновик её останавливает.", tag="до точки"),
-                    _slide("statement", "Четыре выхода и есть месяц", "Пока их нет, тема только объявлена. Ряд виден без статистики: материалы либо вышли, либо нет.", tag="четыре выхода"),
+                    _slide("statement", "Вторая версия подменяет первую", "Первая ещё про дело. Вторая уже про то, как сделать иначе, и ответ так и не появляется.", tag="вторая версия"),
+                    _slide("statement", "Схема рвётся раньше запуска", "Пока нет ответа, новая схема ничего не доказывает.", tag="до запуска"),
+                    _slide("statement", "Ответ важнее удачной задумки", "Слабая версия, которая отвечает, продолжает тему. Сильная задумка без запуска её останавливает.", tag="есть ответ"),
+                    _slide("statement", "Повторный ответ и есть результат", "Пока его нет, тема только названа.", tag="повтор"),
                 ],
-                "close": _slide("cta", "Допиши то, что открыто", "Не следующую тему. Этот текст, до последнего предложения.", tag="допиши"),
+                "close": _slide("cta", "Проверь то, что уже собрано", "Не следующую версию. Эту.", tag="проверь"),
             },
         }
     return {
         "launch": {
-            "tagline": "One launch",
+            "tagline": "Ready to run",
             "category": "Launch",
-            "cover": _slide("cover", name, "Five slides: what is launching, who it is for, and what to do today.", tag="launch"),
+            "cover": _slide("cover", name, "What starts working, who it is for, and which first run you can do now.", tag="launch"),
             "mids": [
-                _slide("statement", "What is actually launching", "One result you can name in a single sentence. A pile of ideas is not a launch."),
-                _slide("tips", "Who it is for", items=("People who started and stopped in week two.", "People who need one finished piece.", "Not people collecting a plan instead of a draft.")),
-                _slide("statement", "Why it holds", "The same step once a week builds a run. A single push ends as a draft."),
-                _slide("tips", "What the launch includes", items=("One topic, no side branches.", "One format.", "One day the piece goes out.")),
+                _slide("statement", "What starts working", f"“{name}” is launched when one result is visible, not when the ideas around it are listed."),
+                _slide("tips", "Who it is for", items=("People who need a working result, not an overview.", "People who stopped at setup.", "Not people collecting tools instead of a run.")),
+                _slide("statement", "Why the run holds", f"Repeating the same run of “{name}” shows the answer was not a fluke."),
+                _slide("tips", "What the first run includes", items=("One working version, no side tasks.", "One way to start it.", "One sign that it answered.")),
             ],
-            "close": _slide("cta", "Start with one piece", "Not a month-long plan. One finished piece on this topic.", callout="Make it today"),
+            "close": _slide("cta", "Run it and look at the answer", f"Build the minimum of “{name}” and check it once.", callout="Run it now"),
         },
         "howto": {
             "tagline": "Step by step",
             "category": "Steps",
-            "cover": _slide("cover", name, "Five steps. Each one closes in a single evening, with no month of prep.", tag="five steps"),
+            "cover": _slide("cover", name, "Each slide is one step. At the end there is something to run and a way to check it.", tag="steps"),
             "mids": [
-                _slide("statement", "Pick one format", "Text, voice, or a short video. Leave the second format until four pieces are out."),
-                _slide("statement", "Set the day it ships", "One day a week. If you miss it, move the piece to that day. Do not write a new plan."),
-                _slide("statement", "Start from the reader's question", "Before the draft, write what the person can do after reading. No answer, no new topic."),
-                _slide("statement", "Finish the thought", "The piece ships when the thought is done. Edit after it is out, not instead of shipping."),
-                _slide("statement", "Check four pieces", "If four pieces shipped on their day, the rhythm is real. That is the month."),
+                _slide("statement", "Get what the start cannot skip", f"The tool and the place where “{name}” lives. Without that, the next step has nothing to stand on."),
+                _slide("statement", "Build the minimum version", f"One finished version of “{name}” you can already run. Not the full thing, and not a diagram."),
+                _slide("statement", "Get one answer", "One request and one visible result. Silence means this step is still open."),
+                _slide("statement", "Close the usual failure", f"One reason “{name}” stays silent, and what to put in its place."),
+                _slide("statement", "Repeat the same run", "If the answer is the same, the minimum is real. Add the next layer only after that."),
             ],
-            "close": _slide("cta", "Ship the first piece", "One finished piece, not a schedule. Open the draft and end it.", callout="End it today"),
+            "close": _slide("cta", "Repeat the first run", f"Open what you built for “{name}” and check the answer again.", callout="Check the answer"),
         },
         "offer": {
             "tagline": "One loop",
             "category": "Offer",
-            "cover": _slide("cover", name, "First the break, then one way to close it: format, day, and an ending.", tag="one loop"),
+            "cover": _slide("cover", name, f"First the place where “{name}” stays silent, then one way to close it.", tag="one loop"),
             "mids": [
-                _slide("statement", "The run dies at the start", "The topic is open, the format is unset, and no day is booked. The first piece never reaches anyone."),
-                _slide("statement", "One loop, not a plan", "Three decisions: how you ship, which day, and where the piece ends. Then the topic stops spreading.", callout="Format, day, ending"),
-                _slide("statement", "You can see it without a report", "Four pieces on their day are either there or not. That is enough to know the loop works."),
+                _slide("statement", "Where it usually stays silent", f"The topic is open and there is no working result: nothing proves that “{name}” answers."),
+                _slide("statement", "One working loop", "A minimum, a way to run it, and a sign of success. Then the topic stops being an intention.", callout="Minimum, run, answer"),
+                _slide("statement", "The answer shows without a report", f"Either “{name}” answered or it did not. That is enough to know the loop works."),
             ],
-            "close": _slide("cta", "Build the loop today", "Write the format and the day. Ship the first piece on that day, not next week.", callout="Write the format and the day"),
+            "close": _slide("cta", "Build the minimum today", "Run it and look at the answer. Draw the diagram after the answer exists.", callout="Run the minimum"),
         },
         "tips": {
             "tagline": "Five moves",
             "category": "Tips",
-            "cover": _slide("cover", name, "Five moves. Each one applies to the next piece, not to the whole year.", tag="five moves"),
+            "cover": _slide("cover", name, f"Five moves you can apply to “{name}” now.", tag="five moves"),
             "mids": [
-                _slide("statement", "One topic for the month", "Do not open another until four pieces on this one are out. Otherwise the run never starts."),
-                _slide("statement", "Write less than you want", "One claim and one example. Cut anything that does not serve the claim before you publish."),
-                _slide("statement", "Keep a list of questions", "Ten reader questions. Each piece answers one of them, not all of them."),
-                _slide("statement", "Publish the same day", "A draft that sleeps overnight usually stays a draft. End it today."),
-                _slide("statement", "Mark the ship, not the reach", "A check for a published piece. Look at numbers once a month, not after every post."),
+                _slide("statement", "Keep one version", "Do not open a side task until this one answers."),
+                _slide("statement", "Cut what it can stay silent without", f"Leave what “{name}” cannot run without. Cross out the rest before you start it."),
+                _slide("statement", "Check with one request", "One input and one expected answer. That shows whether the step broke."),
+                _slide("statement", "Fix the silence, not the layer on top", "If there is no answer, fix the current step. A new layer hides the break."),
+                _slide("statement", "Write down what worked", "The command, the setting, or the order. Otherwise the next run starts from zero."),
             ],
-            "close": _slide("cta", "Keep one move", "Not all five. The one you will do this week, and only that.", callout="Pick it now"),
+            "close": _slide("cta", "Keep one move", f"The one you will apply to “{name}” now, and only that.", callout="Apply one move"),
         },
         "story": {
-            "tagline": "How it held",
+            "tagline": "How it answered",
             "category": "Story",
-            "cover": _slide("cover", name, "A start that died, then lasted a month without a new plan.", tag="one story"),
+            "cover": _slide("cover", name, f"How “{name}” went from an intention to one working answer.", tag="one story"),
             "mids": [
-                _slide("statement", "The start was every day", "The topic was exciting and the calendar was full. Two weeks later only drafts were left."),
-                _slide(
-                    "orange_quote",
-                    "A daily plan does not survive the first missed date.",
-                    "After the first miss the grid falls apart, and the topic stays in drafts.",
-                ),
-                _slide("tips", "What stayed was a narrow loop", items=("One format instead of three.", "One day on the calendar.", "The piece ends on that day.")),
-                _slide("statement", "A month later the run was visible", "Four pieces went out on their day. Not perfect. Finished, and that was enough."),
+                _slide("statement", "At first there was too much at once", "Several versions in parallel, and none of them answered."),
+                _slide("orange_quote", "Until there is an answer, it is not a result yet.", "An intention does not replace a run."),
+                _slide("tips", "What stayed in the working version", items=("One version instead of three.", "One way to run it.", "One sign of an answer.")),
+                _slide("statement", "The answer became repeatable", f"The same run of “{name}” gave the same result. That was enough to make the topic real."),
             ],
-            "close": _slide("cta", "Repeat the narrow loop", "Not someone else's volume. Your day and one format for the next four pieces.", callout="Book the day this week"),
+            "close": _slide("cta", "Repeat that run", f"Not someone else's volume. Your minimum of “{name}”.", callout="Run it again"),
         },
         "comparison": {
             "tagline": "Two modes",
             "category": "Choice",
-            "cover": _slide("cover", name, "Two modes of one topic: it either spreads out or it gets finished.", tag="two modes"),
+            "cover": _slide("cover", name, f"Two modes of “{name}”: it stays an intention, or it starts answering.", tag="two modes"),
             "mids": [
-                _slide("tips", "Quit or finish", items=("A new topic every week.", "A draft with no ship date.", "One topic for four pieces.", "The ship day is booked.")),
-                _slide("tips", "What changes in the work", items=("A plan a month ahead.", "Editing instead of publishing.", "One question per piece.", "Publishing the same day.")),
-                _slide("statement", "Which mode to keep", "The one where the piece has a day and an ending. The other mode collects drafts and reaches no one."),
+                _slide("tips", "Drop it or finish it", items=("A new branch before the first answer.", "A run with no check.", "One working version.", "The answer is already visible.")),
+                _slide("tips", "What changes in the work", items=("A diagram instead of a run.", "A layer on top of silence.", "One request per check.", "Fixing the step that stays silent.")),
+                _slide("statement", "Which mode to keep", f"The one where “{name}” answers. The other collects drafts and gives no result."),
             ],
-            "close": _slide("cta", "Keep the mode that finishes", "Cross out the extra format. Keep one day and end the next piece.", callout="Cross out the extra format"),
+            "close": _slide("cta", "Keep the mode that answers", "Cross out the extra branch and check the current version.", callout="Check the current version"),
         },
         "checklist": {
-            "tagline": "Before you start",
+            "tagline": "Before you run it",
             "category": "List",
-            "cover": _slide("cover", name, "Four checks. The topic is ready for a run when each one is marked.", tag="four checks"),
+            "cover": _slide("cover", name, f"Four checks. “{name}” is ready to run when each one is marked.", tag="four checks"),
             "mids": [
-                _slide("tips", "Format", "One way to ship: text, voice, or a short video.", callout="A second format is not added."),
-                _slide("tips", "Day", "One ship day is on the calendar for the next four weeks.", callout="The day is not “when I have time”."),
-                _slide("tips", "Question", "The first piece has one reader question, written before the draft.", callout="The question sits next to the text."),
-                _slide("tips", "Ending", "The last sentence closes the thought. It does not promise a sequel.", callout="The piece can go out today."),
+                _slide("tips", "Tool", "You have what the run cannot start without.", callout="Extra tools are not added."),
+                _slide("tips", "Minimum", "One version exists that you can already run.", callout="It is not a diagram or a task list."),
+                _slide("tips", "Request", "You know what to send and which answer to expect.", callout="The request is written down."),
+                _slide("tips", "Answer", "The answer has been visible at least once.", callout="The run can be repeated."),
             ],
-            "close": _slide("cta", "You can ship", "If all four are marked, the first piece goes out today, not after another plan.", callout="Open the draft"),
+            "close": _slide("cta", "You can check it", f"If all four are marked, run “{name}” again.", callout="Run it again"),
         },
         "myths": {
             "tagline": "Four myths",
             "category": "Myths",
-            "cover": _slide("cover", name, "Four myths that keep a topic from lasting into the second month.", tag="four myths"),
+            "cover": _slide("cover", name, f"Four myths that keep “{name}” from ever answering.", tag="four myths"),
             "mids": [
-                _slide("statement", "You have to write every day", "One finished piece a week holds the run. Seven started drafts do not."),
-                _slide("statement", "You need a month plan first", "A plan without a first piece starts nothing. The piece can ship the same day."),
-                _slide("statement", "A short piece does not count", "A finished thought counts. Length does not replace an ending."),
-                _slide("statement", "A miss resets everything", "A miss moves to the same day next week. The topic does not change because of one miss."),
+                _slide("statement", "You need the full version first", "A minimum that answers already moves the topic. A full version with no answer does not."),
+                _slide("statement", "You need a diagram first", f"A diagram with no run checks nothing. The minimum of “{name}” can be built and checked now."),
+                _slide("statement", "A small result does not count", "The answer counts. Size does not replace a check."),
+                _slide("statement", "One failure resets everything", "A failure is fixed in the current version. The topic does not change because of one error."),
             ],
-            "close": _slide("cta", "Keep the rhythm, not the volume", "Book one day and finish the next piece. The rest is not required to start.", callout="Book the day"),
+            "close": _slide("cta", "Keep the working minimum", f"Run “{name}” and look at the answer. The rest is not required to start.", callout="Look at the answer"),
         },
         "framework": {
-            "tagline": "A month loop",
+            "tagline": "Four stages",
             "category": "Model",
-            "cover": _slide("cover", name, "Four stages. The topic goes through them in order, with no side branch.", tag="four stages"),
+            "cover": _slide("cover", name, f"Four stages. “{name}” goes through them in order, with no side branch.", tag="four stages"),
             "mids": [
-                _slide("statement", "Topic", "One topic for four pieces. A new one waits until those four are out."),
-                _slide("statement", "Format", "One way to ship. Changing format halfway resets the rhythm, even if the topic stays."),
-                _slide("statement", "Day", "One day in the week. The piece ships that day or moves to that same day."),
-                _slide("statement", "Ending", "Every piece ends on a conclusion. Without it, a long draft is still a draft."),
-                _slide("statement", "How to use it", "Write four words: topic, format, day, ending. That is the month."),
+                _slide("statement", "Subject", "One task. The next one waits until this one answers."),
+                _slide("statement", "Minimum", "One version you can run. Switching versions halfway resets the check."),
+                _slide("statement", "Run", "The same way to start it. If it stays silent, fix that way. Do not invent a new one."),
+                _slide("statement", "Answer", "The result has a sign of success. Without it, a long version is still not working."),
+                _slide("statement", "How to use it", f"Write four words for “{name}”: subject, minimum, run, answer."),
             ],
-            "close": _slide("cta", "Write the loop down", "Four words, not a daily schedule. Put the first piece on the next booked day.", callout="Write the four words"),
+            "close": _slide("cta", "Write the four words", "Do the first run on the minimum you can already check.", callout="Write the four words"),
         },
         "pricing": {
-            "tagline": "Two plans",
+            "tagline": "Two formats",
             "category": "Plans",
-            "cover": _slide("cover", name, "Two plans. The difference is who holds the rhythm, not how many pieces you write.", tag="two plans"),
+            "cover": _slide("cover", name, f"Two ways to work on “{name}”. The difference is who checks the answer.", tag="two formats"),
             "mids": [
-                _slide("tips", "Solo", callout="Solo", items=("Solo", "One format for the month.", "Your own ship day.", "Four pieces, no review.")),
-                _slide("tips", "Together", callout="Together", items=("Together", "One piece reviewed each week.", "The ship day is agreed.", "An edit after it is published.")),
-                _slide("statement", "How to choose", "If the day is already on the calendar, the first plan is enough. If drafts keep stalling, you need the second."),
+                _slide("tips", "Solo", callout="Solo", items=("Solo", "One version.", "Your own run.", "A check with no review.")),
+                _slide("tips", "Together", callout="Together", items=("Together", "One run reviewed.", "The run is agreed.", "A fix after the check.")),
+                _slide("statement", "How to choose", "If the run already repeats, the first format is enough. If the version stays silent, you need the second."),
             ],
-            "close": _slide("cta", "Start on Solo", "Book a day this week and ship one piece. Move to the second plan only if that day slips twice.", callout="Book the day"),
+            "close": _slide("cta", "Start solo", f"Run “{name}” and look at the answer. Move to the second format only if that run slips twice.", callout="Run it yourself"),
         },
         "aesthetic": {
-            "tagline": "To the end",
+            "tagline": "Until it answers",
             "category": "Note",
-            "cover": _slide("cover", name, "The month holds because of the piece already started, not because of a new plan.", tag="one thought"),
+            "cover": _slide("cover", name, "It holds because a version already answers, not because of a new diagram.", tag="one thought"),
             "mids": [
-                _slide("statement", "The second pass replaces the topic", "The first draft is still about the work. The second is about saying it better, and the work never ends.", tag="second pass"),
-                _slide("statement", "A daily plan breaks first", "One missed date cancels the whole grid. One day a week is easier to keep, and the run stays.", tag="one day"),
-                _slide("statement", "An ending beats a good line", "A weak finished piece continues the topic. A strong draft stops it.", tag="an ending"),
-                _slide("statement", "Four pieces are the month", "Until they exist, the topic is only announced. You can see the run without stats.", tag="four pieces"),
+                _slide("statement", "The second version replaces the first", "The first is still about the work. The second is about doing it differently, and the answer never appears.", tag="second version"),
+                _slide("statement", "The diagram breaks before the run", "Until there is an answer, a new diagram proves nothing.", tag="before the run"),
+                _slide("statement", "An answer beats a clever plan", "A weak version that answers continues the topic. A strong idea with no run stops it.", tag="an answer"),
+                _slide("statement", "A repeated answer is the result", "Until it exists, the topic is only named.", tag="repeat"),
             ],
-            "close": _slide("cta", "Finish what is open", "Not the next topic. This piece, through the last sentence.", tag="finish it"),
+            "close": _slide("cta", "Check what is already built", "Not the next version. This one.", tag="check it"),
         },
     }
 
@@ -380,24 +396,26 @@ def _default_pack(name: str, *, ru: bool) -> dict[str, Any]:
         return {
             "tagline": "По делу",
             "category": "Заметка",
-            "cover": _slide("cover", name, "Три ясных шага. Каждый можно сделать отдельно, и вместе они закрывают тему.", tag="три шага"),
+            "cover": _slide("cover", name, "Что нужно для старта, какой первый ответ считается успехом и как его проверить.", tag="по делу"),
             "mids": [
-                _slide("statement", "Сузь до одного результата", "Назови, что должно появиться. Если это нельзя сказать одной фразой, тема ещё не собрана."),
-                _slide("statement", "Сделай первый кусок сегодня", "Не весь объём. Один законченный фрагмент, который уже можно показать."),
-                _slide("statement", "Повтори тот же кусок", "Второй выход по той же теме важнее новой идеи. Ряд начинается со второго раза."),
+                _slide("statement", "Собери минимальную версию", f"Самый маленький вариант «{name}», который уже может ответить. Не полная сборка."),
+                _slide("statement", "Проверь один ответ", "Один запрос. Если ответа нет, этот шаг ещё открыт: чини его, не добавляй следующий."),
+                _slide("statement", "Не надстраивай молчание", "Следующий слой — только после того, как первый ответ уже виден."),
+                _slide("statement", "Запиши способ запуска", f"Команда или порядок, которым «{name}» отвечает. Иначе следующий запуск начнётся с нуля."),
             ],
-            "close": _slide("cta", "Закрой первый кусок", "Открой то, что уже начато, и доведи это до конца сегодня.", callout="Доведи до конца"),
+            "close": _slide("cta", "Открой и посмотри ответ", f"Запусти то, что собрал по теме «{name}».", callout="Проверь сейчас"),
         }
     return {
         "tagline": "Plain",
         "category": "Note",
-        "cover": _slide("cover", name, "Three clear steps. Each one stands alone, and together they close the topic.", tag="three steps"),
+        "cover": _slide("cover", name, "What the start needs, which first answer counts, and how to check it.", tag="plain"),
         "mids": [
-            _slide("statement", "Narrow it to one result", "Name what should exist. If you cannot say it in one sentence, the topic is not ready."),
-            _slide("statement", "Make the first piece today", "Not the whole volume. One finished fragment you can already show."),
-            _slide("statement", "Repeat that same piece", "A second piece on the same topic beats a new idea. The run starts at the second one."),
+            _slide("statement", "Build the minimum version", f"The smallest version of “{name}” that can already answer. Not the full build."),
+            _slide("statement", "Check one answer", "One request. If there is no answer, this step is still open: fix it, do not add the next one."),
+            _slide("statement", "Do not build on silence", "The next layer comes only after the first answer is already visible."),
+            _slide("statement", "Write down how to run it", f"The command or the order that makes “{name}” answer. Otherwise the next run starts from zero."),
         ],
-        "close": _slide("cta", "Close the first piece", "Open what you already started and finish it today.", callout="Finish it"),
+        "close": _slide("cta", "Open it and look at the answer", f"Run what you built for “{name}”.", callout="Check it now"),
     }
 
 
@@ -408,7 +426,7 @@ def compose_raw(
     slides_count: int,
     language: str,
 ) -> dict[str, Any]:
-    """Title, category, and a full slide arc. Same result for a weak model and a strong one."""
+    """Local arc about the topic. Used when the model returns nothing on-topic."""
     ru = _ru(language)
     name = _fit(_plain_topic(topic), 78)
     key = (skill_id or "").strip().lower()

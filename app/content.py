@@ -222,6 +222,7 @@ async def fill_and_layout(
     handle: str,
     model_id: str,
     plan: dict[str, Any] | None = None,
+    seed: str = "",
 ) -> dict[str, Any]:
     """EXECUTE job: возвращает сырой carousel JSON от модели."""
     if not topic.strip():
@@ -244,8 +245,9 @@ async def fill_and_layout(
             has_cover=design["hasCover"],
             mood=design["mood"],
             skill_brief=str(design.get("skillBrief") or ""),
+            seed=seed,
         ),
-        temperature=0.75,
+        temperature=0.45,
         max_tokens=3600,
         model_id=model_id,
     )

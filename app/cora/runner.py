@@ -7,9 +7,9 @@ import uuid
 from typing import Any
 
 from app.catalog import resolve_model_id
-from app.content import normalize_slides
+from app.content import fill_and_layout, normalize_slides
 from app.cora.assemble import assemble_carousel, content_from_raw
-from app.cora.copy import compose_raw
+from app.cora.copy import compose_raw, copy_misses_topic
 from app.cora.plan import bind_content_to_plan, build_skeleton_plan, decide_design, object_bindings
 from app.cora.plugins import CAROUSEL_BUILT, CarouselBuilt, dispatch
 from app.cora.skills import normalize_skill_id
@@ -206,13 +206,26 @@ async def run_cora_fast(req: CoraRunRequest) -> CoraRunResponse:
                 )
             )
 
-        # Slide copy is local and finished for the skill. A weak model cannot truncate it.
-        raw = compose_raw(
-            topic=req.topic,
-            skill_id=skill_id,
-            slides_count=slides_count,
-            language=req.language,
-        )
+        # The model writes the subject of the topic. Local copy is only the fallback.
+        try:
+            raw = await fill_and_layout(
+                topic=req.topic,
+                slides_count=slides_count,
+                language=req.language,
+                handle=req.handle,
+                model_id=model_id,
+                plan=plan,
+                seed=seed_text,
+            )
+        except Exception:
+            raw = None
+        if copy_misses_topic(raw if isinstance(raw, dict) else None, req.topic):
+            raw = compose_raw(
+                topic=req.topic,
+                skill_id=skill_id,
+                slides_count=slides_count,
+                language=req.language,
+            )
         slides = await normalize_slides(
             raw,
             topic=req.topic,

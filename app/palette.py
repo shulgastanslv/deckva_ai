@@ -28,14 +28,14 @@ class Palette:
 
 
 DEFAULT_PALETTE = Palette(
-    name="quiet_paper",
-    bg="#FFFFFF",
-    text="#111111",
-    muted="#9A9A9A",
-    accent="#F6C1C0",
-    accent_text="#2A2A2A",
-    grid="#CFCFCF",
-    photo="#C8C8C8",
+    name="frost_focus",
+    bg="#F4FAFF",
+    text="#163044",
+    muted="#4E6578",
+    accent="#1C3A52",
+    accent_text="#F4FAFF",
+    grid="#D3E4F0",
+    photo="#D7EFFF",
 )
 
 
@@ -150,11 +150,22 @@ async def generate_palette(
     if not language.strip():
         raise RuntimeError("Не указан language для палитры.")
 
-    raw = await chat_json(
-        system=prompts.PALETTE_SYSTEM,
-        user=prompts.palette_user(topic=topic, language=language, mood=mood),
-        temperature=1.05,
-        max_tokens=400,
-        model_id=model_id,
-    )
-    return parse_palette(raw)
+    from app.pinterest_palettes import palette_by_name, palette_catalog_text, palette_for_topic
+
+    try:
+        raw = await chat_json(
+            system=prompts.PALETTE_SYSTEM,
+            user=prompts.palette_user(
+                topic=topic,
+                language=language,
+                mood=mood,
+                catalog=palette_catalog_text(),
+            ),
+            temperature=0.3,
+            max_tokens=80,
+            model_id=model_id,
+        )
+    except Exception:
+        return palette_for_topic(topic)
+    chosen = palette_by_name(str(raw.get("name") or "")) if isinstance(raw, dict) else None
+    return chosen if chosen is not None else palette_for_topic(topic)

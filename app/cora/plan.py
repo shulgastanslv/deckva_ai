@@ -156,10 +156,9 @@ def build_skeleton_plan(
                 "type": "text",
                 "role": "headline",
                 "brief": (
-                    f"Слайд {i + 1} из {n}. Следующий шаг одной мысли про: {topic}. "
-                    "Не цитата и не слоган."
-                    if design.get("skillId") == "aesthetic"
-                    else f"Headline for slide {i + 1} ({role}) about: {topic}"
+                    f"Слайд {i + 1} из {n}, роль {role}. "
+                    f"Конкретный тезис по теме «{topic}»: факт, шаг, ошибка или проверка. "
+                    "Не слоган, который подошёл бы любой теме."
                 ),
             },
             {
@@ -167,9 +166,8 @@ def build_skeleton_plan(
                 "type": "text",
                 "role": "body" if role != "cta" else "cta",
                 "brief": (
-                    "Одно предложение, которое продолжает предыдущий слайд. Пустым не оставляй."
-                    if design.get("skillId") == "aesthetic"
-                    else f"Supporting copy for slide {i + 1}"
+                    f"1–2 предложения по теме «{topic}»: команда, число, объект или проверяемый результат. "
+                    "Без совета «сузь тему» и без контент-плана, если тема не про это."
                 ),
             },
         ]
