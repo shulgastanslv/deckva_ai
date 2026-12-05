@@ -19,7 +19,7 @@ from app.templates.base import (
     footer,
     grid,
     image,
-    items_text,
+    items_block,
     meta_handle,
     rect,
     slide,
@@ -235,16 +235,16 @@ class DefaultTemplate(CarouselTemplate):
 
         next_top = bottom + GAP
         if items:
-            block, bottom = text_block(
-                items_text(items, bullet=self.item_bullet),
+            rows, bottom = items_block(
+                items,
                 top=next_top,
                 lay=lay,
                 font_size=self.body_px,
-                font_weight="500",
                 fill=palette.text,
-                swibp_style="body",
+                marker_fill=palette.text,
+                slide_index=index,
             )
-            objs.append(block)
+            objs.extend(rows)
             next_top = bottom + GAP
         elif body:
             block, bottom = text_block(

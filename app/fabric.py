@@ -157,6 +157,8 @@ def rect(
     swibp_slot: str = "accent",
     opacity: float = 1.0,
     angle: float = 0,
+    stroke: str | None = None,
+    stroke_width: float = 0,
 ) -> dict[str, Any]:
     obj = _base(
         left=left,
@@ -168,6 +170,9 @@ def rect(
         angle=angle,
     )
     obj.update({"type": "Rect", "rx": rx, "ry": ry, "swibpSlot": swibp_slot})
+    if stroke and stroke_width > 0:
+        obj["stroke"] = stroke
+        obj["strokeWidth"] = stroke_width
     return obj
 
 

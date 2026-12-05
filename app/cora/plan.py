@@ -75,12 +75,7 @@ def decide_design(
     if rng.random() < 0.4:
         layout_pool = list(reversed(layout_pool))
 
-    # Sparse grid only — never stamp every slide ("all" retired).
-    grid_mode = rng.choices(
-        ("edges", "none", "cover_only", "cta_only"),
-        weights=(0.38, 0.34, 0.18, 0.10),
-        k=1,
-    )[0]
+    grid_mode = "none"
     accent_bias = round(rng.uniform(0.25, 0.75), 2)
     photo_ratio = round(rng.uniform(0.38, 0.55), 2) if has_cover else None
     cover_placement = rng.choice(("top", "bottom", "left", "right"))

@@ -109,8 +109,7 @@ _MARKS = (
     lambda t: f"— {t}",
     lambda t: f"«{t}»",
 )
-# Drawn as glyphs so each slide can wear a different arrow.
-# Segoe UI Symbol covers the set; the browser falls back for a missing face.
+# One glyph for the whole carousel. Segoe UI Symbol covers the set.
 _ARROW_GLYPHS = ("→", "➔", "⇾", "↪")
 _ARROW_FONT = "Segoe UI Symbol"
 _ARROW_SIZE = 34
@@ -571,13 +570,8 @@ class AestheticTemplate(DefaultTemplate):
             rng=_slide_rng(design, index),
             last=index == total - 1 and total > 1,
             index=index,
-            arrow=_ARROW_GLYPHS[
-                (
-                    random.Random(f"{_salt(design)}:arrow").randrange(len(_ARROW_GLYPHS))
-                    + index
-                )
-                % len(_ARROW_GLYPHS)
-            ],
+            corner=_carousel_choice(design, "corner", ("phrase", "arrow")),
+            arrow=_carousel_choice(design, "arrow", _ARROW_GLYPHS),
             count_mark=_carousel_choice(design, "count", ("()", "[]")),
             design=design,
             total=total,
@@ -596,11 +590,13 @@ class AestheticTemplate(DefaultTemplate):
         rng: random.Random | None = None,
         last: bool = False,
         index: int = 0,
+        corner: str = "arrow",
         arrow: str = "→",
         count_mark: str = "()",
         design: dict[str, Any] | None = None,
         total: int = 1,
     ) -> dict[str, Any]:
+        del last
         name = _variant(variant)
         rng = rng or random.Random(f"{name}:{series}")
         need = 2 if name == "split" else 1
@@ -615,12 +611,16 @@ class AestheticTemplate(DefaultTemplate):
         colors = _placeholder_colors(design, index, need)
         nx, ny = _POSITIONS[_position_index(design, index, total)]
         phrase = _corner_source(s, design, index)
-        use_phrase = bool(phrase) and not last and rng.choice(("phrase", "arrow")) == "phrase"
+        use_phrase = corner == "phrase" and bool(phrase)
         if use_phrase:
-            phrase = clip(rng.choice(_PHRASE_MARKS)(phrase), 42)
+            phrase = clip(
+                _PHRASE_MARKS[random.Random(f"{_salt(design)}:phraseMark").randrange(len(_PHRASE_MARKS))](phrase),
+                42,
+            )
+        show_arrow = corner != "phrase"
         mark_w = min(lay.w * 0.46, 240.0) if use_phrase else 72.0
         mark_h = 28.0 if use_phrase else float(_ARROW_SIZE)
-        reserve = mark_w + 18 if ny >= 0.58 and not last else 0
+        reserve = mark_w + 18 if ny >= 0.58 and (use_phrase or show_arrow) else 0
         text_left, text_w, text_align = _copy_metrics(
             lay, nx=nx, ny=ny, pad=pad, reserve_right=reserve
         )
@@ -667,7 +667,7 @@ class AestheticTemplate(DefaultTemplate):
         gap = 10 if body else 0
         block_h = head_h + gap + body_h
         safe_top = pad + 72
-        safe_bottom = lay.h - pad - (mark_h + 12 if not last and ny >= 0.58 else 0)
+        safe_bottom = lay.h - pad - (mark_h + 12 if ny >= 0.58 and (use_phrase or show_arrow) else 0)
         top = min(max(ny * lay.h - block_h / 2, safe_top), max(safe_top, safe_bottom - block_h))
 
         series_box = (pad, pad, series_w, text * 2.4)
@@ -762,7 +762,7 @@ class AestheticTemplate(DefaultTemplate):
                     fill=mark_ink,
                 )
             )
-        elif not last:
+        elif show_arrow:
             objs.append(
                 _arrow_mark(
                     arrow,

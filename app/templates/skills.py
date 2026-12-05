@@ -19,7 +19,8 @@ from app.templates.base import (
     counter,
     footer,
     grid,
-    items_text,
+    items_block,
+    items_block_height,
     meta_handle,
     rect,
     slide,
@@ -32,12 +33,12 @@ from app.templates.default import DefaultTemplate
 
 
 class LaunchTemplate(DefaultTemplate):
-    """Product launch: taller hero photo, accent rule under headline, bold CTA bar."""
+    """Product launch: taller hero photo and a bold CTA bar."""
 
     skill_id: ClassVar[str | None] = "launch"
 
     def design_defaults(self) -> dict[str, Any]:
-        return {**super().design_defaults(), "photoRatio": 0.52, "accentBias": 0.35, "gridMode": "edges"}
+        return {**super().design_defaults(), "photoRatio": 0.52, "accentBias": 0.35, "gridMode": "none"}
 
     def layout_cover(
         self,
@@ -54,7 +55,7 @@ class LaunchTemplate(DefaultTemplate):
         cover_placement: str = "top",
         cover_rounded: bool = False,
     ) -> dict[str, Any]:
-        out = super().layout_cover(
+        return super().layout_cover(
             s,
             lay,
             handle,
@@ -67,21 +68,6 @@ class LaunchTemplate(DefaultTemplate):
             cover_placement=cover_placement,
             cover_rounded=cover_rounded,
         )
-        # Accent rule under first heading textbox
-        heads = [o for o in out["objects"] if o.get("swibpStyle") == "heading"]
-        if heads:
-            h = heads[0]
-            out["objects"].append(
-                rect(
-                    left=h["left"],
-                    top=h["top"] + h["height"] + 10,
-                    width=min(120.0, lay.w * 0.18),
-                    height=6,
-                    fill=palette.accent,
-                    swibp_slot="accent",
-                )
-            )
-        return out
 
     def layout_cta(
         self,
@@ -145,10 +131,10 @@ class LaunchTemplate(DefaultTemplate):
 
 
 class HowtoTemplate(DefaultTemplate):
-    """How-to: large step index watermark, step-first content stack."""
+    """How-to: 300px step digit and a one-word label in the carousel language."""
 
     skill_id: ClassVar[str | None] = "howto"
-    item_bullet: ClassVar[str] = "→"
+    step_size: ClassVar[int] = 300
 
     def design_defaults(self) -> dict[str, Any]:
         return {**super().design_defaults(), "accentBias": 0.2, "gridMode": "none", "photoRatio": 0.42}
@@ -168,22 +154,40 @@ class HowtoTemplate(DefaultTemplate):
         if with_grid:
             objs.extend(grid(lay.w, lay.h, lay.step, palette))
 
-        # Large step watermark (mid slides only; cover/cta keep normal counter)
         step_n = max(1, index)
+        label_size = scaled_size(SIZE_META, kind="meta")
+        number_top = lay.pad * 1.35
+        objs.append(
+            textbox(
+                self.label("step"),
+                left=lay.pad,
+                top=number_top,
+                width=lay.w * 0.4,
+                font_size=label_size,
+                font_family=current_font(),
+                fill=palette.text,
+                font_weight="600",
+                text_align="left",
+                line_height=LINE_HEIGHT,
+                swibp_style="body",
+                swibp_role="step",
+            )
+        )
         objs.append(
             textbox(
                 f"{step_n:02d}",
                 left=lay.pad,
-                top=lay.h * 0.22,
-                width=lay.w * 0.55,
-                font_size=scaled_size(70, kind="head"),
+                top=number_top + label_size + 6,
+                width=lay.w - lay.pad * 2,
+                height=self.step_size,
+                font_size=self.step_size,
                 font_family=current_font(),
-                fill=palette.grid,
+                fill=palette.text,
                 font_weight="700",
                 text_align="left",
-                line_height=0.85,
-                opacity=0.55,
-                swibp_style="body",
+                line_height=1.0,
+                swibp_style="heading",
+                swibp_role="step",
             )
         )
         objs.append(meta_handle(handle, lay, fill=palette.text))
@@ -193,24 +197,13 @@ class HowtoTemplate(DefaultTemplate):
         body = clip(s.body, 200) if s.body else ""
         items = s.items or []
         callout = clip(s.callout, 120) if s.callout else ""
-        total_h = stack_height(
-            heading, body, items, callout, lay, bullet=self.item_bullet, head_size=48, body_size=self.body_px
-        )
-        y = content_start_y(total_h, lay)
+        total_h = stack_height(heading, body, items, callout, lay, head_size=48, body_size=self.body_px)
+        zone_top = number_top + label_size + 6 + self.step_size + 8
+        y = content_start_y(total_h, lay, zone_top=zone_top)
 
-        label, _ = text_block(
-            f"STEP {step_n}",
-            top=y,
-            lay=lay,
-            font_size=scaled_size(SIZE_META, kind="meta"),
-            font_weight="600",
-            fill=palette.accent,
-            swibp_style="body",
-        )
-        objs.append(label)
         head, bottom = text_block(
             heading,
-            top=y + scaled_size(SIZE_META, kind="meta") + 12,
+            top=y,
             lay=lay,
             font_size=48,
             font_weight="bold",
@@ -220,16 +213,16 @@ class HowtoTemplate(DefaultTemplate):
         objs.append(head)
         next_top = bottom + GAP
         if items:
-            block, bottom = text_block(
-                items_text(items, bullet=self.item_bullet),
+            rows, bottom = items_block(
+                items,
                 top=next_top,
                 lay=lay,
                 font_size=self.body_px,
-                font_weight="500",
                 fill=palette.text,
-                swibp_style="body",
+                marker_fill=palette.text,
+                slide_index=index,
             )
-            objs.append(block)
+            objs.extend(rows)
             next_top = bottom + GAP
         elif body:
             block, bottom = text_block(
@@ -252,12 +245,12 @@ class HowtoTemplate(DefaultTemplate):
 
 
 class OfferTemplate(DefaultTemplate):
-    """Offer: accent left rail + problem/solution callout emphasis."""
+    """Offer: problem/solution callout, label in the carousel language."""
 
     skill_id: ClassVar[str | None] = "offer"
 
     def design_defaults(self) -> dict[str, Any]:
-        return {**super().design_defaults(), "accentBias": 0.55, "gridMode": "cover_only", "photoRatio": 0.46}
+        return {**super().design_defaults(), "accentBias": 0.55, "gridMode": "none", "photoRatio": 0.46}
 
     def layout_content(
         self,
@@ -270,16 +263,7 @@ class OfferTemplate(DefaultTemplate):
         index: int,
         with_grid: bool,
     ) -> dict[str, Any]:
-        objs: list[dict[str, Any]] = [
-            rect(
-                left=0,
-                top=0,
-                width=14,
-                height=lay.h,
-                fill=palette.accent,
-                swibp_slot="accent",
-            )
-        ]
+        objs: list[dict[str, Any]] = []
         if with_grid:
             objs.extend(grid(lay.w, lay.h, lay.step, palette))
 
@@ -290,10 +274,8 @@ class OfferTemplate(DefaultTemplate):
         body = clip(s.body, 200) if s.body else ""
         items = s.items or []
         callout = clip(s.callout, 140) if s.callout else ""
-        # Shift content right of rail
-        inset = 18
         total_h = stack_height(
-            heading, body, items, callout, lay, bullet=self.item_bullet, head_size=self.head_px, body_size=self.body_px
+            heading, body, items, callout, lay, head_size=self.head_px, body_size=self.body_px
         )
         y = content_start_y(total_h, lay)
 
@@ -305,26 +287,20 @@ class OfferTemplate(DefaultTemplate):
             font_weight="bold",
             fill=palette.text,
             swibp_style="heading",
-            left=lay.pad + inset,
-            width=lay.w - lay.pad * 2 - inset,
         )
         objs.append(head)
         next_top = bottom + GAP
-        content_left = lay.pad + inset
-        content_w = lay.w - lay.pad * 2 - inset
         if items:
-            block, bottom = text_block(
-                items_text(items, bullet=self.item_bullet),
+            rows, bottom = items_block(
+                items,
                 top=next_top,
                 lay=lay,
                 font_size=self.body_px,
-                font_weight="500",
                 fill=palette.text,
-                swibp_style="body",
-                left=content_left,
-                width=content_w,
+                marker_fill=palette.text,
+                slide_index=index,
             )
-            objs.append(block)
+            objs.extend(rows)
             next_top = bottom + GAP
         elif body:
             block, bottom = text_block(
@@ -335,8 +311,6 @@ class OfferTemplate(DefaultTemplate):
                 font_weight="500",
                 fill=palette.text,
                 swibp_style="body",
-                left=content_left,
-                width=content_w,
             )
             objs.append(block)
             next_top = bottom + GAP
@@ -346,9 +320,7 @@ class OfferTemplate(DefaultTemplate):
                 top=next_top,
                 lay=lay,
                 palette=palette,
-                label="OFFER",
-                left=content_left,
-                width=content_w,
+                label=self.label("offer"),
             )
             objs.extend(call_objs)
 
@@ -357,7 +329,7 @@ class OfferTemplate(DefaultTemplate):
 
 
 class TipsTemplate(DefaultTemplate):
-    """Tips: oversized tip index + compact tip body."""
+    """Tips: accent panel with a plain index, the tip itself on the paper side."""
 
     skill_id: ClassVar[str | None] = "tips"
     head_size: ClassVar[int] = 48
@@ -376,32 +348,55 @@ class TipsTemplate(DefaultTemplate):
         index: int,
         with_grid: bool,
     ) -> dict[str, Any]:
-        objs: list[dict[str, Any]] = []
+        del with_grid
+        panel_w = min(lay.w * 0.34, 380.0)
         tip_n = max(1, index)
-        objs.append(
-            textbox(
-                f"TIP {tip_n:02d}",
-                left=lay.pad,
-                top=lay.pad * 2.2,
-                width=lay.w - lay.pad * 2,
-                font_size=scaled_size(SIZE_META, kind="meta"),
-                font_family=current_font(),
+        num_size = 168
+        objs: list[dict[str, Any]] = [
+            rect(
+                left=0,
+                top=0,
+                width=panel_w,
+                height=lay.h,
                 fill=palette.accent,
-                font_weight="700",
-                text_align="left",
-                line_height=LINE_HEIGHT,
-                swibp_style="body",
                 swibp_slot="accent",
-            )
-        )
-        objs.append(meta_handle(handle, lay, fill=palette.text))
-        objs.append(counter(index, lay, fill=palette.text))
+            ),
+            textbox(
+                f"{tip_n:02d}",
+                left=16,
+                top=(lay.h - num_size) / 2,
+                width=panel_w - 32,
+                height=num_size,
+                font_size=num_size,
+                font_family=current_font(),
+                fill=palette.accent_text,
+                font_weight="700",
+                text_align="center",
+                line_height=1.0,
+                swibp_style="heading",
+                swibp_slot="accent",
+                swibp_role="tip",
+            ),
+            meta_handle(handle, lay, fill=palette.accent_text),
+            counter(index, lay, fill=palette.text),
+        ]
 
+        content_left = panel_w + lay.pad * 0.75
+        content_w = max(160.0, lay.w - content_left - lay.pad)
         heading = clip(s.heading, 110)
         body = clip(s.body, 240) if s.body else ""
         items = s.items or []
-        total_h = stack_height(heading, body, items, "", lay, head_size=self.head_px, body_size=self.body_px)
-        y = content_start_y(total_h, lay, zone_top=lay.pad * 3.2)
+        total_h = stack_height(
+            heading,
+            body,
+            items,
+            "",
+            lay,
+            head_size=self.head_px,
+            body_size=self.body_px,
+            width=content_w,
+        )
+        y = content_start_y(total_h, lay, zone_top=lay.pad * 1.6, zone_bottom=lay.h - lay.pad * 1.2)
 
         head, bottom = text_block(
             heading,
@@ -411,20 +406,24 @@ class TipsTemplate(DefaultTemplate):
             font_weight="bold",
             fill=palette.text,
             swibp_style="heading",
+            left=content_left,
+            width=content_w,
         )
         objs.append(head)
         next_top = bottom + GAP
         if items:
-            block, _ = text_block(
-                items_text(items, bullet=self.item_bullet),
+            rows, _ = items_block(
+                items,
                 top=next_top,
                 lay=lay,
                 font_size=self.body_px,
-                font_weight="500",
                 fill=palette.text,
-                swibp_style="body",
+                marker_fill=palette.text,
+                left=content_left,
+                width=content_w,
+                slide_index=index,
             )
-            objs.append(block)
+            objs.extend(rows)
         elif body:
             block, _ = text_block(
                 body,
@@ -434,15 +433,48 @@ class TipsTemplate(DefaultTemplate):
                 font_weight="500",
                 fill=palette.text,
                 swibp_style="body",
+                left=content_left,
+                width=content_w,
             )
             objs.append(block)
 
-        objs.extend(footer(lay, category, fill_cat=palette.muted, fill_arrow=palette.text))
+        meta = scaled_size(SIZE_META, kind="meta")
+        objs.append(
+            textbox(
+                clip(category, 24),
+                left=content_left,
+                top=lay.h - lay.pad - meta,
+                width=content_w * 0.7,
+                font_size=meta,
+                font_family=current_font(),
+                fill=palette.muted,
+                font_weight="500",
+                text_align="left",
+                line_height=LINE_HEIGHT,
+                swibp_style="body",
+            )
+        )
+        objs.append(
+            textbox(
+                "→",
+                left=lay.w - lay.pad - 48,
+                top=lay.h - lay.pad - meta - 4,
+                width=48,
+                font_size=32,
+                font_family=current_font(),
+                fill=palette.text,
+                font_weight="bold",
+                text_align="right",
+                line_height=LINE_HEIGHT,
+                swibp_style="body",
+                swibp_slot="accent",
+            )
+        )
         return slide(palette.bg, objs, width=lay.w, height=lay.h)
 
 
 class StoryTemplate(DefaultTemplate):
-    """Story / case: editorial quote bias, left accent spine on quotes."""
+    """Story / case: editorial quote bias."""
 
     skill_id: ClassVar[str | None] = "story"
 
@@ -504,16 +536,7 @@ class StoryTemplate(DefaultTemplate):
         index: int,
         with_grid: bool,
     ) -> dict[str, Any]:
-        objs: list[dict[str, Any]] = [
-            rect(
-                left=lay.pad,
-                top=lay.pad * 2.4,
-                width=4,
-                height=lay.h - lay.pad * 4.8,
-                fill=palette.accent,
-                swibp_slot="accent",
-            )
-        ]
+        objs: list[dict[str, Any]] = []
         if with_grid:
             objs.extend(grid(lay.w, lay.h, lay.step, palette))
         objs.append(meta_handle(handle, lay, fill=palette.text))
@@ -523,7 +546,6 @@ class StoryTemplate(DefaultTemplate):
         body = clip(s.body, 220) if s.body else ""
         items = s.items or []
         callout = clip(s.callout, 120) if s.callout else ""
-        inset = 28
         total_h = stack_height(heading, body, items, callout, lay, head_size=self.head_px, body_size=self.body_px)
         y = content_start_y(total_h, lay)
         head, bottom = text_block(
@@ -534,24 +556,20 @@ class StoryTemplate(DefaultTemplate):
             font_weight="bold",
             fill=palette.text,
             swibp_style="heading",
-            left=lay.pad + inset,
-            width=lay.w - lay.pad * 2 - inset,
         )
         objs.append(head)
         next_top = bottom + GAP
         if items:
-            block, bottom = text_block(
-                items_text(items, bullet=self.item_bullet),
+            rows, bottom = items_block(
+                items,
                 top=next_top,
                 lay=lay,
                 font_size=self.body_px,
-                font_weight="500",
                 fill=palette.text,
-                swibp_style="body",
-                left=lay.pad + inset,
-                width=lay.w - lay.pad * 2 - inset,
+                marker_fill=palette.text,
+                slide_index=index,
             )
-            objs.append(block)
+            objs.extend(rows)
             next_top = bottom + GAP
         elif body:
             block, bottom = text_block(
@@ -562,20 +580,11 @@ class StoryTemplate(DefaultTemplate):
                 font_weight="500",
                 fill=palette.text,
                 swibp_style="body",
-                left=lay.pad + inset,
-                width=lay.w - lay.pad * 2 - inset,
             )
             objs.append(block)
             next_top = bottom + GAP
         if callout:
-            call_objs, _ = callout_block(
-                callout,
-                top=next_top,
-                lay=lay,
-                palette=palette,
-                left=lay.pad + inset,
-                width=lay.w - lay.pad * 2 - inset,
-            )
+            call_objs, _ = callout_block(callout, top=next_top, lay=lay, palette=palette)
             objs.extend(call_objs)
         objs.extend(footer(lay, category, fill_cat=palette.muted, fill_arrow=palette.text))
         return slide(palette.bg, objs, width=lay.w, height=lay.h)
@@ -615,8 +624,8 @@ class ComparisonTemplate(DefaultTemplate):
 
         col_w = (lay.w - lay.pad * 2 - 40) / 2
         head_h = text_h(heading, self.head_px, lay.w - lay.pad * 2)
-        left_h = text_h(items_text(left_items, bullet="•") or "—", self.body_px, col_w) if items else 0
-        right_h = text_h(items_text(right_items, bullet="•") or "—", self.body_px, col_w) if items else 0
+        left_h = items_block_height(left_items, self.body_px, col_w) if left_items else 0
+        right_h = items_block_height(right_items, self.body_px, col_w) if right_items else 0
         body_h = (GAP + text_h(body, self.body_px, lay.w - lay.pad * 2)) if body and not items else 0
         cols_h = max(left_h, right_h) + 40 if items else 0
         total_h = head_h + GAP + cols_h + body_h
@@ -635,69 +644,58 @@ class ComparisonTemplate(DefaultTemplate):
         next_top = bottom + GAP
 
         if items:
-            # Column labels
+            label_size = scaled_size(SIZE_META, kind="meta")
             objs.append(
                 textbox(
-                    "A",
+                    self.label("a"),
                     left=lay.pad,
                     top=next_top,
                     width=col_w,
-                    font_size=scaled_size(SIZE_META, kind="meta"),
+                    font_size=label_size,
                     font_family=current_font(),
-                    fill=palette.muted,
+                    fill=palette.text,
                     font_weight="700",
                     swibp_style="body",
                 )
             )
             objs.append(
                 textbox(
-                    "B",
+                    self.label("b"),
                     left=lay.pad + col_w + 40,
                     top=next_top,
                     width=col_w,
-                    font_size=scaled_size(SIZE_META, kind="meta"),
+                    font_size=label_size,
                     font_family=current_font(),
-                    fill=palette.accent,
+                    fill=palette.text,
                     font_weight="700",
                     swibp_style="body",
-                    swibp_slot="accent",
                 )
             )
-            next_top += scaled_size(SIZE_META, kind="meta") + 12
-            # Divider
-            objs.append(
-                rect(
-                    left=lay.w / 2 - 0.75,
+            next_top += label_size + 20
+            if left_items:
+                left_rows, _ = items_block(
+                    left_items,
                     top=next_top,
-                    width=1.5,
-                    height=max(left_h, right_h, 80),
-                    fill=palette.grid,
-                    swibp_slot="accent",
+                    lay=lay,
+                    font_size=self.body_px,
+                    fill=palette.text,
+                    marker_fill=palette.text,
+                    left=lay.pad,
+                    width=col_w,
                 )
-            )
-            left_block, _ = text_block(
-                items_text(left_items, bullet="•") or "—",
-                top=next_top,
-                lay=lay,
-                font_size=self.body_px,
-                font_weight="500",
-                fill=palette.text,
-                swibp_style="body",
-                left=lay.pad,
-                width=col_w,
-            )
-            right_block, _ = text_block(
-                items_text(right_items, bullet="•") or "—",
-                top=next_top,
-                lay=lay,
-                font_size=self.body_px,
-                font_weight="500",
-                fill=palette.text,
-                swibp_style="body",
-                left=lay.pad + col_w + 40,
-                width=col_w,
-            )
-            objs.extend([left_block, right_block])
+                objs.extend(left_rows)
+            if right_items:
+                right_rows, _ = items_block(
+                    right_items,
+                    top=next_top,
+                    lay=lay,
+                    font_size=self.body_px,
+                    fill=palette.text,
+                    marker_fill=palette.text,
+                    left=lay.pad + col_w + 40,
+                    width=col_w,
+                )
+                objs.extend(right_rows)
         elif body:
             block, _ = text_block(
                 body,
@@ -715,14 +713,13 @@ class ComparisonTemplate(DefaultTemplate):
 
 
 class ChecklistTemplate(DefaultTemplate):
-    """Checklist: checkbox bullets, denser list stack."""
+    """Checklist: open-square markers, denser list stack."""
 
     skill_id: ClassVar[str | None] = "checklist"
-    item_bullet: ClassVar[str] = "☐"
     head_size: ClassVar[int] = 46
 
     def design_defaults(self) -> dict[str, Any]:
-        return {**super().design_defaults(), "accentBias": 0.2, "gridMode": "edges", "photoRatio": 0.4}
+        return {**super().design_defaults(), "accentBias": 0.2, "gridMode": "none", "photoRatio": 0.4}
 
     def layout_content(
         self,
@@ -746,9 +743,7 @@ class ChecklistTemplate(DefaultTemplate):
         items = s.items or ([body] if body else [])
         callout = clip(s.callout, 100) if s.callout else ""
         # Prefer items as checklist rows
-        total_h = stack_height(
-            heading, "", items, callout, lay, bullet=self.item_bullet, head_size=self.head_px, body_size=28
-        )
+        total_h = stack_height(heading, "", items, callout, lay, head_size=self.head_px, body_size=28)
         y = content_start_y(total_h, lay)
         head, bottom = text_block(
             heading,
@@ -762,26 +757,28 @@ class ChecklistTemplate(DefaultTemplate):
         objs.append(head)
         next_top = bottom + GAP
         if items:
-            block, bottom = text_block(
-                items_text(items, bullet=self.item_bullet),
+            rows, bottom = items_block(
+                items,
                 top=next_top,
                 lay=lay,
                 font_size=28,
-                font_weight="500",
                 fill=palette.text,
-                swibp_style="body",
+                marker_fill=palette.text,
+                slide_index=index,
             )
-            objs.append(block)
+            objs.extend(rows)
             next_top = bottom + GAP
         if callout:
-            call_objs, _ = callout_block(callout, top=next_top, lay=lay, palette=palette, label="DONE WHEN")
+            call_objs, _ = callout_block(
+                callout, top=next_top, lay=lay, palette=palette, label=self.label("done")
+            )
             objs.extend(call_objs)
         objs.extend(footer(lay, category, fill_cat=palette.muted, fill_arrow=palette.text))
         return slide(palette.bg, objs, width=lay.w, height=lay.h)
 
 
 class MythsTemplate(DefaultTemplate):
-    """Myths: MYTH tag + TRUTH accent callout."""
+    """Myths: myth label and truth callout, both in the carousel language."""
 
     skill_id: ClassVar[str | None] = "myths"
 
@@ -819,13 +816,13 @@ class MythsTemplate(DefaultTemplate):
 
         objs.append(
             textbox(
-                "MYTH",
+                self.label("myth"),
                 left=lay.pad,
                 top=y,
-                width=200,
+                width=280,
                 font_size=scaled_size(SIZE_META, kind="meta"),
                 font_family=current_font(),
-                fill=palette.muted,
+                fill=palette.text,
                 font_weight="700",
                 text_align="left",
                 line_height=LINE_HEIGHT,
@@ -843,7 +840,9 @@ class MythsTemplate(DefaultTemplate):
         )
         objs.append(head)
         if truth:
-            call_objs, _ = callout_block(truth, top=bottom + GAP, lay=lay, palette=palette, label="TRUTH")
+            call_objs, _ = callout_block(
+                truth, top=bottom + GAP, lay=lay, palette=palette, label=self.label("truth")
+            )
             objs.extend(call_objs)
 
         objs.extend(footer(lay, category, fill_cat=palette.muted, fill_arrow=palette.accent))
@@ -851,7 +850,7 @@ class MythsTemplate(DefaultTemplate):
 
 
 class FrameworkTemplate(DefaultTemplate):
-    """Framework: numbered stage puck + stacked stages."""
+    """Framework: plain stage number, no badge behind it."""
 
     skill_id: ClassVar[str | None] = "framework"
 
@@ -879,36 +878,24 @@ class FrameworkTemplate(DefaultTemplate):
         heading = clip(s.heading, 120)
         body = clip(s.body, 200) if s.body else ""
         items = s.items or []
-        puck = 64
+        num_w = 88
         total_h = stack_height(heading, body, items, "", lay, head_size=48, body_size=self.body_px) + 8
         y = content_start_y(total_h, lay)
 
         objs.append(
-            rect(
-                left=lay.pad,
-                top=y,
-                width=puck,
-                height=puck,
-                fill=palette.accent,
-                rx=8,
-                ry=8,
-                swibp_slot="accent",
-            )
-        )
-        objs.append(
             textbox(
                 str(stage),
                 left=lay.pad,
-                top=y + 14,
-                width=puck,
-                font_size=32,
+                top=y,
+                width=num_w,
+                font_size=64,
                 font_family=current_font(),
-                fill=palette.accent_text,
+                fill=palette.text,
                 font_weight="700",
-                text_align="center",
-                line_height=LINE_HEIGHT,
+                text_align="left",
+                line_height=1.0,
                 swibp_style="heading",
-                swibp_slot="accent",
+                swibp_role="step",
             )
         )
         head, bottom = text_block(
@@ -919,22 +906,22 @@ class FrameworkTemplate(DefaultTemplate):
             font_weight="bold",
             fill=palette.text,
             swibp_style="heading",
-            left=lay.pad + puck + 20,
-            width=lay.w - lay.pad * 2 - puck - 20,
+            left=lay.pad + num_w,
+            width=lay.w - lay.pad * 2 - num_w,
         )
         objs.append(head)
-        next_top = max(bottom, y + puck) + GAP
+        next_top = bottom + GAP
         if items:
-            block, _ = text_block(
-                items_text(items, bullet=self.item_bullet),
+            rows, _ = items_block(
+                items,
                 top=next_top,
                 lay=lay,
                 font_size=self.body_px,
-                font_weight="500",
                 fill=palette.text,
-                swibp_style="body",
+                marker_fill=palette.text,
+                slide_index=index,
             )
-            objs.append(block)
+            objs.extend(rows)
         elif body:
             block, _ = text_block(
                 body,
@@ -957,7 +944,7 @@ class PricingTemplate(DefaultTemplate):
     skill_id: ClassVar[str | None] = "pricing"
 
     def design_defaults(self) -> dict[str, Any]:
-        return {**super().design_defaults(), "accentBias": 0.35, "gridMode": "cover_only", "photoRatio": 0.38}
+        return {**super().design_defaults(), "accentBias": 0.35, "gridMode": "none", "photoRatio": 0.38}
 
     def layout_content(
         self,
@@ -987,7 +974,7 @@ class PricingTemplate(DefaultTemplate):
         total_h = (
             text_h(heading, 44, lay.w - lay.pad * 2)
             + (GAP + price_block_h if price else 0)
-            + (GAP + text_h(items_text(rest, bullet=self.item_bullet), self.body_px, lay.w - lay.pad * 2) if rest else 0)
+            + (GAP + items_block_height(rest, self.body_px, lay.w - lay.pad * 2) if rest else 0)
             + (GAP + text_h(body, self.body_px, lay.w - lay.pad * 2) if body and not rest else 0)
         )
         y = content_start_y(total_h, lay)
@@ -1004,21 +991,22 @@ class PricingTemplate(DefaultTemplate):
         objs.append(head)
         next_top = bottom + GAP
         if price:
-            call_objs, next_top = callout_block(price, top=next_top, lay=lay, palette=palette, label="TIER")
-            # Enlarge price feel: bump first text after label
+            call_objs, next_top = callout_block(
+                price, top=next_top, lay=lay, palette=palette, label=self.label("tier")
+            )
             objs.extend(call_objs)
             next_top += GAP
         if rest:
-            block, _ = text_block(
-                items_text(rest, bullet=self.item_bullet),
+            rows, _ = items_block(
+                rest,
                 top=next_top,
                 lay=lay,
                 font_size=self.body_px,
-                font_weight="500",
                 fill=palette.text,
-                swibp_style="body",
+                marker_fill=palette.text,
+                slide_index=index,
             )
-            objs.append(block)
+            objs.extend(rows)
         elif body:
             block, _ = text_block(
                 body,

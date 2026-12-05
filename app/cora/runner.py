@@ -7,11 +7,12 @@ import uuid
 from typing import Any
 
 from app.catalog import resolve_model_id
-from app.content import fill_and_layout, normalize_slides
+from app.content import normalize_slides
 from app.cora.assemble import assemble_carousel, content_from_raw
+from app.cora.copy import compose_raw
 from app.cora.plan import bind_content_to_plan, build_skeleton_plan, decide_design, object_bindings
 from app.cora.plugins import CAROUSEL_BUILT, CarouselBuilt, dispatch
-from app.cora.skills import normalize_skill_id, skill_prompt_brief
+from app.cora.skills import normalize_skill_id
 from app.cora.store import save_run
 from app.cover_media import resolve_cover_src
 from app.fonts import font_for_language, quick_typography
@@ -205,34 +206,16 @@ async def run_cora_fast(req: CoraRunRequest) -> CoraRunResponse:
                 )
             )
 
-        topic_for_llm = req.topic
-        skill_brief = skill_prompt_brief(skill_id) or str(design.get("skillBrief") or "")
-        if skill_brief:
-            topic_for_llm = f"{skill_brief}\n\nBrief: {req.topic}"
-        if seed_text:
-            topic_for_llm = f"{topic_for_llm}\n\nSource copy:\n{seed_text}"
-
-        try:
-            raw = await fill_and_layout(
-                topic=topic_for_llm,
-                slides_count=slides_count,
-                language=req.language,
-                handle=req.handle,
-                model_id=model_id,
-                plan=plan,
-            )
-        except Exception:
-            # Weak models (empty / non-JSON) still get a padded carousel instead
-            # of failing the whole aesthetic run with an opaque client error.
-            raw = {
-                "title": (req.topic or "Carousel").strip()[:90] or "Carousel",
-                "tagline": "",
-                "category": "Edit",
-                "slides": [],
-            }
+        # Slide copy is local and finished for the skill. A weak model cannot truncate it.
+        raw = compose_raw(
+            topic=req.topic,
+            skill_id=skill_id,
+            slides_count=slides_count,
+            language=req.language,
+        )
         slides = await normalize_slides(
             raw,
-            topic=topic_for_llm,
+            topic=req.topic,
             slides_count=slides_count,
             language=req.language,
             handle=req.handle,

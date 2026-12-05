@@ -297,13 +297,197 @@ def text_block(
     return obj, top + h
 
 
+_ITEM_PREFIX = re.compile(r"^[\s→\-\d\.☐✓•●○■□◆▸]+")
+_CHROME: dict[str, tuple[str, str]] = {
+    "step": ("шаг", "step"),
+    "offer": ("оффер", "offer"),
+    "done": ("готово, когда", "done when"),
+    "myth": ("миф", "myth"),
+    "truth": ("правда", "truth"),
+    "tier": ("тариф", "tier"),
+    "a": ("А", "A"),
+    "b": ("Б", "B"),
+}
+
+
+def chrome_label(key: str, language: str | None) -> str:
+    """Short chrome word in the carousel language. Russian for ru/be/uk, English otherwise."""
+    pair = _CHROME.get(key)
+    if not pair:
+        return key
+    ru, en = pair
+    code = (language if language is not None else "ru").strip().lower().replace("_", "-").split("-", 1)[0]
+    if code in {"", "ru", "be", "uk"}:
+        return ru
+    return en
+
+
+def clean_item(raw: str) -> str:
+    return _ITEM_PREFIX.sub("", (raw or "").strip()).strip()
+
+
 def items_text(items: list[str], *, bullet: str = "→") -> str:
     lines = []
     for raw in items:
-        t = re.sub(r"^[\s→\-\d\.☐✓]+", "", (raw or "").strip())
+        t = clean_item(raw)
         if t:
             lines.append(f"{bullet} {t}")
     return "\n".join(lines)
+
+
+def _marker_size(font_size: int) -> float:
+    return max(12.0, font_size * 0.42)
+
+
+def _list_gap(font_size: int) -> float:
+    return max(14.0, font_size * 0.48)
+
+
+def _dash_width(font_size: int) -> float:
+    return font_size * 1.7
+
+
+def marker_shape(kind: str, *, left: float, top: float, size: float, fill: str) -> dict[str, Any]:
+    """Geometric list marker: filled circle, square, rounded square, or an outline."""
+    stroke_w = max(2.0, size * 0.16)
+    if kind == "square":
+        return rect(left=left, top=top, width=size, height=size, fill=fill, swibp_slot="accent")
+    if kind == "rounded":
+        radius = size * 0.28
+        return rect(left=left, top=top, width=size, height=size, fill=fill, rx=radius, ry=radius, swibp_slot="accent")
+    if kind == "ring":
+        return rect(
+            left=left,
+            top=top,
+            width=size,
+            height=size,
+            fill="transparent",
+            rx=size / 2,
+            ry=size / 2,
+            stroke=fill,
+            stroke_width=stroke_w,
+            swibp_slot="accent",
+        )
+    if kind == "box":
+        return rect(
+            left=left,
+            top=top,
+            width=size,
+            height=size,
+            fill="transparent",
+            rx=2,
+            ry=2,
+            stroke=fill,
+            stroke_width=stroke_w,
+            swibp_slot="accent",
+        )
+    return rect(
+        left=left,
+        top=top,
+        width=size,
+        height=size,
+        fill=fill,
+        rx=size / 2,
+        ry=size / 2,
+        swibp_slot="accent",
+    )
+
+
+def _list_text_width(width: float, font_size: int, *, marker: str | None) -> float:
+    gutter = _marker_size(font_size) + 16 if marker == "box" else _dash_width(font_size)
+    return max(40.0, width - gutter)
+
+
+def items_block_height(items: list[str], font_size: int, width: float, *, marker: str | None = None) -> float:
+    text_w = _list_text_width(width, font_size, marker=marker)
+    rows = 0
+    height = 0.0
+    for raw in items:
+        if not clean_item(raw):
+            continue
+        height += text_h(clean_item(raw), font_size, text_w)
+        rows += 1
+    if rows > 1:
+        height += _list_gap(font_size) * (rows - 1)
+    return height
+
+
+def items_block(
+    items: list[str],
+    *,
+    top: float,
+    lay: L,
+    font_size: int,
+    fill: str,
+    marker_fill: str | None = None,
+    left: float | None = None,
+    width: float | None = None,
+    font_weight: str | int = "500",
+    slide_index: int = 0,
+    marker: str | None = None,
+) -> tuple[list[dict[str, Any]], float]:
+    """One row per item. A list uses one marker, aligned to the first line."""
+    del slide_index
+    x = lay.pad if left is None else left
+    w = (lay.w - lay.pad * 2) if width is None else width
+    ink = marker_fill or fill
+    boxed = marker == "box"
+    mark_w = _marker_size(font_size) + 16 if boxed else _dash_width(font_size)
+    text_left = x + mark_w
+    text_w = max(40.0, w - mark_w)
+    gap = _list_gap(font_size)
+    objs: list[dict[str, Any]] = []
+    y = top
+    drawn = 0
+    for raw in items:
+        t = clean_item(raw)
+        if not t:
+            continue
+        if boxed:
+            size = _marker_size(font_size)
+            objs.append(
+                marker_shape(
+                    "box",
+                    left=x,
+                    top=y + max(0.0, font_size * 0.22),
+                    size=size,
+                    fill=ink,
+                )
+            )
+        else:
+            objs.append(
+                textbox(
+                    "—",
+                    left=x,
+                    top=y,
+                    width=mark_w,
+                    font_size=font_size,
+                    font_family=_font(),
+                    fill=ink,
+                    font_weight="500",
+                    text_align="left",
+                    line_height=LINE_HEIGHT,
+                    swibp_style="body",
+                    swibp_slot="accent",
+                )
+            )
+        block, _ = text_block(
+            t,
+            top=y,
+            lay=lay,
+            font_size=font_size,
+            font_weight=font_weight,
+            fill=fill,
+            swibp_style="body",
+            left=text_left,
+            width=text_w,
+        )
+        objs.append(block)
+        y += text_h(t, font_size, text_w) + gap
+        drawn += 1
+    if drawn:
+        y -= gap
+    return objs, y
 
 
 def stack_height(
@@ -321,7 +505,7 @@ def stack_height(
     text_w = float(width) if width is not None else lay.w - lay.pad * 2
     h = text_h(heading, head_size, text_w)
     if items:
-        h += GAP + text_h(items_text(items, bullet=bullet), body_size, text_w)
+        h += GAP + items_block_height(items, body_size, text_w, marker=bullet if bullet == "box" else None)
     elif body:
         h += GAP + text_h(body, body_size, text_w)
     if callout:
@@ -580,7 +764,10 @@ class CarouselTemplate(ABC):
         return scaled_size(type(self).body_size, kind="body")
 
     def design_defaults(self) -> dict[str, Any]:
-        return {"hasCover": True, "gridMode": "edges", "accentBias": 0.45, "photoRatio": 0.48}
+        return {"hasCover": True, "gridMode": "none", "accentBias": 0.45, "photoRatio": 0.48}
+
+    def label(self, key: str) -> str:
+        return chrome_label(key, getattr(self, "_language", None))
 
     def merge_design(self, design: dict[str, Any] | None) -> dict[str, Any]:
         """Plan design + template defaults. Skill templates own visual knobs."""
@@ -692,9 +879,9 @@ class CarouselTemplate(ABC):
         slide_photo: str = "",
     ) -> dict[str, Any]:
         design = self.merge_design(design)
-        grid_mode = str(design.get("gridMode") or "edges")
+        self._language = str(design.get("language") or "ru")
         photo_ratio = float(design.get("photoRatio") or 0.48)
-        with_grid = with_grid_for(index, total, grid_mode)
+        with_grid = False
         photo = (slide_photo or "").strip() or ((cover_src or "").strip() if index == 0 else "")
         layout = self.resolve_layout(
             s, index=index, total=total, design=design, photo=photo, rng=rng
@@ -835,8 +1022,13 @@ __all__ = [
     "grid",
     "group",
     "handle_text",
+    "chrome_label",
+    "clean_item",
     "image",
+    "items_block",
+    "items_block_height",
     "items_text",
+    "marker_shape",
     "make_layout",
     "meta_handle",
     "pick_cover_style",
