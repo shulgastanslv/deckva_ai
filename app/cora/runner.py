@@ -265,6 +265,17 @@ async def run_cora_fast(req: CoraRunRequest) -> CoraRunResponse:
             if photo_sets and photo_sets[0] and photo_sets[0][0]:
                 cover_src = photo_sets[0][0]
                 slide_photos[0] = cover_src
+            try:
+                from app.cora.aesthetic import build_corner_phrases
+
+                design["cornerPhrases"] = await build_corner_phrases(
+                    slides=slides,
+                    topic=req.topic,
+                    language=req.language,
+                    model_id=model_id,
+                )
+            except Exception:
+                design["cornerPhrases"] = []
             plan["design"] = design
 
         content = content_from_raw(

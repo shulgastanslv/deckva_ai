@@ -152,6 +152,8 @@ _SKILL_SPECS: dict[str, dict[str, Any]] = {
             "tagline: one short series name, a single line, in the same language as the slides. "
             "Do not repeat the title or write the name twice. "
             "Leave callout, badges, and items empty. image_prompt: always empty. "
+            "tag: 2–4 words, a quiet aside for this slide, not a repeat of the heading. "
+            "No brackets, slashes, or quotes. "
             "Do not write «сохрани», «save this», or a motivational quote."
         ),
     },

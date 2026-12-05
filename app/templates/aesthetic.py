@@ -7,10 +7,14 @@ Series stays top-left, @handle or the slide number stays top-right.
 
 from __future__ import annotations
 
+import base64
+import hashlib
+import io
 import random
 from typing import Any, ClassVar
 
-from app.fabric import group
+from PIL import Image
+
 from app.fonts import Typography, current_font, current_typography
 from app.palette import Palette
 from app.schemas import CarouselContent, SlideContent
@@ -18,6 +22,9 @@ from app.templates.base import L, clip, image, rect, slide, text_h, textbox
 from app.templates.default import DefaultTemplate
 
 INK = "#2C2824"
+PAPER = "#F6F3EE"
+_INK_RGB = (0x2C, 0x28, 0x24)
+_PAPER_RGB = (0xF6, 0xF3, 0xEE)
 _PASTELS = (
     "#F4D6D8",
     "#E7C3C8",
@@ -102,32 +109,17 @@ _MARKS = (
     lambda t: f"— {t}",
     lambda t: f"«{t}»",
 )
-# Arrow marks are shapes, not font glyphs. Each part is
-# (center x, center y, length, thickness, angle) inside the box.
-_ARROW_BOX = (84.0, 40.0)
-_ARROW_SCALE = 0.6
-_ARROW_KINDS: dict[str, tuple[tuple[float, float, float, float, float], ...]] = {
-    "line": (
-        (28, 20, 46, 5, 0),
-        (54, 11, 28, 5, 38),
-        (54, 29, 28, 5, -38),
-    ),
-    "chevron": (
-        (42, 11, 32, 6, 40),
-        (42, 29, 32, 6, -40),
-    ),
-    "bold": (
-        (30, 20, 52, 8, 0),
-        (52, 11, 30, 8, 40),
-        (52, 29, 30, 8, -40),
-    ),
-    "double": (
-        (28, 12, 28, 5, 40),
-        (28, 28, 28, 5, -40),
-        (50, 12, 28, 5, 40),
-        (50, 28, 28, 5, -40),
-    ),
-}
+# Drawn as glyphs so each slide can wear a different arrow.
+# Segoe UI Symbol covers the set; the browser falls back for a missing face.
+_ARROW_GLYPHS = ("→", "➔", "⇾", "↪")
+_ARROW_FONT = "Segoe UI Symbol"
+_ARROW_SIZE = 34
+_PHRASE_MARKS = (
+    lambda t: f"[{t}]",
+    lambda t: f"// {t}",
+    lambda t: f"({t})",
+)
+_THUMBS: dict[str, Image.Image | None] = {}
 
 
 def _salt(design: dict[str, Any] | None) -> str:
@@ -258,34 +250,184 @@ def _placeholder_colors(design: dict[str, Any] | None, index: int, count: int) -
     return colors
 
 
-def _arrow_mark(kind: str, *, left: float, top: float) -> dict[str, Any]:
-    kind = kind if kind in _ARROW_KINDS else "line"
-    scale = _ARROW_SCALE
-    width, height = _ARROW_BOX[0] * scale, _ARROW_BOX[1] * scale
-    parts: list[dict[str, Any]] = []
-    for cx, cy, length, thick, angle in _ARROW_KINDS[kind]:
-        bar = rect(
-            left=cx * scale,
-            top=cy * scale,
-            width=length * scale,
-            height=thick * scale,
-            fill=INK,
-            rx=thick * scale / 2,
-            ry=thick * scale / 2,
-            swibp_slot="accent",
-            angle=angle,
+def _rel_lum(r: int, g: int, b: int) -> float:
+    def lin(channel: int) -> float:
+        x = channel / 255.0
+        return x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4
+
+    red, green, blue = lin(r), lin(g), lin(b)
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+
+def _contrast(a: float, b: float) -> float:
+    hi, lo = (a, b) if a >= b else (b, a)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def _parse_hex(color: str) -> tuple[int, int, int]:
+    raw = (color or "").strip().lstrip("#")
+    if len(raw) != 6:
+        return _INK_RGB
+    try:
+        return (int(raw[0:2], 16), int(raw[2:4], 16), int(raw[4:6], 16))
+    except ValueError:
+        return _INK_RGB
+
+
+_INK_L = _rel_lum(*_INK_RGB)
+_PAPER_L = _rel_lum(*_PAPER_RGB)
+
+
+def _ink_from_samples(samples: list[tuple[int, int, int]]) -> str:
+    """Fixed ink or paper, whichever reads more clearly on this background."""
+    if not samples:
+        return INK
+    lumas = [_rel_lum(*px) for px in samples]
+    dark = sum(_contrast(lum, _INK_L) for lum in lumas)
+    light = sum(_contrast(lum, _PAPER_L) for lum in lumas)
+    return INK if dark >= light else PAPER
+
+
+def _thumb(src: str) -> Image.Image | None:
+    src = (src or "").strip()
+    if not src or src.startswith(("http://", "https://")):
+        return None
+    key = hashlib.sha1(src.encode("utf-8", "surrogateescape")).hexdigest()
+    if key in _THUMBS:
+        return _THUMBS[key]
+    image = _decode_thumb(src)
+    if len(_THUMBS) > 48:
+        _THUMBS.pop(next(iter(_THUMBS)))
+    _THUMBS[key] = image
+    return image
+
+
+def _decode_thumb(src: str) -> Image.Image | None:
+    try:
+        if src.startswith("data:"):
+            comma = src.find(",")
+            if comma < 0:
+                return None
+            raw = base64.b64decode(src[comma + 1 :], validate=False)
+            opened = Image.open(io.BytesIO(raw))
+        else:
+            opened = Image.open(src)
+        thumb = opened.convert("RGB")
+        thumb.thumbnail((64, 64))
+        return thumb
+    except Exception:
+        return None
+
+
+def _pixel_at(
+    frames: list[tuple[float, float, float, float, str, str]],
+    x: float,
+    y: float,
+) -> tuple[int, int, int] | None:
+    for left, top, width, height, src, fill in frames:
+        if width <= 0 or height <= 0:
+            continue
+        if not (left <= x < left + width and top <= y < top + height):
+            continue
+        thumb = _thumb(src)
+        if thumb is None:
+            return _parse_hex(fill)
+        tw, th = thumb.size
+        if tw < 1 or th < 1:
+            return _parse_hex(fill)
+        px = thumb.getpixel(
+            (
+                min(tw - 1, int((x - left) / width * tw)),
+                min(th - 1, int((y - top) / height * th)),
+            )
         )
-        bar["originX"] = "center"
-        bar["originY"] = "center"
-        parts.append(bar)
-    return group(
-        parts,
+        return (int(px[0]), int(px[1]), int(px[2]))
+    return None
+
+
+def _samples(
+    frames: list[tuple[float, float, float, float, str, str]],
+    box: tuple[float, float, float, float],
+) -> list[tuple[int, int, int]]:
+    left, top, width, height = box
+    if width < 4 or height < 4:
+        return []
+    found: list[tuple[int, int, int]] = []
+    for iy in range(6):
+        for ix in range(6):
+            px = _pixel_at(
+                frames,
+                left + width * (ix + 0.5) / 6,
+                top + height * (iy + 0.5) / 6,
+            )
+            if px is not None:
+                found.append(px)
+    return found
+
+
+def _ink_for(
+    frames: list[tuple[float, float, float, float, str, str]],
+    box: tuple[float, float, float, float],
+) -> str:
+    """Ink for the frame under the middle of the text, not an average of both halves."""
+    left, top, width, height = box
+    cx = left + max(width, 0) / 2
+    cy = top + max(height, 0) / 2
+    host = [
+        frame
+        for frame in frames
+        if frame[2] > 0
+        and frame[3] > 0
+        and frame[0] <= cx < frame[0] + frame[2]
+        and frame[1] <= cy < frame[1] + frame[3]
+    ] or frames
+    fl, ft, fw, fh = host[0][:4]
+    clipped_left = max(left, fl)
+    clipped_top = max(top, ft)
+    clipped = (
+        clipped_left,
+        clipped_top,
+        min(left + width, fl + fw) - clipped_left,
+        min(top + height, ft + fh) - clipped_top,
+    )
+    if clipped[2] < 4 or clipped[3] < 4:
+        clipped = box
+    return _ink_from_samples(_samples(host, clipped))
+
+
+def _plain_phrase(raw: str) -> str:
+    text = " ".join((raw or "").split())
+    return text.strip("[](){}«»\"'/\\—–-·. ")
+
+
+def _corner_source(s: SlideContent, design: dict[str, Any] | None, index: int) -> str:
+    phrases = (design or {}).get("cornerPhrases")
+    raw = ""
+    if isinstance(phrases, list) and 0 <= index < len(phrases):
+        raw = str(phrases[index] or "")
+    if not raw.strip():
+        raw = str(s.tag or "")
+    return _plain_phrase(raw)
+
+
+def _arrow_glyph(kind: str) -> str:
+    return kind if kind in _ARROW_GLYPHS else _ARROW_GLYPHS[0]
+
+
+def _arrow_mark(kind: str, *, left: float, top: float, fill: str) -> dict[str, Any]:
+    return textbox(
+        _arrow_glyph(kind),
         left=left,
         top=top,
-        width=width,
-        height=height,
+        width=72,
+        font_size=_ARROW_SIZE,
+        font_family=_ARROW_FONT,
+        fill=fill,
+        font_weight="400",
+        text_align="right",
+        line_height=1.0,
+        swibp_style="meta",
         swibp_role="arrow",
-        swibp_name="Arrow",
         swibp_slot="accent",
     )
 
@@ -305,6 +447,7 @@ def _text(
     weight: str = "600",
     role: str | None = None,
     style: str = "body",
+    fill: str = INK,
 ) -> dict[str, Any]:
     return textbox(
         text,
@@ -313,7 +456,7 @@ def _text(
         width=width,
         font_size=size,
         font_family=_font(),
-        fill=INK,
+        fill=fill,
         font_weight=weight,
         text_align=align,
         line_height=1.15,
@@ -428,7 +571,13 @@ class AestheticTemplate(DefaultTemplate):
             rng=_slide_rng(design, index),
             last=index == total - 1 and total > 1,
             index=index,
-            arrow=_carousel_choice(design, "arrow", tuple(_ARROW_KINDS)),
+            arrow=_ARROW_GLYPHS[
+                (
+                    random.Random(f"{_salt(design)}:arrow").randrange(len(_ARROW_GLYPHS))
+                    + index
+                )
+                % len(_ARROW_GLYPHS)
+            ],
             count_mark=_carousel_choice(design, "count", ("()", "[]")),
             design=design,
             total=total,
@@ -447,7 +596,7 @@ class AestheticTemplate(DefaultTemplate):
         rng: random.Random | None = None,
         last: bool = False,
         index: int = 0,
-        arrow: str = "line",
+        arrow: str = "→",
         count_mark: str = "()",
         design: dict[str, Any] | None = None,
         total: int = 1,
@@ -465,63 +614,47 @@ class AestheticTemplate(DefaultTemplate):
         body_size = 20
         colors = _placeholder_colors(design, index, need)
         nx, ny = _POSITIONS[_position_index(design, index, total)]
-        mark_w = _ARROW_BOX[0] * _ARROW_SCALE
-        mark_h = _ARROW_BOX[1] * _ARROW_SCALE
+        phrase = _corner_source(s, design, index)
+        use_phrase = bool(phrase) and not last and rng.choice(("phrase", "arrow")) == "phrase"
+        if use_phrase:
+            phrase = clip(rng.choice(_PHRASE_MARKS)(phrase), 42)
+        mark_w = min(lay.w * 0.46, 240.0) if use_phrase else 72.0
+        mark_h = 28.0 if use_phrase else float(_ARROW_SIZE)
         reserve = mark_w + 18 if ny >= 0.58 and not last else 0
         text_left, text_w, text_align = _copy_metrics(
             lay, nx=nx, ny=ny, pad=pad, reserve_right=reserve
         )
-        objs: list[dict[str, Any]] = []
+        if name == "split":
+            # Keep the block on one half so the ink matches the photo behind it.
+            half = lay.w / 2
+            gutter = 18.0
+            text_w = min(text_w, half - pad - gutter)
+            if nx < 0.5:
+                text_left = pad
+                text_align = "left"
+            else:
+                text_left = lay.w - pad - text_w
+                text_align = "right"
         if name == "split":
             half = lay.w / 2
-            objs.extend(_frame(shots[0], left=0, top=0, width=half, height=lay.h, fill=colors[0]))
-            objs.extend(
-                _frame(
+            frames = [
+                (0.0, 0.0, half, float(lay.h), shots[0], colors[0]),
+                (
+                    half,
+                    0.0,
+                    half,
+                    float(lay.h),
                     shots[1] if len(shots) > 1 else "",
-                    left=half,
-                    top=0,
-                    width=half,
-                    height=lay.h,
-                    fill=colors[1] if len(colors) > 1 else colors[0],
-                )
-            )
+                    colors[1] if len(colors) > 1 else colors[0],
+                ),
+            ]
         else:
-            objs.extend(_frame(shots[0], left=0, top=0, width=lay.w, height=lay.h, fill=colors[0]))
+            frames = [(0.0, 0.0, float(lay.w), float(lay.h), shots[0], colors[0])]
 
-        if series:
-            objs.append(
-                _text(
-                    _maybe_wrap(clip(series, 64), rng, chance=0.4),
-                    left=pad,
-                    top=pad,
-                    width=min(lay.w * 0.46, lay.w - pad * 2 - lay.w * 0.36),
-                    size=text,
-                    weight="500",
-                    role="series",
-                    style="meta",
-                )
-            )
-        if _show_handle() and handle.strip():
-            corner = handle.strip()
-            corner_role = "handle"
-        else:
-            number = str(index + 1)
-            corner = f"({number})" if count_mark == "()" else f"[{number}]"
-            corner_role = "counter"
-        objs.append(
-            _text(
-                corner,
-                left=lay.w - pad - lay.w * 0.34,
-                top=pad,
-                width=lay.w * 0.34,
-                size=text,
-                weight="500",
-                align="right",
-                role=corner_role,
-                style="meta",
-            )
-        )
-
+        series_w = min(lay.w * 0.46, lay.w - pad * 2 - lay.w * 0.36)
+        if name == "split":
+            series_w = min(series_w, lay.w / 2 - pad - 18)
+        corner_w = lay.w * 0.34
         heading_raw = clip(s.heading or series or "заметка", 64)
         heading = (
             heading_raw
@@ -536,6 +669,55 @@ class AestheticTemplate(DefaultTemplate):
         safe_top = pad + 72
         safe_bottom = lay.h - pad - (mark_h + 12 if not last and ny >= 0.58 else 0)
         top = min(max(ny * lay.h - block_h / 2, safe_top), max(safe_top, safe_bottom - block_h))
+
+        series_box = (pad, pad, series_w, text * 2.4)
+        corner_box = (lay.w - pad - corner_w, pad, corner_w, text * 1.4)
+        copy_box = (text_left, top, text_w, block_h)
+        mark_box = (lay.w - pad - mark_w, lay.h - pad - mark_h, mark_w, mark_h)
+        series_ink = _ink_for(frames, series_box)
+        corner_ink = _ink_for(frames, corner_box)
+        copy_ink = _ink_for(frames, copy_box)
+        mark_ink = _ink_for(frames, mark_box)
+
+        objs: list[dict[str, Any]] = []
+        for left, frame_top, width, height, src, fill in frames:
+            objs.extend(_frame(src, left=left, top=frame_top, width=width, height=height, fill=fill))
+
+        if series:
+            objs.append(
+                _text(
+                    _maybe_wrap(clip(series, 64), rng, chance=0.4),
+                    left=pad,
+                    top=pad,
+                    width=series_w,
+                    size=text,
+                    weight="500",
+                    role="series",
+                    style="meta",
+                    fill=series_ink,
+                )
+            )
+        if _show_handle() and handle.strip():
+            corner = handle.strip()
+            corner_role = "handle"
+        else:
+            number = str(index + 1)
+            corner = f"({number})" if count_mark == "()" else f"[{number}]"
+            corner_role = "counter"
+        objs.append(
+            _text(
+                corner,
+                left=lay.w - pad - corner_w,
+                top=pad,
+                width=corner_w,
+                size=text,
+                weight="500",
+                align="right",
+                role=corner_role,
+                style="meta",
+                fill=corner_ink,
+            )
+        )
         objs.append(
             _text(
                 heading,
@@ -547,6 +729,7 @@ class AestheticTemplate(DefaultTemplate):
                 weight="600",
                 role="headline",
                 style="heading",
+                fill=copy_ink,
             )
         )
         if body:
@@ -561,14 +744,31 @@ class AestheticTemplate(DefaultTemplate):
                     weight="500",
                     role="body",
                     style="body",
+                    fill=copy_ink,
                 )
             )
-        if not last:
+        if use_phrase:
+            objs.append(
+                _text(
+                    phrase,
+                    left=lay.w - pad - mark_w,
+                    top=lay.h - pad - mark_h,
+                    width=mark_w,
+                    size=text,
+                    weight="500",
+                    align="right",
+                    role="aside",
+                    style="meta",
+                    fill=mark_ink,
+                )
+            )
+        elif not last:
             objs.append(
                 _arrow_mark(
                     arrow,
-                    left=lay.w - pad - mark_w,
-                    top=lay.h - pad - mark_h,
+                    left=lay.w - pad - 72,
+                    top=lay.h - pad - _ARROW_SIZE,
+                    fill=mark_ink,
                 )
             )
         return slide(colors[0], objs, width=lay.w, height=lay.h)

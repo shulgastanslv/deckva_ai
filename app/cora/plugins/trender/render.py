@@ -73,6 +73,8 @@ def _find_font_file(family: str, kind: str) -> Path | None:
     if not index:
         return None
     family_key = _compact(family)
+    if family_key.startswith("segoeuisymbol") and "seguisym" in _font_index():
+        return _font_index()["seguisym"]
     preferred = {
         "bold": ("bold", "semibold", "extrabold", "black", "medium"),
         "semibold": ("semibold", "medium", "bold"),
