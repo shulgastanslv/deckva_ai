@@ -258,11 +258,6 @@ def _rel_lum(r: int, g: int, b: int) -> float:
     return 0.2126 * red + 0.7152 * green + 0.0722 * blue
 
 
-def _contrast(a: float, b: float) -> float:
-    hi, lo = (a, b) if a >= b else (b, a)
-    return (hi + 0.05) / (lo + 0.05)
-
-
 def _parse_hex(color: str) -> tuple[int, int, int]:
     raw = (color or "").strip().lstrip("#")
     if len(raw) != 6:
@@ -273,18 +268,19 @@ def _parse_hex(color: str) -> tuple[int, int, int]:
         return _INK_RGB
 
 
-_INK_L = _rel_lum(*_INK_RGB)
-_PAPER_L = _rel_lum(*_PAPER_RGB)
+_DARK_INK = "#141210"
+_LIGHT_HALO = "#FFFFFFB8"
 
 
-def _ink_from_samples(samples: list[tuple[int, int, int]]) -> str:
-    """Fixed ink or paper, whichever reads more clearly on this background."""
+def _ink_from_samples(samples: list[tuple[int, int, int]]) -> tuple[str, str | None]:
+    """Dark ground gets light type. Light ground gets near-black type and a faint halo."""
     if not samples:
-        return INK
-    lumas = [_rel_lum(*px) for px in samples]
-    dark = sum(_contrast(lum, _INK_L) for lum in lumas)
-    light = sum(_contrast(lum, _PAPER_L) for lum in lumas)
-    return INK if dark >= light else PAPER
+        return _DARK_INK, _LIGHT_HALO
+    lumas = sorted(_rel_lum(*px) for px in samples)
+    median = lumas[len(lumas) // 2]
+    if median < 0.45:
+        return PAPER, None
+    return _DARK_INK, _LIGHT_HALO
 
 
 def _thumb(src: str) -> Image.Image | None:
@@ -367,8 +363,8 @@ def _samples(
 def _ink_for(
     frames: list[tuple[float, float, float, float, str, str]],
     box: tuple[float, float, float, float],
-) -> str:
-    """Ink for the frame under the middle of the text, not an average of both halves."""
+) -> tuple[str, str | None]:
+    """Ink for the frame under the text. Dark ground is light type; light ground is dark type."""
     left, top, width, height = box
     cx = left + max(width, 0) / 2
     cy = top + max(height, 0) / 2
@@ -413,21 +409,24 @@ def _arrow_glyph(kind: str) -> str:
     return kind if kind in _ARROW_GLYPHS else _ARROW_GLYPHS[0]
 
 
-def _arrow_mark(kind: str, *, left: float, top: float, fill: str) -> dict[str, Any]:
-    return textbox(
-        _arrow_glyph(kind),
-        left=left,
-        top=top,
-        width=72,
-        font_size=_ARROW_SIZE,
-        font_family=_ARROW_FONT,
-        fill=fill,
-        font_weight="400",
-        text_align="right",
-        line_height=1.0,
-        swibp_style="meta",
-        swibp_role="arrow",
-        swibp_slot="accent",
+def _arrow_mark(kind: str, *, left: float, top: float, fill: str, halo: str | None = None) -> dict[str, Any]:
+    return _with_halo(
+        textbox(
+            _arrow_glyph(kind),
+            left=left,
+            top=top,
+            width=72,
+            font_size=_ARROW_SIZE,
+            font_family=_ARROW_FONT,
+            fill=fill,
+            font_weight="400",
+            text_align="right",
+            line_height=1.0,
+            swibp_style="meta",
+            swibp_role="arrow",
+            swibp_slot="accent",
+        ),
+        halo,
     )
 
 
@@ -447,21 +446,36 @@ def _text(
     role: str | None = None,
     style: str = "body",
     fill: str = INK,
+    halo: str | None = None,
 ) -> dict[str, Any]:
-    return textbox(
-        text,
-        left=left,
-        top=top,
-        width=width,
-        font_size=size,
-        font_family=_font(),
-        fill=fill,
-        font_weight=weight,
-        text_align=align,
-        line_height=1.15,
-        swibp_style=style,
-        swibp_role=role,
+    return _with_halo(
+        textbox(
+            text,
+            left=left,
+            top=top,
+            width=width,
+            font_size=size,
+            font_family=_font(),
+            fill=fill,
+            font_weight=weight,
+            text_align=align,
+            line_height=1.15,
+            swibp_style=style,
+            swibp_role=role,
+        ),
+        halo,
     )
+
+
+def _with_halo(obj: dict[str, Any], halo: str | None) -> dict[str, Any]:
+    """A thin light edge so dark type still separates from a bright photo."""
+    if not halo:
+        return obj
+    obj["stroke"] = halo
+    obj["strokeWidth"] = 1
+    obj["paintFirst"] = "stroke"
+    obj["shadow"] = {"color": "rgba(255,255,255,0.4)", "blur": 3, "offsetX": 0, "offsetY": 0}
+    return obj
 
 
 def _frame(src: str, *, left: float, top: float, width: float, height: float, fill: str) -> list[dict[str, Any]]:
@@ -674,10 +688,10 @@ class AestheticTemplate(DefaultTemplate):
         corner_box = (lay.w - pad - corner_w, pad, corner_w, text * 1.4)
         copy_box = (text_left, top, text_w, block_h)
         mark_box = (lay.w - pad - mark_w, lay.h - pad - mark_h, mark_w, mark_h)
-        series_ink = _ink_for(frames, series_box)
-        corner_ink = _ink_for(frames, corner_box)
-        copy_ink = _ink_for(frames, copy_box)
-        mark_ink = _ink_for(frames, mark_box)
+        series_ink, series_halo = _ink_for(frames, series_box)
+        corner_ink, corner_halo = _ink_for(frames, corner_box)
+        copy_ink, copy_halo = _ink_for(frames, copy_box)
+        mark_ink, mark_halo = _ink_for(frames, mark_box)
 
         objs: list[dict[str, Any]] = []
         for left, frame_top, width, height, src, fill in frames:
@@ -695,6 +709,7 @@ class AestheticTemplate(DefaultTemplate):
                     role="series",
                     style="meta",
                     fill=series_ink,
+                    halo=series_halo,
                 )
             )
         if _show_handle() and handle.strip():
@@ -716,6 +731,7 @@ class AestheticTemplate(DefaultTemplate):
                 role=corner_role,
                 style="meta",
                 fill=corner_ink,
+                halo=corner_halo,
             )
         )
         objs.append(
@@ -730,6 +746,7 @@ class AestheticTemplate(DefaultTemplate):
                 role="headline",
                 style="heading",
                 fill=copy_ink,
+                halo=copy_halo,
             )
         )
         if body:
@@ -745,6 +762,7 @@ class AestheticTemplate(DefaultTemplate):
                     role="body",
                     style="body",
                     fill=copy_ink,
+                    halo=copy_halo,
                 )
             )
         if use_phrase:
@@ -760,6 +778,7 @@ class AestheticTemplate(DefaultTemplate):
                     role="aside",
                     style="meta",
                     fill=mark_ink,
+                    halo=mark_halo,
                 )
             )
         elif show_arrow:
@@ -769,6 +788,7 @@ class AestheticTemplate(DefaultTemplate):
                     left=lay.w - pad - 72,
                     top=lay.h - pad - _ARROW_SIZE,
                     fill=mark_ink,
+                    halo=mark_halo,
                 )
             )
         return slide(colors[0], objs, width=lay.w, height=lay.h)

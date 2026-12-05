@@ -422,6 +422,15 @@ class FabricRenderer:
                     cursor_x = x + max(0.0, width - line_width)
                 else:
                     cursor_x = x
+                stroke = _parse_color(obj.get("stroke"))
+                stroke_width = _num(obj, "strokeWidth")
+                if stroke is not None and stroke_width > 0:
+                    reach = max(1, int(round(stroke_width)))
+                    for ox in range(-reach, reach + 1):
+                        for oy in range(-reach, reach + 1):
+                            if ox == 0 and oy == 0:
+                                continue
+                            draw.text((cursor_x + ox, cursor_y + oy), line, font=font, fill=stroke, anchor="la")
                 draw.text((cursor_x, cursor_y), line, font=font, fill=color, anchor="la")
             cursor_y += step
 
