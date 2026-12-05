@@ -234,13 +234,12 @@ def counter(index: int, lay: L, *, fill: str) -> dict[str, Any]:
 
 def footer(lay: L, category: str, *, fill_cat: str, fill_arrow: str) -> list[dict[str, Any]]:
     meta = _meta_size()
-    del fill_arrow
     return [
         textbox(
             clip(category, 24),
             left=lay.pad,
             top=lay.h - lay.pad - meta,
-            width=lay.w - lay.pad * 2,
+            width=lay.w * 0.45,
             font_size=meta,
             font_family=_font(),
             fill=fill_cat,
@@ -248,6 +247,20 @@ def footer(lay: L, category: str, *, fill_cat: str, fill_arrow: str) -> list[dic
             text_align="left",
             line_height=LINE_HEIGHT,
             swibp_style="body",
+        ),
+        textbox(
+            "→",
+            left=lay.w - lay.pad - 48,
+            top=lay.h - lay.pad - meta - 4,
+            width=48,
+            font_size=32,
+            font_family=_font(),
+            fill=fill_arrow,
+            font_weight="bold",
+            text_align="right",
+            line_height=LINE_HEIGHT,
+            swibp_style="body",
+            swibp_slot="accent",
         ),
     ]
 

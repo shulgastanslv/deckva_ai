@@ -12,6 +12,7 @@ from app.templates.base import (
     GAP,
     LINE_HEIGHT,
     SIZE_BODY,
+    SIZE_HEAD,
     SIZE_META,
     L,
     callout_block,
@@ -33,6 +34,18 @@ from app.templates.base import (
     textbox,
 )
 from app.templates.default import DefaultTemplate
+
+
+def _head_px() -> int:
+    return scaled_size(SIZE_HEAD)
+
+
+def _body_px() -> int:
+    return scaled_size(SIZE_BODY, kind="body")
+
+
+def _meta_px() -> int:
+    return scaled_size(SIZE_META, kind="meta")
 
 
 class LaunchTemplate(DefaultTemplate):
@@ -134,10 +147,9 @@ class LaunchTemplate(DefaultTemplate):
 
 
 class HowtoTemplate(DefaultTemplate):
-    """How-to: 300px step digit and a one-word label in the carousel language."""
+    """How-to: a step digit, then the heading at the base type size."""
 
     skill_id: ClassVar[str | None] = "howto"
-    step_size: ClassVar[int] = 300
 
     def design_defaults(self) -> dict[str, Any]:
         return {**super().design_defaults(), "accentBias": 0.2, "gridMode": "none", "photoRatio": 0.42}
@@ -158,6 +170,7 @@ class HowtoTemplate(DefaultTemplate):
             objs.extend(grid(lay.w, lay.h, lay.step, palette))
 
         step_n = max(1, index)
+        step_size = _head_px()
         number_top = lay.pad * 1.35
         objs.append(
             textbox(
@@ -165,8 +178,8 @@ class HowtoTemplate(DefaultTemplate):
                 left=lay.pad,
                 top=number_top,
                 width=lay.w - lay.pad * 2,
-                height=self.step_size,
-                font_size=self.step_size,
+                height=step_size,
+                font_size=step_size,
                 font_family=current_font(),
                 fill=palette.text,
                 font_weight="700",
@@ -183,15 +196,15 @@ class HowtoTemplate(DefaultTemplate):
         body = clip(s.body, 200) if s.body else ""
         items = s.items or []
         callout = clip(s.callout, 120) if s.callout else ""
-        total_h = stack_height(heading, body, items, callout, lay, head_size=48, body_size=self.body_px)
-        zone_top = number_top + self.step_size + 8
+        total_h = stack_height(heading, body, items, callout, lay, head_size=_head_px(), body_size=self.body_px)
+        zone_top = number_top + step_size + 8
         y = content_start_y(total_h, lay, zone_top=zone_top)
 
         head, bottom = text_block(
             heading,
             top=y,
             lay=lay,
-            font_size=48,
+            font_size=_head_px(),
             font_weight="bold",
             fill=palette.text,
             swibp_style="heading",
@@ -336,7 +349,7 @@ class TipsTemplate(DefaultTemplate):
         del with_grid
         panel_w = min(lay.w * 0.34, 380.0)
         tip_n = max(1, index)
-        num_size = 168
+        num_size = _head_px()
         objs: list[dict[str, Any]] = [
             rect(
                 left=0,
@@ -450,6 +463,22 @@ class TipsTemplate(DefaultTemplate):
                 text_align="left",
                 line_height=LINE_HEIGHT,
                 swibp_style="body",
+            )
+        )
+        objs.append(
+            textbox(
+                "→",
+                left=lay.w - lay.pad - 48,
+                top=lay.h - lay.pad - meta - 4,
+                width=48,
+                font_size=32,
+                font_family=current_font(),
+                fill=palette.text,
+                font_weight="bold",
+                text_align="right",
+                line_height=LINE_HEIGHT,
+                swibp_style="body",
+                swibp_slot="accent",
             )
         )
         return slide(palette.bg, objs, width=lay.w, height=lay.h)
@@ -604,14 +633,14 @@ class _CaptionFrameTemplate(DefaultTemplate):
         title = self._poster(s.heading)
         if hero:
             width = lay.w * 0.86
-            size = self._fit(title, width, int(lay.w * 0.132), int(lay.w * 0.068), 4)
+            size = self._fit(title, width, _head_px(), _meta_px(), 4)
             height = self._block_h(title, size, width, 0.9)
             top = max(lay.pad * 1.6, (lay.h - height) * 0.42)
             objs.append(self._type(title, lay, top, width, size, title_fill, "bold", 0.9, "center", "heading"))
         elif title and spot is not None:
             top_ratio, align = spot
             width = lay.w - lay.pad * 2
-            size = self._fit(title, width, int(lay.w * 0.046), int(lay.w * 0.028), 4)
+            size = self._fit(title, width, _head_px(), _meta_px(), 4)
             height = self._block_h(title, size, width, 1.05)
             top = lay.h * top_ratio
             floor = lay.h - lay.pad * 2.4 - height
@@ -621,7 +650,7 @@ class _CaptionFrameTemplate(DefaultTemplate):
         return slide(palette.bg, objs, width=lay.w, height=lay.h)
 
     def _foot(self, lay: L, handle: str, note: str, fill: str) -> list[dict[str, Any]]:
-        meta = max(16, int(lay.w * 0.026))
+        meta = _meta_px()
         top = lay.h - lay.pad * 0.85 - meta * 2.2
         width = lay.w - lay.pad * 2
         out = []
@@ -823,7 +852,7 @@ class ChecklistTemplate(DefaultTemplate):
         objs.extend(self._chrome(lay, index, handle, palette.text))
         width = lay.w - lay.pad * 2
         title = self._title(s.heading, index if numbered else None)
-        head_size = self._fit_size(title, width, int(lay.w * 0.086), int(lay.w * 0.048), 4)
+        head_size = self._fit_size(title, width, _head_px(), _meta_px(), 4)
         head_h = self._block_h(title, head_size, width, 0.92)
         top = lay.h * 0.16
         objs.append(
@@ -842,7 +871,7 @@ class ChecklistTemplate(DefaultTemplate):
         )
         body = self._copy(s)
         if body:
-            body_size = max(22, int(lay.w * 0.034))
+            body_size = _body_px()
             body_top = top + head_h + lay.h * 0.055
             objs.append(
                 self._type(
@@ -871,12 +900,12 @@ class ChecklistTemplate(DefaultTemplate):
         ink: str,
     ) -> None:
         width = lay.w - lay.pad * 2
-        meta = max(18, int(lay.w * 0.026))
+        meta = _meta_px()
         kicker = self._kicker(s, category)
         title = self._title(s.heading, None)
         body = self._copy(s)
-        title_size = self._fit_size(title, width, int(lay.w * 0.118), int(lay.w * 0.064), 4)
-        body_size = max(22, int(lay.w * 0.032))
+        title_size = self._fit_size(title, width, _head_px(), _meta_px(), 4)
+        body_size = _body_px()
         kicker_h = self._block_h(kicker, meta, width, 1.15) if kicker else 0
         title_h = self._block_h(title, title_size, width, 0.9)
         body_h = self._block_h(body, body_size, width * 0.92, 1.25) if body else 0
@@ -968,7 +997,7 @@ class ChecklistTemplate(DefaultTemplate):
             )
 
     def _chrome(self, lay: L, index: int, handle: str, fill: str) -> list[dict[str, Any]]:
-        meta = max(18, int(lay.w * 0.028))
+        meta = _meta_px()
         top = lay.pad * 0.72
         width = lay.w - lay.pad * 2
         slot = width / 3
@@ -985,6 +1014,7 @@ class ChecklistTemplate(DefaultTemplate):
         return [
             self._type(f"[{index + 1}]", left=lay.pad, width=slot, align="left", **common),
             self._type(handle, left=lay.pad + slot, width=slot, align="center", **common),
+            self._type(">>>", left=lay.pad + slot * 2, width=slot, align="right", **common),
         ]
 
     def _type(
@@ -1138,13 +1168,13 @@ class MythsTemplate(DefaultTemplate):
     ) -> dict[str, Any]:
         del handle, category, with_grid, photo_ratio, cover_placement, cover_rounded
         ink, objs = self._frame(lay, palette, cover_src or getattr(self, "_frame_photo", ""))
-        meta = max(20, int(lay.w * 0.034))
+        meta = _meta_px()
         objs.append(self._line(f"({index}):", lay, lay.pad * 0.85, meta, ink, "600", 1.0, "body", width=lay.w * 0.4, align="left"))
         title = self._poster(s.heading)
         subtitle = self._plain(s.body)
         width = lay.w * 0.86
-        title_size = self._fit(title, width, int(lay.w * 0.145), int(lay.w * 0.07), 4)
-        sub_size = max(22, int(lay.w * 0.038))
+        title_size = self._fit(title, width, _head_px(), _meta_px(), 4)
+        sub_size = _body_px()
         title_h = self._height(title, title_size, width, 0.9)
         sub_h = self._height(subtitle, sub_size, width * 0.72, 1.2) if subtitle else 0
         gap = lay.h * 0.028
@@ -1207,10 +1237,10 @@ class MythsTemplate(DefaultTemplate):
         elif extra:
             detail = detail + "\n" + "\n".join(extra)
         punch = self._plain(s.callout)
-        index_size = max(20, int(lay.w * 0.032))
-        claim_size = self._fit(claim, width, int(lay.w * 0.052), int(lay.w * 0.034), 3)
-        detail_size = max(20, int(lay.w * 0.036))
-        punch_size = max(22, int(lay.w * 0.04))
+        index_size = _meta_px()
+        claim_size = self._fit(claim, width, _head_px(), _meta_px(), 3)
+        detail_size = _body_px()
+        punch_size = _head_px()
         gap = lay.h * 0.02
         parts: list[tuple[str, int, str, float, str]] = [
             (f"({index}):", index_size, "600", 1.05, "body"),
@@ -1281,7 +1311,9 @@ class MythsTemplate(DefaultTemplate):
         clean = " ".join((text or "").split())
         if not clean:
             return ""
-        return clean
+        if clean.startswith(("—", "–", "-")):
+            return clean
+        return f"— {clean}"
 
     @staticmethod
     def _fit(text: str, width: float, max_size: int, min_size: int, max_lines: int) -> int:
@@ -1325,7 +1357,7 @@ class FrameworkTemplate(DefaultTemplate):
         body = clip(s.body, 200) if s.body else ""
         items = s.items or []
         num_w = 88
-        total_h = stack_height(heading, body, items, "", lay, head_size=48, body_size=self.body_px) + 8
+        total_h = stack_height(heading, body, items, "", lay, head_size=_head_px(), body_size=self.body_px) + 8
         y = content_start_y(total_h, lay)
 
         objs.append(
@@ -1334,7 +1366,7 @@ class FrameworkTemplate(DefaultTemplate):
                 left=lay.pad,
                 top=y,
                 width=num_w,
-                font_size=64,
+                font_size=_head_px(),
                 font_family=current_font(),
                 fill=palette.text,
                 font_weight="700",
@@ -1348,7 +1380,7 @@ class FrameworkTemplate(DefaultTemplate):
             heading,
             top=y + 8,
             lay=lay,
-            font_size=48,
+            font_size=_head_px(),
             font_weight="bold",
             fill=palette.text,
             swibp_style="heading",
@@ -1429,7 +1461,7 @@ class PricingTemplate(DefaultTemplate):
             heading,
             top=y,
             lay=lay,
-            font_size=44,
+            font_size=_head_px(),
             font_weight="bold",
             fill=palette.text,
             swibp_style="heading",

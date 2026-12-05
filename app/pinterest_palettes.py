@@ -2,7 +2,7 @@
 
 The five source hues are Cool Blue #D7EFFF, Jade #AEB8A0, Plum Noir #351E28,
 Wasabi #E9F056 and Persimmon #FF5C34. Each entry is a readable pairing of those
-families. The model picks one by name; it does not invent hex.
+families. A carousel picks one at random; it does not invent hex.
 """
 
 from __future__ import annotations
@@ -353,6 +353,13 @@ def palette_by_name(name: str) -> Palette | None:
 
 def palette_catalog_text() -> str:
     return "\n".join(f"- {item.palette.name}: {item.blurb}" for item in PIN_PALETTES)
+
+
+def random_palette() -> Palette:
+    """One of the 50 palettes, chosen independently of the topic."""
+    import random
+
+    return random.choice(PIN_PALETTES).palette
 
 
 def palette_for_topic(topic: str) -> Palette:

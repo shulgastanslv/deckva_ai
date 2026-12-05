@@ -6,9 +6,6 @@ import re
 from dataclasses import asdict, dataclass
 from typing import Any
 
-from app import prompts
-from app.llm import chat_json
-
 _HEX = re.compile(r"^#([0-9A-Fa-f]{6})$")
 
 
@@ -150,22 +147,7 @@ async def generate_palette(
     if not language.strip():
         raise RuntimeError("Не указан language для палитры.")
 
-    from app.pinterest_palettes import palette_by_name, palette_catalog_text, palette_for_topic
+    del language, model_id, mood
+    from app.pinterest_palettes import random_palette
 
-    try:
-        raw = await chat_json(
-            system=prompts.PALETTE_SYSTEM,
-            user=prompts.palette_user(
-                topic=topic,
-                language=language,
-                mood=mood,
-                catalog=palette_catalog_text(),
-            ),
-            temperature=0.3,
-            max_tokens=80,
-            model_id=model_id,
-        )
-    except Exception:
-        return palette_for_topic(topic)
-    chosen = palette_by_name(str(raw.get("name") or "")) if isinstance(raw, dict) else None
-    return chosen if chosen is not None else palette_for_topic(topic)
+    return random_palette()
