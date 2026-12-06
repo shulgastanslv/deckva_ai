@@ -12,12 +12,14 @@ load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
 from app.catalog import list_models
 from app.cora import get_run, list_runs_for_user, run_cora_fast
+from app.cora.edit import edit_carousel
 from app.cora.plugins import list_plugins
 from app.errors import format_exception
 from app.fonts import TYPE_SCALES, list_fonts
 from app.llm import complete as gateway_complete
 from app.llm import health
 from app.schemas import (
+    CoraEditRequest,
     CoraRunRequest,
     CoraRunResponse,
     GatewayCompleteRequest,
@@ -180,6 +182,32 @@ async def cora_get(cora_run_id: str):
 @app.get("/cora/runs")
 async def cora_list(userId: str = Query(..., min_length=1), limit: int = Query(20, ge=1, le=100)):
     return {"userId": userId, "runs": list_runs_for_user(userId, limit=limit)}
+
+
+@app.post("/cora/edit")
+async def cora_edit(req: CoraEditRequest):
+    """Apply an editor prompt to copy, colors, and typography. Photos and layout stay."""
+    try:
+        return await edit_carousel(
+            instruction=req.instruction,
+            language=req.language,
+            document=req.document,
+            model_id=req.model_id,
+        )
+    except RuntimeError as exc:
+        raise HTTPException(
+            status_code=_http_for_cora_error(str(exc)),
+            detail=format_exception(exc, code="cora_edit_failed", message=str(exc)),
+        ) from exc
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(
+            status_code=500,
+            detail=format_exception(
+                exc,
+                code="cora_edit_failed",
+                message=f"CORA edit failed: {exc}",
+            ),
+        ) from exc
 
 
 @app.post("/internal/ai/complete")

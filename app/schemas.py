@@ -109,6 +109,25 @@ class CoraRunRequest(BaseModel):
         self.handle = h
         return self
 
+class CoraEditRequest(BaseModel):
+    """Editor prompt: change copy, colors, and type on an existing carousel."""
+
+    user_id: str = Field(..., alias="userId", min_length=1, max_length=128)
+    instruction: str = Field(..., min_length=2, max_length=2000)
+    language: str = Field("en", min_length=2, max_length=8)
+    model_id: str | None = Field(None, alias="modelId")
+    document: dict[str, Any]
+
+    model_config = {"populate_by_name": True}
+
+    @model_validator(mode="after")
+    def _document_has_slides(self) -> CoraEditRequest:
+        slides = self.document.get("slides") if isinstance(self.document, dict) else None
+        if not isinstance(slides, list) or len(slides) == 0:
+            raise ValueError("document.slides is required")
+        return self
+
+
 class GatewayCompleteRequest(BaseModel):
     model_id: str = Field(..., alias="modelId")
     messages: list[dict[str, str]]

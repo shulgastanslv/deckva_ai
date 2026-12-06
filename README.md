@@ -95,6 +95,12 @@ uvicorn app.main:app --reload --port 8000
 
 Ответ: `coraRunId`, план со слотами, палитра, Fabric `carousel`, `pluginResults`.
 
+### `POST /cora/edit`
+
+Правка уже собранной карусели из редактора. В теле — `instruction`, `language`, `document` (тексты, роли, цвета; без `src` картинок).
+
+Ответ — частичный патч: `summary`, опционально `palette`, `fontFamily`, `slides[].objects` с `text` / `fill` / шрифтовыми полями. Геометрию, число объектов и фото сервер не меняет. Клиент накладывает патч на живые слайды.
+
 `showHandle: false` убирает хэндл со слайдов, и тогда `handle` не обязателен.
 `stockPhotos` ни на что не влияет: пустой слот остаётся плейсхолдером.
 Выключить tRender на один запрос: `"skipPlugins": ["tRender"]`.
