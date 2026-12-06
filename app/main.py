@@ -192,7 +192,6 @@ async def cora_edit(req: CoraEditRequest):
             instruction=req.instruction,
             language=req.language,
             document=req.document,
-            model_id=req.model_id,
         )
     except RuntimeError as exc:
         raise HTTPException(

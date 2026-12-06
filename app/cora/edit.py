@@ -206,7 +206,6 @@ async def edit_carousel(
     instruction: str,
     language: str,
     document: dict[str, Any],
-    model_id: str | None,
 ) -> dict[str, Any]:
     scrubbed = _scrub(document)
     encoded = json.dumps(scrubbed, ensure_ascii=False)
@@ -227,7 +226,7 @@ async def edit_carousel(
         temperature=0.35,
         top_p=0.9,
         max_tokens=6000,
-        model_id=model_id,
+        model_id="gemini-flash-lite",
     )
     patch = sanitize_edit(raw if isinstance(raw, dict) else {})
     if not any(key in patch for key in ("palette", "fontFamily", "slides")):
