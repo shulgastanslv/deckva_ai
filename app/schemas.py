@@ -48,7 +48,7 @@ class CoraRunRequest(BaseModel):
     topic: str = Field(..., min_length=2, max_length=800)
     language: str = Field(..., min_length=2, max_length=8)
     ratio: AspectRatio
-    slides_count: int = Field(..., alias="slidesCount", ge=1, le=10)
+    slides_count: int = Field(..., alias="slidesCount", ge=1, le=20)
     handle: str = Field("", max_length=64, description="Author handle; optional if showHandle=false")
     show_handle: bool = Field(
         True,
@@ -171,6 +171,42 @@ class CarouselContent(BaseModel):
     slides: list[SlideContent]
 
 
+class PostPack(BaseModel):
+    caption: str = ""
+    hashtags: list[str] = Field(default_factory=list)
+    cta: str = ""
+
+
+class OutlineSlide(BaseModel):
+    role: str = "point"
+    heading: str = ""
+    body: str = ""
+
+
+class OutlineRequest(BaseModel):
+    user_id: str = Field(..., alias="userId", min_length=1, max_length=128)
+    url: str = Field(..., min_length=8, max_length=2000)
+    language: str = Field("en", min_length=2, max_length=8)
+    slides_count: int = Field(7, alias="slidesCount", ge=1, le=20)
+    model_id: str | None = Field(None, alias="modelId")
+
+    model_config = {"populate_by_name": True}
+
+
+class OutlineResponse(BaseModel):
+    sourceUrl: str
+    sourceTitle: str
+    topic: str
+    title: str
+    summary: str = ""
+    slides: list[OutlineSlide]
+    caption: str = ""
+    hashtags: list[str] = Field(default_factory=list)
+    cta: str = ""
+    seedText: str = ""
+    modelId: str
+
+
 class CoraRunResponse(BaseModel):
     coraRunId: str
     status: CoraStatus
@@ -185,6 +221,7 @@ class CoraRunResponse(BaseModel):
     path: str | None = None
     palette: PaletteResponse | None = None
     carousel: dict[str, Any] | None = None
+    postPack: PostPack | None = None
     error: str | None = None
     llmProvider: str | None = None
     pluginResults: list[dict[str, Any]] = Field(default_factory=list)

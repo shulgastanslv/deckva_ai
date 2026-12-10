@@ -17,7 +17,8 @@ from app.cora.store import save_run
 from app.cover_media import resolve_cover_src
 from app.fonts import font_for_language, quick_typography
 from app.palette import DEFAULT_PALETTE, generate_palette, palette_from_brand
-from app.schemas import CoraRunRequest, CoraRunResponse
+from app.post_pack import generate_post_pack
+from app.schemas import CoraRunRequest, CoraRunResponse, PostPack
 
 async def _resolve_images(req: CoraRunRequest) -> list[str]:
     """Cover + image attachments → data URLs (cover first when present)."""
@@ -122,7 +123,7 @@ async def run_cora_fast(req: CoraRunRequest) -> CoraRunResponse:
         raise RuntimeError(str(exc)) from exc
 
     mode = "fast" if req.mode != "fast" else req.mode  # Thinking = phase B
-    slides_count = max(1, min(10, req.slides_count))
+    slides_count = max(1, min(20, req.slides_count))
     cora_run_id = _new_run_id()
     provider = LLM_PROVIDER
     status = "planning"
@@ -318,6 +319,15 @@ async def run_cora_fast(req: CoraRunRequest) -> CoraRunResponse:
             slide_photos=slide_photos,
             typography=typography,
         )
+        post_pack_raw = await generate_post_pack(
+            topic=req.topic,
+            language=req.language,
+            handle=req.handle,
+            slides=slides,
+            model_id=model_id,
+            title=str(assembled.get("title") or ""),
+        )
+        post_pack = PostPack(**post_pack_raw)
         status = "done"
         try:
             plugin_results = await dispatch(
@@ -354,6 +364,7 @@ async def run_cora_fast(req: CoraRunRequest) -> CoraRunResponse:
             path=assembled.get("path"),
             palette=assembled["palette"],
             carousel=assembled["carousel"],
+            postPack=post_pack,
             llmProvider=provider,
             pluginResults=plugin_results,
         )

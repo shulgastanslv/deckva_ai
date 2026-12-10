@@ -23,7 +23,10 @@ from app.schemas import (
     CoraRunRequest,
     CoraRunResponse,
     GatewayCompleteRequest,
+    OutlineRequest,
+    OutlineResponse,
 )
+from app.url_ingest import build_outline_from_url
 
 app = FastAPI(
     title="Deckva AI — CORA",
@@ -133,6 +136,33 @@ async def fonts():
 async def cora_plugins():
     """Установленные плагины. Новый плагин — пакет в app/cora/plugins/<id>/."""
     return {"plugins": list_plugins()}
+
+
+@app.post("/cora/outline", response_model=OutlineResponse)
+async def cora_outline(req: OutlineRequest) -> OutlineResponse:
+    """Fetch a public article URL and return an editable slide outline."""
+    try:
+        data = await build_outline_from_url(
+            url=req.url,
+            language=req.language,
+            slides_count=req.slides_count,
+            model_id=req.model_id,
+        )
+        return OutlineResponse(**data)
+    except RuntimeError as exc:
+        raise HTTPException(
+            status_code=_http_for_cora_error(str(exc)),
+            detail=format_exception(exc, code="outline_failed", message=str(exc)),
+        ) from exc
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(
+            status_code=500,
+            detail=format_exception(
+                exc,
+                code="outline_failed",
+                message=f"Outline failed: {exc}",
+            ),
+        ) from exc
 
 
 @app.post("/cora/run", response_model=CoraRunResponse)
