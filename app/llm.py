@@ -20,6 +20,7 @@ LLM_MAX_RETRIES = max(0, int(os.getenv("OPENROUTER_MAX_RETRIES", "4")))
 LLM_RETRY_BASE_SEC = float(os.getenv("OPENROUTER_RETRY_BASE_SEC", "1.25"))
 
 
+
 def openrouter_api_key() -> str:
     return (os.getenv("OPENROUTER_API_KEY") or "").strip()
 

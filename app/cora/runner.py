@@ -19,9 +19,12 @@ from app.fonts import font_for_language, quick_typography
 from app.palette import DEFAULT_PALETTE, generate_palette, palette_from_brand
 from app.post_pack import generate_post_pack
 from app.schemas import CoraRunRequest, CoraRunResponse, PostPack
+from app.search import search_arena_for_images
+
+ARENA_BEARER_TOKEN="jUu-wPMJSGwHF1OILLMvEhDhOhYkYVqBzP9tcMunlII"
 
 async def _resolve_images(req: CoraRunRequest) -> list[str]:
-    """Cover + image attachments → data URLs (cover first when present)."""
+    """Cover + image attachments → data URLs; если картинок нет — ищем в Are.na по topic."""
     out: list[str] = []
     seen: set[str] = set()
 
@@ -32,7 +35,6 @@ async def _resolve_images(req: CoraRunRequest) -> list[str]:
         try:
             resolved = await resolve_cover_src(src)
         except Exception:
-            # One bad URL/file must not abort aesthetic (or any) generation.
             return
         if not resolved or resolved in seen:
             return
@@ -40,11 +42,14 @@ async def _resolve_images(req: CoraRunRequest) -> list[str]:
         seen.add(resolved)
         out.append(resolved)
 
+    # 1. Cover
     cover_role = next(
         (
             a
             for a in req.attachments
-            if a.kind == "image" and (a.role or "").lower() == "cover" and (a.data_url or "").strip()
+            if a.kind == "image"
+            and (a.role or "").lower() == "cover"
+            and (a.data_url or "").strip()
         ),
         None,
     )
@@ -53,10 +58,26 @@ async def _resolve_images(req: CoraRunRequest) -> list[str]:
     elif (req.cover or "").strip():
         await add(req.cover)
 
+    # 2. Остальные image-вложения
     for att in req.attachments:
         if att.kind != "image":
             continue
         await add(att.data_url)
+
+    # 3. Fallback: ничего не набрали → ищем в Are.na по topic
+    if not out and req.slides_count > 0:
+        topic = (req.topic or "").strip()
+        if topic:
+            found = await search_arena_for_images(
+                topic,
+                req.slides_count,
+                bearer_token=ARENA_BEARER_TOKEN,
+            )
+            for u in found:
+                if len(out) >= req.slides_count:
+                    break
+                await add(u)
+
     return out
 
 

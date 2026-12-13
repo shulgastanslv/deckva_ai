@@ -15,7 +15,6 @@ SkillId = Literal[
     "myths",
     "framework",
     "pricing",
-    # One editorial skill — cover family randomized on the server
     "aesthetic",
 ]
 
