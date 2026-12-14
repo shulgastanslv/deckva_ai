@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
+  <style>
+    :root {
+      --bg: #F1EDE4;
+      --text: #2A0908;
+      --secondary: #5C504C;
+      --accent: #B33B1E;
+      --surface: #1C1B19;
+      --light: #F1EDE4;
+      --red: #A9311A;
+
+      --font-display: "Archivo", system-ui, sans-serif;
+      --font-body: "Inter", system-ui, sans-serif;
+      --font-italic: "Instrument Serif", Georgia, serif;
+
+      --size-heading: 128px;
+      --size-about: 34px;
+      --size-meta: 19px;
+      --size-arrow: 56px;
+
+      --safe-top: 40px;
+      --safe-bottom: 40px;
+      --safe-x: 44px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 1080px;
+      height: 1350px;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .slide {
+      position: relative;
+      width: 1080px;
+      height: 1350px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      overflow: hidden;
+    }
+
+    /* ---------- ВАРИАНТЫ ФОНА ---------- */
+    .slide.v-milk { background: var(--bg); color: var(--text); }
+    .slide.v-dark { background: var(--surface); color: #F1EDE4; }
+    .slide.v-red  { background: var(--red); color: #F1EDE4; }
+
+    .slide.v-photo { color: #F1EDE4; }
+    .slide.v-photo .bg-photo {
+      position: absolute;
+      inset: 0;
+      background: #3a2c24 center/cover no-repeat;
+      filter: saturate(.85) contrast(1.02) brightness(.82);
+      z-index: 0;
+    }
+    .slide.v-photo .bg-photo::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(15,10,8,.35) 0%,
+        rgba(15,10,8,.12) 45%,
+        rgba(15,10,8,.55) 100%
+      );
+    }
+
+    /* ---------- ШАПКА ---------- */
+    .top-row {
+      position: absolute;
+      top: var(--safe-top);
+      left: var(--safe-x);
+      right: var(--safe-x);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      font-family: var(--font-body);
+      font-size: var(--size-meta);
+      font-weight: 600;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      z-index: 6;
+    }
+    .top-row .brand { opacity: .95; }
+    .top-row .category {
+      text-align: right;
+      max-width: 220px;
+      line-height: 1.25;
+      opacity: .85;
+      white-space: pre-line;
+    }
+
+    /* ---------- ФУТЕР ---------- */
+    .footer {
+      position: absolute;
+      left: var(--safe-x);
+      right: var(--safe-x);
+      bottom: var(--safe-bottom);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      z-index: 6;
+      gap: 24px;
+    }
+    .foot-left {
+      font-family: var(--font-body);
+      font-size: var(--size-meta);
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      line-height: 1.35;
+      max-width: 380px;
+      white-space: pre-line;
+      opacity: .9;
+    }
+    .foot-arrow {
+      font-family: var(--font-display);
+      font-size: var(--size-arrow);
+      font-weight: 600;
+      line-height: 1;
+      margin-left: auto;
+    }
+
+    /* ---------- КОНТЕНТ ---------- */
+    .body {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      padding: 150px var(--safe-x) 150px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* микро-подпись сбоку/внутри */
+    .side-note {
+      position: absolute;
+      z-index: 5;
+      font-family: var(--font-body);
+      font-size: var(--size-meta);
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      line-height: 1.35;
+      max-width: 190px;
+      white-space: pre-line;
+      opacity: .85;
+    }
+    .side-note.left { left: var(--safe-x); top: 50%; transform: translateY(-50%); }
+    .side-note.right { right: var(--safe-x); top: 46%; text-align: right; }
+
+    /* большой заголовок-вопрос */
+    .question {
+      font-family: var(--font-display);
+      font-size: var(--size-heading);
+      font-weight: 800;
+      line-height: .9;
+      letter-spacing: -.035em;
+      text-transform: none;
+      white-space: pre-line;
+      max-width: 96%;
+    }
+
+    /* вариации акцента */
+    .question .it {
+      font-family: var(--font-italic);
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: -.01em;
+    }
+    .question .u {
+      text-decoration: underline;
+      text-decoration-thickness: .06em;
+      text-underline-offset: .08em;
+    }
+    .slide.v-milk .question .it { color: var(--accent); }
+    .slide.v-dark .question .it { color: #E7B6A4; }
+    .slide.v-red  .question .it { color: #F3D6A5; }
+
+    .question .red { color: var(--accent); }
+    .slide.v-red .question .red { color: #F3D6A5; }
+
+    /* овальная обводка вокруг слова */
+    .circle-word {
+      position: relative;
+      display: inline-block;
+      padding: 0 .08em;
+    }
+    .circle-word::after {
+      content: "";
+      position: absolute;
+      left: -.08em;
+      right: -.08em;
+      top: .04em;
+      bottom: -.02em;
+      border: .05em solid currentColor;
+      border-radius: 50%;
+      transform: rotate(-4deg);
+      pointer-events: none;
+      opacity: .9;
+    }
+
+    /* ответ */
+    .answer {
+      font-family: var(--font-body);
+      font-size: var(--size-about);
+      font-weight: 500;
+      line-height: 1.32;
+      max-width: 78%;
+      white-space: pre-line;
+      opacity: .96;
+    }
+    .slide.v-milk .answer { color: var(--secondary); }
+    .slide.v-dark .answer,
+    .slide.v-red  .answer { color: rgba(241,237,228,.88); }
+
+    .answer b {
+      font-weight: 700;
+      color: inherit;
+    }
+
+    /* ---------- ОБЛОЖКА ---------- */
+    .cover-top {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .cover .question {
+      font-size: 150px;
+      line-height: .88;
+      max-width: 92%;
+    }
+    .cover .sub {
+      margin-top: 40px;
+      font-family: var(--font-body);
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: .04em;
+      line-height: 1.35;
+      text-transform: uppercase;
+      color: var(--secondary);
+      max-width: 56%;
+      white-space: pre-line;
+    }
+
+    /* ---------- ФИНАЛ CTA ---------- */
+    .final {
+      justify-content: center;
+      gap: 36px;
+    }
+    .final .question {
+      font-size: 126px;
+      line-height: .9;
+      max-width: 94%;
+    }
+    .final .answer {
+      max-width: 68%;
+      margin-top: 8px;
+    }
+
+    /* фото-слайд: текст поверх фото */
+    .slide.v-photo .body {
+      justify-content: space-between;
+      padding-top: 220px;
+      padding-bottom: 170px;
+    }
+    .slide.v-photo .question {
+      font-size: 112px;
+      color: #F1EDE4;
+      max-width: 82%;
+    }
+    .slide.v-photo .answer {
+      color: rgba(241,237,228,.92);
+      max-width: 72%;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="slide" id="slide">
+    <div class="bg-photo" id="bg-photo"></div>
+
+    <!-- Шапка -->
+    <div class="top-row">
+      <span class="brand"></span>
+      <span class="category"></span>
+    </div>
+
+    <!-- Контент -->
+    <div class="body" id="body"></div>
+
+    <!-- Футер -->
+    <div class="footer">
+      <div class="foot-left" id="foot-left"></div>
+      <div class="foot-arrow" id="foot-arrow"></div>
+    </div>
+  </div>
+
+  <script>
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    // Экранируем и применяем акценты:
+    // *слово* -> serif italic, _слово_ -> underline, (слово) -> oval, |слово| -> red
+    function formatQuestion(text) {
+      let s = esc(text || '');
+      s = s.replace(/\*([^*]+)\*/g, '<span class="it">$1</span>');
+      s = s.replace(/_([^_]+)_/g, '<span class="u">$1</span>');
+      s = s.replace(/\(([^)]+)\)/g, '<span class="circle-word">$1</span>');
+      s = s.replace(/\|([^|]+)\|/g, '<span class="red">$1</span>');
+      return s;
+    }
+
+    function renderCover(slide, meta, total) {
+      const q = formatQuestion(slide.question || slide.heading || '');
+      return `
+        <div class="cover">
+          <div class="cover-top">
+            <div class="question">${q}</div>
+            <div class="sub">${esc(slide.about || '')}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFinal(slide, meta, total) {
+      const q = formatQuestion(slide.question || slide.heading || '');
+      return `
+        <div class="final">
+          <div class="question">${q}</div>
+          <div class="answer">${esc(slide.about || '')}</div>
+        </div>
+      `;
+    }
+
+    function renderFaq(slide, meta, total) {
+      const q = formatQuestion(slide.question || slide.heading || '');
+      const sideL = slide.sideLeft ? `<div class="side-note left">${esc(slide.sideLeft)}</div>` : '';
+      const sideR = slide.sideRight ? `<div class="side-note right">${esc(slide.sideRight)}</div>` : '';
+
+      return `
+        ${sideL}
+        ${sideR}
+        <div class="faq">
+          <div class="question">${q}</div>
+          <div class="answer">${esc(slide.about || '')}</div>
+        </div>
+      `;
+    }
+
+    window.renderSlide = function (meta, slide, index, total) {
+      const s = document.getElementById('slide');
+      if (!s) return;
+
+      const variant = slide.variant || (
+        index === 0 ? 'milk' :
+        index === total - 1 ? 'red' :
+        ['dark', 'milk', 'red', 'photo'][index % 4]
+      );
+
+      s.className = 'slide v-' + variant;
+
+      const r = document.documentElement.style;
+
+      if (meta.palette) {
+        Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
+      }
+
+      if (meta.fontUrls) {
+        Object.values(meta.fontUrls).forEach(url => {
+          if (!url) return;
+          const link = document.createElement('link');
+          link.rel = 'stylesheet';
+          link.href = url;
+          document.head.appendChild(link);
+        });
+      }
+
+      if (meta.fonts) {
+        const fam = f => typeof f === 'string' ? f : f?.family;
+        if (fam(meta.fonts.display)) r.setProperty('--font-display', `"${fam(meta.fonts.display)}", system-ui, sans-serif`);
+        if (fam(meta.fonts.body)) r.setProperty('--font-body', `"${fam(meta.fonts.body)}", system-ui, sans-serif`);
+        if (fam(meta.fonts.italic)) r.setProperty('--font-italic', `"${fam(meta.fonts.italic)}", Georgia, serif`);
+      }
+
+      if (meta.sizes) {
+        Object.entries(meta.sizes).forEach(([k, v]) => r.setProperty('--size-' + k, v + 'px'));
+      }
+
+      // Фон-фото
+      const bgPhoto = document.getElementById('bg-photo');
+      if (variant === 'photo' && slide.imageUrl) {
+        bgPhoto.style.backgroundImage = `url("${slide.imageUrl}")`;
+      } else {
+        bgPhoto.style.backgroundImage = 'none';
+      }
+
+      // Шапка
+      const brandEl = document.querySelector('.top-row .brand');
+      const catEl = document.querySelector('.top-row .category');
+      if (brandEl) brandEl.textContent = meta.brand || 'HERGROUND';
+      if (catEl) catEl.textContent = slide.category || meta.category || 'FAQ';
+
+      // Футер
+      const footLeft = document.getElementById('foot-left');
+      const footArrow = document.getElementById('foot-arrow');
+      if (footLeft) footLeft.textContent = slide.footLeft || meta.footer_left || 'Strategy. Design. Content.\nFor what’s next.';
+      if (footArrow) footArrow.textContent = meta.arrow || '→';
+
+      // Контент
+      const body = document.getElementById('body');
+      const isCover = index === 0;
+      const isFinal = index === total - 1 && total > 1;
+
+      if (isCover) {
+        body.innerHTML = renderCover(slide, meta, total);
+        return;
+      }
+
+      if (isFinal) {
+        body.innerHTML = renderFinal(slide, meta, total);
+        return;
+      }
+
+      body.innerHTML = renderFaq(slide, meta, total);
+    };
+  </script>
+</body>
+
+</html>

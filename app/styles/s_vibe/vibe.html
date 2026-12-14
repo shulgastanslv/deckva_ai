@@ -23,6 +23,14 @@
       --safe-top: 36px;
       --safe-bottom: 40px;
       --safe-x: 48px;
+
+      /* БЛЮР ФОНА */
+      --bg-blur: 14px;
+      --bg-scale: 1.08;
+      --bg-brightness: 0.88;
+      --bg-scrim-top: 0.35;
+      --bg-scrim-mid: 0.18;
+      --bg-scrim-bottom: 0.45;
     }
 
     * {
@@ -51,21 +59,27 @@
       overflow: hidden;
     }
 
-    /* Фото на весь кадр */
+    /* Фото на весь кадр + БЛЮР */
     .photo {
       position: absolute;
       inset: 0;
       background: var(--surface) center/cover no-repeat;
+      filter: blur(var(--bg-blur)) brightness(var(--bg-brightness));
+      transform: scale(var(--bg-scale));
+      transform-origin: center;
+      will-change: filter, transform;
+      z-index: 0;
     }
 
+    /* Затемнение поверх блюра */
     .photo::after {
       content: "";
       position: absolute;
       inset: 0;
       background: linear-gradient(to bottom,
-          rgba(0, 0, 0, .35) 0%,
-          rgba(0, 0, 0, .10) 35%,
-          rgba(0, 0, 0, .35) 100%);
+          rgba(0, 0, 0, var(--bg-scrim-top)) 0%,
+          rgba(0, 0, 0, var(--bg-scrim-mid)) 35%,
+          rgba(0, 0, 0, var(--bg-scrim-bottom)) 100%);
       pointer-events: none;
     }
 
@@ -155,9 +169,11 @@
       opacity: .9;
     }
 
-    /* Режим B — без фото */
+    /* Режим B — без фото: блюр не нужен */
     .mode-b .photo {
       background: var(--bg);
+      filter: none;
+      transform: none;
     }
 
     .mode-b .photo::after {
@@ -217,6 +233,28 @@
         Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
       }
 
+      // БЛЮР / ЗАТЕМНЕНИЕ из meta.layout (если есть)
+      if (meta.layout) {
+        if (meta.layout.bg_blur != null) {
+          r.setProperty('--bg-blur', meta.layout.bg_blur + 'px');
+        }
+        if (meta.layout.bg_scale != null) {
+          r.setProperty('--bg-scale', meta.layout.bg_scale);
+        }
+        if (meta.layout.bg_brightness != null) {
+          r.setProperty('--bg-brightness', meta.layout.bg_brightness);
+        }
+        if (meta.layout.bg_scrim_top != null) {
+          r.setProperty('--bg-scrim-top', meta.layout.bg_scrim_top);
+        }
+        if (meta.layout.bg_scrim_mid != null) {
+          r.setProperty('--bg-scrim-mid', meta.layout.bg_scrim_mid);
+        }
+        if (meta.layout.bg_scrim_bottom != null) {
+          r.setProperty('--bg-scrim-bottom', meta.layout.bg_scrim_bottom);
+        }
+      }
+
       if (meta.fontUrls) {
         Object.values(meta.fontUrls).forEach(url => {
           if (!url) return;
@@ -242,11 +280,13 @@
       };
 
       setText('.brand', meta.brand || '/про меня');
+
       const counterEl = s.querySelector('.counter');
       if (counterEl) {
         counterEl.textContent = meta.counter || '';
         counterEl.style.display = meta.counter ? '' : 'none';
       }
+
       setText('.arrow', meta.arrow || '>>>');
       setText('.theme', meta.theme || '');
 
@@ -259,8 +299,12 @@
       setText('.about', slide.about || '');
 
       const photo = s.querySelector('.photo');
-      if (photo && slide.mode === 'A' && slide.imageUrl) {
-        photo.style.backgroundImage = `url("${slide.imageUrl}")`;
+      if (photo) {
+        if (slide.mode === 'A' && slide.imageUrl) {
+          photo.style.backgroundImage = `url("${slide.imageUrl}")`;
+        } else {
+          photo.style.backgroundImage = 'none';
+        }
       }
     };
   </script>

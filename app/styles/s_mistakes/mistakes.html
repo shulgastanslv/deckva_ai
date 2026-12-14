@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Caveat:wght@600;700&display=swap">
+  <style>
+    :root {
+      --bg: #FF5A2A;
+      --text: #FFFFFF;
+      --secondary: #FFE9E0;
+      --accent: #D9FF3F;
+      --surface: #F4F1E8;
+      --ink: #141414;
+      --coral: #FF5A2A;
+      --lime: #D9FF3F;
+
+      --font-display: "Unbounded", system-ui, sans-serif;
+      --font-body: "Inter", system-ui, sans-serif;
+      --font-hand: "Caveat", cursive;
+
+      --size-heading: 78px;
+      --size-about: 32px;
+      --size-meta: 22px;
+      --size-arrow: 36px;
+      --size-hand: 64px;
+
+      --safe-top: 40px;
+      --safe-bottom: 40px;
+      --safe-x: 44px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 1080px;
+      height: 1350px;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .slide {
+      position: relative;
+      width: 1080px;
+      height: 1350px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      overflow: hidden;
+    }
+
+    .slide.v-coral { background: var(--coral); color: #fff; }
+    .slide.v-lime { background: var(--lime); color: var(--ink); }
+    .slide.v-dark { background: var(--ink); color: #fff; }
+    .slide.v-milk { background: var(--surface); color: var(--ink); }
+
+    /* шапка */
+    .top-row {
+      position: absolute;
+      top: var(--safe-top);
+      left: var(--safe-x);
+      right: var(--safe-x);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: var(--size-meta);
+      font-weight: 500;
+      z-index: 8;
+      opacity: .9;
+    }
+    .top-row .brand { font-weight: 600; }
+    .top-row .category { opacity: .8; }
+
+    /* футер */
+    .footer {
+      position: absolute;
+      left: var(--safe-x);
+      right: var(--safe-x);
+      bottom: var(--safe-bottom);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: var(--size-meta);
+      font-weight: 500;
+      z-index: 8;
+      opacity: .85;
+    }
+
+    /* контейнер контента */
+    .body {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      padding: 150px var(--safe-x) 120px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* заголовок */
+    .heading {
+      font-family: var(--font-display);
+      font-size: var(--size-heading);
+      font-weight: 800;
+      line-height: .98;
+      letter-spacing: -.02em;
+      text-transform: uppercase;
+      white-space: pre-line;
+      max-width: 92%;
+    }
+    .heading .accent { color: var(--accent); }
+    .slide.v-lime .heading .accent { color: var(--coral); }
+    .slide.v-milk .heading .accent { color: var(--coral); }
+
+    /* рукописная вставка */
+    .hand {
+      font-family: var(--font-hand);
+      font-size: var(--size-hand);
+      font-weight: 700;
+      line-height: 1;
+      color: var(--accent);
+      transform: rotate(-5deg);
+      display: inline-block;
+      margin-top: 10px;
+      margin-left: 24px;
+      position: relative;
+      z-index: 5;
+      text-shadow: 0 2px 0 rgba(0,0,0,.08);
+    }
+    .slide.v-lime .hand { color: var(--ink); }
+    .slide.v-milk .hand { color: var(--coral); }
+
+    /* вырезанный объект */
+    .object-wrap {
+      position: relative;
+      margin-top: 28px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 2;
+    }
+    .object {
+      width: 640px;
+      height: 460px;
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      filter: drop-shadow(10px 12px 0 rgba(0,0,0,.15));
+      position: relative;
+      z-index: 2;
+    }
+    .object.empty {
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(20,20,20,.10) 0 14px,
+        rgba(20,20,20,.04) 14px 28px
+      );
+      border: 4px dashed rgba(20,20,20,.35);
+      border-radius: 16px;
+    }
+    .slide.v-dark .object.empty {
+      border-color: rgba(255,255,255,.35);
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(255,255,255,.08) 0 14px,
+        rgba(255,255,255,.03) 14px 28px
+      );
+    }
+
+    /* стикеры */
+    .stickers {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
+    }
+    .sticker {
+      position: absolute;
+      display: inline-block;
+      padding: 8px 16px;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.1;
+      border-radius: 6px;
+      white-space: nowrap;
+      box-shadow: 3px 4px 0 rgba(0,0,0,.18);
+    }
+    .sticker.s1 {
+      top: 240px;
+      left: 60px;
+      background: var(--accent);
+      color: var(--ink);
+      transform: rotate(-4deg);
+    }
+    .sticker.s2 {
+      top: 470px;
+      right: 50px;
+      background: var(--ink);
+      color: #fff;
+      transform: rotate(3deg);
+    }
+    .sticker.s3 {
+      bottom: 230px;
+      left: 70px;
+      background: #fff;
+      color: var(--ink);
+      transform: rotate(-2deg);
+    }
+    .slide.v-lime .sticker.s1 { background: var(--ink); color: #fff; }
+    .slide.v-lime .sticker.s2 { background: var(--coral); color: #fff; }
+    .slide.v-milk .sticker.s2 { background: var(--coral); color: #fff; }
+    .slide.v-dark .sticker.s3 { background: var(--accent); color: var(--ink); }
+
+    /* about */
+    .about {
+      margin-top: 24px;
+      font-size: var(--size-about);
+      font-weight: 500;
+      line-height: 1.32;
+      max-width: 84%;
+      white-space: pre-line;
+      opacity: .94;
+    }
+    .about .hl {
+      background: var(--accent);
+      color: var(--ink);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .slide.v-lime .about .hl { background: var(--ink); color: var(--lime); }
+
+    /* ---------- ОБЛОЖКА ---------- */
+    .cover .heading {
+      font-size: 118px;
+      line-height: .92;
+    }
+    .cover .cover-sub {
+      margin-top: 20px;
+      font-size: 40px;
+      font-weight: 700;
+      color: #fff;
+      opacity: .95;
+    }
+    .cover .cover-handle {
+      margin-top: 16px;
+      font-size: 32px;
+      font-weight: 500;
+      opacity: .9;
+    }
+    .cover .mini-cards {
+      margin-top: 40px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      max-width: 860px;
+      transform: rotate(-1deg);
+    }
+    .mini-card {
+      background: #fff;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 14px;
+      box-shadow: 4px 5px 0 rgba(0,0,0,.18);
+      min-height: 130px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.15;
+    }
+    .mini-card .tag {
+      align-self: flex-start;
+      background: var(--lime);
+      color: var(--ink);
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .mini-card:nth-child(2) { transform: rotate(1.5deg); }
+    .mini-card:nth-child(3) { transform: rotate(-1deg); }
+
+    /* ---------- ФИНАЛ ---------- */
+    .final .heading {
+      font-size: 84px;
+      line-height: .96;
+    }
+    .final .mini-cards {
+      margin-top: 34px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      max-width: 880px;
+    }
+    .final .cta {
+      margin-top: 34px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      align-self: flex-start;
+      padding: 16px 26px;
+      background: var(--ink);
+      color: #fff;
+      border-radius: 999px;
+      font-size: 26px;
+      font-weight: 700;
+    }
+    .final .cta .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--lime);
+    }
+    .final .about {
+      margin-top: 22px;
+      font-size: 28px;
+      max-width: 80%;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="slide" id="slide">
+
+    <!-- Шапка -->
+    <div class="top-row">
+      <span class="brand"></span>
+      <span class="category"></span>
+    </div>
+
+    <!-- Контент -->
+    <div class="body" id="body"></div>
+
+    <!-- Футер -->
+    <div class="footer">
+      <span class="counter" id="counter"></span>
+      <span class="handle" id="handle"></span>
+    </div>
+  </div>
+
+  <script>
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function accentHeading(heading, accentWord) {
+      if (!heading) return '';
+      if (!accentWord) return esc(heading);
+      const re = new RegExp(`(${accentWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+      return esc(heading).replace(re, '<span class="accent">$1</span>');
+    }
+
+    function hlAbout(about, hlWords) {
+      let html = esc(about);
+      (hlWords || []).forEach(w => {
+        if (!w) return;
+        const re = new RegExp(`(${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+        html = html.replace(re, '<span class="hl">$1</span>');
+      });
+      return html;
+    }
+
+    function renderCover(slide, meta, total) {
+      const heading = accentHeading(slide.heading || '', slide.accentWord || '');
+      const cards = (slide.previewCards || []).slice(0, 3);
+      const cardsHtml = cards.length ? `
+        <div class="mini-cards">
+          ${cards.map(c => `
+            <div class="mini-card">
+              <span class="tag">${esc(c.tag || 'ошибка')}</span>
+              <div>${esc(c.text || '')}</div>
+            </div>
+          `).join('')}
+        </div>
+      ` : '';
+
+      return `
+        <div class="cover">
+          <div class="heading">${heading}</div>
+          ${slide.hand ? `<div class="hand">${esc(slide.hand)}</div>` : ''}
+          <div class="cover-sub">${esc(slide.sub || '')}</div>
+          <div class="cover-handle">${esc(meta.brand || '')}</div>
+          ${cardsHtml}
+        </div>
+      `;
+    }
+
+    function renderFinal(slide, meta, total) {
+      const heading = accentHeading(slide.heading || '', slide.accentWord || '');
+      const cards = (slide.previewCards || []).slice(0, 3);
+      const cardsHtml = cards.length ? `
+        <div class="mini-cards">
+          ${cards.map(c => `
+            <div class="mini-card">
+              <span class="tag">${esc(c.tag || 'ошибка')}</span>
+              <div>${esc(c.text || '')}</div>
+            </div>
+          `).join('')}
+        </div>
+      ` : '';
+
+      return `
+        <div class="final">
+          <div class="heading">${heading}</div>
+          ${cardsHtml}
+          <div class="cta"><span>${esc(slide.cta || 'Напишите в директ')}</span><span class="dot"></span></div>
+          <div class="about">${esc(slide.about || '')}</div>
+        </div>
+      `;
+    }
+
+    function renderMistake(slide, meta, total) {
+      const heading = accentHeading(slide.heading || '', slide.accentWord || '');
+      const stickers = (slide.stickers || []).slice(0, 3);
+
+      return `
+        <div class="mistake">
+          <div class="heading">${heading}</div>
+          ${slide.hand ? `<div class="hand">${esc(slide.hand)}</div>` : ''}
+          <div class="object-wrap">
+            <div class="object ${slide.imageUrl ? '' : 'empty'}"
+                 style="${slide.imageUrl ? `background-image:url('${esc(slide.imageUrl)}')` : ''}"></div>
+          </div>
+          <div class="stickers">
+            ${stickers.map((s, i) => `<span class="sticker s${i + 1}">${esc(s)}</span>`).join('')}
+          </div>
+          <div class="about">${hlAbout(slide.about || '', slide.hlWords || [])}</div>
+        </div>
+      `;
+    }
+
+    window.renderSlide = function (meta, slide, index, total) {
+      const s = document.getElementById('slide');
+      if (!s) return;
+
+      const variant = slide.variant || (
+        index === 0 ? 'coral' :
+        index === total - 1 ? 'milk' :
+        ['coral', 'milk', 'lime', 'dark'][index % 4]
+      );
+
+      s.className = 'slide v-' + variant;
+
+      const r = document.documentElement.style;
+
+      if (meta.palette) {
+        Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
+      }
+
+      if (meta.fontUrls) {
+        Object.values(meta.fontUrls).forEach(url => {
+          if (!url) return;
+          const link = document.createElement('link');
+          link.rel = 'stylesheet';
+          link.href = url;
+          document.head.appendChild(link);
+        });
+      }
+
+      if (meta.fonts) {
+        const fam = f => typeof f === 'string' ? f : f?.family;
+        if (fam(meta.fonts.display)) r.setProperty('--font-display', `"${fam(meta.fonts.display)}", system-ui, sans-serif`);
+        if (fam(meta.fonts.body)) r.setProperty('--font-body', `"${fam(meta.fonts.body)}", system-ui, sans-serif`);
+        if (fam(meta.fonts.hand)) r.setProperty('--font-hand', `"${fam(meta.fonts.hand)}", cursive`);
+      }
+
+      if (meta.sizes) {
+        Object.entries(meta.sizes).forEach(([k, v]) => r.setProperty('--size-' + k, v + 'px'));
+      }
+
+      // Шапка
+      const brandEl = document.querySelector('.top-row .brand');
+      const catEl = document.querySelector('.top-row .category');
+      if (brandEl) brandEl.textContent = meta.brand || 'Алиса';
+      if (catEl) catEl.textContent = meta.category_label || meta.category || 'Дизайнер презентаций';
+
+      // Футер
+      const counterEl = document.getElementById('counter');
+      if (counterEl) counterEl.textContent = `${index + 1}/${total}`;
+      const handleEl = document.getElementById('handle');
+      if (handleEl) handleEl.textContent = meta.handle || meta.brand || '';
+
+      // Контент
+      const body = document.getElementById('body');
+      const isCover = index === 0;
+      const isFinal = index === total - 1 && total > 1;
+
+      if (isCover) {
+        body.className = 'body';
+        body.innerHTML = renderCover(slide, meta, total);
+        return;
+      }
+
+      if (isFinal) {
+        body.className = 'body';
+        body.innerHTML = renderFinal(slide, meta, total);
+        return;
+      }
+
+      body.className = 'body';
+      body.innerHTML = renderMistake(slide, meta, total);
+    };
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+  <style>
+    :root {
+      --bg: #0B0B0C;
+      --text: #FFFFFF;
+      --secondary: #B9B9B9;
+      --accent: #D4FF3F;
+      --surface: #F2F2F2;
+      --blue: #1B4BFF;
+      --blue-text: #D4FF3F;
+      --gray: #D9D9D9;
+
+      --font-display: "Unbounded", system-ui, sans-serif;
+      --font-body: "Inter", system-ui, sans-serif;
+
+      --size-heading: 84px;
+      --size-big: 240px;
+      --size-about: 34px;
+      --size-meta: 20px;
+      --size-arrow: 34px;
+
+      --safe-top: 44px;
+      --safe-bottom: 44px;
+      --safe-x: 44px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 1080px;
+      height: 1350px;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .slide {
+      position: relative;
+      width: 1080px;
+      height: 1350px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      overflow: hidden;
+    }
+
+    /* ---------- ВАРИАНТЫ ФОНА ---------- */
+    .slide.v-blue { background: var(--blue); color: #fff; }
+    .slide.v-black { background: var(--bg); color: #fff; }
+    .slide.v-light { background: var(--surface); color: #0B0B0C; }
+
+    /* лёгкая техно-сетка на тёмном */
+    .slide.v-black::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+      background-size: 90px 90px;
+      pointer-events: none;
+    }
+
+    /* ---------- ШАПКА ---------- */
+    .top-row {
+      position: absolute;
+      top: var(--safe-top);
+      left: var(--safe-x);
+      right: var(--safe-x);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-body);
+      font-size: var(--size-meta);
+      font-weight: 500;
+      z-index: 5;
+      opacity: .92;
+    }
+    .slide.v-light .top-row { color: #0B0B0C; }
+    .top-row .category { opacity: .8; }
+
+    /* ---------- ФУТЕР ---------- */
+    .footer {
+      position: absolute;
+      left: var(--safe-x);
+      right: var(--safe-x);
+      bottom: var(--safe-bottom);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 6;
+      font-family: var(--font-body);
+      font-size: var(--size-meta);
+      font-weight: 500;
+    }
+    .slide.v-light .footer { color: #0B0B0C; }
+
+    .footer .counter { opacity: .85; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: .02em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .pill .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: currentColor;
+      display: inline-block;
+    }
+
+    .slide.v-blue .pill { background: #fff; color: #0B0B0C; }
+    .slide.v-black .pill { background: #fff; color: #0B0B0C; }
+    .slide.v-light .pill { background: #0B0B0C; color: #fff; }
+
+    /* ---------- ОБЩИЙ КОНТЕНТ ---------- */
+    .body {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      padding: 150px var(--safe-x) 130px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .heading {
+      font-family: var(--font-display);
+      font-size: var(--size-heading);
+      font-weight: 700;
+      line-height: .98;
+      letter-spacing: -.02em;
+      text-transform: uppercase;
+      white-space: pre-line;
+    }
+    .heading .accent { color: var(--accent); }
+    .slide.v-light .heading .accent { color: #1B4BFF; }
+
+    .about {
+      margin-top: 26px;
+      font-family: var(--font-body);
+      font-size: var(--size-about);
+      font-weight: 500;
+      line-height: 1.3;
+      max-width: 88%;
+      white-space: pre-line;
+      opacity: .92;
+    }
+
+    /* ---------- ДЕКОР: лучи / звёзды ---------- */
+    .burst {
+      position: absolute;
+      z-index: 1;
+      width: 220px;
+      height: 220px;
+      pointer-events: none;
+      opacity: .9;
+    }
+    .burst svg { width: 100%; height: 100%; display: block; }
+    .burst.tr { top: 170px; right: -20px; }
+    .burst.bl { bottom: 180px; left: -30px; }
+
+    /* ---------- СЛАЙД 1: BLUE COVER ---------- */
+    .cover-blue .heading {
+      font-size: 118px;
+      line-height: .95;
+    }
+    .cover-blue .kicker {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 38px;
+      line-height: 1.25;
+      margin-top: 44px;
+    }
+    .cover-blue .sub {
+      margin-top: 12px;
+      font-size: 30px;
+      font-weight: 500;
+      opacity: .92;
+    }
+    .cover-blue .heading .accent { color: var(--blue-text); }
+
+    /* ---------- СЛАЙД 2: LIGHT STAT ---------- */
+    .stat .big-wrap {
+      position: relative;
+      align-self: center;
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .stat .big-circle {
+      position: absolute;
+      width: 620px;
+      height: 620px;
+      border-radius: 50%;
+      background: var(--gray);
+      clip-path: polygon(100% 0, 100% 100%, 50% 100%, 50% 50%, 100% 50%);
+      opacity: .95;
+    }
+    .stat .big-number {
+      position: relative;
+      font-family: var(--font-display);
+      font-size: 300px;
+      font-weight: 700;
+      line-height: .9;
+      letter-spacing: -.04em;
+      color: var(--blue);
+      z-index: 2;
+    }
+    .stat .heading {
+      margin-top: 20px;
+      font-size: 40px;
+      line-height: 1.12;
+      color: #0B0B0C;
+    }
+    .stat .about {
+      margin-top: 16px;
+      font-size: 26px;
+      color: #333;
+      border-left: 4px solid var(--blue);
+      padding-left: 16px;
+    }
+
+    /* ---------- СЛАЙД 3: BLACK CHECKLIST / CHIPS ---------- */
+    .checklist .heading {
+      font-size: 64px;
+      color: #fff;
+    }
+    .checklist .heading .accent { color: var(--accent); }
+    .checklist .about { color: var(--secondary); }
+
+    .pills-stack {
+      margin-top: 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      max-width: 760px;
+    }
+    .pill-q {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 22px;
+      border-radius: 999px;
+      background: transparent;
+      border: 1.5px solid rgba(255,255,255,.35);
+      font-family: var(--font-body);
+      font-size: 26px;
+      font-weight: 500;
+      color: #fff;
+      width: fit-content;
+    }
+    .pill-q::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .pills-stack .pill-q:nth-child(1) { margin-left: 40px; }
+    .pills-stack .pill-q:nth-child(2) { margin-left: 120px; }
+    .pills-stack .pill-q:nth-child(3) { margin-left: 60px; }
+    .pills-stack .pill-q:nth-child(4) { margin-left: 140px; }
+
+    /* чипсы 2×2 (слайд болей) */
+    .chips-grid {
+      margin-top: 48px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      max-width: 860px;
+      align-self: center;
+    }
+    .chip {
+      position: relative;
+      padding: 22px 26px;
+      border-radius: 10px;
+      background: #141416;
+      border: 1px solid rgba(255,255,255,.25);
+      font-size: 26px;
+      font-weight: 500;
+      color: #fff;
+      text-align: center;
+    }
+    .chip::after {
+      content: "";
+      position: absolute;
+      right: -6px;
+      top: -6px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #2B6BFF;
+      border: 2px solid #0B0B0C;
+    }
+
+    /* ---------- СЛАЙД 4: BLUE SOLUTION + MOCKUP ---------- */
+    .solution .mockup-wrap {
+      position: relative;
+      height: 520px;
+      margin-top: 10px;
+    }
+    .mock-card {
+      position: absolute;
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0,0,0,.28);
+    }
+    .mock-card.c1 {
+      top: 0;
+      left: 40px;
+      width: 360px;
+      height: 230px;
+      transform: rotate(-6deg);
+      padding: 22px;
+    }
+    .mock-card.c2 {
+      top: 60px;
+      right: 60px;
+      width: 420px;
+      height: 260px;
+      transform: rotate(4deg);
+      padding: 22px;
+    }
+    .mock-card.c3 {
+      bottom: 0;
+      left: 220px;
+      width: 520px;
+      height: 280px;
+      transform: rotate(-1deg);
+      padding: 28px;
+      background: #fff;
+    }
+    .mock-donut {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: conic-gradient(#1B4BFF 0 70%, #D4FF3F 70% 85%, #F2F2F2 85% 100%);
+      margin-bottom: 14px;
+    }
+    .mock-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      height: 110px;
+      margin-top: 16px;
+    }
+    .mock-bars span {
+      flex: 1;
+      background: #1B4BFF;
+      border-radius: 4px 4px 0 0;
+    }
+    .mock-bars span:nth-child(2) { height: 55%; background: #D4FF3F; }
+    .mock-bars span:nth-child(1) { height: 35%; }
+    .mock-bars span:nth-child(3) { height: 80%; }
+    .mock-bars span:nth-child(4) { height: 60%; background: #0B0B0C; }
+
+    .solution .heading {
+      font-size: 62px;
+      color: #fff;
+      margin-top: 28px;
+    }
+    .solution .heading .accent { color: var(--accent); }
+    .solution .about {
+      margin-top: 18px;
+      font-size: 26px;
+      color: #E8E8FF;
+      max-width: 82%;
+    }
+
+    /* ---------- ФИНАЛ: LIGHT CTA ---------- */
+    .final .heading {
+      font-size: 118px;
+      line-height: .95;
+      color: #0B0B0C;
+    }
+    .final .heading .accent { color: var(--blue); }
+    .final .about {
+      margin-top: 30px;
+      font-size: 28px;
+      color: #333;
+      border-left: 4px solid #0B0B0C;
+      padding-left: 16px;
+      max-width: 78%;
+    }
+    .final .burst { opacity: .35; }
+    .final .footer .pill { background: #0B0B0C; color: #fff; }
+  </style>
+</head>
+
+<body>
+  <div class="slide" id="slide">
+
+    <!-- Шапка -->
+    <div class="top-row">
+      <span class="brand"></span>
+      <span class="category"></span>
+    </div>
+
+    <!-- Общий контейнер -->
+    <div class="body" id="body"></div>
+
+    <!-- Футер -->
+    <div class="footer">
+      <span class="counter" id="counter"></span>
+      <span class="pill" id="pill"><span id="pill-text"></span><span class="dot"></span></span>
+    </div>
+  </div>
+
+  <script>
+    const BURST_SVG = `
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <g fill="currentColor">
+          <rect x="46" y="0" width="8" height="40"/>
+          <rect x="46" y="60" width="8" height="40"/>
+          <rect x="0" y="46" width="40" height="8"/>
+          <rect x="60" y="46" width="40" height="8"/>
+          <rect x="14" y="14" width="8" height="38" transform="rotate(-45 18 18)"/>
+          <rect x="78" y="14" width="8" height="38" transform="rotate(45 82 18)"/>
+          <rect x="14" y="48" width="8" height="38" transform="rotate(45 18 82)"/>
+          <rect x="78" y="48" width="8" height="38" transform="rotate(-45 82 82)"/>
+        </g>
+      </svg>`;
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function accentHeading(heading, accentWord) {
+      if (!heading) return '';
+      if (!accentWord) return esc(heading);
+      const re = new RegExp(`(${accentWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+      return esc(heading).replace(re, '<span class="accent">$1</span>');
+    }
+
+    function renderVariant(variant, slide, meta) {
+      const v = (variant || 'black').toLowerCase();
+      const body = document.getElementById('body');
+      const heading = accentHeading(slide.heading || '', slide.accentWord || '');
+      const about = esc(slide.about || '');
+
+      if (v === 'blue') {
+        // обложка или решение
+        if (slide.bigNumber || slide.mockup) {
+          body.innerHTML = `
+            <div class="mockup-wrap">
+              <div class="mock-card c1"><div class="mock-donut"></div></div>
+              <div class="mock-card c2">
+                <div style="font:700 22px Inter;color:#111">ANALYTICS</div>
+                <div class="mock-bars"><span></span><span></span><span></span><span></span></div>
+              </div>
+              <div class="mock-card c3">
+                <div class="heading">${heading}</div>
+                <div class="about">${about}</div>
+              </div>
+            </div>
+          `;
+          body.className = 'body solution';
+          return;
+        }
+
+        body.className = 'body cover-blue';
+        body.innerHTML = `
+          <div class="burst tr" style="color:#3E66FF">${BURST_SVG}</div>
+          <div class="burst bl" style="color:#3E66FF">${BURST_SVG}</div>
+          <div class="heading">${heading}</div>
+          <div class="kicker">${esc(slide.kicker || '')}</div>
+          <div class="sub">${about}</div>
+        `;
+        return;
+      }
+
+      if (v === 'light') {
+        if (slide.bigNumber) {
+          body.className = 'body stat';
+          body.innerHTML = `
+            <div class="big-wrap">
+              <div class="big-circle"></div>
+              <div class="big-number">${esc(slide.bigNumber)}</div>
+            </div>
+            <div class="heading">${heading}</div>
+            <div class="about">${about}</div>
+          `;
+          return;
+        }
+
+        // финал CTA
+        body.className = 'body final';
+        body.innerHTML = `
+          <div class="burst tr" style="color:#0B0B0C">${BURST_SVG}</div>
+          <div class="burst bl" style="color:#0B0B0C">${BURST_SVG}</div>
+          <div class="heading">${heading}</div>
+          <div class="about">${about}</div>
+        `;
+        return;
+      }
+
+      // black: чеклист или чипсы
+      if (slide.chips && slide.chips.length) {
+        body.className = 'body checklist';
+        body.innerHTML = `
+          <div class="heading">${heading}</div>
+          <div class="about">${about}</div>
+          <div class="chips-grid">
+            ${slide.chips.map(c => `<div class="chip">${esc(c)}</div>`).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      body.className = 'body checklist';
+      const questions = slide.questions || slide.chips || [];
+      body.innerHTML = `
+        <div class="burst tr" style="color:#1A1A1C">${BURST_SVG}</div>
+        <div class="heading">${heading}</div>
+        <div class="about">${about}</div>
+        <div class="pills-stack">
+          ${questions.map(q => `<div class="pill-q">${esc(q)}</div>`).join('')}
+        </div>
+      `;
+    }
+
+    window.renderSlide = function (meta, slide, index, total) {
+      const s = document.getElementById('slide');
+      if (!s) return;
+
+      const variant = slide.variant || (
+        index === 0 ? 'blue' :
+        index === total - 1 ? 'light' :
+        (index % 3 === 1 ? 'light' : 'black')
+      );
+
+      s.className = 'slide v-' + variant;
+
+      const r = document.documentElement.style;
+
+      if (meta.palette) {
+        Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
+      }
+
+      if (meta.fontUrls) {
+        Object.values(meta.fontUrls).forEach(url => {
+          if (!url) return;
+          const link = document.createElement('link');
+          link.rel = 'stylesheet';
+          link.href = url;
+          document.head.appendChild(link);
+        });
+      }
+
+      if (meta.fonts) {
+        const fam = f => typeof f === 'string' ? f : f?.family;
+        if (fam(meta.fonts.display)) r.setProperty('--font-display', `"${fam(meta.fonts.display)}", system-ui, sans-serif`);
+        if (fam(meta.fonts.body)) r.setProperty('--font-body', `"${fam(meta.fonts.body)}", system-ui, sans-serif`);
+      }
+
+      if (meta.sizes) {
+        Object.entries(meta.sizes).forEach(([k, v]) => r.setProperty('--size-' + k, v + 'px'));
+      }
+
+      // Шапка
+      const brandEl = document.querySelector('.top-row .brand');
+      const catEl = document.querySelector('.top-row .category');
+      if (brandEl) brandEl.textContent = meta.brand || 'growlab';
+      if (catEl) catEl.textContent = slide.category || meta.category || 'business';
+
+      // Футер
+      const counterEl = document.getElementById('counter');
+      if (counterEl) counterEl.textContent = `${index + 1}/${total}`;
+
+      const pillText = document.getElementById('pill-text');
+      if (pillText) {
+        pillText.textContent = slide.pill || (index === total - 1 ? 'НАПИСАТИ В DIRECT' : 'ПРОЧИТАТЬ');
+      }
+
+      renderVariant(variant, slide, meta);
+    };
+  </script>
+</body>
+
+</html>
