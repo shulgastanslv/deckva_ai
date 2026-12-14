@@ -1,0 +1,67 @@
+{
+  "meta": {
+    "title": "Частые вопросы 2026",
+    "category": "FAQ",
+    "brand": "@mybrand",
+    "theme": "Частые вопросы в 2026",
+    "palette": {
+      "bg": "#F1EDE4",
+      "text": "#2A0908",
+      "secondary": "#5C504C",
+      "accent": "#B33B1E",
+      "surface": "#1C1B19"
+    },
+    "fonts": {
+      "display": "Archivo",
+      "body": "Inter"
+    },
+    "sizes": {
+      "heading": 128,
+      "about": 34,
+      "meta": 19,
+      "arrow": 56
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
+    },
+    "arrow": "→",
+    "style": "faq",
+    "language": "ru"
+  },
+  "slides": [
+    {
+      "mode": "B",
+      "heading": "Частые вопросы\nв 2026",
+      "about": "Всё, что вы хотели знать о будущем"
+    },
+    {
+      "mode": "A",
+      "heading": "Как тренды 2026 года\nповлияют на ваш бизнес?",
+      "about": "Мы проанализировали ключевые тенденции в дизайне, маркетинге и технологиях, чтобы дать вам стратегическое преимущество.",
+      "imagePrompt": "Abstract visualization of future trends, interconnected lines and nodes, minimalist style, warm tones."
+    },
+    {
+      "mode": "A",
+      "heading": "Стоит ли инвестировать\nв новые технологии?",
+      "about": "Оценим рентабельность инвестиций в AI, VR и блокчейн для вашего бренда, предложив наиболее перспективные направления.",
+      "imagePrompt": "Close-up of hands interacting with a futuristic holographic interface, showing data and charts."
+    },
+    {
+      "mode": "A",
+      "heading": "Как подготовиться\nк изменениям рынка?",
+      "about": "Разработаем индивидуальный план адаптации, который поможет вашему бренду оставаться конкурентоспособным в динамично меняющейся среде.",
+      "imagePrompt": "Creative studio workspace with mood boards, sketches, and design tools, bathed in warm light."
+    },
+    {
+      "mode": "B",
+      "heading": "Готовы к будущему?\nМы поможем.",
+      "about": "@mybrand",
+      "arenaQueries": [
+        "future trends",
+        "business strategy 2026",
+        "digital transformation"
+      ]
+    }
+  ]
+}

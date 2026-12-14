@@ -1,0 +1,90 @@
+{
+  "meta": {
+    "title": "Читы для 2027 года",
+    "category": "Future Tech",
+    "brand": "@mybrand",
+    "theme": "Читы нна 2027",
+    "palette": {
+      "bg": "#0B0B0C",
+      "text": "#FFFFFF",
+      "secondary": "#B9B9B9",
+      "accent": "#D4FF3F",
+      "surface": "#F2F2F2"
+    },
+    "fonts": {
+      "display": "Unbounded",
+      "body": "Inter"
+    },
+    "sizes": {
+      "heading": 84,
+      "about": 34,
+      "meta": 20,
+      "arrow": 34
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    },
+    "arrow": "→",
+    "style": "cheatsheet",
+    "language": "ru"
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "heading": "ЧИТЫ НА 2027:\nБУДЬ ВПЕРЕДИ",
+      "about": "Раскрой секреты будущего и получи конкурентное преимущество.",
+      "imagePrompt": "A minimalist, neo-brutalist digital agency presentation slide with a dark blue background. Bold, white sans-serif typography reads 'CHITS FOR 2027: STAY AHEAD'. A subtle grid pattern and abstract geometric shapes in neon green and electric blue are visible. The overall aesthetic is sharp, confident, and futuristic.",
+      "arenaQueries": [
+        "future trends",
+        "tech predictions",
+        "2027 forecast"
+      ],
+      "imageUrl": "https://d2w9rnfcy7mm78.cloudfront.net/10147329/original_b2ce235d3576f681afc20a9fc003d097.png?1610050463"
+    },
+    {
+      "mode": "B",
+      "heading": "НЕОБРУТАЛИЗМ",
+      "about": "Эстетика, которая ломает шаблоны и привлекает внимание.",
+      "arenaQueries": [
+        "neo-brutalism design",
+        "digital agency branding",
+        "bold typography"
+      ]
+    },
+    {
+      "mode": "A",
+      "heading": "КЛЮЧЕВЫЕ ТРЕНДЫ\n2027",
+      "about": "AI, метавселенные, устойчивое развитие – будь готов ко всему.",
+      "imagePrompt": "A digital agency slide in neo-brutalist style. Background is a stark black. Large, bold white text states 'KEY TRENDS 2027'. Accents of neon green and electric blue highlight abstract UI elements and futuristic icons representing AI, VR, and sustainability. Clean, sharp lines and a grid overlay.",
+      "arenaQueries": [
+        "AI in 2027",
+        "metaverse development",
+        "sustainable tech trends"
+      ],
+      "imageUrl": "https://d2w9rnfcy7mm78.cloudfront.net/50826750/original_ef63ace7ed46c9adbe59be22e8865142.jpg?1790549463"
+    },
+    {
+      "mode": "B",
+      "heading": "ИНСТРУМЕНТЫ\nУСПЕХА",
+      "about": "Стратегии и технологии, которые приведут тебя к цели.",
+      "arenaQueries": [
+        "growth hacking",
+        "digital strategy tools",
+        "future marketing"
+      ]
+    },
+    {
+      "mode": "A",
+      "heading": "ГОТОВЫ\nК БУДУЩЕМУ?",
+      "about": "Подпишись на @mybrand, чтобы первыми узнать все секреты.",
+      "arenaQueries": [
+        "future readiness",
+        "strategic foresight",
+        "innovation mindset"
+      ],
+      "imagePrompt": "editorial photo, neutral composition",
+      "imageUrl": "https://d2w9rnfcy7mm78.cloudfront.net/15899838/original_b0b2f9c801b780f301a8ac7ecb944668.png?1649068958"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "meta": {
+    "title": "Исследуем мир Ведьмака 3",
+    "category": "Игры",
+    "brand": "@mybrand",
+    "theme": "Ведьмак 3: Дикая Охота",
+    "palette": {
+      "bg": "#F7F5F0",
+      "text": "#171717",
+      "secondary": "#77736D",
+      "accent": "#D95D39",
+      "surface": "#EAE6DE"
+    },
+    "fonts": {
+      "display": "Inter",
+      "body": "Inter"
+    },
+    "sizes": {
+      "heading": 64,
+      "about": 30,
+      "meta": 22,
+      "arrow": 32
+    },
+    "fontUrls": {
+      "display": "",
+      "body": ""
+    },
+    "arrow": "→",
+    "style": "base",
+    "language": "ru"
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "heading": "Отправляйтесь в мир Ведьмака 3",
+      "about": "Эпическое приключение в фэнтезийной вселенной.",
+      "imagePrompt": "Epic landscape from The Witcher 3: Wild Hunt, with Geralt of Rivia overlooking a vast, detailed world. The style should be painterly and atmospheric, capturing the game's gritty fantasy aesthetic. Include elements like a distant castle, ancient forests, and a dramatic sky. --ar 16:9 --style raw",
+      "arenaQueries": [
+        "the witcher 3 wild hunt",
+        "geralt of rivia",
+        "fantasy rpg landscapes"
+      ],
+      "imageUrl": "https://d2w9rnfcy7mm78.cloudfront.net/23460182/original_9019f4b527ab61ac91ecb05ceb476d71.jpg?1693855124"
+    },
+    {
+      "mode": "B",
+      "heading": "Захватывающий сюжет и выбор",
+      "about": "Ваши решения формируют историю и судьбы персонажей.",
+      "arenaQueries": [
+        "witcher 3 narrative choices",
+        "impactful game decisions",
+        "character-driven fantasy stories"
+      ]
+    },
+    {
+      "mode": "A",
+      "heading": "Исследуйте обширные территории",
+      "about": "Откройте для себя множество локаций, полных тайн и опасностей.",
+      "imagePrompt": "A detailed map of The Witcher 3's world, highlighting key regions like Velen, Novigrad, and Skellige. The map should have a worn, parchment-like texture with intricate cartographic details and symbols. The Witcher 3 logo subtly integrated. --ar 16:9 --style raw",
+      "arenaQueries": [
+        "witcher 3 world map",
+        "vibrant fantasy locations",
+        "explorable game worlds"
+      ],
+      "imageUrl": "https://d2w9rnfcy7mm78.cloudfront.net/40654819/original_55cd5317535e266caaf27dadd08243ba.jpg?1761647085"
+    },
+    {
+      "mode": "B",
+      "heading": "Сражайтесь с монстрами",
+      "about": "Используйте магию, мечи и алхимию в напряженных битвах.",
+      "arenaQueries": [
+        "witcher 3 combat",
+        "monster hunting techniques",
+        "fantasy creature design"
+      ]
+    },
+    {
+      "mode": "A",
+      "heading": "Присоединяйтесь к @mybrand",
+      "about": "Узнайте больше о мире Ведьмака!",
+      "imagePrompt": "A stylized collage of iconic elements from The Witcher 3: Wild Hunt, including Geralt's medallion, a potion bottle, a sword, and a monster silhouette. The background should be dark and atmospheric, with the @mybrand logo subtly placed. --ar 16:9 --style raw",
+      "arenaQueries": [
+        "witcher 3 symbols",
+        "fantasy game art",
+        "mybrand community"
+      ],
+      "imageUrl": "https://d2w9rnfcy7mm78.cloudfront.net/23392444/original_d0a60fec4a6e944086da87d73110c0b7.jpg?1693421622"
+    }
+  ]
+}

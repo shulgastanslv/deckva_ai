@@ -1,0 +1,90 @@
+{
+  "meta": {
+    "title": "Зимний стиль 2027",
+    "category": "Мода",
+    "brand": "@mybrand",
+    "theme": "Зимний стиль 2027",
+    "palette": {
+      "bg": "#2B2118",
+      "text": "#F2E6C9",
+      "secondary": "#E6D8B8",
+      "accent": "#F2E6C9",
+      "surface": "#3A2C20"
+    },
+    "fonts": {
+      "display": "Unbounded",
+      "body": "Manrope"
+    },
+    "sizes": {
+      "heading": 96,
+      "about": 28,
+      "meta": 20,
+      "arrow": 0
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&display=swap"
+    },
+    "arrow": "",
+    "style": "aesthetic",
+    "language": "ru"
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "heading": "[Зимний стиль 2027]\nНовые грани привычного",
+      "about": "Вдохновение от @mybrand",
+      "imagePrompt": "A young woman in a stylish oversized knit sweater and wool coat, walking through a snowy park in a European city, holding a warm drink. Soft, diffused winter light, film photography aesthetic, shallow depth of field. Warm tones, slightly desaturated.",
+      "arenaQueries": [
+        "winter fashion 2027",
+        "cozy winter outfits",
+        "street style winter"
+      ],
+      "imageUrl": "https://d2w9rnfcy7mm78.cloudfront.net/52993672/original_5ce60618bf452c7d4bc6285db2561861.png?1795113038"
+    },
+    {
+      "mode": "B",
+      "heading": "Многослойность:\nИскусство и наука",
+      "about": "Стильные сочетания",
+      "arenaQueries": [
+        "layering winter clothes",
+        "winter outfit combinations",
+        "fashion trends 2027"
+      ]
+    },
+    {
+      "mode": "A",
+      "heading": "Текстуры зимы:\nШерсть, кашемир, кожа",
+      "about": "Прикосновение к роскоши",
+      "imagePrompt": "Close-up shot of a person wearing a luxurious textured knit scarf and a leather glove. Background is a softly blurred winter landscape with snow. Focus on the rich textures and warm color palette. Film grain, nostalgic mood.",
+      "arenaQueries": [
+        "winter fabric textures",
+        "luxury winter materials",
+        "fashion photography details"
+      ],
+      "imageUrl": "https://d2w9rnfcy7mm78.cloudfront.net/3640521/original_28c6d5866402555c189d6c5f86642111.jpg?1550093560"
+    },
+    {
+      "mode": "A",
+      "heading": "Цветовая палитра:\nОт пастели до графики",
+      "about": "Вырази себя",
+      "imagePrompt": "A model wearing a chic winter outfit featuring a mix of soft pastel colors and sharp black accents. Posing against a minimalist, snowy urban backdrop. Dramatic winter light, fashion editorial style. @mybrand.",
+      "arenaQueries": [
+        "winter color palettes fashion",
+        "pastel winter outfits",
+        "monochrome winter fashion"
+      ],
+      "imageUrl": "https://d2w9rnfcy7mm78.cloudfront.net/27580111/original_7b2605ceb61e28d7373a965219e53305.jpg?1713235121"
+    },
+    {
+      "mode": "B",
+      "heading": "Сохраняй идеи\nдля своего зимнего гардероба!",
+      "about": "@mybrand",
+      "arenaQueries": [
+        "winter style inspiration",
+        "save for later fashion",
+        "winter wardrobe checklist"
+      ]
+    }
+  ]
+}

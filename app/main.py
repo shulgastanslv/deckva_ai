@@ -46,14 +46,14 @@ class GenerateResponse(BaseModel):
 
 @app.get("/styles", response_model=StylesResponse)
 def get_styles() -> StylesResponse:
-    styles = carousel.discover_styles()
+    styles = engine.discover_styles()
     if not styles:
         raise HTTPException(status_code=404, detail="Стили не найдены в styles/")
 
     items: list[StyleInfo] = []
     for name, paths in sorted(styles.items()):
         try:
-            y = carousel.load_style_yaml(paths["yaml"])
+            y = engine.load_style_yaml(paths["yaml"])
         except Exception as e:  # noqa: BLE001
             raise HTTPException(
                 status_code=500,
@@ -76,7 +76,7 @@ def generate_carousel(req: GenerateRequest) -> GenerateResponse:
     if not topic:
         raise HTTPException(status_code=422, detail="topic не задан")
 
-    styles = carousel.discover_styles()
+    styles = engine.discover_styles()
     if not styles:
         raise HTTPException(status_code=500, detail="Нет доступных стилей в styles/")
 

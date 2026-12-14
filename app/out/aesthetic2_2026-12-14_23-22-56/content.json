@@ -1,0 +1,90 @@
+{
+  "meta": {
+    "title": "Реклама в 2027: честный взгляд",
+    "category": "Бизнес и маркетинг",
+    "brand": "@mybrand",
+    "theme": "Реклама в 2027",
+    "palette": {
+      "bg": "#141414",
+      "text": "#FFFFFF",
+      "secondary": "#E8E8E8",
+      "accent": "#F4B6D0",
+      "surface": "#2A2A2A"
+    },
+    "fonts": {
+      "display": "Playfair Display",
+      "body": "Manrope"
+    },
+    "sizes": {
+      "heading": 132,
+      "about": 40,
+      "meta": 24,
+      "arrow": 24
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap"
+    },
+    "arrow": "→",
+    "style": "aesthetic2",
+    "language": "ru"
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "heading": ":тренды",
+      "about": "2027 год. Что будет работать? \nТренды меняются быстрее, чем мы успеваем их замечать.\n",
+      "imagePrompt": "Atmospheric lifestyle shot of a person looking thoughtfully at a futuristic city skyline at dusk, with subtle digital overlays suggesting data streams. Shot on a Sony A7III, 35mm lens, f/1.8.",
+      "arenaQueries": [
+        "future advertising trends",
+        "2027 marketing predictions",
+        "digital advertising evolution"
+      ],
+      "imageUrl": "https://d2w9rnfcy7mm78.cloudfront.net/24978670/original_429e031e1ddbb2b12faec66c4875a8b8.jpg?1701291993"
+    },
+    {
+      "mode": "B",
+      "heading": ":платформы",
+      "about": "Где искать свою аудиторию? \nAI, метавселенные, AR/VR — \nготовимся к новым реалиям.\n",
+      "arenaQueries": [
+        "emerging ad platforms",
+        "metaverse advertising",
+        "AR VR marketing"
+      ]
+    },
+    {
+      "mode": "A",
+      "heading": ":креатив",
+      "about": "Как выделиться? \nПерсонализация, иммерсивность, \nи искренность — вот ключ.\n",
+      "imagePrompt": "Close-up shot of a diverse group of friends laughing and interacting with an augmented reality overlay on a tablet screen in a trendy cafe. Soft, natural lighting. Shot on Fujifilm X-T4, 56mm f/1.2 lens.",
+      "arenaQueries": [
+        "innovative advertising creative",
+        "immersive ad experiences",
+        "authentic brand storytelling"
+      ],
+      "imageUrl": "https://d2w9rnfcy7mm78.cloudfront.net/45556711/original_346768baaf4582fecfde85c6f49f2002.png?1777023510"
+    },
+    {
+      "mode": "B",
+      "heading": ":метрики",
+      "about": "Что считать успехом? \nФокус смещается с охвата на вовлеченность \nи реальные результаты.\n",
+      "arenaQueries": [
+        "new advertising metrics",
+        "engagement vs reach",
+        "ROI in digital advertising"
+      ]
+    },
+    {
+      "mode": "A",
+      "heading": ":будущее",
+      "about": "Готовы к переменам? \nАдаптируйтесь, экспериментируйте \nи будьте на шаг впереди!\n@mybrand",
+      "imagePrompt": "A single, stylized neon arrow pointing upwards against a dark, textured background, symbolizing progress and future direction. Minimalist aesthetic, subtle glow effect.",
+      "arenaQueries": [
+        "future of marketing",
+        "advertising innovation",
+        "stay ahead of trends"
+      ],
+      "imageUrl": "https://d2w9rnfcy7mm78.cloudfront.net/26360458/original_4fbd7b2083439db7614d4a88d69e62bf.jpg?1707978743"
+    }
+  ]
+}

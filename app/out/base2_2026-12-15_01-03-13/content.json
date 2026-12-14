@@ -1,0 +1,72 @@
+{
+  "meta": {
+    "title": "Как снять рилс на 1 миллион: 5 ошибок",
+    "category": "Маркетинг",
+    "brand": "@mybrand",
+    "theme": "Как снять рилс на 1м",
+    "palette": {
+      "bg": "#EFEEEB",
+      "text": "#111111",
+      "secondary": "#555555",
+      "accent": "#D34A24",
+      "surface": "#FFFFFF"
+    },
+    "fonts": {
+      "display": "Inter",
+      "body": "Inter"
+    },
+    "sizes": {
+      "heading": 52,
+      "about": 26,
+      "meta": 22,
+      "arrow": 32
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    },
+    "arrow": "→",
+    "style": "base2",
+    "language": "ru"
+  },
+  "slides": [
+    {
+      "mode": "B",
+      "heading": "5 ОШИБОК\nВ СЪЁМКЕ РИЛС",
+      "about": "Как не сливать бюджет и время на контент, который не работает.",
+      "arenaQueries": [
+        "reels mistakes",
+        "content creation fails",
+        "social media strategy"
+      ]
+    },
+    {
+      "mode": "A",
+      "heading": "ОШИБКА 1:\nНЕТ ЦЕЛИ",
+      "about": "Снимаешь ради «красиво»? Зритель уйдёт, не досмотрев.",
+      "imagePrompt": "Pixel art illustration of a target with a broken arrow missing the bullseye, on a clean, light background. Minimalist style."
+    },
+    {
+      "mode": "A",
+      "heading": "ОШИБКА 2:\nПЛОХОЙ ЗВУК",
+      "about": "Даже крутой визуал не спасёт, если говорить как из бочки.",
+      "imagePrompt": "Pixel art illustration of a microphone with static waves emanating from it, on a clean, light background. Minimalist style."
+    },
+    {
+      "mode": "A",
+      "heading": "ОШИБКА 3:\nНЕИНТЕРЕСНЫЙ СЦЕНАРИЙ",
+      "about": "Рутина и скука убивают просмотры. Добавь вау-эффект!",
+      "imagePrompt": "Pixel art illustration of a crumpled piece of paper with a sad face drawn on it, on a clean, light background. Minimalist style."
+    },
+    {
+      "mode": "B",
+      "heading": "Хватит ошибаться!\nСнимай как профи.",
+      "about": "Подпишись на @mybrand, чтобы узнать все секреты.",
+      "arenaQueries": [
+        "reels tips",
+        "content creation guide",
+        "social media marketing"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "meta": {
+    "title": "The Witcher 3: Wild Hunt - Игровой мир и персонажи",
+    "category": "Игры",
+    "brand": "@mybrand",
+    "theme": "The Witcher 3 Game",
+    "palette": {
+      "bg": "#F7F5F0",
+      "text": "#171717",
+      "secondary": "#77736D",
+      "accent": "#D95D39",
+      "surface": "#EAE6DE"
+    },
+    "fonts": {
+      "display": "Inter",
+      "body": "Inter"
+    },
+    "sizes": {
+      "heading": 64,
+      "about": 30,
+      "meta": 22,
+      "arrow": 32
+    },
+    "fontUrls": {
+      "display": "",
+      "body": ""
+    },
+    "arrow": "→",
+    "style": "base",
+    "language": "ru"
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "heading": "Добро пожаловать в мир \"Ведьмака 3\"",
+      "about": "Исследуйте огромный фэнтезийный мир, полный опасностей и приключений.",
+      "imagePrompt": "Epic fantasy landscape from The Witcher 3: Wild Hunt, with Geralt of Rivia standing on a cliff overlooking a vast, detailed world with mountains, forests, and a distant castle. Dramatic lighting, high detail, realistic fantasy art style."
+    },
+    {
+      "mode": "B",
+      "heading": "Геральт из Ривии",
+      "about": "Ваш путь — путь ведьмака, охотника на чудовищ.",
+      "arenaQueries": [
+        "Geralt of Rivia",
+        "The Witcher character design",
+        "Monster hunter fantasy"
+      ]
+    },
+    {
+      "mode": "A",
+      "heading": "Магический мир чародейства",
+      "about": "Используйте знаки и эликсиры, чтобы выжить.",
+      "imagePrompt": "Close-up of Geralt of Rivia casting a magical sign (e.g., Igni) in a dark, atmospheric forest at night. Sparks and magical energy effects, detailed Witcher gear, intense expression."
+    },
+    {
+      "mode": "B",
+      "heading": "Захватывающие квесты и выборы",
+      "about": "Каждое решение имеет последствия.",
+      "arenaQueries": [
+        "Witcher 3 quest design",
+        "Fantasy RPG choices",
+        "Moral dilemmas in games"
+      ]
+    },
+    {
+      "mode": "A",
+      "heading": "Готовы к легенде?",
+      "about": "Присоединяйтесь к @mybrand в путешествии по миру \"Ведьмака 3\".",
+      "imagePrompt": "A dramatic and epic scene from The Witcher 3: Wild Hunt, possibly featuring Geralt facing a powerful monster or a significant in-game event. The image should convey a sense of adventure and the vastness of the game world. Dark fantasy aesthetic."
+    }
+  ]
+}

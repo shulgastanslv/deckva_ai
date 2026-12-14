@@ -1,0 +1,75 @@
+{
+  "meta": {
+    "title": "Witcher 3: Обзор игры",
+    "category": "Игры",
+    "brand": "@mybrand",
+    "theme": "wither3 game",
+    "palette": {
+      "bg": "#F7F5F0",
+      "text": "#171717",
+      "secondary": "#77736D",
+      "accent": "#D95D39",
+      "surface": "#EAE6DE"
+    },
+    "fonts": {
+      "display": "Inter",
+      "body": "Inter"
+    },
+    "sizes": {
+      "heading": 64,
+      "about": 30,
+      "meta": 22,
+      "arrow": 32
+    },
+    "fontUrls": {
+      "display": "",
+      "body": ""
+    },
+    "arrow": "→",
+    "style": "base",
+    "language": "ru"
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "heading": "Мир Ведьмака 3:\nДикая Охота",
+      "about": "Путешествие по огромному фэнтезийному миру, полному монстров и моральных дилемм.",
+      "imagePrompt": "A sweeping vista of the Continent from The Witcher 3: Wild Hunt, showing rolling hills, a dark forest, and a distant castle under a dramatic, cloudy sky. Warm muted tones, cinematic lighting. Close-up on a weathered map fragment in the foreground with a slight dust effect."
+    },
+    {
+      "mode": "B",
+      "heading": "Геральт из Ривии:\nЛегендарный монстролов",
+      "about": "Прочувствуйте историю Геральта, его непростой выбор и личные драмы.",
+      "arenaQueries": [
+        "geralt of rivia",
+        "witcher lore",
+        "character art"
+      ]
+    },
+    {
+      "mode": "A",
+      "heading": "Захватывающие квесты\nи побочные задания",
+      "about": "Каждый квест — это мини-история с неожиданными поворотами.",
+      "imagePrompt": "A close-up shot of Geralt's hands holding a glowing potion vial in a dimly lit alchemist's workshop. The vial casts a faint, warm light on the rough wooden table. Focus on the texture of leather gloves and aged wood. Cool desaturated tones with a hint of amber from the potion."
+    },
+    {
+      "mode": "B",
+      "heading": "Разнообразие монстров:\nот утопцев до драконов",
+      "about": "Каждый противник требует уникальной тактики и подготовки.",
+      "arenaQueries": [
+        "witcher monsters",
+        "creature design",
+        "fantasy bestiary"
+      ]
+    },
+    {
+      "mode": "B",
+      "heading": "Исследуйте мир @mybrand!",
+      "about": "Присоединяйтесь к нашему сообществу и делитесь впечатлениями.",
+      "arenaQueries": [
+        "witcher 3 community",
+        "gaming discussion"
+      ]
+    }
+  ]
+}

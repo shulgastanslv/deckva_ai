@@ -1,0 +1,90 @@
+{
+  "meta": {
+    "title": "Как снять рилс на 1 млн",
+    "category": "Советы по Reels",
+    "brand": "@mybrand",
+    "theme": "Как снять рилс на 1 млн",
+    "palette": {
+      "bg": "#FF5A2A",
+      "text": "#FFFFFF",
+      "secondary": "#FFE9E0",
+      "accent": "#D9FF3F",
+      "surface": "#F4F1E8"
+    },
+    "fonts": {
+      "display": "Unbounded",
+      "body": "Inter"
+    },
+    "sizes": {
+      "heading": 78,
+      "about": 32,
+      "meta": 22,
+      "arrow": 36
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    },
+    "arrow": "→",
+    "style": "mistakes",
+    "language": "ru"
+  },
+  "slides": [
+    {
+      "mode": "B",
+      "heading": "5 ОШИБОК В СЪЁМКЕ РИЛС",
+      "about": "Узнайте, как избежать провалов и создавать вирусный контент.",
+      "arenaQueries": [
+        "reels mistakes",
+        "video production tips",
+        "social media content"
+      ]
+    },
+    {
+      "mode": "A",
+      "heading": "ПЛОХОЙ СВЕТ\nНЕ ТОЛЬКО В РИЛС",
+      "about": "Используйте естественный свет или кольцевую лампу. Избегайте теней на лице.",
+      "imagePrompt": "A ring light with a smartphone attached, isolated on a white background, with a thick outline.",
+      "arenaQueries": [
+        "lighting for video",
+        "smartphone videography",
+        "reels lighting tips"
+      ],
+      "imageUrl": "https://d2w9rnfcy7mm78.cloudfront.net/21067991/original_baa49b563fa4f1f6894c1f8e2005b53b.jpg?1679763774"
+    },
+    {
+      "mode": "A",
+      "heading": "ЗВУК\nОЧЕНЬ ВАЖЕН",
+      "about": "Чистый звук — половина успеха. Используйте внешний микрофон или наушники.",
+      "imagePrompt": "A lavalier microphone and a smartphone, isolated on a white background, with a thick outline.",
+      "arenaQueries": [
+        "audio recording tips",
+        "external microphone",
+        "reels audio quality"
+      ],
+      "imageUrl": "https://d2w9rnfcy7mm78.cloudfront.net/51062918/original_f96f7e7f7e485d65d99eda834d7ac2ff.jpg?1791183056"
+    },
+    {
+      "mode": "A",
+      "heading": "МОНТАЖ\nНЕ СКУЧНЫЙ",
+      "about": "Динамичный монтаж удерживает внимание. Добавляйте переходы, музыку и эффекты.",
+      "imagePrompt": "A smartphone displaying a video editing app interface, isolated on a white background, with a thick outline.",
+      "arenaQueries": [
+        "video editing techniques",
+        "reels editing",
+        "dynamic cuts"
+      ],
+      "imageUrl": "https://d2w9rnfcy7mm78.cloudfront.net/42741383/original_36befbe6950a5541d9e43c87126e0dfc.gif?1768689466"
+    },
+    {
+      "mode": "B",
+      "heading": "ГОТОВЫ СОЗДАВАТЬ\nВИРУСНЫЕ РИЛС?",
+      "about": "Подпишитесь на @mybrand, чтобы получать больше полезных советов!",
+      "arenaQueries": [
+        "viral reels",
+        "content creation strategy",
+        "social media growth"
+      ]
+    }
+  ]
+}

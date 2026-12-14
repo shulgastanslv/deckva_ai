@@ -1,3 +1,4 @@
+import os
 import asyncio
 import json
 from pathlib import Path
@@ -5,20 +6,33 @@ from datetime import datetime
 import requests
 import yaml
 from playwright.sync_api import sync_playwright
-
 from search import search_arena_for_images
+from fabric import build_fabric_doc
+from dotenv import load_dotenv, find_dotenv
 
-OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
-API_KEY = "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"
-MODEL = "google/gemini-2.5-flash-lite"
-ALLOWED_ARROWS = {"→", "↗", "»", "⟶", "➜"}
+ROOT = Path(__file__).parent.parent
+env_path = find_dotenv(usecwd=False)   # usecwd=False — искать от __file__, не от cwd
+load_dotenv(env_path)
 
+def _require_env(name: str) -> str:
+    value = os.getenv(name)
+    if not value:
+        raise RuntimeError(
+            f"Переменная окружения {name!r} не задана. "
+            f"Добавьте её в {ROOT / '.env'} или экспортируйте в окружение."
+        )
+    return value
+
+OPENROUTER_URL = os.getenv(
+    "OPENROUTER_URL", "https://openrouter.ai/api/v1/chat/completions"
+)
+API_KEY = _require_env("OPENROUTER_API_KEY")
+MODEL = os.getenv("OPENROUTER_MODEL", "google/gemini-2.5-flash-lite")
 ROOT = Path(__file__).parent
 STYLES_DIR = ROOT / "styles"
 CONTENT_PATH = ROOT / "content.json"
 OUT_DIR = ROOT / "out"
-ARENA_TOKEN = "jUu-wPMJSGwHF1OILLMvEhDhOhYkYVqBzP9tcMunlII"
-
+ARENA_TOKEN = _require_env("ARENA_TOKEN")
 PROMPT = """Ты — арт-директор Pinterest-каруселей. Верни только JSON.
 
 Схема:
@@ -75,16 +89,33 @@ REQUIRED_SLIDE = {"mode", "heading", "about"}
 
 
 def discover_styles() -> dict[str, dict[str, Path]]:
-    styles = {}
+    """
+    Ожидает:
+        styles/s_<name>/<name>.yaml
+        styles/s_<name>/<name>.html
+    Имя стиля в API = имя папки (например "s_base").
+    """
+    styles: dict[str, dict[str, Path]] = {}
     if not STYLES_DIR.exists():
         return styles
-    for yaml_path in STYLES_DIR.glob("*.yaml"):
-        name = yaml_path.stem
-        html_path = STYLES_DIR / f"{name}.html"
-        if html_path.exists():
-            styles[name] = {"yaml": yaml_path, "html": html_path}
-    return styles
 
+    for entry in STYLES_DIR.iterdir():
+        if not entry.is_dir():
+            continue
+
+        style_name = entry.name              # "s_base"
+        file_stem = style_name.removeprefix("s_")  # "base"
+
+        yaml_path = entry / f"{file_stem}.yaml"
+        html_path = entry / f"{file_stem}.html"
+
+        if yaml_path.exists() and html_path.exists():
+            styles[style_name] = {"yaml": yaml_path, "html": html_path}
+        else:
+            missing = [p.name for p in (yaml_path, html_path) if not p.exists()]
+            print(f"[discover_styles] пропущено '{style_name}': нет {missing}")
+
+    return styles
 
 def resolve_style(style_name: str) -> dict[str, Path]:
     styles = discover_styles()
@@ -372,8 +403,8 @@ def run(
     data["meta"]["language"] = language
 
     run_dir = make_run_dir(style_name, out_root)
-    (run_dir / "content.json").write_text(
-        json.dumps(data, ensure_ascii=False, indent=2),
+    (run_dir / "fabric.json").write_text(
+        json.dumps(build_fabric_doc(data), ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
     render(data, style_paths["html"], run_dir)

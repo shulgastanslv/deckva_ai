@@ -13,10 +13,6 @@ def search_arena_for_images(
     max_pages_per_query: int = 1,
     debug: bool = False,
 ) -> list[str]:
-    """
-    Простой поиск картинок в Are.na.
-    Пробует queries (или topic), возвращает первые count URL.
-    """
     if not topic or count <= 0:
         return []
 

@@ -1,0 +1,64 @@
+{
+  "meta": {
+    "title": "Кофе по утрам: уют и вдохновение",
+    "category": "lifestyle, кофе",
+    "brand": "@mybrand",
+    "theme": "утренний кофе, уют, осень",
+    "palette": {
+      "bg": "#2B2118",
+      "text": "#F2E6C9",
+      "secondary": "#E6D8B8",
+      "accent": "#F2E6C9",
+      "surface": "#3A2C20"
+    },
+    "fonts": {
+      "display": "Unbounded",
+      "body": "Manrope"
+    },
+    "sizes": {
+      "heading": 96,
+      "about": 28,
+      "meta": 20,
+      "arrow": 0
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&display=swap"
+    },
+    "arrow": "",
+    "style": "aesthetic",
+    "language": "ru"
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "heading": "[Утренний] ритуал,\nкоторый согревает",
+      "about": "Начните день с идеальной чашки кофе.",
+      "imagePrompt": "A cozy morning scene with a steaming cup of coffee on a wooden table, bathed in soft, warm, autumnal sunlight filtering through a window. A book or a journal is nearby. Film photography aesthetic, shallow depth of field."
+    },
+    {
+      "mode": "A",
+      "heading": "Аромат свежесваренного:\nчувства и эмоции",
+      "about": "Погрузитесь в атмосферу уюта.",
+      "imagePrompt": "Close-up shot of coffee beans and a vintage coffee grinder on a rustic surface. Warm, golden hour lighting, soft focus, evoking a sense of nostalgia and artisanal craftsmanship. Autumnal mood."
+    },
+    {
+      "mode": "A",
+      "heading": "Моменты наслаждения:\nкрасота в простоте",
+      "about": "Каждая глоток — маленькое счастье.",
+      "imagePrompt": "A person's hands gently holding a warm ceramic mug of coffee. Soft, diffused morning light. Focus on the texture of the mug and the steam. Lifestyle, warm, film aesthetic."
+    },
+    {
+      "mode": "A",
+      "heading": "Кофе как искусство:\nцвета и текстуры",
+      "about": "Изучите эстетику любимого напитка.",
+      "imagePrompt": "Latte art with a beautiful, intricate design on top of a creamy coffee. Shot from above, showcasing the details. Warm, soft lighting, shallow depth of field, autumn colors in the background."
+    },
+    {
+      "mode": "A",
+      "heading": "Сохраняйте эти\nутренние моменты",
+      "about": "Ваш гид по кофейной эстетике.",
+      "imagePrompt": "A person silhouetted against a window, holding a coffee mug, looking out at a gentle autumn landscape. Soft, warm light. Evokes a feeling of peace and reflection. Lifestyle, cozy, film aesthetic."
+    }
+  ]
+}
