@@ -1,0 +1,98 @@
+{
+  "meta": {
+    "title": "How to Make a Stalker-like Game in 7 Days",
+    "category": "Game Development Tutorial",
+    "brand": "@theshulyya",
+    "theme": "Indie Game Development",
+    "palette": {
+      "bg": "#F7F5F0",
+      "text": "#171717",
+      "secondary": "#77736D",
+      "accent": "#D95D39",
+      "surface": "#EAE6DE"
+    },
+    "fonts": {
+      "display": "Inter",
+      "body": "Inter"
+    },
+    "sizes": {
+      "heading": 64,
+      "about": 30,
+      "meta": 22,
+      "arrow": 32
+    },
+    "fontUrls": {
+      "display": "",
+      "body": ""
+    },
+    "arrow": "→",
+    "style": "base",
+    "language": "en"
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "heading": "Your 7-Day Game Dev Challenge:\nStalker Inspired",
+      "about": "Can you capture the atmosphere of S.T.A.L.K.E.R. in a week? Let's find out.",
+      "imagePrompt": "A dimly lit, cluttered workbench with a monitor displaying a 3D game engine interface, blueprints scattered around, and a vintage flashlight. The mood is intense and focused. --ar 1080:1350",
+      "arenaQueries": [
+        "stalker game dev",
+        "indie horror game",
+        "7 day game jam"
+      ]
+    },
+    {
+      "mode": "B",
+      "heading": "Day 1-2: Core Mechanics & Atmosphere",
+      "about": "Focus on movement, inventory, and the unique Zone feel. Keep it simple.",
+      "arenaQueries": [
+        "stalker movement system",
+        "post-apocalyptic atmosphere",
+        "inventory system design"
+      ]
+    },
+    {
+      "mode": "A",
+      "heading": "Day 3: Environment & Assets",
+      "about": "Build modular assets for a desolate, post-soviet environment. Think rust, decay, and eerie silence.",
+      "imagePrompt": "A desolate, overgrown Soviet-era apartment building interior, with broken furniture, peeling wallpaper, and dust motes dancing in a single shaft of light from a cracked window. --ar 1080:1350",
+      "arenaQueries": [
+        "soviet brutalist environment design",
+        "post-apocalyptic asset creation",
+        "game level design tutorial"
+      ]
+    },
+    {
+      "mode": "B",
+      "heading": "Day 4-5: Enemies & Encounters",
+      "about": "Implement basic AI for mutants and bandits. Design simple, tense encounters.",
+      "arenaQueries": [
+        "stalker mutant AI",
+        "game encounter design",
+        "AI for indie games"
+      ]
+    },
+    {
+      "mode": "A",
+      "heading": "Day 6: Polish & Sound",
+      "about": "Add crucial sound effects, ambient audio, and visual polish to sell the Zone's immersion.",
+      "imagePrompt": "A close-up shot of a player character's gloved hand holding a Geiger counter that is clicking rapidly, with a blurred, ominous background suggesting a radiation zone. --ar 1080:1350",
+      "arenaQueries": [
+        "post-apocalyptic sound design",
+        "game atmosphere audio",
+        "visual polish in games"
+      ],
+      "imageUrl": "https://d2w9rnfcy7mm78.cloudfront.net/48706556/original_04f2edf90995788f1a8ef652ada08cd6.jpeg?1785502437"
+    },
+    {
+      "mode": "B",
+      "heading": "Day 7: Playtest & Release!",
+      "about": "Test your creation. Share it with the world. You made a Stalker-like game in a week!",
+      "arenaQueries": [
+        "indie game playtesting",
+        "game jam submission tips",
+        "sharing your indie game"
+      ]
+    }
+  ]
+}

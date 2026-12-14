@@ -1,0 +1,67 @@
+{
+  "meta": {
+    "title": "About Me / Blog Wrap-up 2026",
+    "category": "Lifestyle / Blog Recap",
+    "brand": "@theshulyya",
+    "theme": "Honest Social Media Blog",
+    "palette": {
+      "bg": "#141414",
+      "text": "#FFFFFF",
+      "secondary": "#E8E8E8",
+      "accent": "#F4B6D0",
+      "surface": "#2A2A2A"
+    },
+    "fonts": {
+      "display": "Playfair Display",
+      "body": "Manrope"
+    },
+    "sizes": {
+      "heading": 132,
+      "about": 40,
+      "meta": 24,
+      "arrow": 24
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap"
+    },
+    "arrow": "→",
+    "style": "aesthetic2",
+    "language": "en"
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "heading": ":year",
+      "about": "Reflecting on the highs and lows of 2026.\nIt's been a journey, for sure.",
+      "imagePrompt": "Atmospheric lifestyle shot of a cozy, dimly lit cafe corner with a half-empty coffee cup and a notebook, soft focus, cinematic lighting. Evening ambiance."
+    },
+    {
+      "mode": "B",
+      "heading": ":growth",
+      "about": "From small steps to giant leaps.\nLearned so much, both personally and professionally.\nReady for what's next."
+    },
+    {
+      "mode": "A",
+      "heading": ":community",
+      "about": "So grateful for the amazing people I've connected with.\nYou make this space so much brighter.\nThank you for being here.",
+      "imagePrompt": "Candid shot of a diverse group of friends laughing together on a park bench during golden hour, warm sunlight, genuine connection."
+    },
+    {
+      "mode": "B",
+      "heading": ":lessons",
+      "about": "Every challenge is a lesson in disguise.\nEmbracing the imperfections and finding strength in vulnerability.\nIt's all part of the story."
+    },
+    {
+      "mode": "A",
+      "heading": ":future",
+      "about": "Looking ahead with excitement and a touch of nerves.\nNew chapters are waiting to be written.\nLet's make 2027 even better.",
+      "imagePrompt": "A person standing on a rooftop overlooking a city skyline at dusk, silhouetted against the colorful sky, looking towards the horizon with a sense of hope."
+    },
+    {
+      "mode": "B",
+      "heading": ":save",
+      "about": "Loved this recap?\nSave it for inspiration!\nFollow @theshulyya for more honest thoughts."
+    }
+  ]
+}

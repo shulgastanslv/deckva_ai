@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Manrope:wght@400;500;600;700&display=swap">
+  <style>
+    :root {
+      --bg: #141414;
+      --text: #FFFFFF;
+      --secondary: #E8E8E8;
+      --accent: #F4B6D0;
+      --surface: #2A2A2A;
+
+      --font-display: "Playfair Display", Georgia, serif;
+      --font-body: "Manrope", system-ui, sans-serif;
+
+      --size-heading: 132px;
+      --size-about: 40px;
+      --size-meta: 24px;
+
+      --safe-top: 36px;
+      --safe-bottom: 40px;
+      --safe-x: 48px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    html,
+    body {
+      width: 1080px;
+      height: 1350px;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .slide {
+      position: relative;
+      width: 1080px;
+      height: 1350px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      overflow: hidden;
+    }
+
+    /* Фото на весь кадр */
+    .photo {
+      position: absolute;
+      inset: 0;
+      background: var(--surface) center/cover no-repeat;
+    }
+
+    .photo::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom,
+          rgba(0, 0, 0, .35) 0%,
+          rgba(0, 0, 0, .10) 35%,
+          rgba(0, 0, 0, .35) 100%);
+      pointer-events: none;
+    }
+
+    /* Шапка: /про меня | @ник | >>> */
+    .top-row {
+      position: absolute;
+      top: var(--safe-top);
+      left: var(--safe-x);
+      right: var(--safe-x);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: var(--size-meta);
+      font-weight: 500;
+      color: var(--text);
+      text-shadow: 0 1px 10px rgba(0, 0, 0, .45);
+      z-index: 3;
+    }
+
+    .top-row .brand {
+      opacity: .92;
+    }
+
+    .top-row .counter {
+      text-align: center;
+      opacity: .92;
+    }
+
+    .top-row .arrow {
+      font-size: var(--size-meta);
+      letter-spacing: 1px;
+      opacity: .92;
+    }
+
+    /* Центральный контент */
+    .content {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 0 var(--safe-x);
+      text-align: center;
+    }
+
+    .heading {
+      font-family: var(--font-display);
+      font-size: var(--size-heading);
+      font-weight: 700;
+      line-height: .95;
+      letter-spacing: -.01em;
+      color: var(--accent);
+      text-shadow: 0 4px 24px rgba(0, 0, 0, .45);
+    }
+
+    .heading::before {
+      content: "";
+    }
+
+    .about {
+      margin-top: 24px;
+      font-family: var(--font-body);
+      font-size: var(--size-about);
+      font-weight: 500;
+      line-height: 1.25;
+      color: var(--text);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, .5);
+      max-width: 92%;
+      white-space: pre-line;
+    }
+
+    /* Нижняя подпись */
+    .bottom-row {
+      position: absolute;
+      bottom: var(--safe-bottom);
+      left: var(--safe-x);
+      right: var(--safe-x);
+      display: flex;
+      justify-content: center;
+      font-size: var(--size-meta);
+      font-weight: 500;
+      color: var(--text);
+      text-shadow: 0 1px 10px rgba(0, 0, 0, .45);
+      z-index: 3;
+      opacity: .9;
+    }
+
+    /* Режим B — без фото */
+    .mode-b .photo {
+      background: var(--bg);
+    }
+
+    .mode-b .photo::after {
+      display: none;
+    }
+
+    /* Мобильно-стикерная подложка для акцента (опционально) */
+    .badge {
+      display: inline-block;
+      margin-bottom: 12px;
+      padding: 6px 16px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #141414;
+      font-size: 22px;
+      font-weight: 700;
+      transform: rotate(-3deg);
+    }
+
+    .badge:empty {
+      display: none
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="slide" id="slide">
+    <div class="photo"></div>
+
+    <div class="top-row">
+      <span class="brand"></span>
+      <span class="counter"></span>
+      <span class="arrow">>>> </span>
+    </div>
+
+    <div class="content">
+      <div class="heading"></div>
+      <div class="about"></div>
+    </div>
+
+    <div class="bottom-row">
+      <span class="theme"></span>
+    </div>
+  </div>
+
+  <script>
+    window.renderSlide = function (meta, slide, index, total) {
+      const s = document.getElementById('slide');
+      if (!s) return;
+
+      s.className = 'slide mode-' + String(slide.mode || 'A').toLowerCase();
+
+      const r = document.documentElement.style;
+
+      if (meta.palette) {
+        Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
+      }
+
+      if (meta.fontUrls) {
+        Object.values(meta.fontUrls).forEach(url => {
+          if (!url) return;
+          const link = document.createElement('link');
+          link.rel = 'stylesheet';
+          link.href = url;
+          document.head.appendChild(link);
+        });
+      }
+
+      if (meta.fonts) {
+        if (meta.fonts.display) r.setProperty('--font-display', `"${meta.fonts.display}", Georgia, serif`);
+        if (meta.fonts.body) r.setProperty('--font-body', `"${meta.fonts.body}", system-ui, sans-serif`);
+      }
+
+      if (meta.sizes) {
+        Object.entries(meta.sizes).forEach(([k, v]) => r.setProperty('--size-' + k, v + 'px'));
+      }
+
+      const setText = (sel, text) => {
+        const el = s.querySelector(sel);
+        if (el) el.textContent = text ?? '';
+      };
+
+      setText('.brand', meta.brand || '/про меня');
+      const counterEl = s.querySelector('.counter');
+      if (counterEl) {
+        counterEl.textContent = meta.counter || '';
+        counterEl.style.display = meta.counter ? '' : 'none';
+      }
+      setText('.arrow', meta.arrow || '>>>');
+      setText('.theme', meta.theme || '');
+
+      // Заголовок: если в начале нет ":", добавляем для стиля
+      let heading = slide.heading || '';
+      if (heading && !heading.trim().startsWith(':')) {
+        heading = ':' + heading.trim();
+      }
+      setText('.heading', heading);
+      setText('.about', slide.about || '');
+
+      const photo = s.querySelector('.photo');
+      if (photo && slide.mode === 'A' && slide.imageUrl) {
+        photo.style.backgroundImage = `url("${slide.imageUrl}")`;
+      }
+    };
+  </script>
+
+</body>
+
+</html>
