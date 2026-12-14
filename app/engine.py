@@ -26,6 +26,8 @@ def _require_env(name: str) -> str:
 OPENROUTER_URL = os.getenv(
     "OPENROUTER_URL", "https://openrouter.ai/api/v1/chat/completions"
 )
+
+
 API_KEY = _require_env("OPENROUTER_API_KEY")
 MODEL = os.getenv("OPENROUTER_MODEL", "google/gemini-2.5-flash-lite")
 ROOT = Path(__file__).parent
