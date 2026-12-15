@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -8,6 +9,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 import engine 
+from search import search_arena_for_images
 
 app = FastAPI(
     version="1.0.0",
@@ -68,6 +70,21 @@ def get_styles() -> StylesResponse:
         )
 
     return StylesResponse(styles=items, count=len(items))
+
+class SearchRequest(BaseModel):
+    topic: str
+    count: int = 1
+
+class SearchResponse(BaseModel):
+    images: list[str]
+    count: int
+
+@app.post("/search", response_model=SearchResponse)
+def search(req: SearchRequest) -> SearchResponse:
+    images = search_arena_for_images(
+        req.topic, req.count, bearer_token=os.getenv("ARENA_TOKEN")
+    )
+    return SearchResponse(images=images, count=len(images))
 
 
 @app.post("/generate", response_model=GenerateResponse)

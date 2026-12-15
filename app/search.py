@@ -1,6 +1,17 @@
 import requests
+from concurrent.futures import ThreadPoolExecutor
+from requests.adapters import HTTPAdapter
 
 ARENA_SEARCH_URL = "https://api.are.na/v3/search"
+
+
+def _build_session(bearer_token: str, pool_size: int) -> requests.Session:
+    session = requests.Session()
+    session.headers.update({"Authorization": f"Bearer {bearer_token}"})
+    adapter = HTTPAdapter(pool_connections=pool_size, pool_maxsize=pool_size)
+    session.mount("https://", adapter)
+    session.mount("http://", adapter)
+    return session
 
 
 def search_arena_for_images(
@@ -11,50 +22,58 @@ def search_arena_for_images(
     queries: list[str] | None = None,
     per_page: int = 30,
     max_pages_per_query: int = 1,
+    max_workers: int = 8,
     debug: bool = False,
 ) -> list[str]:
     if not topic or count <= 0:
         return []
 
-    headers = {"Authorization": f"Bearer {bearer_token}"}
     q_list = queries or [topic]
+    tasks = [(q, p) for q in q_list for p in range(1, max_pages_per_query + 1)]
 
-    urls: list[str] = []
-    seen: set[str] = set()
+    with _build_session(bearer_token, pool_size=max_workers) as session:
 
-    for q in q_list:
-        if len(urls) >= count:
-            break
+        def fetch_page(q: str, page: int) -> list[str]:
+            try:
+                resp = session.get(
+                    ARENA_SEARCH_URL,
+                    params={"query": q, "type": "Image", "per": per_page, "page": page},
+                )
+                if debug:
+                    print("URL:", resp.url, "Status:", resp.status_code)
+                resp.raise_for_status()
+                data = resp.json()
+            except Exception as e:
+                if debug:
+                    print(f"search error q={q!r} page={page}: {e}")
+                return []
 
-        try:
-            resp = requests.get(
-                ARENA_SEARCH_URL,
-                headers=headers,
-                params={"query": q, "type": "Image", "per": per_page, "page": 1},
-                timeout=15,
-            )
-            if debug:
-                print("URL:", resp.url)
-                print("Status:", resp.status_code)
-            resp.raise_for_status()
-            data = resp.json()
-        except Exception as e:
-            if debug:
-                print("search error:", e)
-            continue
+            urls = []
+            for block in data.get("data", []):
+                if block.get("type") != "Image":
+                    continue
+                url = (block.get("image") or {}).get("src")
+                if url:
+                    urls.append(url)
+            return urls
 
-        for block in data.get("data", []):
-            if block.get("type") != "Image":
-                continue
-            image = block.get("image") or {}
-            url = image.get("src")
-            if not url:
-                continue
-            if url in seen:
-                continue
-            seen.add(url)
-            urls.append(url)
-            if len(urls) >= count:
-                break
+        urls: list[str] = []
+        seen: set[str] = set()
+
+        with ThreadPoolExecutor(max_workers=max_workers) as pool:
+            futures = [pool.submit(fetch_page, q, p) for q, p in tasks]
+
+            for fut in futures:
+                if len(urls) >= count:
+                    for f in futures:
+                        f.cancel()
+                    break
+                for url in fut.result():
+                    if url in seen:
+                        continue
+                    seen.add(url)
+                    urls.append(url)
+                    if len(urls) >= count:
+                        break
 
     return urls
