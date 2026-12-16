@@ -1,11 +1,9 @@
 import os
-import asyncio
 import json
 from pathlib import Path
 from datetime import datetime
 import requests
 import yaml
-from playwright.sync_api import sync_playwright
 from search import search_arena_for_images
 from fabric import build_fabric_doc
 from dotenv import load_dotenv, find_dotenv
@@ -329,43 +327,6 @@ def attach_images(data: dict) -> dict:
     return data
 
 
-def launch_browser(p):
-    for channel in ("msedge", "chrome"):
-        try:
-            return p.chromium.launch(channel=channel)
-        except Exception:
-            continue
-    return p.chromium.launch()
-
-
-def render(data: dict, template_path: Path, out_dir: Path) -> None:
-    out_dir.mkdir(parents=True, exist_ok=True)
-    meta = data["meta"]
-    slides = data["slides"]
-    total = len(slides)
-    template = template_path.resolve().as_uri()
-
-    with sync_playwright() as p:
-        browser = launch_browser(p)
-        page = browser.new_page(viewport={"width": 1080, "height": 1350})
-
-        for i, slide in enumerate(slides):
-            slide.setdefault("imageUrl", "")
-            page.goto(template)
-            page.evaluate(
-                "([m, s, i, t]) => window.renderSlide(m, s, i, t)",
-                [meta, slide, i, total],
-            )
-            page.wait_for_load_state("networkidle")
-
-            out_path = out_dir / f"slide-{i + 1:02d}.png"
-            page.screenshot(
-                path=str(out_path),
-                clip={"x": 0, "y": 0, "width": 1080, "height": 1350},
-            )
-
-        browser.close()
-
 def make_run_dir(style_name: str, out_root: Path | None = None) -> Path:
     base = (out_root or OUT_DIR)
     stamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
@@ -495,11 +456,11 @@ def run(
     data["meta"]["language"] = language
 
     run_dir = make_run_dir(style_name, out_root)
-    (run_dir / "fabric.json").write_text(
+    fabric_path = run_dir / "fabric.json"
+    fabric_path.write_text(
         json.dumps(build_fabric_doc(data), ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
-    render(data, style_paths["html"], run_dir)
 
     return {
         "style": style_name,
@@ -507,9 +468,6 @@ def run(
         "language": language,
         "content": data,
         "out_dir": str(run_dir),
-        "slides": [
-            str(run_dir / f"slide-{i + 1:02d}.png")
-            for i in range(len(data["slides"]))
-        ],
+        "fabric": str(fabric_path),
     }
 

@@ -5,3 +5,5 @@ pydantic>=2.9.0
 python-multipart>=0.0.12
 python-dotenv>=1.0.0
 pillow>=10.4.0
+requests>=2.32.0
+PyYAML>=6.0.2

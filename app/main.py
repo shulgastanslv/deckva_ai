@@ -62,7 +62,7 @@ class GenerateResponse(BaseModel):
     brand: str | None
     language: str
     out_dir: str
-    slides: list[str]
+    fabric: str
     content: dict[str, Any]
 
 
