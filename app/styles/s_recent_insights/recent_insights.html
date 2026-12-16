@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<style>
+:root{
+  --bg:#16121A;--text:#FFF8FB;--secondary:#D8C8D4;--accent:#F47CB4;--surface:#2A2230;
+  --font-display:"Libre Baskerville",Georgia,serif;--font-body:"Nunito Sans",system-ui,sans-serif;
+  --size-heading:96px;--size-about:32px;--size-meta:20px;--size-arrow:26px;--size-ribbon:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1350px;background:var(--bg);overflow:hidden}
+.slide{position:relative;width:1080px;height:1350px;background:var(--bg);color:var(--text);font-family:var(--font-body);overflow:hidden}
+.bg{position:absolute;inset:0;background:var(--surface) center/cover no-repeat}
+.bg::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,rgba(22,18,26,.88) 0%,rgba(22,18,26,.55) 45%,rgba(22,18,26,.2) 100%)}
+.mode-b .bg{background:var(--bg)}
+.mode-b .bg::after{background:rgba(22,18,26,.92)}
+.head{position:absolute;top:44px;left:56px;right:56px;display:grid;grid-template-columns:1fr auto auto;gap:16px;align-items:center;font-size:var(--size-meta);z-index:2}
+.ribbon{font-size:var(--size-ribbon);letter-spacing:.06em;text-transform:lowercase;color:var(--accent);border:1px solid rgba(244,124,180,.45);padding:6px 14px;border-radius:999px}
+.block{position:absolute;left:56px;bottom:120px;max-width:560px;z-index:2;text-align:left}
+.kw{font-family:var(--font-display);font-size:var(--size-heading);font-weight:700;font-style:italic;color:var(--accent);line-height:1}
+.kw::before{content:":";color:var(--text);font-style:normal;margin-right:6px}
+.headline{font-family:var(--font-display);font-size:52px;font-weight:700;line-height:1.12;margin-top:8px;color:var(--text)}
+.about{margin-top:22px;font-size:var(--size-about);line-height:1.4;color:var(--secondary)}
+.foot{position:absolute;bottom:48px;left:56px;right:56px;display:flex;justify-content:space-between;align-items:center;font-size:var(--size-meta);z-index:2}
+.arr{letter-spacing:2px}
+</style>
+</head>
+<body>
+<div class="slide mode-a" id="slide">
+  <div class="bg"></div>
+  <div class="head"><span class="brand"></span><span class="ribbon"></span><span class="week"></span></div>
+  <div class="block"><div class="kw"></div><div class="headline"></div><div class="about"></div></div>
+  <div class="foot"><span class="theme"></span><span class="arr">>>></span></div>
+</div>
+<script>
+window.renderSlide=function(meta,slide,index,total){
+  const s=document.getElementById('slide');if(!s)return;
+  s.className='slide mode-'+String(slide.mode||'A').toLowerCase();
+  const r=document.documentElement.style;
+  if(meta.palette)Object.entries(meta.palette).forEach(([k,v])=>r.setProperty('--'+k,v));
+  if(meta.fontUrls)Object.values(meta.fontUrls).forEach(u=>{if(!u)return;const l=document.createElement('link');l.rel='stylesheet';l.href=u;document.head.appendChild(l);});
+  const fn=f=>typeof f==='string'?f:f?.family;
+  if(meta.fonts?.display)r.setProperty('--font-display',`"${fn(meta.fonts.display)}",Georgia,serif`);
+  if(meta.fonts?.body)r.setProperty('--font-body',`"${fn(meta.fonts.body)}",system-ui,sans-serif`);
+  if(meta.sizes)Object.entries(meta.sizes).forEach(([k,v])=>r.setProperty('--size-'+k,v+'px'));
+  s.querySelector('.brand').textContent=meta.brand||'';
+  s.querySelector('.ribbon').textContent=slide.insightLabel||meta.category||'инсайты';
+  s.querySelector('.week').textContent=slide.week||String(index+1).padStart(2,'0');
+  s.querySelector('.theme').textContent=meta.theme||'';
+  s.querySelector('.arr').textContent=meta.arrow||'>>>';
+  const kw=slide.keyword||(slide.heading||'').split(/\s/)[0]||'тишина';
+  const rest=slide.keyword?slide.heading:(slide.heading||'').replace(/^\S+\s*/,'');
+  s.querySelector('.kw').textContent=kw;
+  s.querySelector('.headline').textContent=rest||'';
+  s.querySelector('.about').textContent=slide.about||'';
+  const bg=s.querySelector('.bg');
+  if(bg)bg.style.backgroundImage=slide.mode==='A'&&slide.imageUrl?`url("${slide.imageUrl}") center/cover no-repeat`:'';
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+name: flash_sale
+description: >
+  Закрытая распродажа: таймер-плейсхолдер 00:00:00, процент скидки,
+  hot pink на чёрном. Black Ops One для цифр таймера.
+canvas:
+  width: 1080
+  height: 1350
+
+when:
+  description: "Флеш-скидка, limited offer, срочность"
+  topics:
+    - "распродажа"
+    - "скидка"
+    - "таймер"
+    - "срочность"
+    - "акция"
+  mood: ["urgent", "bold", "sale"]
+  avoid: ["спокойный editorial"]
+  priority: 1
+
+palette:
+  bg: "#1C1C1C"
+  text: "#FFFFFF"
+  secondary: "#BDBDBD"
+  accent: "#FF004D"
+  surface: "#2A2A2A"
+  timer: "#FF004D"
+
+fonts:
+  display:
+    family: "Black Ops One"
+    weight: 400
+  body:
+    family: "Rubik"
+    weight: 500
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Black+Ops+One&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&display=swap"
+
+sizes:
+  heading: 64
+  about: 28
+  timer: 88
+  percent: 160
+
+roles:
+  timer: "строка таймера '02:14:33' или плейсхолдер"
+  percent: "−40%"
+  heading: "оффер"
+  about: "условия"
+
+modes:
+  A: "скидка + таймер"
+  B: "обложка FLASH / финал"
+
+layout:
+  safe_top: 40
+  safe_bottom: 40
+  safe_x: 44

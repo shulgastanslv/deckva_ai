@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --bg: #0F172A;
+    --text: #E2E8F0;
+    --secondary: #94A3B8;
+    --accent: #38BDF8;
+    --surface: #1E293B;
+    --accentB: #FB7185;
+    --font-display: "Outfit", system-ui, sans-serif;
+    --font-body: "Inter", system-ui, sans-serif;
+    --size-heading: 52px;
+    --size-about: 28px;
+    --size-meta: 18px;
+    --size-arrow: 36px;
+    --size-col-title: 36px;
+    --safe-top: 56px;
+    --safe-bottom: 56px;
+    --safe-x: 56px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1350px; overflow: hidden; background: var(--bg); }
+  .slide {
+    position: relative;
+    width: 1080px;
+    height: 1350px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+  }
+  .top-row {
+    position: absolute;
+    top: var(--safe-top);
+    left: var(--safe-x);
+    right: var(--safe-x);
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--size-meta);
+    font-weight: 500;
+    color: var(--secondary);
+  }
+  .footer {
+    position: absolute;
+    bottom: var(--safe-bottom);
+    left: var(--safe-x);
+    right: var(--safe-x);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .arrow { font-size: var(--size-arrow); color: var(--accent); }
+  .compare-title {
+    position: absolute;
+    top: 120px;
+    left: var(--safe-x);
+    right: var(--safe-x);
+    font-family: var(--font-display);
+    font-size: var(--size-heading);
+    font-weight: 700;
+    line-height: 1.1;
+    text-align: center;
+  }
+  .divider {
+    position: absolute;
+    top: 240px;
+    bottom: 120px;
+    left: 50%;
+    width: 2px;
+    margin-left: -1px;
+    background: #334155;
+  }
+  .columns {
+    position: absolute;
+    top: 260px;
+    bottom: 140px;
+    left: var(--safe-x);
+    right: var(--safe-x);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+  }
+  .col-head {
+    font-family: var(--font-display);
+    font-size: var(--size-col-title);
+    font-weight: 700;
+    margin-bottom: 28px;
+    padding-bottom: 12px;
+    border-bottom: 3px solid;
+  }
+  .col-a .col-head { border-color: var(--accent); color: var(--accent); }
+  .col-b .col-head { border-color: var(--accentB); color: var(--accentB); }
+  .item {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 22px;
+    font-size: var(--size-about);
+    line-height: 1.35;
+    color: var(--text);
+  }
+  .item::before {
+    content: "";
+    flex: 0 0 6px;
+    height: 6px;
+    margin-top: 12px;
+    background: currentColor;
+  }
+  .col-a .item::before { background: var(--accent); }
+  .col-b .item::before { background: var(--accentB); }
+  .summary {
+    position: absolute;
+    bottom: 110px;
+    left: var(--safe-x);
+    right: var(--safe-x);
+    text-align: center;
+    font-size: var(--size-about);
+    color: var(--secondary);
+  }
+  .mode-b .hero {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 120px var(--safe-x);
+  }
+  .mode-b .vs-fallback {
+    font-family: var(--font-display);
+    font-size: 96px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .mode-b .vs-fallback span:first-child { color: var(--accent); }
+  .mode-b .vs-fallback span:last-child { color: var(--accentB); }
+  .mode-b .hero-about {
+    margin-top: 32px;
+    font-size: var(--size-heading);
+    max-width: 720px;
+    line-height: 1.25;
+  }
+  .mode-b .columns, .mode-b .divider, .mode-b .compare-title, .mode-b .summary { display: none; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="slide mode-a" id="slide">
+  <div class="top-row"><span class="brand"></span><span class="counter"></span></div>
+  <div class="compare-title" id="ctitle"></div>
+  <div class="divider"></div>
+  <div class="columns" id="cols"></div>
+  <p class="summary" id="summary"></p>
+  <div class="hero hidden" id="hero"></div>
+  <div class="footer"><span class="theme"></span><span class="arrow">⟶</span></div>
+</div>
+<script>
+(function () {
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+  function fam(f) { return typeof f === 'string' ? f : f?.family; }
+  function itemsHtml(list) {
+    return (list || []).slice(0, 3).map(t => `<div class="item">${esc(t)}</div>`).join('');
+  }
+
+  window.renderSlide = function (meta, slide, index, total) {
+    const root = document.getElementById('slide');
+    if (!root) return;
+    const mode = String(slide.mode || 'A').toUpperCase() === 'B' ? 'B' : 'A';
+    root.className = 'slide mode-' + mode.toLowerCase();
+
+    const r = document.documentElement.style;
+    if (meta.palette) Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
+    if (meta.fontUrls) Object.values(meta.fontUrls).forEach(url => {
+      if (!url) return;
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = url;
+      document.head.appendChild(link);
+    });
+    if (meta.fonts) {
+      if (meta.fonts.display) r.setProperty('--font-display', `"${fam(meta.fonts.display)}", sans-serif`);
+      if (meta.fonts.body) r.setProperty('--font-body', `"${fam(meta.fonts.body)}", sans-serif`);
+    }
+    if (meta.sizes) Object.entries(meta.sizes).forEach(([k, v]) => {
+      const key = k.replace(/([A-Z])/g, m => '-' + m.toLowerCase());
+      r.setProperty('--size-' + key, v + 'px');
+    });
+
+    root.querySelector('.brand').textContent = meta.brand ?? '';
+    root.querySelector('.counter').textContent =
+      String(index + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+    root.querySelector('.theme').textContent = meta.theme ?? '';
+    root.querySelector('.arrow').textContent = meta.arrow || '⟶';
+
+    const hero = document.getElementById('hero');
+    const cols = document.getElementById('cols');
+    const ctitle = document.getElementById('ctitle');
+    const summary = document.getElementById('summary');
+
+    if (mode === 'B') {
+      if (hero) {
+        hero.classList.remove('hidden');
+        hero.innerHTML =
+          '<div class="vs-fallback"><span>A</span> <span style="color:var(--secondary)">vs</span> <span>B</span></div>' +
+          '<h1 class="hero-about">' + esc(slide.heading || '') + '</h1>' +
+          '<p class="summary" style="position:static;margin-top:24px">' + esc(slide.about || '') + '</p>';
+      }
+      if (cols) cols.innerHTML = '';
+      if (ctitle) ctitle.textContent = '';
+      if (summary) summary.textContent = '';
+      return;
+    }
+
+    if (hero) hero.classList.add('hidden');
+    if (ctitle) ctitle.textContent = slide.heading || '';
+    const aItems = slide.columnAItems || [];
+    const bItems = slide.columnBItems || [];
+    if (cols) {
+      cols.innerHTML =
+        `<div class="col-a"><div class="col-head">${esc(slide.columnALabel || 'A')}</div>${itemsHtml(aItems)}</div>` +
+        `<div class="col-b"><div class="col-head">${esc(slide.columnBLabel || 'B')}</div>${itemsHtml(bItems)}</div>`;
+    }
+    if (summary) summary.textContent = slide.about || '';
+  };
+})();
+</script>
+</body>
+</html>

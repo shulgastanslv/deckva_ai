@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Work+Sans:wght@400;500;600&display=swap">
+  <style>
+    :root {
+      --bg: #1A1A1A; --text: #FFFDF5; --accent: #FACC15; --surface: #2D2D2D;
+      --font-display: "Oswald", sans-serif; --font-body: "Work Sans", sans-serif;
+      --size-heading: 52px; --size-about: 30px; --size-meta: 20px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 1080px; height: 1350px; overflow: hidden; }
+    .slide {
+      width: 1080px; height: 1350px; position: relative; background: var(--bg); color: var(--text);
+      font-family: var(--font-body); overflow: hidden;
+    }
+    .bg-img { position: absolute; inset: 0; background: center/cover; opacity: .35; filter: contrast(1.1); }
+    .tape {
+      position: absolute; left: -20%; width: 140%; height: 56px;
+      background: repeating-linear-gradient(-45deg, var(--accent), var(--accent) 20px, #000 20px, #000 40px);
+      box-shadow: 0 4px 0 rgba(0,0,0,.5); z-index: 2;
+    }
+    .tape.t1 { top: 180px; transform: rotate(-8deg); }
+    .tape.t2 { top: 260px; transform: rotate(-8deg); opacity: .9; }
+    .stamp {
+      position: absolute; top: 120px; right: 40px; z-index: 5;
+      border: 4px solid var(--accent); color: var(--accent); padding: 12px 20px;
+      font-family: var(--font-display); font-size: 28px; transform: rotate(-12deg);
+      text-transform: uppercase; letter-spacing: .08em;
+    }
+    .content {
+      position: absolute; left: 56px; right: 56px; top: 380px; bottom: 120px; z-index: 3;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .advice {
+      font-family: var(--font-display); font-size: var(--size-heading); line-height: 1.2;
+      text-transform: uppercase; white-space: pre-line; margin-bottom: 28px;
+    }
+    .why { font-size: var(--size-about); line-height: 1.4; color: #E5E5E5; white-space: pre-line; }
+    .meta { position: absolute; top: 40px; left: 56px; right: 56px; display: flex; justify-content: space-between;
+      font-size: var(--size-meta); z-index: 6; color: var(--accent); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="slide" id="slide">
+    <div class="bg-img" id="bg"></div>
+    <div class="tape t1"></div><div class="tape t2"></div>
+    <div class="stamp">НЕ ДЕЛАЙ ТАК</div>
+    <div class="meta"><span id="brand"></span><span id="counter"></span></div>
+    <div class="content">
+      <div class="advice" id="heading"></div>
+      <div class="why" id="about"></div>
+    </div>
+  </div>
+  <script>
+    function applyMeta(meta) {
+      const r = document.documentElement.style;
+      if (meta.palette) Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
+      const fam = f => typeof f === 'string' ? f : f?.family;
+      if (meta.fonts?.display) r.setProperty('--font-display', `"${fam(meta.fonts.display)}", sans-serif`);
+      if (meta.fonts?.body) r.setProperty('--font-body', `"${fam(meta.fonts.body)}", sans-serif`);
+      if (meta.sizes) Object.entries(meta.sizes).forEach(([k, v]) => r.setProperty('--size-' + k, v + 'px'));
+    }
+    window.renderSlide = function (meta, slide, index, total) {
+      applyMeta(meta);
+      document.getElementById('brand').textContent = meta.brand || 'BAD ADVICE';
+      document.getElementById('counter').textContent = `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+      document.getElementById('heading').textContent = slide.heading || '';
+      document.getElementById('about').textContent = slide.about || '';
+      const bg = document.getElementById('bg');
+      bg.style.backgroundImage = slide.mode === 'A' && slide.imageUrl ? `url("${slide.imageUrl}")` : 'none';
+      bg.style.opacity = slide.mode === 'A' && slide.imageUrl ? '.35' : '0';
+    };
+  </script>
+</body>
+</html>

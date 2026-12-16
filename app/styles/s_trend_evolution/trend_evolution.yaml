@@ -1,0 +1,60 @@
+name: trend_evolution
+description: >
+  Эволюция тренда: горизонтальная лента эпох 2016→2026,
+  активный год крупно, подпись «было / стало».
+when:
+  description: "Как менялся тренд, мем, формат, платформа по годам"
+  topics:
+    - "тренды"
+    - "эволюция"
+    - "ностальгия"
+    - "соцсети"
+    - "мода"
+    - "музыка"
+    - "дизайн"
+  mood: ["timeline", "nostalgic", "info", "viral"]
+  avoid: ["скучная таблица"]
+  priority: 2
+canvas:
+  width: 1080
+  height: 1350
+palette:
+  bg: "#0D0221"
+  text: "#F0E6FF"
+  secondary: "#9B8AB8"
+  accent: "#00F5D4"
+  surface: "#2A1B4E"
+fonts:
+  display:
+    family: "Orbitron"
+    weight: 700
+  body:
+    family: "IBM Plex Sans"
+    weight: 500
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+sizes:
+  heading: 120
+  about: 32
+  meta: 20
+  arrow: 40
+arrow: "⟶"
+roles:
+  brand: "рубрика"
+  counter: "NN / NN"
+  theme: "название тренда"
+  heading: "год крупно: «2019» или «2024»"
+  about: "что было в этот период, 2–3 строки"
+  year: "дублирует год в heading (опционально)"
+modes:
+  A: "референс-картинка эпохи справа в рамке «ретро-телевизор»"
+  B: "только timeline и текст на неоновом фоне"
+content_rules:
+  - "Слайды идут хронологически или выборочно по ключевым годам."
+  - "heading — только год или год + короткий лейбл."
+visual_rules:
+  - "Neon accent на тёмном, горизонтальная шкала с точками."
+  - "Активная точка пульсирует (статичный ring в CSS)."
+layout:
+  timeline_y: 1180

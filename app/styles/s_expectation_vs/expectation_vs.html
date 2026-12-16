@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rubik:wght@400;500;600&display=swap">
+  <style>
+    :root {
+      --bg: #F5F0FF; --text: #2D1B4E; --accent: #FF6B9D; --surface: #B8C4CE;
+      --font-display: "Bebas Neue", sans-serif; --font-body: "Rubik", sans-serif;
+      --size-heading: 56px; --size-about: 30px; --size-meta: 22px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 1080px; height: 1350px; overflow: hidden; background: var(--bg); }
+    .slide { width: 1080px; height: 1350px; position: relative; overflow: hidden; }
+    .half { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; }
+    .half.top { top: 0; } .half.bot { bottom: 0; }
+    .half .bg { position: absolute; inset: 0; background: var(--surface) center/cover; }
+    .half.top .bg { filter: saturate(1.2) brightness(1.05); }
+    .half.bot .bg { filter: grayscale(.6) contrast(.95); }
+    .half .scrim { position: absolute; inset: 0; background: rgba(45,27,78,.45); }
+    .label {
+      position: absolute; left: 48px; z-index: 3;
+      font-family: var(--font-display); font-size: 42px; letter-spacing: .08em; color: #fff;
+      background: var(--accent); padding: 6px 16px; transform: skewX(-6deg);
+    }
+    .half.top .label { top: 56px; }
+    .half.bot .label { bottom: 56px; background: #5A5A72; }
+    .txt {
+      position: absolute; left: 48px; right: 48px; z-index: 3; color: #fff;
+      font-family: var(--font-body); font-weight: 600; line-height: 1.25; white-space: pre-line;
+      text-shadow: 0 2px 12px rgba(0,0,0,.5);
+    }
+    .half.top .txt { bottom: 48px; font-size: var(--size-heading); }
+    .half.bot .txt { top: 48px; font-size: var(--size-about); }
+    .vs-badge {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-4deg);
+      z-index: 10; font-family: var(--font-display); font-size: 72px; color: var(--text);
+      background: #fff; border: 4px solid var(--text); padding: 8px 28px; border-radius: 50%;
+      width: 120px; height: 120px; display: flex; align-items: center; justify-content: center;
+    }
+    .meta-top { position: absolute; top: 36px; left: 48px; right: 48px; display: flex; justify-content: space-between;
+      font-size: var(--size-meta); font-weight: 600; color: var(--text); z-index: 11; }
+    .mode-b .half .bg { background: var(--bg) !important; filter: none; }
+    .mode-b .half.top { background: linear-gradient(135deg, #FFD6E8, #F5F0FF); }
+    .mode-b .half.bot { background: linear-gradient(135deg, #DDE2E8, #9AA5B1); }
+    .mode-b .txt { color: var(--text); text-shadow: none; }
+  </style>
+</head>
+<body>
+  <div class="slide" id="slide">
+    <div class="meta-top"><span id="brand"></span><span id="counter"></span></div>
+    <div class="half top"><div class="bg" id="bg-top"></div><div class="scrim"></div><div class="label">ОЖИДАНИЕ</div><div class="txt" id="expect"></div></div>
+    <div class="half bot"><div class="bg" id="bg-bot"></div><div class="scrim"></div><div class="label">РЕАЛЬНОСТЬ</div><div class="txt" id="reality"></div></div>
+    <div class="vs-badge" id="arrow">VS</div>
+  </div>
+  <script>
+    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    function applyMeta(meta) {
+      const r = document.documentElement.style;
+      if (meta.palette) Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
+      const fam = f => typeof f === 'string' ? f : f?.family;
+      if (meta.fonts?.display) r.setProperty('--font-display', `"${fam(meta.fonts.display)}", sans-serif`);
+      if (meta.fonts?.body) r.setProperty('--font-body', `"${fam(meta.fonts.body)}", sans-serif`);
+      if (meta.sizes) Object.entries(meta.sizes).forEach(([k, v]) => r.setProperty('--size-' + k, v + 'px'));
+    }
+    window.renderSlide = function (meta, slide, index, total) {
+      applyMeta(meta);
+      const s = document.getElementById('slide');
+      s.className = 'slide' + (slide.mode === 'B' ? ' mode-b' : '');
+      document.getElementById('brand').textContent = meta.brand || '';
+      document.getElementById('counter').textContent = `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+      document.getElementById('arrow').textContent = meta.arrow || 'VS';
+      document.getElementById('expect').innerHTML = esc(slide.heading);
+      document.getElementById('reality').innerHTML = esc(slide.about);
+      const top = document.getElementById('bg-top');
+      const bot = document.getElementById('bg-bot');
+      if (slide.mode === 'A') {
+        top.style.backgroundImage = slide.imageUrl ? `url("${slide.imageUrl}")` : 'none';
+        const real = slide.imageUrlReality || slide.realityImage || '';
+        bot.style.backgroundImage = real ? `url("${real}")` : 'none';
+      } else {
+        top.style.backgroundImage = 'none';
+        bot.style.backgroundImage = 'none';
+      }
+    };
+  </script>
+</body>
+</html>

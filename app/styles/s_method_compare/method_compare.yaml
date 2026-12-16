@@ -1,0 +1,97 @@
+name: method_compare
+description: >
+  Сравнение двух подходов: две колонки A и B с вертикальным разделителем,
+  заголовки колонок и по три пункта в каждой. Тёмный фон, холодные акценты.
+when:
+  description: "A vs B, старый vs новый способ, инструменты, методики"
+  topics:
+    - "сравнение"
+    - "метод"
+    - "подход"
+    - "стратегия"
+    - "инструменты"
+    - "до и после"
+    - "альтернатива"
+    - "выбор"
+  mood: ["analytical", "structured", "modern"]
+  avoid: ["эмоциональный", "мемный"]
+  priority: 1
+
+canvas:
+  width: 1080
+  height: 1350
+
+palette:
+  bg: "#0F172A"
+  text: "#E2E8F0"
+  secondary: "#94A3B8"
+  accent: "#38BDF8"
+  surface: "#1E293B"
+  accentB: "#FB7185"
+
+fonts:
+  display:
+    family: "Outfit"
+    weight: 700
+  body:
+    family: "Inter"
+    weight: 400
+  meta:
+    family: "Inter"
+    weight: 500
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
+  meta: ""
+
+sizes:
+  heading: 52
+  about: 28
+  meta: 18
+  arrow: 36
+  colTitle: 36
+
+arrow: "⟶"
+
+allowedArrows:
+  - "→"
+  - "⟶"
+  - "»"
+
+roles:
+  brand: "бренд вверху"
+  counter: "NN / NN"
+  heading: "тема сравнения на слайде (над колонками)"
+  columnALabel: "заголовок левой колонки (метод A)"
+  columnBLabel: "заголовок правой колонки (метод B)"
+  columnAItems: "массив из 3 коротких пунктов для A"
+  columnBItems: "массив из 3 коротких пунктов для B"
+  about: "итог одной строкой внизу колонок"
+  arrow: "стрелка"
+
+modes:
+  A: "две колонки с пунктами; heading — общий контекст"
+  B: "обложка «A vs B» или финальный вывод без колонок"
+
+content_rules:
+  - "columnAItems и columnBItems — ровно по 3 пункта, параллельная структура."
+  - "Пункты — до 8 слов, без вложенных списков."
+  - "columnALabel / columnBLabel — 1–3 слова."
+  - "Первый слайд mode B: heading задаёт пару сравнения."
+  - "Последний слайд: about — явный выбор или рекомендация."
+
+visual_rules:
+  - "Фон #0F172A; левая колонка — акцент #38BDF8 точечно; правая — #FB7185."
+  - "Вертикальный divider 2px #334155 по центру."
+  - "Пункты — маркер-квадрат 6px, не буллет-круг."
+  - "Без скруглений карточек; плоские колонки."
+  - "Шрифт заголовков колонок — Outfit 700."
+
+layout:
+  safe_top: 56
+  safe_bottom: 56
+  safe_x: 56
+  content_width: 968
+  column_gap: 48
+  divider_x: 540

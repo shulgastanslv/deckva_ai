@@ -1,0 +1,76 @@
+name: core_values
+description: >
+  Манифест ценностей: огромный номер принципа и одно предложение на слайд,
+  строгая типографика, чередование светлой и тёмной пластин.
+canvas:
+  width: 1080
+  height: 1350
+
+when:
+  description: "Ценности, принципы, манифест, позиционирование эксперта"
+  topics:
+    - "ценности"
+    - "принципы"
+    - "манифест"
+    - "личный бренд"
+    - "этика"
+    - "позиция"
+  mood: ["manifesto", "minimal", "confident", "editorial"]
+  avoid: ["игривый", "детский"]
+  priority: 2
+
+palette:
+  bg: "#F2F0EB"
+  text: "#111111"
+  secondary: "#5C5C5C"
+  accent: "#B80C09"
+  surface: "#111111"
+
+fonts:
+  display:
+    family: "Oswald"
+    weight: 600
+  body:
+    family: "Source Serif 4"
+    weight: 400
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;600&display=swap"
+
+sizes:
+  heading: 48
+  about: 22
+  meta: 17
+  arrow: 36
+  num: 220
+
+arrow: "→"
+
+roles:
+  brand: "автор вверху"
+  theme: "слово 'манифест' или рубрика"
+  valueNum: "номер принципа ('01'…'07')"
+  heading: "одно предложение-ценность"
+  about: "на mode B — подзаголовок; иначе пусто или микро-уточнение"
+  variant: "'light' | 'dark' — фон слайда"
+  imagePrompt: "mode A: абстрактная текстура бумаги или архитектурная деталь"
+
+modes:
+  A: "номер + heading по центру, тонкая полоска accent"
+  B: "обложка: heading крупнее, valueNum как '00'"
+
+content_rules:
+  - "heading — ровно одно законченное предложение."
+  - "valueNum на каждом слайде кроме обложки (там '00' или '—')."
+  - "Чередуй variant light/dark."
+  - "Финал — CTA присоединиться/подписаться."
+
+visual_rules:
+  - "Номер valueNum 220px, opacity .9."
+  - "На dark фон surface: текст светлый."
+
+layout:
+  safe_top: 56
+  safe_bottom: 56
+  safe_x: 80

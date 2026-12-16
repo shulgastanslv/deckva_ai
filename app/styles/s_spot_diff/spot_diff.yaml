@@ -1,0 +1,81 @@
+name: spot_diff
+description: >
+  «Найди отличия»: два кадра бок о бок или столбиком, линейка-сравнение,
+  бирюзовый техно-UI и оранжевые маркеры отличий. Подсказка внизу.
+canvas:
+  width: 1080
+  height: 1350
+
+when:
+  description: "Найди отличия, внимательность, игровой контент"
+  topics:
+    - "отличия"
+    - "игра"
+    - "внимательность"
+    - "интерактив"
+    - "вовлечение"
+    - "дизайн"
+  mood: ["sharp", "comparative", "playful"]
+  avoid: ["романтика", "винтаж"]
+  priority: 1
+
+palette:
+  bg: "#0E1A1F"
+  text: "#E8F4F8"
+  secondary: "#7A9BA8"
+  accent: "#FF6B2C"
+  surface: "#16333D"
+  frame: "#1E4A56"
+
+fonts:
+  display:
+    family: "Exo 2"
+    weight: 700
+  body:
+    family: "IBM Plex Sans"
+    weight: 500
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700;800&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+
+sizes:
+  heading: 48
+  about: 26
+  meta: 18
+  arrow: 36
+
+arrow: "↔"
+
+allowedArrows:
+  - "↔"
+  - "→"
+  - "»"
+
+roles:
+  heading: "заголовок раунда"
+  about: "подсказка где искать"
+  layout: "side | stack — раскладка кадров"
+  labelLeft: "подпись левого/верхнего кадра, например «БЫЛО»"
+  labelRight: "подпись «СТАЛО»"
+  diffCount: "число отличий, например 5"
+  hint: "короткая подсказка (дублирует about)"
+
+modes:
+  A: "два imagePrompt: левый/верх и правый/низ (imageUrl + imageUrlB)"
+  B: "текстовый анонс без фото"
+
+content_rules:
+  - "mode A: imagePrompt для кадра 1, imagePromptB для кадра 2."
+  - "layout side по умолчанию; stack для вертикального сравнения."
+  - "diffCount крупно в углу."
+  - "Финал: список отличий в about."
+
+visual_rules:
+  - "Рамки кадров с accent-уголками."
+  - "Разделитель «VS» или пунктир между кадрами."
+
+layout:
+  safe_top: 48
+  safe_bottom: 48
+  safe_x: 40

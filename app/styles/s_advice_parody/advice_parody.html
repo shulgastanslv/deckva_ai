@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&family=Source+Sans+3:wght@400;600&display=swap">
+  <style>
+    :root {
+      --bg: #FAF7F2; --text: #1C1917; --secondary: #78716C; --accent: #DC2626; --surface: #E7E5E4;
+      --font-display: "Libre Baskerville", serif; --font-body: "Source Sans 3", sans-serif;
+      --size-heading: 38px; --size-about: 34px; --size-meta: 18px;
+      --real: #15803D;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 1080px; height: 1350px; overflow: hidden; background: var(--bg); }
+    .slide { width: 1080px; height: 1350px; position: relative; font-family: var(--font-body); color: var(--text); background: var(--bg); }
+    .hero { height: 420px; background: var(--surface) center/cover; border-bottom: 1px solid #d6d3d1; }
+    .slide.no-hero .hero { display: none; }
+    .wrap { padding: 48px 56px 56px; }
+    .slide.no-hero .wrap { padding-top: 120px; }
+    .meta { font-size: var(--size-meta); text-transform: uppercase; letter-spacing: .12em; color: var(--secondary); margin-bottom: 28px; display: flex; justify-content: space-between; }
+    .fake-label { font-weight: 600; color: var(--accent); margin-bottom: 12px; }
+    .fake {
+      font-family: var(--font-display); font-size: var(--size-heading); line-height: 1.35;
+      text-decoration: line-through; text-decoration-color: var(--accent); text-decoration-thickness: 3px;
+      color: var(--secondary); margin-bottom: 40px; white-space: pre-line;
+    }
+  .real-label { font-weight: 600; color: var(--real); margin-bottom: 12px; }
+    .real {
+      font-size: var(--size-about); line-height: 1.4; font-weight: 600;
+      border-left: 6px solid var(--real); padding-left: 24px; white-space: pre-line;
+    }
+  </style>
+</head>
+<body>
+  <div class="slide" id="slide">
+    <div class="hero" id="hero"></div>
+    <div class="wrap">
+      <div class="meta"><span id="brand"></span><span id="counter"></span></div>
+      <div class="fake-label">Эксперты говорят:</div>
+      <div class="fake" id="fake"></div>
+      <div class="real-label">На самом деле:</div>
+      <div class="real" id="real"></div>
+    </div>
+  </div>
+  <script>
+    function applyMeta(meta) {
+      const r = document.documentElement.style;
+      if (meta.palette) Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
+      const fam = f => typeof f === 'string' ? f : f?.family;
+      if (meta.fonts?.display) r.setProperty('--font-display', `"${fam(meta.fonts.display)}", serif`);
+      if (meta.fonts?.body) r.setProperty('--font-body', `"${fam(meta.fonts.body)}", sans-serif`);
+      if (meta.sizes) Object.entries(meta.sizes).forEach(([k, v]) => r.setProperty('--size-' + k, v + 'px'));
+    }
+    window.renderSlide = function (meta, slide, index, total) {
+      applyMeta(meta);
+      const s = document.getElementById('slide');
+      const hasImg = slide.mode === 'A' && slide.imageUrl;
+      s.className = 'slide' + (hasImg ? '' : ' no-hero');
+      document.getElementById('brand').textContent = meta.brand || meta.theme || '';
+      document.getElementById('counter').textContent = `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+      document.getElementById('fake').textContent = slide.heading || '';
+      document.getElementById('real').textContent = slide.about || '';
+      document.getElementById('hero').style.backgroundImage = hasImg ? `url("${slide.imageUrl}")` : 'none';
+    };
+  </script>
+</body>
+</html>

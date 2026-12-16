@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<style>
+:root{
+  --bg:#3E3228;--text:#F2E0C4;--secondary:#C4A882;--accent:#D4A574;--surface:#5C4A3A;
+  --font-display:"IM Fell English SC",Georgia,serif;--font-body:"Libre Franklin",sans-serif;
+  --size-heading:40px;--size-about:26px;--size-meta:17px;--size-hook:30px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1350px;background:var(--bg);overflow:hidden}
+.slide{position:relative;width:1080px;height:1350px;background:var(--bg);color:var(--text);font-family:var(--font-body);overflow:hidden}
+.slide::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 180px rgba(20,12,8,.65);z-index:4}
+.photo{position:absolute;inset:0;background:var(--surface) center/cover no-repeat;filter:sepia(.55) contrast(.95) brightness(.85)}
+.mode-b .photo{opacity:.15}
+.top{position:absolute;top:48px;left:64px;right:64px;display:flex;justify-content:space-between;font-size:var(--size-meta);z-index:5}
+.year{font-family:var(--font-display);letter-spacing:.15em}
+.panel{position:absolute;left:64px;right:64px;bottom:100px;z-index:5;max-width:880px}
+.hook{font-family:var(--font-display);font-size:var(--size-hook);color:var(--accent);margin-bottom:14px}
+.title{font-size:var(--size-heading);line-height:1.25;font-weight:500}
+.now{margin-top:18px;font-size:var(--size-about);color:var(--secondary);line-height:1.4;border-left:3px solid var(--accent);padding-left:16px}
+.bot{position:absolute;bottom:48px;left:64px;right:64px;display:flex;justify-content:space-between;font-size:var(--size-meta);z-index:5}
+</style>
+</head>
+<body>
+<div class="slide mode-a" id="slide">
+  <div class="photo"></div>
+  <div class="top"><span class="brand"></span><span class="year"></span></div>
+  <div class="panel">
+    <div class="hook"></div>
+    <div class="title heading"></div>
+    <div class="now about"></div>
+  </div>
+  <div class="bot"><span class="theme"></span><span class="arr">⟶</span></div>
+</div>
+<script>
+window.renderSlide=function(meta,slide,index,total){
+  const s=document.getElementById('slide');if(!s)return;
+  s.className='slide mode-'+String(slide.mode||'A').toLowerCase();
+  const r=document.documentElement.style;
+  if(meta.palette)Object.entries(meta.palette).forEach(([k,v])=>r.setProperty('--'+k,v));
+  if(meta.fontUrls)Object.values(meta.fontUrls).forEach(u=>{if(!u)return;const l=document.createElement('link');l.rel='stylesheet';l.href=u;document.head.appendChild(l);});
+  const fn=f=>typeof f==='string'?f:f?.family;
+  if(meta.fonts?.display)r.setProperty('--font-display',`"${fn(meta.fonts.display)}",Georgia,serif`);
+  if(meta.fonts?.body)r.setProperty('--font-body',`"${fn(meta.fonts.body)}",sans-serif`);
+  if(meta.sizes)Object.entries(meta.sizes).forEach(([k,v])=>r.setProperty('--size-'+k,v+'px'));
+  s.querySelector('.brand').textContent=meta.brand||'';
+  s.querySelector('.year').textContent=slide.year||String(index+1).padStart(2,'0')+' / '+total;
+  s.querySelector('.theme').textContent=meta.theme||'';
+  s.querySelector('.arr').textContent=meta.arrow||'⟶';
+  s.querySelector('.hook').textContent=slide.hook||'Тогда я думал…';
+  s.querySelector('.heading').textContent=slide.heading||'';
+  s.querySelector('.about').textContent=slide.about||'';
+  const ph=s.querySelector('.photo');
+  if(ph)ph.style.backgroundImage=slide.mode==='A'&&slide.imageUrl?`url("${slide.imageUrl}")`:'';
+};
+</script>
+</body>
+</html>

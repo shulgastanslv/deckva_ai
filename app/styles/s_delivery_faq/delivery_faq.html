@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Public+Sans:wght@400;500;600&display=swap">
+  <style>
+    :root{--bg:#F0F4F8;--text:#003049;--accent:#F77F00;--surface:#FFF;--font-d:"Outfit",sans-serif;--font-b:"Public Sans",sans-serif;--safe:44px}
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{width:1080px;height:1350px;background:var(--bg);overflow:hidden;font-family:var(--font-b);color:var(--text)}
+    .slide{width:1080px;height:1350px;padding:140px var(--safe) 90px;position:relative}
+    h1{font-family:var(--font-d);font-size:64px;margin-bottom:48px}
+    .row{display:grid;grid-template-columns:72px 1fr;gap:20px;align-items:start;padding:24px 0;border-bottom:2px solid rgba(0,48,73,.1)}
+    .icon{width:56px;height:56px;border:3px solid var(--accent);border-radius:8px;position:relative}
+    .icon.truck::before{content:"";position:absolute;left:10px;top:22px;width:28px;height:3px;background:var(--accent);box-shadow:0 8px 0 var(--accent)}
+    .icon.card::before{content:"";position:absolute;inset:12px 8px;border:2px solid var(--accent);border-radius:3px}
+    .icon.shield::before{content:"";position:absolute;left:50%;top:10px;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-bottom:20px solid var(--accent)}
+    .icon.clock::before{content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px;border:3px solid var(--accent);border-radius:50%}
+    .q{font-family:var(--font-d);font-size:28px}
+    .a{font-size:24px;margin-top:8px;color:#669BBC;line-height:1.4}
+  </style>
+</head>
+<body>
+  <div class="slide" id="slide"></div>
+  <script>
+    function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+    window.renderSlide=function(meta,slide,index,total){
+      const s=document.getElementById('slide');
+      if(index===0){s.innerHTML=`<h1>${esc(slide.heading||'Доставка и оплата')}</h1><p style="font-size:26px">${esc(slide.about||'')}</p>`;return}
+      if(index===total-1&&total>1){s.innerHTML=`<h1>${esc(slide.heading||'Готовы заказать?')}</h1><p style="margin-top:20px;font-size:26px">${esc(slide.about||'')}</p>`;return}
+      const items=(slide.items||[]).slice(0,5);
+      s.innerHTML=`<h1 style="font-size:48px">${esc(slide.heading||'FAQ')}</h1>${items.map(it=>`
+        <div class="row"><div class="icon ${esc(it.icon||'truck')}"></div><div>
+        <div class="q">${esc(it.question||'')}</div><div class="a">${esc(it.answer||'')}</div></div></div>`).join('')}`;
+    };
+  </script>
+</body>
+</html>

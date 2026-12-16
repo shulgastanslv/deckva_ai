@@ -1,0 +1,88 @@
+name: checklist
+description: >
+  Чек-листы: строки с квадратными пустыми чекбоксами, обложка CHECKLIST,
+  финал «сохрани и отмечай». Молочная бумага, зелёный акцент выполнения.
+when:
+  description: "Списки дел, подготовка, контроль качества, packing lists"
+  topics:
+    - "чеклист"
+    - "список"
+    - "подготовка"
+    - "задачи"
+    - "контроль"
+    - "план"
+    - "рутина"
+  mood: ["practical", "calm", "organized"]
+  avoid: ["агрессивный", "неон", "корпоративный слайд"]
+  priority: 3
+
+canvas:
+  width: 1080
+  height: 1350
+
+palette:
+  bg: "#F6F3EA"
+  text: "#1A1A1A"
+  secondary: "#5C5C5C"
+  accent: "#1FA97A"
+  surface: "#E8E2D4"
+  line: "#C9BFA8"
+
+fonts:
+  display:
+    family: "Space Grotesk"
+    weight: 700
+  body:
+    family: "IBM Plex Sans"
+    weight: 400
+  meta:
+    family: "IBM Plex Sans"
+    weight: 500
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+
+sizes:
+  heading: 88
+  about: 30
+  meta: 19
+  arrow: 40
+  row: 28
+
+arrow: "»"
+
+allowedArrows:
+  - "»"
+  - "→"
+  - "↗"
+
+roles:
+  brand: "верх слева"
+  counter: "верх справа NN / NN"
+  theme: "низ слева рубрика"
+  heading: "заголовок блока или CHECKLIST на обложке"
+  about: "пункты чек-листа через перенос строки или 1–2 строки вводного текста"
+  arrow: "низ справа"
+
+modes:
+  A: "сверху фото-контекст, ниже список пунктов из about (каждая строка — пункт)"
+  B: "обложка или финал: только типографика"
+
+content_rules:
+  - "Обложка: heading — CHECKLIST или «ЧЕК-ЛИСТ: …», about — зачем список."
+  - "Контент: about — 4–7 строк, каждая строка отдельный пункт без маркеров."
+  - "Финал: призыв сохранить и отмечать по мере выполнения."
+  - "Чекбоксы всегда пустые (UI, не галочки)."
+
+visual_rules:
+  - "Текстура бумаги — едва заметный grain, не плоский лист."
+  - "Разделители пунктов — тонкая линия line."
+  - "Акцент — только рамка чекбокса при hover-стиле на первом пункте опционально."
+
+layout:
+  safe_top: 52
+  safe_bottom: 52
+  safe_x: 72
+  checkbox: 36
+  row_gap: 22

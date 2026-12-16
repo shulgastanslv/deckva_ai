@@ -1,0 +1,83 @@
+name: objection
+description: >
+  Отработка возражения: верхняя половина — «возражение» на алом фоне,
+  нижняя — спокойный ответ на холодном синем. Rubik + Lora для контраста тона.
+canvas:
+  width: 1080
+  height: 1350
+
+when:
+  description: "Возражения клиентов, FAQ продаж, ответы на «дорого», «подумаю»"
+  topics:
+    - "возражения"
+    - "продажи"
+    - "ответ"
+    - "диалог"
+    - "цена"
+    - "сомнения"
+    - "доверие"
+  mood: ["direct", "calm", "expert", "sales"]
+  avoid: ["агрессия", "мемы", "сарказм"]
+  priority: 1
+
+palette:
+  bg: "#F8F9FA"
+  text: "#1D3557"
+  secondary: "#457B9D"
+  accent: "#E63946"
+  surface: "#A8DADC"
+  objectionBg: "#E63946"
+  answerBg: "#457B9D"
+  objectionText: "#FFFFFF"
+  answerText: "#F1FAEE"
+
+fonts:
+  display:
+    family: "Rubik"
+    weight: 800
+  body:
+    family: "Lora"
+    weight: 400
+  label:
+    family: "Rubik"
+    weight: 600
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Rubik:wght@600;700;800&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&display=swap"
+  label: "https://fonts.googleapis.com/css2?family=Rubik:wght@500;600&display=swap"
+
+sizes:
+  heading: 52
+  about: 30
+  meta: 18
+  tag: 24
+
+arrow: "→"
+
+roles:
+  brand: "бренд"
+  category: "рубрика"
+  objection: "формулировка возражения (как говорит клиент)"
+  answer: "спокойный ответ эксперта"
+  heading: "для обложки"
+  about: "подзаголовок обложки / финала"
+
+modes:
+  A: "пара возражение + ответ на одном слайде"
+  B: "обложка списка возражений или финал"
+
+content_rules:
+  - "objection — в кавычках, разговорный стиль («Дорого», «Я подумаю»)."
+  - "answer — 3–5 строк, факты и выгода, без оправданий."
+  - "Обложка: heading «5 возражений» + about."
+  - "Один слайд = одно возражение."
+
+visual_rules:
+  - "Верх 46% #E63946, низ 54% #457B9D; разделитель 4px белый."
+  - "Метки «ВОЗРАЖЕНИЕ» / «ОТВЕТ» — Rubik 24px uppercase."
+
+layout:
+  safe_top: 40
+  safe_bottom: 40
+  safe_x: 44

@@ -1,0 +1,58 @@
+name: price_breakdown
+description: >
+  Из чего складывается цена: горизонтальные stacked bars с долями в %,
+  Teko для цифр, Hind для подписей. Тёмно-синий + янтарный.
+canvas:
+  width: 1080
+  height: 1350
+
+when:
+  description: "Прозрачность ценообразования, состав стоимости"
+  topics:
+    - "цена"
+    - "состав"
+    - "прозрачность"
+    - "продукт"
+    - "услуга"
+  mood: ["honest", "data", "sales"]
+  avoid: ["оправдания", "мелочь"]
+  priority: 1
+
+palette:
+  bg: "#14213D"
+  text: "#FFFFFF"
+  secondary: "#E5E5E5"
+  accent: "#FCA311"
+  bar2: "#4CC9F0"
+  bar3: "#4361EE"
+  bar4: "#F72585"
+
+fonts:
+  display:
+    family: "Teko"
+    weight: 600
+  body:
+    family: "Hind"
+    weight: 500
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600&display=swap"
+
+sizes:
+  heading: 72
+  about: 26
+  pct: 64
+
+roles:
+  segments: "массив {label, percent, colorKey}"
+  heading: "заголовок"
+
+modes:
+  A: "диаграмма долей"
+  B: "обложка / финал"
+
+layout:
+  safe_top: 40
+  safe_bottom: 40
+  safe_x: 44

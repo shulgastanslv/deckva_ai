@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  :root{
+    --bg:#0E1A1F;--text:#E8F4F8;--secondary:#7A9BA8;--accent:#FF6B2C;--surface:#16333D;--frame:#1E4A56;
+    --font-display:"Exo 2",system-ui,sans-serif;--font-body:"IBM Plex Sans",system-ui,sans-serif;
+    --size-heading:48px;--size-about:26px;--size-meta:18px;--size-arrow:36px;
+    --safe-top:48px;--safe-bottom:48px;--safe-x:40px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1350px;overflow:hidden;background:var(--bg)}
+  .slide{position:relative;width:1080px;height:1350px;background:var(--bg);color:var(--text);font-family:var(--font-body)}
+  .hdr{position:absolute;top:var(--safe-top);left:var(--safe-x);right:var(--safe-x);display:flex;justify-content:space-between;align-items:flex-start}
+  .hdr h1{font-family:var(--font-display);font-size:var(--size-heading);font-weight:700;max-width:720px;line-height:1.1}
+  .badge{background:var(--accent);color:#1a0a00;font-weight:700;font-size:22px;padding:10px 18px;border-radius:8px;white-space:nowrap}
+  .compare{position:absolute;top:200px;left:var(--safe-x);right:var(--safe-x);bottom:200px;display:flex;gap:20px}
+  .slide.layout-stack .compare{flex-direction:column}
+  .frame{flex:1;position:relative;border:3px solid var(--frame);border-radius:12px;overflow:hidden;background:var(--surface) center/cover no-repeat;min-height:0}
+  .frame::before,.frame::after{content:"";position:absolute;width:24px;height:24px;border:3px solid var(--accent);pointer-events:none}
+  .frame::before{top:8px;left:8px;border-right:none;border-bottom:none}
+  .frame::after{bottom:8px;right:8px;border-left:none;border-top:none}
+  .frame-label{position:absolute;top:12px;left:12px;background:rgba(14,26,31,.85);padding:6px 12px;font-size:16px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;border-radius:6px}
+  .vs{flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:800;font-size:28px;color:var(--accent);writing-mode:vertical-rl;text-orientation:mixed}
+  .slide.layout-stack .vs{writing-mode:horizontal-tb;padding:8px 0}
+  .hint-bar{position:absolute;bottom:var(--safe-bottom);left:var(--safe-x);right:var(--safe-x);display:flex;justify-content:space-between;align-items:flex-end;font-size:var(--size-about);color:var(--secondary)}
+  .hint-bar .cta{color:var(--text);font-weight:600;max-width:800px;line-height:1.35}
+  .arrow{font-size:var(--size-arrow);color:var(--accent)}
+  .mode-b .compare{display:none}
+  .mode-b .solo{position:absolute;top:220px;left:var(--safe-x);right:var(--safe-x);bottom:180px;display:flex;flex-direction:column;justify-content:center}
+  .mode-b .solo .question{font-family:var(--font-display);font-size:64px;line-height:1.1;margin-bottom:20px}
+  .mode-b .solo .about{font-size:var(--size-about);color:var(--secondary)}
+</style>
+</head>
+<body>
+<div class="slide mode-b layout-side" id="slide">
+  <div class="hdr"><h1 class="title"></h1><span class="badge" id="badge">5 отличий</span></div>
+  <div class="compare" id="compare">
+    <div class="frame" id="frame-a"><span class="frame-label" id="lbl-a">БЫЛО</span></div>
+    <div class="vs">VS</div>
+    <div class="frame" id="frame-b"><span class="frame-label" id="lbl-b">СТАЛО</span></div>
+  </div>
+  <div class="solo" id="solo" style="display:none"><div class="question"></div><div class="about"></div></div>
+  <div class="hint-bar"><span class="cta" id="hint"></span><span class="arrow">↔</span></div>
+</div>
+<script>
+window.renderSlide=function(meta,slide,index,total){
+  const s=document.getElementById('slide');if(!s)return;
+  const mode=String(slide.mode||'B').toLowerCase();
+  const layout=(slide.layout||'side').toLowerCase()==='stack'?'stack':'side';
+  s.className='slide mode-'+mode+' layout-'+layout;
+  const r=document.documentElement.style;
+  if(meta.palette)Object.entries(meta.palette).forEach(([k,v])=>r.setProperty('--'+k,v));
+  if(meta.fontUrls)Object.values(meta.fontUrls).forEach(url=>{if(!url)return;const l=document.createElement('link');l.rel='stylesheet';l.href=url;document.head.appendChild(l);});
+  if(meta.fonts){
+    const fam=f=>typeof f==='string'?f:f?.family;
+    if(fam(meta.fonts.display))r.setProperty('--font-display',`"${fam(meta.fonts.display)}",system-ui,sans-serif`);
+    if(fam(meta.fonts.body))r.setProperty('--font-body',`"${fam(meta.fonts.body)}",system-ui,sans-serif`);
+  }
+  if(meta.sizes)Object.entries(meta.sizes).forEach(([k,v])=>r.setProperty('--size-'+k,v+'px'));
+  s.querySelector('.title').textContent=slide.heading||'';
+  document.getElementById('badge').textContent=(slide.diffCount?slide.diffCount+' отличий':'Найди отличия');
+  document.getElementById('lbl-a').textContent=slide.labelLeft||'КАДР A';
+  document.getElementById('lbl-b').textContent=slide.labelRight||'КАДР B';
+  document.getElementById('hint').textContent=slide.hint||slide.about||'';
+  s.querySelector('.arrow').textContent=meta.arrow||'↔';
+  const solo=document.getElementById('solo');
+  const cmp=document.getElementById('compare');
+  if(mode==='b'){
+    cmp.style.display='none';solo.style.display='flex';
+    solo.querySelector('.question').textContent=slide.heading||'';
+    solo.querySelector('.about').textContent=slide.about||'';
+  }else{
+    solo.style.display='none';cmp.style.display='flex';
+    const fa=document.getElementById('frame-a');
+    const fb=document.getElementById('frame-b');
+    fa.style.backgroundImage=slide.imageUrl?`url("${slide.imageUrl}")`:'';
+    fb.style.backgroundImage=slide.imageUrlB?`url("${slide.imageUrlB}")`:'';
+  }
+};
+</script>
+</body>
+</html>

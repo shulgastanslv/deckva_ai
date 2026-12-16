@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&family=Jost:wght@400;500;600&display=swap">
+<style>
+  :root{--bg:#0F2922;--text:#E8F5E9;--secondary:#81C784;--accent:#FFD54F;--surface:#1B4332;
+    --font-display:"Russo One",sans-serif;--font-body:"Jost",sans-serif;
+    --size-heading:48px;--size-about:30px;--size-meta:18px;--size-arrow:36px;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1350px;background:var(--bg);overflow:hidden}
+  .slide{position:relative;width:1080px;height:1350px;color:var(--text);font-family:var(--font-body)}
+  .photo{position:absolute;inset:48px;border-radius:20px;background:var(--surface) center/cover no-repeat;overflow:hidden}
+  .mode-b .photo{inset:120px 48px 200px;background:var(--surface)}
+  .scan{position:absolute;inset:0;background:rgba(15,41,34,.45)}
+  .hud{position:absolute;top:64px;left:64px;right:64px;display:flex;justify-content:space-between;align-items:flex-start;z-index:2}
+  .hud .brand{font-family:var(--font-display);font-size:var(--size-meta);color:var(--accent)}
+  .loupe{font-size:48px;color:var(--accent)}
+  .banner{position:absolute;bottom:80px;left:48px;right:48px;background:rgba(27,67,50,.92);border:3px solid var(--accent);border-radius:16px;padding:28px 32px;z-index:2}
+  .banner h2{font-family:var(--font-display);font-size:var(--size-heading);line-height:1.15;margin-bottom:8px}
+  .banner p{font-size:var(--size-about);color:var(--secondary)}
+  .kind-answer .photo{opacity:.3}
+  .kind-answer .banner{border-color:var(--secondary)}
+  .secret{display:none;font-family:var(--font-display);font-size:96px;text-align:center;color:var(--accent);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:3}
+  .kind-answer .secret{display:block}
+  .foot{position:absolute;bottom:48px;left:64px;right:64px;display:flex;justify-content:flex-end;z-index:2}
+  .arrow{font-size:var(--size-arrow);color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="slide mode-b" id="slide">
+  <div class="photo" id="photo"><div class="scan"></div></div>
+  <div class="hud"><span class="brand counter"></span><span class="loupe">⌕</span></div>
+  <div class="secret" id="secret"></div>
+  <div class="banner"><h2 id="h2"></h2><p id="p"></p></div>
+  <div class="foot"><span class="arrow">⌕</span></div>
+</div>
+<script>
+window.renderSlide=function(meta,slide,index,total){
+  const s=document.getElementById('slide');if(!s)return;
+  const kind=slide.slideKind||(slide.secret?'answer':'hunt');
+  s.className='slide mode-'+String(slide.mode||'B').toLowerCase()+' kind-'+kind;
+  const r=document.documentElement.style;
+  if(meta.palette)Object.entries(meta.palette).forEach(([k,v])=>r.setProperty('--'+k,v));
+  if(meta.fontUrls)Object.values(meta.fontUrls).forEach(u=>{if(!u)return;const l=document.createElement('link');l.rel='stylesheet';l.href=u;document.head.appendChild(l);});
+  if(meta.fonts){const f=x=>typeof x==='string'?x:x?.family;
+    if(f(meta.fonts.display))r.setProperty('--font-display',`"${f(meta.fonts.display)}",sans-serif`);
+    if(f(meta.fonts.body))r.setProperty('--font-body',`"${f(meta.fonts.body)}",sans-serif`);}
+  if(meta.sizes)Object.entries(meta.sizes).forEach(([k,v])=>r.setProperty('--size-'+k,v+'px'));
+  document.querySelector('.counter').textContent=(meta.brand?meta.brand+' · ':'')+String(index+1).padStart(2,'0')+'/'+total;
+  document.querySelector('.arrow').textContent=meta.arrow||'⌕';
+  document.getElementById('h2').textContent=kind==='answer'?'Ответ':(slide.heading||'Найди слово');
+  let sub=slide.about||'';
+  if(slide.zone)sub=(sub?sub+' · ':'')+slide.zone;
+  document.getElementById('p').textContent=kind==='answer'?(slide.about||''):sub;
+  document.getElementById('secret').textContent=slide.secret||slide.heading||'';
+  document.getElementById('photo').style.backgroundImage=(slide.mode==='A'&&slide.imageUrl)?`url("${slide.imageUrl}")`:'';
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+name: worldview_stories
+description: >
+  Истории мировоззрения: глава с номером, центральная цитата, вывод внизу
+  тонкой линией — книжная эстетика сине-бордовая.
+canvas:
+  width: 1080
+  height: 1350
+
+when:
+  description: "Философия, ценности в историях, эссе, мировоззрение"
+  topics:
+    - "мировоззрение"
+    - "истории"
+    - "философия"
+    - "эссе"
+    - "личный бренд"
+  mood: ["literary", "thoughtful", "calm", "deep"]
+  avoid: ["мемный", "кричащий"]
+  priority: 2
+
+palette:
+  bg: "#1B2838"
+  text: "#F0E6DC"
+  secondary: "#A89F96"
+  accent: "#9B2335"
+  surface: "#243447"
+
+fonts:
+  display:
+    family: "Spectral SC"
+    weight: 600
+  body:
+    family: "Lora"
+    weight: 400
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Spectral+SC:wght@500;600&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&display=swap"
+
+sizes:
+  heading: 44
+  about: 26
+  meta: 18
+  arrow: 28
+  chapter: 30
+
+arrow: "⟶"
+
+roles:
+  brand: "автор"
+  theme: "серия историй"
+  chapter: "глава ('Глава III')"
+  heading: "цитата или ключевая мысль, курсив допустим"
+  takeaway: "вывод одной строкой (about или отдельное поле)"
+  imagePrompt: "mode A: туманный пейзаж или библиотека"
+
+modes:
+  A: "фото верхняя треть + цитата + takeaway"
+  B: "только текст, крупная глава"
+
+content_rules:
+  - "takeaway дублируй в about если одно поле."
+  - "chapter на каждом слайде кроме обложки."
+
+visual_rules:
+  - "Цитата с крупными кавычками accent."
+  - "Вывод за линией 1px secondary."
+
+layout:
+  safe_top: 60
+  safe_bottom: 60
+  safe_x: 88

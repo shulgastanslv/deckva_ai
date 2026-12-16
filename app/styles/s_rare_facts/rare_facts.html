@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<style>
+:root{
+  --bg:#F8F4EC;--text:#141414;--secondary:#5A534C;--accent:#FF5C00;--surface:#1A1A1A;
+  --font-display:"Barlow Condensed",sans-serif;--font-body:"IBM Plex Serif",Georgia,serif;
+  --size-heading:48px;--size-about:24px;--size-meta:18px;--size-stamp:56px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1350px;background:var(--bg);overflow:hidden}
+.slide{position:relative;width:1080px;height:1350px;background:var(--bg);color:var(--text);font-family:var(--font-body)}
+.slide.v-coal{background:var(--surface);color:#F8F4EC}
+.slide.v-coal .secondary{color:#B0AAA2}
+.top{position:absolute;top:52px;left:68px;right:68px;display:flex;justify-content:space-between;font-family:var(--font-display);font-size:var(--size-meta);letter-spacing:.12em;text-transform:uppercase}
+.stamp{display:inline-block;border:2px solid var(--accent);padding:10px 18px;font-family:var(--font-display);font-size:var(--size-stamp);letter-spacing:.06em;color:var(--accent);margin-bottom:36px}
+.core{position:absolute;left:68px;right:68px;top:50%;transform:translateY(-52%);max-width:820px}
+.fact{font-size:var(--size-heading);font-weight:500;line-height:1.25;margin-top:8px}
+.note{margin-top:22px;font-size:var(--size-about);color:var(--secondary)}
+.pic{position:absolute;right:68px;bottom:120px;width:300px;height:300px;background:var(--secondary) center/cover no-repeat;display:none}
+.mode-a .pic{display:block}
+.bot{position:absolute;bottom:52px;left:68px;right:68px;display:flex;justify-content:space-between;font-size:var(--size-meta);font-family:var(--font-display)}
+</style>
+</head>
+<body>
+<div class="slide v-cream mode-a" id="slide">
+  <div class="top"><span class="brand"></span><span class="counter"></span></div>
+  <div class="core">
+    <div class="stamp">FACT</div>
+    <div class="fact heading"></div>
+    <div class="note about"></div>
+  </div>
+  <div class="pic"></div>
+  <div class="bot"><span class="theme"></span><span class="arr">↗</span></div>
+</div>
+<script>
+window.renderSlide=function(meta,slide,index,total){
+  const s=document.getElementById('slide');if(!s)return;
+  const variant=slide.variant||(index%2?'coal':'cream');
+  s.className='slide v-'+variant+' mode-'+String(slide.mode||'A').toLowerCase();
+  const r=document.documentElement.style;
+  if(meta.palette)Object.entries(meta.palette).forEach(([k,v])=>r.setProperty('--'+k,v));
+  if(meta.fontUrls)Object.values(meta.fontUrls).forEach(u=>{if(!u)return;const l=document.createElement('link');l.rel='stylesheet';l.href=u;document.head.appendChild(l);});
+  const fn=f=>typeof f==='string'?f:f?.family;
+  if(meta.fonts?.display)r.setProperty('--font-display',`"${fn(meta.fonts.display)}",sans-serif`);
+  if(meta.fonts?.body)r.setProperty('--font-body',`"${fn(meta.fonts.body)}",Georgia,serif`);
+  if(meta.sizes)Object.entries(meta.sizes).forEach(([k,v])=>r.setProperty('--size-'+k,v+'px'));
+  s.querySelector('.brand').textContent=meta.brand||'';
+  s.querySelector('.counter').textContent=String(index+1)+' / '+total;
+  s.querySelector('.theme').textContent=meta.theme||'';
+  s.querySelector('.arr').textContent=meta.arrow||'↗';
+  const id=slide.factId||String(index+1).padStart(2,'0');
+  s.querySelector('.stamp').textContent='FACT '+id;
+  s.querySelector('.heading').textContent=slide.heading||'';
+  s.querySelector('.about').textContent=slide.about||'';
+  const pic=s.querySelector('.pic');
+  if(pic)pic.style.backgroundImage=slide.mode==='A'&&slide.imageUrl?`url("${slide.imageUrl}")`:'';
+};
+</script>
+</body>
+</html>

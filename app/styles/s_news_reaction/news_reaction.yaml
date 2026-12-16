@@ -1,0 +1,54 @@
+name: news_reaction
+description: >
+  Реакция на новости: плашка headline как СМИ + крупная реакция-мем текст.
+when:
+  description: "Новость + мемная реакция, комментарий"
+  topics:
+    - "новости"
+    - "реакция"
+    - "мем"
+    - "хайп"
+    - "инфоповод"
+  mood: ["reactive", "bold", "viral"]
+  avoid: ["фейковые новости как факт"]
+  priority: 2
+canvas:
+  width: 1080
+  height: 1350
+palette:
+  bg: "#FFFFFF"
+  text: "#111111"
+  secondary: "#666666"
+  accent: "#E63946"
+  surface: "#F1F1F1"
+fonts:
+  display:
+    family: "Merriweather"
+    weight: 900
+  body:
+    family: "Inter"
+    weight: 800
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Merriweather:wght@900&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Inter:wght@700;800;900&display=swap"
+sizes:
+  heading: 32
+  about: 48
+  meta: 14
+  arrow: 36
+arrow: "💀"
+roles:
+  brand: "название «издания»-пародии"
+  counter: "LIVE"
+  theme: "рубрика"
+  heading: "заголовок новости 2–3 строки"
+  about: "реакция / мем-текст / «я когда»"
+modes:
+  A: "фото к новости в блоке headline"
+  B: "без фото, красная полоса breaking"
+content_rules:
+  - "heading — стиль новостного заголовка."
+  - "about — разговорная реакция."
+visual_rules:
+  - "Breaking strip красный, реакция на жёлтом фоне как субтитры."
+layout: {}

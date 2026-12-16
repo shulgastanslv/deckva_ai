@@ -1,0 +1,77 @@
+name: situation_poll
+description: >
+  Опрос «как бы поступили»: комикс-панель ситуации и три реакции-пузыря
+  снизу в ряд.
+canvas:
+  width: 1080
+  height: 1350
+
+when:
+  description: "Ситуационные опросы, этика, soft skills, дискуссия"
+  topics:
+    - "опрос"
+    - "ситуация"
+    - "реакции"
+    - "дискуссия"
+    - "интерактив"
+  mood: ["comic", "friendly", "debate"]
+  avoid: ["мрачный noir"]
+  priority: 1
+
+palette:
+  bg: "#FFF8E7"
+  text: "#1A1A1A"
+  secondary: "#6B5E4E"
+  accent: "#FF5C33"
+  surface: "#FFFFFF"
+  bubble1: "#FFE082"
+  bubble2: "#90CAF9"
+  bubble3: "#CE93D8"
+
+fonts:
+  display:
+    family: "Bangers"
+    weight: 400
+  body:
+    family: "PT Sans"
+    weight: 400
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Bangers&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap"
+
+sizes:
+  heading: 40
+  about: 28
+  meta: 20
+  arrow: 40
+
+arrow: "!"
+
+allowedArrows:
+  - "!"
+  - "→"
+
+roles:
+  heading: "описание ситуации"
+  about: "вопрос «что бы вы сделали?»"
+  reactions: "массив из 3 коротких реакций"
+  reactionA: "реакция 1 если нет массива"
+  reactionB: "реакция 2"
+  reactionC: "реакция 3"
+
+modes:
+  A: "сцена imagePrompt в панели"
+  B: "только текст и пузыри"
+
+content_rules:
+  - "reactions — 3 варианта по 3–8 слов."
+  - "about призыв голосовать в комментарии 1/2/3."
+
+visual_rules:
+  - "Панель с чёрной обводкой 4px."
+
+layout:
+  safe_top: 40
+  safe_bottom: 40
+  safe_x: 44

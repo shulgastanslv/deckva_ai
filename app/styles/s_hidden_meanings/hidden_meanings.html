@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&family=Roboto+Slab:wght@400;500&display=swap">
+  <style>
+    :root {
+      --bg: #161616; --text: #F5F5F5; --accent: #FF6B35;
+      --font-display: "JetBrains Mono", monospace; --font-body: "Roboto Slab", serif;
+      --size-heading: 36px; --size-about: 28px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 1080px; height: 1350px; overflow: hidden; background: var(--bg); }
+    .slide { width: 1080px; height: 1350px; position: relative; color: var(--text); }
+    .main { position: absolute; left: 40px; right: 40px; top: 100px; height: 720px; background: #333 center/cover; border: 2px solid #444; }
+    .magnifier {
+      position: absolute; width: 280px; height: 280px; border-radius: 50%;
+      border: 6px solid #fff; box-shadow: 0 0 0 4px var(--accent), 0 12px 40px rgba(0,0,0,.5);
+      overflow: hidden; z-index: 3; background: #222 center/cover;
+    }
+    .magnifier .inner { width: 400%; height: 400%; background: inherit; background-size: cover; position: absolute; }
+    .decode {
+      position: absolute; left: 48px; right: 48px; bottom: 48px;
+    }
+    .lbl { font-family: var(--font-display); font-size: 14px; color: var(--accent); margin-bottom: 8px; }
+    .glance { font-size: var(--size-heading); font-family: var(--font-body); margin-bottom: 20px; white-space: pre-line; }
+    .truth { font-size: var(--size-about); line-height: 1.45; color: #ddd; white-space: pre-line; border-left: 4px solid var(--accent); padding-left: 16px; }
+    .meta { position: absolute; top: 40px; left: 48px; right: 48px; display: flex; justify-content: space-between; font-family: var(--font-display); font-size: 16px; }
+  </style>
+</head>
+<body>
+  <div class="slide" id="slide">
+    <div class="meta"><span id="brand"></span><span id="counter"></span></div>
+    <div class="main" id="main"></div>
+    <div class="magnifier" id="mag"><div class="inner" id="mag-inner"></div></div>
+    <div class="decode">
+      <div class="lbl">СНАЧАЛА КАЖЕТСЯ</div>
+      <div class="glance" id="heading"></div>
+      <div class="lbl">НА САМОМ ДЕЛЕ</div>
+      <div class="truth" id="about"></div>
+    </div>
+  </div>
+  <script>
+    function applyMeta(meta) {
+      const r = document.documentElement.style;
+      if (meta.palette) Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
+      if (meta.sizes) Object.entries(meta.sizes).forEach(([k, v]) => r.setProperty('--size-' + k, v + 'px'));
+    }
+    window.renderSlide = function (meta, slide, index, total) {
+      applyMeta(meta);
+      document.getElementById('brand').textContent = meta.brand || '🔍';
+      document.getElementById('counter').textContent = `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+      document.getElementById('heading').textContent = slide.heading || '';
+      document.getElementById('about').textContent = slide.about || '';
+      const url = slide.mode === 'A' && slide.imageUrl ? slide.imageUrl : '';
+      const main = document.getElementById('main');
+      main.style.backgroundImage = url ? `url("${url}")` : 'none';
+      const mag = document.getElementById('mag');
+      const inner = document.getElementById('mag-inner');
+      const zx = Math.min(100, Math.max(0, parseFloat(slide.zoomX) || 70));
+      const zy = Math.min(100, Math.max(0, parseFloat(slide.zoomY) || 35));
+      mag.style.left = (40 + (920 - 280) * (zx / 100)) + 'px';
+      mag.style.top = (100 + (720 - 280) * (zy / 100)) + 'px';
+      if (url) {
+        mag.style.backgroundImage = `url("${url}")`;
+        inner.style.backgroundImage = `url("${url}")`;
+        inner.style.left = `-${zx * 3}%`;
+        inner.style.top = `-${zy * 3}%`;
+      }
+    };
+  </script>
+</body>
+</html>

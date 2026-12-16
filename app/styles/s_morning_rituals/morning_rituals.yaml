@@ -1,0 +1,73 @@
+name: morning_rituals
+description: >
+  Утренние ритуалы: пронумерованные карточки с мягкой тенью-смещением,
+  кремовый фон и зелёный акцент, один ритуал на слайд.
+canvas:
+  width: 1080
+  height: 1350
+
+when:
+  description: "Привычки, утро, ритуалы, self-care, режим дня"
+  topics:
+    - "ритуалы"
+    - "утро"
+    - "привычки"
+    - "личный бренд"
+    - "wellness"
+  mood: ["cozy", "orderly", "gentle", "routine"]
+  avoid: ["неон", "агрессия"]
+  priority: 2
+
+palette:
+  bg: "#F5F1E8"
+  text: "#1F2D1A"
+  secondary: "#5F6B56"
+  accent: "#3D8C40"
+  surface: "#FFFFFF"
+
+fonts:
+  display:
+    family: "Raleway"
+    weight: 700
+  body:
+    family: "Merriweather"
+    weight: 400
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Raleway:wght@600;700;800&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&display=swap"
+
+sizes:
+  heading: 42
+  about: 26
+  meta: 18
+  arrow: 26
+  num: 120
+
+arrow: "→"
+
+roles:
+  brand: "автор"
+  theme: "morning rituals"
+  ritualNum: "номер ('01')"
+  heading: "название ритуала"
+  about: "как именно делаю, 1–2 строки"
+  duration: "длительность ('10 мин')"
+  imagePrompt: "mode A: деталь ритуала — чай, йога, журнал"
+
+modes:
+  A: "карточка + мини-фото справа"
+  B: "стопка из 3 карточек-ghost на обложке"
+
+content_rules:
+  - "ritualNum обязателен на mode A."
+  - "3–7 ритуалов в серии."
+
+visual_rules:
+  - "Карточка surface со смещением 8px accent."
+  - "Номер огромный, полупрозрачный за карточкой."
+
+layout:
+  safe_top: 56
+  safe_bottom: 56
+  safe_x: 72

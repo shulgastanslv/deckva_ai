@@ -1,0 +1,65 @@
+name: expectation_vs
+description: >
+  Сплит «Ожидание vs Реальность»: две половины кадра, лейблы EXPECTATION / REALITY
+  (на русском ОЖИДАНИЕ / РЕАЛЬНОСТЬ), контраст палитры розовый/серый.
+when:
+  description: "Ожидание и реальность, разочарование, узнаваемый контраст"
+  topics:
+    - "ожидание"
+    - "реальность"
+    - "мем"
+    - "путешествие"
+    - "заказ еды"
+    - "встреча"
+    - "работа"
+    - "покупка"
+  mood: ["ironic", "relatable", "split", "contrast"]
+  avoid: ["мотивационный плакат", "корпоратив"]
+  priority: 2
+canvas:
+  width: 1080
+  height: 1350
+palette:
+  bg: "#F5F0FF"
+  text: "#2D1B4E"
+  secondary: "#7A6B8A"
+  accent: "#FF6B9D"
+  surface: "#B8C4CE"
+fonts:
+  display:
+    family: "Bebas Neue"
+    weight: 400
+  body:
+    family: "Rubik"
+    weight: 500
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&display=swap"
+sizes:
+  heading: 56
+  about: 30
+  meta: 22
+  arrow: 32
+arrow: "VS"
+roles:
+  brand: "рубрика"
+  counter: "NN / NN"
+  theme: "тема сравнения одной строкой"
+  heading: "текст блока ОЖИДАНИЕ (верх)"
+  about: "текст блока РЕАЛЬНОСТЬ (низ)"
+  expectImage: "mode A: imagePrompt для верхней половины"
+  realityImage: "mode A: второй imageUrl через imagePrompt2 в about-смысле — см. imageUrlReality"
+  imageUrlReality: "URL нижнего фото (опционально, иначе surface)"
+modes:
+  A: "две половины с фото: imageUrl (ожидание), imageUrlReality или surface (реальность)"
+  B: "текст на цветных плашках без фото"
+content_rules:
+  - "heading — идеальная картинка в голове, 2 строки."
+  - "about — жёсткая правда, 2 строки, с юмором."
+  - "Первый слайд — общая тема в theme."
+visual_rules:
+  - "Горизонтальный разрез по центру, диагональная лента VS."
+  - "Верх: тёплый filter, низ: desaturate."
+layout:
+  safe_x: 48
+  split_y: 675

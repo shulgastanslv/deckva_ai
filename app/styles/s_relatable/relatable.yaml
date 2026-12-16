@@ -1,0 +1,73 @@
+name: relatable
+description: >
+  «Узнали себя?»: крупный жирный relatable-текст, серия слайдов-ситуаций,
+  чёрно-белый контраст и жёлтый маркер.
+canvas:
+  width: 1080
+  height: 1350
+
+when:
+  description: "Relatable, узнаваемые ситуации, юмор ЦА"
+  topics:
+    - "relatable"
+    - "узнаваемо"
+    - "юмор"
+    - "ситуации"
+    - "интерактив"
+  mood: ["bold", "meme-adjacent", "loud"]
+  avoid: ["тонкий serif editorial"]
+  priority: 1
+
+palette:
+  bg: "#FFFF00"
+  text: "#000000"
+  secondary: "#333333"
+  accent: "#FF00AA"
+  surface: "#FFFFFF"
+
+fonts:
+  display:
+    family: "Oswald"
+    weight: 700
+  body:
+    family: "Rubik"
+    weight: 700
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Rubik:wght@600;700;800&display=swap"
+
+sizes:
+  heading: 72
+  about: 32
+  meta: 22
+  arrow: 44
+
+arrow: "😭"
+
+allowedArrows:
+  - "😭"
+  - "→"
+
+roles:
+  heading: "ситуация CAPS"
+  about: "панчлайн или «это я»"
+  tag: "узнали себя?"
+  intensity: "1–3 уровень узнавания"
+
+modes:
+  A: "imagePrompt реакции/мем-фото"
+  B: "только типографика"
+
+content_rules:
+  - "heading КОРОТКИЙ, КАПС."
+  - "about — 1 строка панча."
+  - "tag на каждом слайде."
+
+visual_rules:
+  - "Чёрная рамка 6px."
+
+layout:
+  safe_top: 40
+  safe_bottom: 40
+  safe_x: 44

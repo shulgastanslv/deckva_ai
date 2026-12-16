@@ -1,0 +1,64 @@
+name: launch_deck
+description: >
+  Презентация запуска: тёмный ковёр, огромный LAUNCH, неон-зелёный акцент,
+  диagonal grid. Syncopate + Sora — техно-ивент без киберпанк-клише.
+canvas:
+  width: 1080
+  height: 1350
+
+when:
+  description: "Запуск продукта, открытие продаж, анонс, waitlist"
+  topics:
+    - "запуск"
+    - "launch"
+    - "анонс"
+    - "продукт"
+    - "стартап"
+    - "ивент"
+  mood: ["neon", "bold", "event", "hype"]
+  avoid: ["корпоратив", "пастель"]
+  priority: 1
+
+palette:
+  bg: "#050505"
+  text: "#FAFAFA"
+  secondary: "#737373"
+  accent: "#39FF14"
+  surface: "#141414"
+  grid: "#262626"
+
+fonts:
+  display:
+    family: "Syncopate"
+    weight: 700
+  body:
+    family: "Sora"
+    weight: 500
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&display=swap"
+
+sizes:
+  heading: 120
+  about: 28
+  tag: 22
+
+roles:
+  heading: "LAUNCH или название"
+  about: "дата / тизер"
+  bullets: "массив коротких тезисов слайда"
+  variant: "'cover' | 'content'"
+
+modes:
+  A: "тезисы запуска"
+  B: "обложка LAUNCH / финал CTA"
+
+content_rules:
+  - "Обложка: heading — LAUNCH или имя продукта CAPS."
+  - "Акцентные слова через |неон| в тексте (рендер)."
+
+layout:
+  safe_top: 40
+  safe_bottom: 40
+  safe_x: 44

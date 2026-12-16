@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap">
+  <style>
+    :root {
+      --bg: #E8E4DF; --text: #2C2C2C; --surface: #FFFEF8; --accent: #F5D76E;
+      --font-display: "Nanum Pen Script", cursive; --font-body: "Helvetica Neue", Arial, sans-serif;
+      --size-heading: 44px; --size-about: 32px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 1080px; height: 1350px; overflow: hidden; background: var(--bg); }
+    .slide { width: 1080px; height: 1350px; position: relative; overflow: hidden; }
+    .wall { position: absolute; inset: 0; background: center/cover; filter: blur(20px) brightness(.9); transform: scale(1.1); }
+    .phone {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      width: 520px; height: 1040px; background: #1a1a1a; border-radius: 48px; padding: 14px;
+      box-shadow: 0 24px 80px rgba(0,0,0,.25);
+    }
+    .screen {
+      width: 100%; height: 100%; border-radius: 36px; overflow: hidden; background: var(--surface);
+      display: flex; flex-direction: column;
+    }
+    .status {
+      padding: 14px 24px 8px; font-family: var(--font-body); font-size: 13px; font-weight: 600;
+      display: flex; justify-content: space-between; color: var(--text);
+    }
+    .nav {
+      padding: 12px 20px; border-bottom: 1px solid rgba(0,0,0,.08);
+      font-family: var(--font-body); font-size: 15px; color: var(--text);
+    }
+    .nav small { display: block; color: #8A8580; font-size: 12px; margin-top: 4px; }
+    .note {
+      flex: 1; padding: 28px 24px; overflow: hidden;
+    }
+    .note.yellow { background: var(--accent); }
+    .note.lined {
+      background: repeating-linear-gradient(var(--surface) 0, var(--surface) 38px, #e0dcd4 39px);
+    }
+    .note.dark { background: #1c1c1e; color: #f2f2f7; }
+    .note.dark .title, .note.dark .body { color: #f2f2f7; }
+    .title {
+      font-family: var(--font-display); font-size: calc(var(--size-heading) * 1.2); line-height: 1.1;
+      margin-bottom: 20px; color: var(--text);
+    }
+    .body {
+      font-family: var(--font-display); font-size: var(--size-about); line-height: 1.5;
+      white-space: pre-line; color: var(--text);
+    }
+    .slide.no-wall .wall { display: none; }
+  </style>
+</head>
+<body>
+  <div class="slide" id="slide">
+    <div class="wall" id="wall"></div>
+    <div class="phone">
+      <div class="screen">
+        <div class="status"><span id="brand">Заметки</span><span id="counter">9:41</span></div>
+        <div class="nav"><span id="theme">Заметки</span><small>все заметки</small></div>
+        <div class="note yellow" id="note">
+          <div class="title" id="heading"></div>
+          <div class="body" id="about"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    function applyMeta(meta) {
+      const r = document.documentElement.style;
+      if (meta.palette) Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
+      if (meta.sizes) Object.entries(meta.sizes).forEach(([k, v]) => r.setProperty('--size-' + k, v + 'px'));
+    }
+    window.renderSlide = function (meta, slide, index, total) {
+      applyMeta(meta);
+      const s = document.getElementById('slide');
+      s.className = 'slide' + (slide.mode === 'A' && slide.imageUrl ? '' : ' no-wall');
+      document.getElementById('brand').textContent = meta.brand || 'Заметки';
+      document.getElementById('counter').textContent = slide.counter || '9:41';
+      document.getElementById('theme').textContent = slide.theme || meta.theme || 'мысли';
+      document.getElementById('heading').textContent = slide.heading || '';
+      document.getElementById('about').textContent = slide.about || '';
+      const note = document.getElementById('note');
+      const st = (slide.noteStyle || 'yellow').toLowerCase();
+      note.className = 'note ' + (st === 'lined' || st === 'dark' ? st : 'yellow');
+      document.getElementById('wall').style.backgroundImage = slide.mode === 'A' && slide.imageUrl ? `url("${slide.imageUrl}")` : 'none';
+    };
+  </script>
+</body>
+</html>

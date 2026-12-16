@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<style>
+  :root{
+    --bg:#111827;--text:#F9FAFB;--secondary:#9CA3AF;--accent:#F97316;--surface:#1F2937;
+    --font-display:"Unbounded",system-ui,sans-serif;--font-body:"Inter",system-ui,sans-serif;
+    --size-heading:64px;--size-about:24px;--size-meta:18px;--size-arrow:36px;--size-big:280px;
+    --safe-top:44px;--safe-bottom:44px;--safe-x:48px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1350px;overflow:hidden;background:var(--bg)}
+  .slide{position:relative;width:1080px;height:1350px;background:var(--bg);color:var(--text);font-family:var(--font-body);overflow:hidden}
+  .slide::before{content:"";position:absolute;inset:0;opacity:.4;pointer-events:none;
+    background:repeating-linear-gradient(-45deg,transparent,transparent 8px,rgba(249,115,22,.04) 8px,rgba(249,115,22,.04) 9px)}
+  .top-row{position:absolute;top:var(--safe-top);left:var(--safe-x);right:var(--safe-x);display:flex;justify-content:space-between;font-size:var(--size-meta);z-index:3;color:var(--secondary)}
+  .body{position:absolute;top:96px;left:var(--safe-x);right:var(--safe-x);bottom:96px;z-index:2}
+  .cover{display:flex;align-items:flex-end;height:100%;gap:32px}
+  .big-num{font-family:var(--font-display);font-size:var(--size-big);font-weight:800;line-height:.8;color:var(--accent)}
+  .cover-text{flex:1;padding-bottom:24px}
+  .cover-text .heading{font-family:var(--font-display);font-size:var(--size-heading);line-height:1.05}
+  .cover-text .about{margin-top:12px;font-size:var(--size-about);color:var(--secondary)}
+  .slide-title{font-family:var(--font-display);font-size:40px;margin-bottom:20px;color:var(--accent)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:16px;height:calc(100% - 70px)}
+  .cell{background:var(--surface);border-radius:12px;padding:22px;border-left:4px solid var(--accent);display:flex;flex-direction:column;justify-content:flex-start;min-height:0}
+  .cell .t{font-family:var(--font-display);font-size:22px;margin-bottom:10px}
+  .cell .b{font-size:var(--size-about);line-height:1.38;color:var(--secondary)}
+  .cell.img{background:center/cover no-repeat;border-left-color:var(--accent)}
+  .foot-arrow{position:absolute;bottom:var(--safe-bottom);right:var(--safe-x);font-size:var(--size-arrow);color:var(--accent);z-index:3}
+</style>
+</head>
+<body>
+<div class="slide" id="slide">
+  <div class="top-row"><span class="brand"></span><span class="counter"></span></div>
+  <div class="body" id="body"></div>
+  <span class="foot-arrow" id="foot-arrow"></span>
+</div>
+<script>
+(function(){
+  const esc = t => String(t ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const fam = f => typeof f === 'string' ? f : f?.family;
+  function parseCards(about){
+    return String(about||'').split('|||').map(part=>{
+      const p = part.trim();
+      const i = p.indexOf('::');
+      if(i<0) return {t:p,b:''};
+      return {t:p.slice(0,i).trim(), b:p.slice(i+2).trim()};
+    });
+  }
+  window.renderSlide = function(meta, slide, index, total){
+    const s = document.getElementById('slide');
+    const body = document.getElementById('body');
+    if(!s||!body) return;
+    s.className = 'slide mode-'+String(slide.mode||'B').toLowerCase();
+    const r = document.documentElement.style;
+    if(meta.palette) Object.entries(meta.palette).forEach(([k,v]) => r.setProperty('--'+k,v));
+    if(meta.fontUrls) Object.values(meta.fontUrls).forEach(url=>{ if(!url)return; const l=document.createElement('link'); l.rel='stylesheet'; l.href=url; document.head.appendChild(l); });
+    if(meta.fonts){
+      if(fam(meta.fonts.display)) r.setProperty('--font-display',`"${fam(meta.fonts.display)}",system-ui,sans-serif`);
+      if(fam(meta.fonts.body)) r.setProperty('--font-body',`"${fam(meta.fonts.body)}",system-ui,sans-serif`);
+    }
+    if(meta.sizes) Object.entries(meta.sizes).forEach(([k,v]) => r.setProperty('--size-'+k,v+'px'));
+    s.querySelector('.brand').textContent = meta.brand??'';
+    s.querySelector('.counter').textContent = String(index+1).padStart(2,'0')+' / '+String(total).padStart(2,'0');
+    document.getElementById('foot-arrow').textContent = meta.arrow??'→';
+
+    const isCover = index===0;
+    const isFinal = index===total-1 && total>1;
+    const big = slide.bigNum || (String(slide.heading||'').match(/\d+/)||['01'])[0];
+
+    if(isCover){
+      body.innerHTML = `<div class="cover"><div class="big-num">${esc(big)}</div><div class="cover-text">
+        <div class="heading">${esc(slide.heading)}</div><div class="about">${esc(slide.about)}</div></div></div>`;
+      return;
+    }
+    if(isFinal){
+      body.innerHTML = `<div class="cover" style="align-items:center"><div class="cover-text"><div class="heading">${esc(slide.heading)}</div>
+        <div class="about">${esc(slide.about)}</div></div></div>`;
+      return;
+    }
+
+    const cards = parseCards(slide.about);
+    while(cards.length<4) cards.push({t:'—',b:''});
+    const cells = cards.slice(0,4).map((c,ci)=>{
+      if(ci===0 && slide.mode==='A' && slide.imageUrl)
+        return `<div class="cell img" style="background-image:url(&quot;${slide.imageUrl}&quot;)"></div>`;
+      return `<div class="cell"><div class="t">${esc(c.t)}</div><div class="b">${esc(c.b)}</div></div>`;
+    }).join('');
+    body.innerHTML = `<div class="slide-title">${esc(slide.heading)}</div><div class="grid">${cells}</div>`;
+  };
+})();
+</script>
+</body>
+</html>

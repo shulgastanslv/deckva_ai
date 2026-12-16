@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Italiana&family=Outfit:wght@300;400&display=swap">
+  <style>
+    :root {
+      --bg: #F5EBE0; --text: #3D3229; --accent: #C97B63; --surface: #E8DDD4;
+      --font-display: "Italiana", serif; --font-body: "Outfit", sans-serif;
+      --size-heading: 96px; --size-about: 22px; --size-meta: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 1080px; height: 1350px; overflow: hidden; background: var(--bg); }
+    .slide { width: 1080px; height: 1350px; position: relative; background: var(--bg); }
+    .grid {
+      position: absolute; left: 40px; right: 40px; top: 100px; bottom: 100px;
+      display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 8px;
+    }
+    .cell { background: var(--surface) center/cover; min-height: 0; }
+    .word {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 5;
+      font-family: var(--font-display); font-size: var(--size-heading); color: var(--text);
+      background: rgba(245,235,224,.88); padding: 16px 48px; letter-spacing: .08em;
+      border: 1px solid rgba(61,50,41,.12);
+    }
+    .meta { position: absolute; top: 44px; left: 48px; right: 48px; display: flex; justify-content: space-between;
+      font-family: var(--font-body); font-size: var(--size-meta); color: var(--text); }
+    .foot { position: absolute; bottom: 44px; width: 100%; text-align: center; font-size: var(--size-about); color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="slide" id="slide">
+    <div class="meta"><span id="brand"></span><span id="counter"></span></div>
+    <div class="grid" id="grid"></div>
+    <div class="word" id="word"></div>
+    <div class="foot" id="about"></div>
+  </div>
+  <script>
+    function applyMeta(meta) {
+      const r = document.documentElement.style;
+      if (meta.palette) Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
+      const fam = f => typeof f === 'string' ? f : f?.family;
+      if (meta.fonts?.display) r.setProperty('--font-display', `"${fam(meta.fonts.display)}", serif`);
+      if (meta.fonts?.body) r.setProperty('--font-body', `"${fam(meta.fonts.body)}", sans-serif`);
+      if (meta.sizes) Object.entries(meta.sizes).forEach(([k, v]) => r.setProperty('--size-' + k, v + 'px'));
+    }
+    function getImages(slide) {
+      if (slide.gridImages) return slide.gridImages.split('|').map(s => s.trim()).slice(0, 4);
+      const u = slide.imageUrl || '';
+      return [u, u, u, u];
+    }
+    window.renderSlide = function (meta, slide, index, total) {
+      applyMeta(meta);
+      document.getElementById('brand').textContent = meta.brand || '';
+      document.getElementById('counter').textContent = `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+      document.getElementById('word').textContent = slide.heading || '';
+      document.getElementById('about').textContent = slide.about || meta.theme || '';
+      const imgs = slide.mode === 'A' ? getImages(slide) : ['', '', '', ''];
+      document.getElementById('grid').innerHTML = imgs.map(u =>
+        `<div class="cell" style="background-image:${u ? `url("${u}")` : 'none'}"></div>`).join('');
+    };
+  </script>
+</body>
+</html>

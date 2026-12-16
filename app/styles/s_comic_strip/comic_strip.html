@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@600;700;800&display=swap">
+  <style>
+    :root {
+      --bg: #FFF8E7; --text: #1A1A2E; --secondary: #5C5470; --accent: #E94560; --surface: #C4D7E0;
+      --font-display: "Bangers", cursive; --font-body: "Nunito", sans-serif;
+      --size-heading: 52px; --size-about: 28px; --size-meta: 18px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 1080px; height: 1350px; overflow: hidden; }
+    .slide {
+      width: 1080px; height: 1350px; position: relative;
+      background: var(--bg);
+      background-image: radial-gradient(circle, #ddd 1px, transparent 1px);
+      background-size: 12px 12px;
+      font-family: var(--font-body); color: var(--text);
+    }
+    .hdr { position: absolute; top: 40px; left: 44px; right: 44px; display: flex; justify-content: space-between;
+      font-size: var(--size-meta); font-weight: 800; text-transform: uppercase; z-index: 5; }
+    .title-strip {
+      position: absolute; top: 88px; left: 44px; right: 44px;
+      font-family: var(--font-display); font-size: 56px; letter-spacing: .04em; color: var(--accent);
+      text-shadow: 3px 3px 0 var(--text);
+    }
+    .panels { position: absolute; left: 44px; right: 44px; top: 200px; bottom: 100px;
+      display: grid; gap: 16px; }
+    .panels.c2 { grid-template-rows: 1fr 1fr; }
+    .panels.c3 { grid-template-rows: 1fr 1fr 1fr; }
+    .panel {
+      position: relative; background: #fff; border: 4px solid var(--text); border-radius: 4px; overflow: hidden;
+      min-height: 0;
+    }
+    .panel .ph { position: absolute; inset: 8px; background: var(--surface) center/cover no-repeat; border: 2px dashed #999; }
+    .bubble {
+      position: absolute; top: 12px; left: 12px; right: 24px;
+      background: #fff; border: 3px solid var(--text); border-radius: 28px; padding: 16px 20px;
+      font-size: var(--size-heading); font-weight: 800; line-height: 1.15; z-index: 3;
+      box-shadow: 4px 4px 0 var(--accent);
+    }
+    .bubble::after {
+      content: ""; position: absolute; bottom: -14px; left: 32px;
+      border: 12px solid transparent; border-top-color: var(--text);
+    }
+    .sfx {
+      position: absolute; right: 16px; bottom: 12px; font-family: var(--font-display);
+      font-size: 44px; color: var(--accent); transform: rotate(-8deg);
+      text-shadow: 2px 2px 0 var(--text);
+    }
+    .foot-about {
+      position: absolute; bottom: 44px; left: 44px; right: 44px;
+      font-size: var(--size-about); font-weight: 700; text-align: center; white-space: pre-line;
+    }
+  </style>
+</head>
+<body>
+  <div class="slide" id="slide">
+    <div class="hdr"><span id="brand"></span><span id="counter"></span></div>
+    <div class="title-strip" id="theme"></div>
+    <div class="panels c3" id="panels"></div>
+    <div class="foot-about" id="about"></div>
+  </div>
+  <script>
+    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    function applyMeta(meta) {
+      const r = document.documentElement.style;
+      if (meta.palette) Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
+      if (meta.fontUrls) Object.values(meta.fontUrls).forEach(u => { if (u) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = u; document.head.appendChild(l); } });
+      const fam = f => typeof f === 'string' ? f : f?.family;
+      if (meta.fonts?.display) r.setProperty('--font-display', `"${fam(meta.fonts.display)}", cursive`);
+      if (meta.fonts?.body) r.setProperty('--font-body', `"${fam(meta.fonts.body)}", sans-serif`);
+      if (meta.sizes) Object.entries(meta.sizes).forEach(([k, v]) => r.setProperty('--size-' + k, v + 'px'));
+    }
+    window.renderSlide = function (meta, slide, index, total) {
+      applyMeta(meta);
+      document.getElementById('brand').textContent = meta.brand || 'КОМИКС';
+      document.getElementById('counter').textContent = `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+      document.getElementById('theme').textContent = index === 0 ? (slide.heading || meta.theme) : (slide.theme || '');
+      document.getElementById('about').textContent = slide.about || '';
+      const n = Math.min(3, Math.max(2, parseInt(slide.panelCount, 10) || 3));
+      const panels = document.getElementById('panels');
+      panels.className = 'panels c' + n;
+      const active = parseInt(slide.panelIndex, 10) || (slide.mode === 'A' ? 1 : 0);
+      let html = '';
+      for (let i = 1; i <= n; i++) {
+        const isActive = i === active && slide.mode === 'A' && slide.imageUrl;
+        const ph = isActive ? `<div class="ph" style="background-image:url('${slide.imageUrl}')"></div>` : '';
+        const bubble = (i === 1 && slide.heading) ? `<div class="bubble">${esc(slide.heading)}</div>` : '';
+        const sfx = (i === n && slide.sfx) ? `<div class="sfx">${esc(slide.sfx)}</div>` : '';
+        html += `<div class="panel">${ph}${bubble}${sfx}</div>`;
+      }
+      panels.innerHTML = html;
+    };
+  </script>
+</body>
+</html>

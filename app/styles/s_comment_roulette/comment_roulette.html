@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Righteous&family=Mulish:wght@500;600;700&display=swap">
+<style>
+  :root{--bg:#1A0A2E;--text:#FFF8E7;--secondary:#C4B5FD;--accent:#F43F5E;--surface:#2E1065;--chip:#FBBF24;
+    --font-display:"Righteous",cursive;--font-body:"Mulish",sans-serif;
+    --size-heading:44px;--size-about:26px;--size-meta:18px;--size-arrow:40px;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1350px;background:var(--bg);overflow:hidden}
+  .slide{position:relative;width:1080px;height:1350px;color:var(--text);font-family:var(--font-body)}
+  .bg{position:absolute;inset:0;background:var(--surface) center/cover no-repeat;opacity:.35}
+  .chip-deco{position:absolute;width:80px;height:80px;border-radius:50%;border:6px dashed var(--chip);opacity:.5}
+  .chip-deco:nth-child(1){top:100px;left:60px}
+  .chip-deco:nth-child(2){top:200px;right:80px;width:60px;height:60px}
+  .chip-deco:nth-child(3){bottom:200px;left:100px}
+  .top{position:absolute;top:44px;left:48px;right:48px;display:flex;justify-content:space-between;font-family:var(--font-display);font-size:var(--size-meta);z-index:2}
+  .prompt{position:absolute;top:160px;left:48px;right:48px;text-align:center;font-family:var(--font-display);font-size:var(--size-heading);line-height:1.2;z-index:2}
+  .rule{font-size:var(--size-about);color:var(--secondary);text-align:center;margin-top:16px}
+  .deck{position:absolute;bottom:140px;left:48px;right:48px;height:420px;display:flex;justify-content:center;align-items:center;perspective:800px;z-index:2}
+  .card{position:absolute;width:280px;min-height:320px;background:var(--text);color:var(--bg);border-radius:20px;padding:28px;font-size:24px;font-weight:700;line-height:1.25;border:4px solid var(--accent)}
+  .card:nth-child(1){transform:rotate(-12deg) translateX(-180px)}
+  .card:nth-child(2){transform:rotate(0deg);z-index:2;background:var(--accent);color:#fff;border-color:var(--chip)}
+  .card:nth-child(3){transform:rotate(12deg) translateX(180px)}
+  .card.draw{box-shadow:0 0 0 6px var(--chip)}
+  .foot{position:absolute;bottom:44px;left:48px;right:48px;display:flex;justify-content:space-between;z-index:2;font-size:var(--size-meta)}
+  .arrow{font-size:var(--size-arrow);color:var(--chip)}
+</style>
+</head>
+<body>
+<div class="slide mode-b" id="slide">
+  <div class="bg" id="bg"></div>
+  <div class="chip-deco"></div><div class="chip-deco"></div><div class="chip-deco"></div>
+  <div class="top"><span class="brand"></span><span class="counter"></span></div>
+  <div class="prompt" id="prompt"></div>
+  <div class="rule" id="rule"></div>
+  <div class="deck" id="deck"></div>
+  <div class="foot"><span class="theme"></span><span class="arrow">◎</span></div>
+</div>
+<script>
+window.renderSlide=function(meta,slide,index,total){
+  const s=document.getElementById('slide');if(!s)return;
+  s.className='slide mode-'+String(slide.mode||'B').toLowerCase();
+  const r=document.documentElement.style;
+  if(meta.palette)Object.entries(meta.palette).forEach(([k,v])=>r.setProperty('--'+k,v));
+  if(meta.fontUrls)Object.values(meta.fontUrls).forEach(u=>{if(!u)return;const l=document.createElement('link');l.rel='stylesheet';l.href=u;document.head.appendChild(l);});
+  if(meta.fonts){const f=x=>typeof x==='string'?x:x?.family;
+    if(f(meta.fonts.display))r.setProperty('--font-display',`"${f(meta.fonts.display)}",cursive`);
+    if(f(meta.fonts.body))r.setProperty('--font-body',`"${f(meta.fonts.body)}",sans-serif`);}
+  if(meta.sizes)Object.entries(meta.sizes).forEach(([k,v])=>r.setProperty('--size-'+k,v+'px'));
+  document.querySelector('.brand').textContent=meta.brand||'РУЛЕТКА';
+  document.querySelector('.theme').textContent=meta.theme||'';
+  document.querySelector('.counter').textContent=String(index+1).padStart(2,'0')+' / '+String(total).padStart(2,'0');
+  document.querySelector('.arrow').textContent=meta.arrow||'◎';
+  document.getElementById('prompt').textContent=slide.heading||'';
+  document.getElementById('rule').textContent=slide.about||'';
+  const cards=Array.isArray(slide.cards)?slide.cards:['Представься','Скажи нишу','Спроси совет','Дай комплимент','Поделись ссылкой'];
+  const pick=slide.draw||'';
+  const show=cards.slice(0,3);
+  while(show.length<3)show.push('…');
+  document.getElementById('deck').innerHTML=show.map((c,i)=>
+    `<div class="card${c===pick||(!pick&&i===1)?' draw':''}">${c}</div>`).join('');
+  document.getElementById('bg').style.backgroundImage=(slide.mode==='A'&&slide.imageUrl)?`url("${slide.imageUrl}")`:'';
+};
+</script>
+</body>
+</html>

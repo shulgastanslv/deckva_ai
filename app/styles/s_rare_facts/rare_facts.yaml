@@ -1,0 +1,71 @@
+name: rare_facts
+description: >
+  Редкие факты обо мне: штамп FACT 0N, короткий факт, чередование
+  кремового и угольного фона.
+canvas:
+  width: 1080
+  height: 1350
+
+when:
+  description: "Факты, fun facts, знакомство, quirks"
+  topics:
+    - "факты"
+    - "обо мне"
+    - "личный бренд"
+    - "знакомство"
+  mood: ["playful", "editorial", "snappy", "personal"]
+  avoid: ["длинные тексты"]
+  priority: 2
+
+palette:
+  bg: "#F8F4EC"
+  text: "#141414"
+  secondary: "#5A534C"
+  accent: "#FF5C00"
+  surface: "#1A1A1A"
+
+fonts:
+  display:
+    family: "Barlow Condensed"
+    weight: 700
+  body:
+    family: "IBM Plex Serif"
+    weight: 400
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:wght@400;500&display=swap"
+
+sizes:
+  heading: 48
+  about: 24
+  meta: 18
+  arrow: 32
+  stamp: 56
+
+arrow: "↗"
+
+roles:
+  brand: "ник"
+  theme: "rare facts"
+  factId: "номер '03' для штампа FACT"
+  heading: "сам факт, одно предложение"
+  about: "реакция или уточнение"
+  variant: "cream | coal"
+  imagePrompt: "mode A: объект-намёк на факт"
+
+modes:
+  A: "штамп + факт + мини-фото"
+  B: "только типографика"
+
+content_rules:
+  - "factId с ведущим нулём."
+  - "Чередуй variant."
+
+visual_rules:
+  - "Штамп FACT {id} рамка 2px accent."
+
+layout:
+  safe_top: 52
+  safe_bottom: 52
+  safe_x: 68

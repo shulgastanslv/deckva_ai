@@ -1,0 +1,57 @@
+name: tariff_table
+description: >
+  Сравнение тарифов: три колонки, средний тариф подсвечен cyan glow,
+  zinc-фон, Poppins + Open Sans.
+canvas:
+  width: 1080
+  height: 1350
+
+when:
+  description: "Тарифы SaaS, пакеты услуг, pricing table"
+  topics:
+    - "тариф"
+    - "цена"
+    - "пакет"
+    - "подписка"
+    - "SaaS"
+  mood: ["saas", "clear", "conversion"]
+  avoid: ["скрытые цены", "10 колонок"]
+  priority: 1
+
+palette:
+  bg: "#18181B"
+  text: "#FAFAFA"
+  secondary: "#A1A1AA"
+  accent: "#06B6D4"
+  surface: "#27272A"
+  highlight: "#164E63"
+
+fonts:
+  display:
+    family: "Poppins"
+    weight: 700
+  body:
+    family: "Open Sans"
+    weight: 400
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&display=swap"
+
+sizes:
+  heading: 40
+  price: 48
+  feature: 22
+
+roles:
+  plans: "массив 3 {name, price, features[], highlight?:bool}"
+  heading: "обложка"
+
+modes:
+  A: "таблица 3 тарифов"
+  B: "обложка / финал"
+
+layout:
+  safe_top: 40
+  safe_bottom: 40
+  safe_x: 36

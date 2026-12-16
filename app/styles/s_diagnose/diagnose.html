@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700;800&family=Red+Hat+Text:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --bg: #FFF1F2;
+    --text: #881337;
+    --secondary: #9F1239;
+    --accent: #E11D48;
+    --surface: #FFE4E6;
+    --font-display: "Red Hat Display", system-ui, sans-serif;
+    --font-body: "Red Hat Text", system-ui, sans-serif;
+    --size-heading: 36px;
+    --size-about: 28px;
+    --size-meta: 18px;
+    --size-arrow: 36px;
+    --size-stepLabel: 24px;
+    --safe-top: 64px;
+    --safe-bottom: 64px;
+    --safe-x: 72px;
+    --block-gap: 28px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1350px; overflow: hidden; background: var(--bg); }
+  .slide {
+    position: relative;
+    width: 1080px;
+    height: 1350px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+  }
+  .top-row {
+    position: absolute;
+    top: var(--safe-top);
+    left: var(--safe-x);
+    right: var(--safe-x);
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--size-meta);
+    font-weight: 600;
+    color: var(--secondary);
+  }
+  .case-title {
+    position: absolute;
+    top: 108px;
+    left: var(--safe-x);
+    right: var(--safe-x);
+    font-family: var(--font-display);
+    font-size: calc(var(--size-heading) + 8px);
+    font-weight: 800;
+    line-height: 1.15;
+  }
+  .ladder {
+    position: absolute;
+    top: 200px;
+    left: var(--safe-x);
+    right: var(--safe-x);
+    bottom: 120px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--block-gap);
+    justify-content: center;
+  }
+  .block {
+    border-left: 6px solid var(--surface);
+    padding: 20px 24px;
+    background: #fff;
+  }
+  .block.symptom { border-left-color: var(--surface); }
+  .block.cause { border-left-color: var(--text); }
+  .block.action { border-left-color: var(--accent); border: 2px solid var(--accent); border-left-width: 6px; }
+  .label {
+    font-family: var(--font-display);
+    font-size: var(--size-stepLabel);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--secondary);
+    margin-bottom: 8px;
+  }
+  .block.action .label { color: var(--accent); }
+  .block p {
+    font-size: var(--size-about);
+    line-height: 1.4;
+    color: var(--text);
+  }
+  .between {
+    text-align: center;
+    font-size: 28px;
+    color: var(--accent);
+    line-height: 1;
+    margin: -8px 0;
+  }
+  .footer {
+    position: absolute;
+    bottom: var(--safe-bottom);
+    right: var(--safe-x);
+    font-size: var(--size-arrow);
+    color: var(--accent);
+  }
+  .mode-b .hero {
+    position: absolute;
+    inset: 0;
+    padding: 200px var(--safe-x);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+  }
+  .mode-b .hero h1 {
+    font-family: var(--font-display);
+    font-size: 72px;
+    font-weight: 800;
+    line-height: 1.05;
+  }
+  .mode-b .hero p {
+    margin-top: 24px;
+    font-size: var(--size-about);
+    color: var(--secondary);
+    line-height: 1.45;
+  }
+  .mode-b .ladder, .mode-b .case-title { display: none; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="slide mode-a" id="slide">
+  <div class="top-row"><span class="brand"></span><span class="counter"></span></div>
+  <h2 class="case-title" id="case"></h2>
+  <div class="ladder" id="ladder"></div>
+  <div class="hero hidden" id="hero"></div>
+  <div class="footer"><span class="arrow">→</span></div>
+</div>
+<script>
+(function () {
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+  function fam(f) { return typeof f === 'string' ? f : f?.family; }
+  function block(cls, label, text) {
+    return '<section class="block ' + cls + '"><div class="label">' + esc(label) + '</div><p>' + esc(text) + '</p></section>';
+  }
+
+  window.renderSlide = function (meta, slide, index, total) {
+    const root = document.getElementById('slide');
+    if (!root) return;
+    const mode = String(slide.mode || 'A').toUpperCase() === 'B' ? 'B' : 'A';
+    root.className = 'slide mode-' + mode.toLowerCase();
+
+    const r = document.documentElement.style;
+    if (meta.palette) Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
+    if (meta.fontUrls) Object.values(meta.fontUrls).forEach(url => {
+      if (!url) return;
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = url;
+      document.head.appendChild(link);
+    });
+    if (meta.fonts) {
+      if (meta.fonts.display) r.setProperty('--font-display', `"${fam(meta.fonts.display)}", sans-serif`);
+      if (meta.fonts.body) r.setProperty('--font-body', `"${fam(meta.fonts.body)}", sans-serif`);
+    }
+    if (meta.sizes) Object.entries(meta.sizes).forEach(([k, v]) => {
+      const key = k.replace(/([A-Z])/g, m => '-' + m.toLowerCase());
+      r.setProperty('--size-' + key, v + 'px');
+    });
+
+    root.querySelector('.brand').textContent = meta.brand ?? '';
+    root.querySelector('.counter').textContent =
+      String(index + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+    root.querySelector('.arrow').textContent = meta.arrow || '→';
+
+    const hero = document.getElementById('hero');
+    const ladder = document.getElementById('ladder');
+    const caseEl = document.getElementById('case');
+
+    if (mode === 'B') {
+      if (hero) {
+        hero.classList.remove('hidden');
+        hero.style.display = 'flex';
+        hero.innerHTML = '<h1>' + esc(slide.heading || 'Диагностика') + '</h1><p>' + esc(slide.about || '') + '</p>';
+      }
+      if (ladder) ladder.innerHTML = '';
+      if (caseEl) caseEl.textContent = '';
+      return;
+    }
+
+    if (hero) { hero.classList.add('hidden'); hero.style.display = 'none'; }
+    if (caseEl) caseEl.textContent = slide.caseTitle || '';
+
+    if (ladder) {
+      ladder.innerHTML =
+        block('symptom', 'Симптом', slide.symptom || '') +
+        '<div class="between">↓</div>' +
+        block('cause', 'Причина', slide.cause || '') +
+        '<div class="between">↓</div>' +
+        block('action', 'Действие', slide.action || slide.about || '');
+    }
+  };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+name: gratitude
+description: >
+  Благодарность: тёплый персиковый фон, мягкие округлые блоки с именами
+  и событиями, спокойный serif для текста.
+canvas:
+  width: 1080
+  height: 1350
+
+when:
+  description: "Благодарность, итоги года, люди, события"
+  topics:
+    - "благодарность"
+    - "спасибо"
+    - "люди"
+    - "личный бренд"
+    - "итоги"
+  mood: ["warm", "soft", "heartfelt", "gentle"]
+  avoid: ["холодный", "агрессивный"]
+  priority: 2
+
+palette:
+  bg: "#FFE8D6"
+  text: "#4A3228"
+  secondary: "#8C6B5D"
+  accent: "#E76F51"
+  surface: "#FFF5EE"
+
+fonts:
+  display:
+    family: "Fraunces"
+    weight: 600
+  body:
+    family: "Nunito"
+    weight: 400
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;600&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600&display=swap"
+
+sizes:
+  heading: 44
+  about: 28
+  meta: 18
+  arrow: 26
+  name: 32
+
+arrow: "♥"
+
+roles:
+  brand: "автор"
+  theme: "gratitude"
+  person: "имя того, кому благодарен (heading)"
+  moment: "за что / какое событие (about)"
+  heart: "короткий тег ('семья', 'команда')"
+  imagePrompt: "mode A: свет, объятие, цветы — абстрактно"
+
+modes:
+  A: "блок-благодарность + мягкое фото сбоку"
+  B: "список благодарностей в heading через \\n"
+
+content_rules:
+  - "Один человек/событие на слайд mode A."
+  - "Тон искренний, без пафоса."
+
+visual_rules:
+  - "Блок surface border-radius 28px."
+  - "heart — капсула accent."
+
+layout:
+  safe_top: 56
+  safe_bottom: 56
+  safe_x: 72

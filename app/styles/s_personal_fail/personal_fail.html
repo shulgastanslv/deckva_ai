@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<style>
+:root{
+  --bg:#0C0C0E;--text:#F4EFE6;--secondary:#8A8478;--accent:#C9A227;--surface:#1A1A1F;
+  --font-display:"Cormorant Garamond",Georgia,serif;--font-body:"Onest",system-ui,sans-serif;
+  --size-heading:86px;--size-about:30px;--size-meta:20px;--size-arrow:28px;--size-lesson:36px;
+  --safe-top:56px;--safe-bottom:56px;--safe-x:64px;--image-h:480px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1350px;overflow:hidden;background:var(--bg)}
+.slide{position:relative;width:1080px;height:1350px;background:var(--bg);color:var(--text);font-family:var(--font-body);overflow:hidden}
+.top{position:absolute;top:var(--safe-top);left:var(--safe-x);right:var(--safe-x);display:flex;justify-content:space-between;font-size:var(--size-meta);color:var(--secondary);z-index:2}
+.bottom{position:absolute;bottom:var(--safe-bottom);left:var(--safe-x);right:var(--safe-x);display:flex;justify-content:space-between;align-items:center;font-size:var(--size-meta);color:var(--secondary);z-index:2}
+.arrow{color:var(--accent);font-size:var(--size-arrow)}
+.frame{position:absolute;top:120px;left:var(--safe-x);right:var(--safe-x);bottom:120px;display:flex;flex-direction:column}
+.mode-a .shot{width:100%;height:var(--image-h);background:var(--surface) center/cover no-repeat;margin-bottom:36px;flex-shrink:0}
+.mode-b .shot{display:none}
+.tag{font-size:var(--size-meta);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:16px}
+.heading{font-family:var(--font-display);font-size:var(--size-heading);font-weight:700;line-height:1.05;white-space:pre-line}
+.about{margin-top:20px;font-size:var(--size-about);line-height:1.35;color:var(--secondary);max-width:92%}
+.lesson{margin-top:auto;padding-top:32px;border-top:1px solid rgba(201,162,39,.35)}
+.lesson-k{font-size:18px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.lesson-t{font-family:var(--font-display);font-size:var(--size-lesson);line-height:1.2}
+.mode-b .frame{justify-content:center}
+.mode-b.mode-final .lesson{margin-top:48px}
+</style>
+</head>
+<body>
+<div class="slide mode-b" id="slide">
+  <div class="top"><span class="brand"></span><span class="counter"></span></div>
+  <div class="frame">
+    <div class="shot"></div>
+    <div class="tag"></div>
+    <div class="heading"></div>
+    <div class="about"></div>
+    <div class="lesson" hidden><div class="lesson-k">урок</div><div class="lesson-t"></div></div>
+  </div>
+  <div class="bottom"><span class="theme"></span><span class="arrow">⟶</span></div>
+</div>
+<script>
+window.renderSlide=function(meta,slide,index,total){
+  const s=document.getElementById('slide');if(!s)return;
+  const isFinal=index===total-1;
+  s.className='slide mode-'+String(slide.mode||'B').toLowerCase()+(isFinal?' mode-final':'');
+  const r=document.documentElement.style;
+  if(meta.palette)Object.entries(meta.palette).forEach(([k,v])=>r.setProperty('--'+k,v));
+  if(meta.fontUrls)Object.values(meta.fontUrls).forEach(u=>{if(!u)return;const l=document.createElement('link');l.rel='stylesheet';l.href=u;document.head.appendChild(l);});
+  const fn=f=>typeof f==='string'?f:f?.family;
+  if(meta.fonts?.display)r.setProperty('--font-display',`"${fn(meta.fonts.display)}",Georgia,serif`);
+  if(meta.fonts?.body)r.setProperty('--font-body',`"${fn(meta.fonts.body)}",system-ui,sans-serif`);
+  if(meta.sizes)Object.entries(meta.sizes).forEach(([k,v])=>r.setProperty('--size-'+k,v+'px'));
+  const set=(sel,t)=>{const e=s.querySelector(sel);if(e)e.textContent=t??'';};
+  set('.brand',meta.brand);set('.theme',meta.theme);
+  set('.counter',String(index+1).padStart(2,'0')+' / '+String(total).padStart(2,'0'));
+  set('.arrow',meta.arrow||'⟶');
+  set('.heading',slide.heading);set('.about',slide.about);
+  const tag=s.querySelector('.tag');if(tag){tag.textContent=slide.tag||'';tag.style.display=slide.tag?'':'none';}
+  const shot=s.querySelector('.shot');
+  if(shot){shot.style.backgroundImage=slide.mode==='A'&&slide.imageUrl?`url("${slide.imageUrl}")`:'';}
+  const les=s.querySelector('.lesson');const text=slide.lesson||'';
+  if(les){if(isFinal&&text){les.hidden=false;les.querySelector('.lesson-t').textContent=text;}else les.hidden=true;}
+};
+</script>
+</body>
+</html>

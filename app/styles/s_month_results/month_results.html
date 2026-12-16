@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <style>
+    :root{--bg:#111827;--accent:#10B981;--down:#EF4444;--surface:#1F2937;--font-d:"IBM Plex Mono",monospace;--font-b:"IBM Plex Sans",sans-serif;--safe:44px}
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{width:1080px;height:1350px;background:var(--bg);overflow:hidden;color:#F9FAFB;font-family:var(--font-b)}
+    .slide{width:1080px;height:1350px;padding:120px var(--safe)}
+    .period{font-family:var(--font-d);font-size:20px;color:#9CA3AF;text-transform:uppercase;letter-spacing:.12em}
+    h1{font-size:48px;font-weight:600;margin:12px 0 40px}
+    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+    .tile{background:var(--surface);padding:28px;border-radius:8px;border:1px solid #374151}
+    .tile .val{font-family:var(--font-d);font-size:56px;font-weight:600}
+    .tile .lbl{font-size:20px;color:#9CA3AF;margin-top:8px}
+    .delta{font-family:var(--font-d);font-size:18px;margin-top:12px;color:var(--accent)}
+    .delta.neg{color:var(--down)}
+  </style>
+</head>
+<body>
+  <div class="slide" id="slide"></div>
+  <script>
+    function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+    window.renderSlide=function(meta,slide,index,total){
+      const s=document.getElementById('slide');
+      const m=(slide.metrics||[]).slice(0,6);
+      if(index===0){s.innerHTML=`<div class="period">${esc(slide.period||'итоги')}</div><h1>${esc(slide.heading||'Месяц в цифрах')}</h1><p style="font-size:26px;color:#9CA3AF">${esc(slide.about||'')}</p>`;return}
+      if(index===total-1&&total>1){s.innerHTML=`<h1>${esc(slide.heading||'Дальше — больше')}</h1><p style="margin-top:20px;font-size:26px;color:#9CA3AF">${esc(slide.about||'')}</p>`;return}
+      s.innerHTML=`<div class="period">${esc(slide.period||meta.period||'')}</div><h1 style="font-size:40px">${esc(slide.heading||'Dashboard')}</h1>
+      <div class="grid">${m.map(x=>{
+        const d=x.delta||'';
+        const neg=String(d).trim().startsWith('-');
+        return `<div class="tile"><div class="val">${esc(x.value||'')}</div><div class="lbl">${esc(x.label||'')}</div>${d?`<div class="delta ${neg?'neg':''}">${esc(d)}</div>`:''}</div>`;
+      }).join('')}</div>`;
+    };
+  </script>
+</body>
+</html>

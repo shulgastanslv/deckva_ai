@@ -1,0 +1,87 @@
+name: terms
+description: >
+  Словарные разборы: термин CAPS сверху, тонкая линия-разделитель,
+  определение ниже, микро-подписи «термин / смысл». Тёмный графит и золотой акцент.
+when:
+  description: "Термины, определения, глоссарий профессиональных слов"
+  topics:
+    - "термин"
+    - "определение"
+    - "словарь"
+    - "понятие"
+    - "жаргон"
+    - "маркетинг"
+    - "финансы"
+    - "IT"
+  mood: ["serious", "editorial", "precise"]
+  avoid: ["детский", "пастельный flat", "мем"]
+  priority: 3
+
+canvas:
+  width: 1080
+  height: 1350
+
+palette:
+  bg: "#121212"
+  text: "#F3ECDF"
+  secondary: "#A89F92"
+  accent: "#E8C547"
+  surface: "#1E1E1E"
+
+fonts:
+  display:
+    family: "Instrument Serif"
+    weight: 400
+  body:
+    family: "Manrope"
+    weight: 500
+  meta:
+    family: "Manrope"
+    weight: 600
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap"
+
+sizes:
+  heading: 96
+  about: 34
+  meta: 18
+  arrow: 36
+  micro: 14
+
+arrow: "→"
+
+allowedArrows:
+  - "→"
+  - "⟶"
+  - "»"
+
+roles:
+  brand: "верх слева, приглушённый"
+  counter: "верх справа"
+  theme: "микро-рубрика «ТЕРМИН»"
+  heading: "сам термин CAPS"
+  about: "определение 2–4 строки"
+  arrow: "низ справа"
+
+modes:
+  A: "фоновое фото с тёмным scrim, термин и определение поверх"
+  B: "чистый графит с золотой линией"
+
+content_rules:
+  - "heading — одно слово или короткая фраза термина."
+  - "about — ясное определение без воды."
+  - "Обложка: heading «ТЕРМИНЫ» или тема подборки, about — анонс."
+  - "Финал: CTA пролистать ещё / сохранить."
+
+visual_rules:
+  - "Горизонтальная линия accent между термином и текстом — 2px."
+  - "Подписи micro: слева «термин», справа «смысл»."
+  - "Лёгкий vignette по краям canvas."
+
+layout:
+  safe_top: 64
+  safe_bottom: 64
+  safe_x: 80
+  term_zone: 420

@@ -1,0 +1,60 @@
+name: budget_picks
+description: >
+  Подборка под бюджет: карточка товара + крупный ценник-бейдж в углу,
+  жёлтый на тёмно-синем. Antonio + Roboto.
+canvas:
+  width: 1080
+  height: 1350
+
+when:
+  description: "Товары по цене, подборки до X рублей, gift guides"
+  topics:
+    - "бюджет"
+    - "цена"
+    - "подборка"
+    - "товар"
+    - "шопинг"
+  mood: ["retail", "clear", "shoppable"]
+  avoid: ["люкс-золото", "перегруз"]
+  priority: 1
+
+palette:
+  bg: "#023047"
+  text: "#FFFFFF"
+  secondary: "#8ECAE6"
+  accent: "#FFB703"
+  surface: "#219EBC"
+  badge: "#FFB703"
+
+fonts:
+  display:
+    family: "Antonio"
+    weight: 700
+  body:
+    family: "Roboto"
+    weight: 500
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Antonio:wght@400;600;700&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap"
+
+sizes:
+  heading: 56
+  about: 26
+  price: 72
+
+roles:
+  price: "цена или диапазон"
+  heading: "название товара"
+  about: "1–2 строки"
+  budgetLabel: "«до 5000 ₽» на обложке"
+  imagePrompt: "товар на нейтральном фоне"
+
+modes:
+  A: "карточка с ценником"
+  B: "обложка подборки / финал"
+
+layout:
+  safe_top: 40
+  safe_bottom: 40
+  safe_x: 44

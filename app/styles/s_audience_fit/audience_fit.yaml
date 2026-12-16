@@ -1,0 +1,77 @@
+name: audience_fit
+description: >
+  Кому подходит / кому нет: экран пополам вертикально — слева ✓ зелёный список,
+  справа ✕ бордовый список. Montserrat + Literata.
+canvas:
+  width: 1080
+  height: 1350
+
+when:
+  description: "Квалификация аудитории, честный отбор клиентов"
+  topics:
+    - "аудитория"
+    - "кому подходит"
+    - "кому нет"
+    - "отбор"
+    - "продажи"
+    - "честность"
+  mood: ["honest", "filtering", "clear"]
+  avoid: ["агрессия", "снобизм"]
+  priority: 1
+
+palette:
+  bg: "#F7F7F7"
+  text: "#1B1B1B"
+  secondary: "#555"
+  accent: "#2D6A4F"
+  no: "#9D0208"
+  yesBg: "#D8F3DC"
+  noBg: "#FFE5E5"
+  divider: "#1B1B1B"
+
+fonts:
+  display:
+    family: "Montserrat"
+    weight: 800
+  body:
+    family: "Literata"
+    weight: 400
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Literata:wght@400;500&display=swap"
+
+sizes:
+  heading: 44
+  about: 24
+  item: 26
+
+roles:
+  yesItems: "массив строк — кому да"
+  noItems: "массив строк — кому нет"
+  heading: "обложка"
+
+modes:
+  A: "split да/нет"
+  B: "обложка / финал"
+
+content_rules:
+  - "Обложка (mode B): heading — «Кому мы подходим»."
+  - "Слайд 2 (mode A): yesItems и noItems по 3–5 пунктов."
+  - "Пункты — без местоимения «вы» в лоб; описывать ситуацию."
+  - "Финал: «Узнали себя?» + CTA."
+
+visual_rules:
+  - "Вертикальный split 50/50; ✓ #2D6A4F на #D8F3DC, ✕ #9D0208 на #FFE5E5."
+  - "Заголовки колонок Montserrat 52px."
+  - "Без иллюстраций — только списки."
+
+arrow: "→"
+
+allowedArrows:
+  - "→"
+
+layout:
+  safe_top: 40
+  safe_bottom: 40
+  safe_x: 40

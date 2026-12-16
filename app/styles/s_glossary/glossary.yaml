@@ -1,0 +1,86 @@
+name: glossary
+description: >
+  Сленг и жаргон: словарная статья — слово вертикально слева (writing-mode),
+  определение справа, пример в кавычках внизу. Бумажный фон и teal-акцент.
+when:
+  description: "Сленг, мемные термины, профессиональный жаргон"
+  topics:
+    - "сленг"
+    - "жаргон"
+    - "глоссарий"
+    - "мемы"
+    - "комьюнити"
+    - "интернет"
+  mood: ["literary", "friendly", "niche"]
+  avoid: ["corporate blue", "brutalist neon"]
+  priority: 3
+
+canvas:
+  width: 1080
+  height: 1350
+
+palette:
+  bg: "#F0EDE4"
+  text: "#1E1E1E"
+  secondary: "#5A564E"
+  accent: "#0F766E"
+  surface: "#E4DFD3"
+
+fonts:
+  display:
+    family: "Libre Baskerville"
+    weight: 700
+  body:
+    family: "Karla"
+    weight: 500
+  meta:
+    family: "Karla"
+    weight: 600
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Karla:wght@400;500;600;700&display=swap"
+
+sizes:
+  heading: 52
+  about: 32
+  meta: 17
+  arrow: 38
+  vertical: 120
+
+arrow: "»"
+
+allowedArrows:
+  - "»"
+  - "→"
+  - "↗"
+
+roles:
+  brand: "верх слева"
+  counter: "верх справа"
+  theme: "ГЛОССАРИЙ"
+  heading: "слово/термин (для вертикальной колонки)"
+  about: "определение; slide.example — фраза в кавычках внизу"
+  arrow: "низ справа"
+
+modes:
+  A: "слева вертикальное слово, справа фото imageUrl над определением"
+  B: "только типографика"
+
+content_rules:
+  - "slide.example — живая фраза использования в кавычках."
+  - "heading — одно слово или короткий сленг."
+  - "Обложка: heading «СЛОВАРЬ» + тема."
+  - "Финал: сохрани / поделись."
+
+visual_rules:
+  - "Вертикальное слово: writing-mode vertical-rl, accent цвет."
+  - "Блок примера — surface с кавычками типографскими."
+  - "Тонкая рамка dotted accent вокруг зоны определения."
+
+layout:
+  safe_top: 56
+  safe_bottom: 56
+  safe_x: 72
+  vertical_col: 140
+  example_h: 160

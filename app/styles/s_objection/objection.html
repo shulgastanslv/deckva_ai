@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@600;700;800&family=Lora:wght@400;500;600&display=swap">
+  <style>
+    :root{--objectionBg:#E63946;--answerBg:#457B9D;--objectionText:#FFF;--answerText:#F1FAEE;
+      --font-display:"Rubik",sans-serif;--font-body:"Lora",serif;--size-heading:52px;--size-about:30px;--size-tag:24px;--safe:44px}
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{width:1080px;height:1350px;overflow:hidden;background:#F8F9FA}
+    .slide{position:relative;width:1080px;height:1350px;font-family:var(--font-body)}
+    .split{display:flex;flex-direction:column;height:100%}
+  .obj{flex:0 0 46%;background:var(--objectionBg);color:var(--objectionText);padding:140px var(--safe) 40px;display:flex;flex-direction:column;justify-content:flex-end}
+    .ans{flex:1;background:var(--answerBg);color:var(--answerText);padding:48px var(--safe) 100px;display:flex;flex-direction:column;justify-content:flex-start;border-top:4px solid #fff}
+    .tag{font-family:var(--font-display);font-size:var(--size-tag);letter-spacing:.14em;margin-bottom:16px;opacity:.9}
+    .obj-text{font-family:var(--font-display);font-size:var(--size-heading);font-weight:800;line-height:1.15;white-space:pre-line}
+    .ans-text{font-size:var(--size-about);line-height:1.5;white-space:pre-line;max-width:92%}
+    .top{position:absolute;top:40px;left:var(--safe);right:var(--safe);display:flex;justify-content:space-between;font-family:var(--font-display);font-size:18px;color:rgba(255,255,255,.85);z-index:5}
+    .cover,.final{padding:200px var(--safe);font-family:var(--font-display)}
+    .cover h1{font-size:80px;font-weight:800;color:#1D3557;line-height:1}
+    .cover p{margin-top:24px;font-family:var(--font-body);font-size:28px;color:#457B9D}
+    .final{background:#F8F9FA;min-height:100%}
+    .final h1{font-size:64px;color:#1D3557}
+    .final .cta{margin-top:32px;display:inline-block;background:#E63946;color:#fff;padding:14px 28px;font-size:22px}
+  </style>
+</head>
+<body>
+  <div class="slide" id="slide"><div id="body"></div></div>
+  <script>
+    function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+    window.renderSlide=function(meta,slide,index,total){
+      const b=document.getElementById('body');
+      if(index===0){b.innerHTML=`<div class="cover"><h1>${esc(slide.heading||'Возражения и ответы')}</h1><p>${esc(slide.about||'')}</p></div>`;return}
+      if(index===total-1&&total>1){b.innerHTML=`<div class="final"><h1>${esc(slide.heading||'Остались вопросы?')}</h1><p style="margin-top:20px;font-family:Lora;font-size:26px">${esc(slide.about||'')}</p><span class="cta">${esc(slide.cta||'Задать вопрос')}</span></div>`;return}
+      b.innerHTML=`<div class="top"><span>${esc(meta.brand||'')}</span><span>${index+1}/${total}</span></div><div class="split">
+        <div class="obj"><div class="tag">ВОЗРАЖЕНИЕ</div><div class="obj-text">«${esc(slide.objection||slide.heading||'')}»</div></div>
+        <div class="ans"><div class="tag">ОТВЕТ</div><div class="ans-text">${esc(slide.answer||slide.about||'')}</div></div></div>`;
+    };
+  </script>
+</body>
+</html>

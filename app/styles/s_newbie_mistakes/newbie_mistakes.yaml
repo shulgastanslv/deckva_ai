@@ -1,0 +1,90 @@
+name: newbie_mistakes
+description: >
+  Ошибки новичков: коралловый фон, стикеры «ошибка / как надо», объект сверху,
+  заголовок снизу, стикеры по диагонали. Рукописный Caveat как акцент.
+when:
+  description: "Типичные ошибки, антипаттерны, разбор фейлов"
+  topics:
+    - "ошибки"
+    - "новичок"
+    - "фейл"
+    - "советы"
+    - "обучение"
+    - "антисовет"
+  mood: ["bold", "playful", "direct"]
+  avoid: ["скучный корпоратив", "пастель minimal"]
+  priority: 3
+
+canvas:
+  width: 1080
+  height: 1350
+
+palette:
+  bg: "#FF4D2E"
+  text: "#111111"
+  secondary: "#2A2A2A"
+  accent: "#C8FF3D"
+  surface: "#FFF5F0"
+  ink: "#111111"
+
+fonts:
+  display:
+    family: "Bebas Neue"
+    weight: 400
+  body:
+    family: "Inter"
+    weight: 500
+  hand:
+    family: "Caveat"
+    weight: 600
+  meta:
+    family: "Inter"
+    weight: 600
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+  hand: "https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&display=swap"
+
+sizes:
+  heading: 108
+  about: 32
+  meta: 20
+  arrow: 52
+  sticker: 26
+
+arrow: "➜"
+
+allowedArrows:
+  - "➜"
+  - "→"
+  - "↗"
+
+roles:
+  brand: "верх"
+  counter: "счётчик"
+  theme: "рубрика ОШИБКИ"
+  heading: "суть ошибки (внизу слайда)"
+  about: "как надо; slide.wrong для текста стикера «ошибка»"
+  arrow: "угол"
+
+modes:
+  A: "вырезанный объект imageUrl сверху по центру"
+  B: "типографика без фото"
+
+content_rules:
+  - "slide.wrong или первая строка heading — текст стикера «ошибка»."
+  - "about — решение для стикера «как надо»."
+  - "Обложка: крупный заголовок серии."
+  - "Финал: CTA."
+
+visual_rules:
+  - "Стикеры повёрнуты -12° и +8°, цвет accent и surface."
+  - "Заголовок Bebas внизу на 40% высоты."
+  - "Не повторять композицию s_mistakes (там заголовок сверху)."
+
+layout:
+  safe_top: 40
+  safe_bottom: 56
+  safe_x: 48
+  object_max_h: 520

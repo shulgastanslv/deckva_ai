@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Sora:wght@400;500;600&display=swap">
+  <style>
+    :root{--bg:#050505;--text:#FAFAFA;--accent:#39FF14;--grid:#262626;--font-d:"Syncopate",sans-serif;--font-b:"Sora",sans-serif}
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{width:1080px;height:1350px;background:var(--bg);overflow:hidden}
+    .slide{width:1080px;height:1350px;position:relative;color:var(--text);font-family:var(--font-b);overflow:hidden}
+    .slide::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,transparent 49.5%,var(--grid) 50%,transparent 50.5%),linear-gradient(45deg,transparent 49.5%,var(--grid) 50%,transparent 50.5%);background-size:80px 80px;opacity:.4}
+    .inner{position:relative;z-index:2;padding:120px 44px;height:100%;display:flex;flex-direction:column}
+    .launch{font-family:var(--font-d);font-size:120px;letter-spacing:.08em;line-height:.9;text-shadow:0 0 40px rgba(57,255,20,.35)}
+    .launch span{color:var(--accent)}
+    .sub{margin-top:32px;font-size:28px;color:#737373;max-width:70%}
+    ul{margin-top:48px;list-style:none;font-size:30px;line-height:1.6}
+    li::before{content:"//";color:var(--accent);margin-right:12px;font-family:var(--font-d);font-size:20px}
+    .neon{color:var(--accent)}
+  </style>
+</head>
+<body>
+  <div class="slide" id="slide"><div class="inner" id="body"></div></div>
+  <script>
+    function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+    function neon(t){return esc(t||'').replace(/\|([^|]+)\|/g,'<span class="neon">$1</span>')}
+    window.renderSlide=function(meta,slide,index,total){
+      const b=document.getElementById('body');
+      if(index===0){b.innerHTML=`<div class="launch">LA<span>UNCH</span></div><p class="sub">${neon(slide.about||slide.heading||'')}</p>`;return}
+      if(index===total-1&&total>1){b.innerHTML=`<div class="launch" style="font-size:72px">${neon(slide.heading||'JOIN NOW')}</div><p class="sub">${esc(slide.about||'')}</p>`;return}
+      const bullets=(slide.bullets||[]).slice(0,5);
+      b.innerHTML=`<h2 style="font-family:var(--font-d);font-size:36px;margin-bottom:24px">${neon(slide.heading||'')}</h2><ul>${bullets.map(x=>`<li>${neon(x)}</li>`).join('')}</ul><p class="sub" style="margin-top:auto">${esc(slide.about||'')}</p>`;
+    };
+  </script>
+</body>
+</html>

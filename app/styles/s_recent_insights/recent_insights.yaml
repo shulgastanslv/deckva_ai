@@ -1,0 +1,76 @@
+name: recent_insights
+description: >
+  Инсайты недели: lifestyle-фото на весь кадр, в шапке рубрика «инсайты»,
+  слева крупное слово с двоеточием в розовом serif — не по центру, как в vibe.
+canvas:
+  width: 1080
+  height: 1350
+
+when:
+  description: "Инсайты, наблюдения, мысли вслух, личный блог"
+  topics:
+    - "инсайты"
+    - "мысли"
+    - "наблюдения"
+    - "личный бренд"
+    - "рефлексия"
+  mood: ["soft", "feminine", "editorial", "intimate"]
+  avoid: ["брутализм", "техно"]
+  priority: 2
+
+palette:
+  bg: "#16121A"
+  text: "#FFF8FB"
+  secondary: "#D8C8D4"
+  accent: "#F47CB4"
+  surface: "#2A2230"
+
+fonts:
+  display:
+    family: "Libre Baskerville"
+    weight: 700
+  body:
+    family: "Nunito Sans"
+    weight: 400
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,700;1,400&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600&display=swap"
+
+sizes:
+  heading: 96
+  about: 32
+  meta: 20
+  arrow: 26
+  ribbon: 22
+
+arrow: ">>>"
+
+roles:
+  brand: "слева в шапке"
+  insightLabel: "плашка шапки справа ('инсайты · неделя')"
+  keyword: "одно слово после ':' в heading (розовый serif)"
+  heading: "текст после keyword, 1–2 строки"
+  about: "пояснение под блоком слева"
+  week: "номер недели ('W48')"
+  imagePrompt: "mode A: lifestyle, свет, кафе или прогулка, без staged stock"
+
+modes:
+  A: "full-bleed фото + текстовый блок слева внизу"
+  B: "тёмная плашка без фото, тот же левый блок"
+
+content_rules:
+  - "Разделяй keyword и остаток: keyword отдельным полем или через 'слово|остальной текст' в heading."
+  - "Предпочтительно поле keyword."
+  - "Шапка: brand | insightLabel | week."
+
+visual_rules:
+  - "keyword цвет accent, курсив serif."
+  - "Контент выровнен по левому краю, max-width 560px."
+  - "Лёгкий scrim слева, не по центру."
+
+layout:
+  safe_top: 44
+  safe_bottom: 48
+  safe_x: 56
+  scrim_width: 620

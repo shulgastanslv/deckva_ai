@@ -1,0 +1,88 @@
+name: appreviews
+description: >
+  Обзоры приложений и нейросетей: карточка стора — квадрат-иконка, название,
+  три метрики-чипа, блок вердикта. Глубокий navy и мягкий glow.
+when:
+  description: "Обзоры SaaS, AI-инструментов, мобильных приложений"
+  topics:
+    - "обзор"
+    - "приложение"
+    - "нейросеть"
+    - "SaaS"
+    - "инструмент"
+    - "сервис"
+    - "AI"
+  mood: ["tech", "trusted", "night"]
+  avoid: ["детский", "ретро пиксель", "коралловый маркетинг"]
+  priority: 3
+
+canvas:
+  width: 1080
+  height: 1350
+
+palette:
+  bg: "#0B1220"
+  text: "#F5F7FF"
+  secondary: "#94A3B8"
+  accent: "#5B8CFF"
+  surface: "#151D2E"
+  chip: "#1E293B"
+
+fonts:
+  display:
+    family: "Sora"
+    weight: 700
+  body:
+    family: "Inter"
+    weight: 400
+  meta:
+    family: "Inter"
+    weight: 500
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
+
+sizes:
+  heading: 56
+  about: 28
+  meta: 18
+  arrow: 32
+  chip: 22
+
+arrow: "⟶"
+
+allowedArrows:
+  - "⟶"
+  - "→"
+  - "↗"
+
+roles:
+  brand: "верх слева"
+  counter: "верх справа"
+  theme: "категория обзора"
+  heading: "название приложения"
+  about: "вердикт; строки «Метрика: значение» для чипов (3 строки)"
+  arrow: "низ карточки"
+
+modes:
+  A: "иконка из imageUrl или placeholder; фоновое свечение accent"
+  B: "текстовая карточка без иконки-фото"
+
+content_rules:
+  - "Первые 3 строки about парсятся как метрики (до двоеточия — label)."
+  - "Остальной текст about — вердикт."
+  - "Обложка: серия обзоров, heading — тема."
+  - "Финал: подпишись / сохрани подборку."
+
+visual_rules:
+  - "Карточка surface со скруглением 32px, без тени-мыла."
+  - "Чипы chip с border accent 1px."
+  - "Radial glow за иконкой."
+
+layout:
+  safe_top: 48
+  safe_bottom: 48
+  safe_x: 64
+  card_pad: 48
+  icon: 128

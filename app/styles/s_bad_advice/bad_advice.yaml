@@ -1,0 +1,56 @@
+name: bad_advice
+description: >
+  Вредные советы под ироничной лентой caution tape (CSS),
+  саркастический disclaimer «НЕ ДЕЛАЙ ТАК».
+when:
+  description: "Токсичные лайфхаки, анти-советы, чёрный юмор"
+  topics:
+    - "плохой совет"
+    - "сарказм"
+    - "антилайфхак"
+    - "ирония"
+    - "warning"
+  mood: ["sarcastic", "bold", "warning", "meme"]
+  avoid: ["реальная опасность", "призыв к вреду"]
+  priority: 2
+canvas:
+  width: 1080
+  height: 1350
+palette:
+  bg: "#1A1A1A"
+  text: "#FFFDF5"
+  secondary: "#FACC15"
+  accent: "#FACC15"
+  surface: "#2D2D2D"
+fonts:
+  display:
+    family: "Oswald"
+    weight: 700
+  body:
+    family: "Work Sans"
+    weight: 500
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600&display=swap"
+sizes:
+  heading: 52
+  about: 30
+  meta: 20
+  arrow: 36
+arrow: "☠"
+roles:
+  brand: "BAD ADVICE™"
+  counter: "NN / NN"
+  theme: "предупреждение"
+  heading: "совет, который звучит убедительно (но плохой)"
+  about: "почему это плохая идея / ироничный итог"
+modes:
+  A: "иллюстрация абсурда на фоне"
+  B: "только лента и текст"
+content_rules:
+  - "Явный сарказм, без реальных инструкций по вреду."
+  - "about — разоблачение или punchline."
+visual_rules:
+  - "Диагональные полосы caution tape жёлто-чёрные."
+  - "Штамп НЕ ДЕЛАЙ ТАК повёрнут на -12deg."
+layout: {}

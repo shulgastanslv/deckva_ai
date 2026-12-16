@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700&family=Mulish:wght@400;500;600&display=swap">
+  <style>
+    :root{--bg:#0F0F23;--accent:#FFD60A;--surface:#1A1A3E;--font-d:"Orbitron",sans-serif;--font-b:"Mulish",sans-serif;--safe:44px}
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{width:1080px;height:1350px;background:var(--bg);overflow:hidden;color:#E8E8FF;font-family:var(--font-b)}
+    .slide{width:1080px;height:1350px;padding:120px var(--safe)}
+    h1{font-family:var(--font-d);font-size:44px;margin-bottom:36px;letter-spacing:.06em}
+    .grid{display:grid;gap:24px}
+    .card{background:var(--surface);border:2px solid rgba(255,214,10,.35);padding:28px;position:relative}
+    .card.locked{opacity:.55;border-style:dashed}
+    .badge{position:absolute;top:16px;right:16px;font-family:var(--font-d);font-size:14px;padding:6px 10px;background:var(--accent);color:#0F0F23}
+    .card.locked .badge{background:#555;color:#ccc}
+    .card h2{font-family:var(--font-d);font-size:28px;margin-bottom:12px}
+    .card p{font-size:22px;line-height:1.4;color:#8888AA}
+    .card.unlocked p{color:#ccc}
+  </style>
+</head>
+<body>
+  <div class="slide" id="slide"></div>
+  <script>
+    function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+    window.renderSlide=function(meta,slide,index,total){
+      const s=document.getElementById('slide');
+      const feats=(slide.features||[{title:slide.heading,about:slide.about,unlocked:true}]).slice(0,3);
+      if(index===0){s.innerHTML=`<h1 style="font-size:56px">${esc(slide.heading||'Скрытые функции')}</h1><p style="font-size:26px;margin-top:16px;color:#8888AA">${esc(slide.about||'')}</p>`;return}
+      if(index===total-1&&total>1){s.innerHTML=`<h1>${esc(slide.heading||'Откройте все')}</h1><p style="margin-top:20px;font-size:26px">${esc(slide.about||'')}</p>`;return}
+      s.innerHTML=`<h1>${esc(slide.heading||'Unlock')}</h1><div class="grid">${feats.map(f=>{
+        const u=f.unlocked!==false;
+        return `<div class="card ${u?'unlocked':'locked'}"><span class="badge">${u?'UNLOCKED':'LOCKED'}</span><h2>${esc(f.title||'')}</h2><p>${esc(f.about||'')}</p></div>`;
+      }).join('')}</div>`;
+    };
+  </script>
+</body>
+</html>

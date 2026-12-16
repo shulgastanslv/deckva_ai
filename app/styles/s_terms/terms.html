@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<style>
+  :root{
+    --bg:#121212;--text:#F3ECDF;--secondary:#A89F92;--accent:#E8C547;--surface:#1E1E1E;
+    --font-display:"Instrument Serif",Georgia,serif;--font-body:"Manrope",system-ui,sans-serif;
+    --size-heading:96px;--size-about:34px;--size-meta:18px;--size-arrow:36px;--size-micro:14px;
+    --safe-top:64px;--safe-bottom:64px;--safe-x:80px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1350px;overflow:hidden;background:var(--bg)}
+  .slide{position:relative;width:1080px;height:1350px;background:var(--bg);color:var(--text);font-family:var(--font-body);overflow:hidden}
+  .slide::before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 120px rgba(0,0,0,.55);pointer-events:none;z-index:1}
+  .bg-photo{position:absolute;inset:0;background:center/cover no-repeat;z-index:0}
+  .bg-photo::after{content:"";position:absolute;inset:0;background:rgba(18,18,18,.78)}
+  .top-row{position:absolute;top:var(--safe-top);left:var(--safe-x);right:var(--safe-x);display:flex;justify-content:space-between;
+    font-size:var(--size-micro);letter-spacing:.14em;text-transform:uppercase;color:var(--secondary);z-index:3}
+  .bottom-row{position:absolute;bottom:var(--safe-bottom);left:var(--safe-x);right:var(--safe-x);display:flex;justify-content:space-between;z-index:3}
+  .arrow{font-size:var(--size-arrow);color:var(--accent)}
+  .body{position:absolute;left:var(--safe-x);right:var(--safe-x);top:140px;bottom:140px;z-index:2;display:flex;flex-direction:column}
+  .micro-row{display:flex;justify-content:space-between;font-size:var(--size-micro);letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:32px}
+  .term{font-family:var(--font-display);font-size:var(--size-heading);line-height:.95;text-transform:uppercase;letter-spacing:.02em;max-width:920px}
+  .divider{width:100%;height:2px;background:var(--accent);margin:36px 0}
+  .def{font-size:var(--size-about);line-height:1.45;color:var(--text);max-width:880px}
+  .cover .term{font-size:calc(var(--size-heading)*0.85);text-transform:none}
+  .cover .def{color:var(--secondary)}
+  .theme-tag{position:absolute;top:var(--safe-top);left:50%;transform:translateX(-50%);font-size:var(--size-micro);letter-spacing:.25em;color:var(--accent);z-index:3}
+</style>
+</head>
+<body>
+<div class="slide" id="slide">
+  <div class="bg-photo" id="bg-photo"></div>
+  <span class="theme-tag" id="theme-tag"></span>
+  <div class="top-row"><span class="brand"></span><span class="counter"></span></div>
+  <div class="body" id="body"></div>
+  <div class="bottom-row"><span class="theme"></span><span class="arrow"></span></div>
+</div>
+<script>
+(function(){
+  const esc = t => String(t ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const fam = f => typeof f === 'string' ? f : f?.family;
+  window.renderSlide = function(meta, slide, index, total){
+    const s = document.getElementById('slide');
+    const body = document.getElementById('body');
+  const bg = document.getElementById('bg-photo');
+    if(!s||!body) return;
+    const mode = String(slide.mode||'B').toUpperCase();
+    s.className = 'slide mode-'+mode.toLowerCase();
+    const r = document.documentElement.style;
+    if(meta.palette) Object.entries(meta.palette).forEach(([k,v]) => r.setProperty('--'+k,v));
+    if(meta.fontUrls) Object.values(meta.fontUrls).forEach(url=>{ if(!url)return; const l=document.createElement('link'); l.rel='stylesheet'; l.href=url; document.head.appendChild(l); });
+    if(meta.fonts){
+      if(fam(meta.fonts.display)) r.setProperty('--font-display',`"${fam(meta.fonts.display)}",Georgia,serif`);
+      if(fam(meta.fonts.body)) r.setProperty('--font-body',`"${fam(meta.fonts.body)}",system-ui,sans-serif`);
+    }
+    if(meta.sizes) Object.entries(meta.sizes).forEach(([k,v]) => r.setProperty('--size-'+k,v+'px'));
+    s.querySelector('.brand').textContent = meta.brand??'';
+    s.querySelector('.theme').textContent = meta.theme??'';
+    s.querySelector('.counter').textContent = String(index+1).padStart(2,'0')+' / '+String(total).padStart(2,'0');
+    s.querySelector('.arrow').textContent = meta.arrow??'→';
+    document.getElementById('theme-tag').textContent = (meta.theme||'термин').toUpperCase();
+
+    if(mode==='A' && slide.imageUrl){ bg.style.backgroundImage = `url("${slide.imageUrl}")`; bg.style.display='block'; }
+    else { bg.style.backgroundImage=''; bg.style.display='none'; }
+
+    const isCover = index===0;
+    const inner = isCover ? 'cover' : '';
+    const termText = esc(slide.heading);
+    body.className = 'body '+inner;
+    body.innerHTML = `<div class="micro-row"><span>термин</span><span>смысл</span></div>
+      <div class="term">${termText}</div><div class="divider"></div><div class="def">${esc(slide.about)}</div>`;
+  };
+})();
+</script>
+</body>
+</html>

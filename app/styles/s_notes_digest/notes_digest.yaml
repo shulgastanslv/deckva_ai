@@ -1,0 +1,94 @@
+name: notes_digest
+description: >
+  Краткий конспект в виде тетрадного разворота: линии-линейка CSS, номер
+  страницы, заголовок раздела и 2–3 тезиса. Фиолетовый акцент — одно слово.
+when:
+  description: "Конспект лекции, книги, курса, выжимка идей"
+  topics:
+    - "конспект"
+    - "тезисы"
+    - "лекция"
+    - "книга"
+    - "курс"
+    - "выжимка"
+    - "заметки"
+    - "обучение"
+  mood: ["studious", "warm", "literary"]
+  avoid: ["неон", "техно", "агрессивный"]
+  priority: 1
+
+canvas:
+  width: 1080
+  height: 1350
+
+palette:
+  bg: "#FEFCE8"
+  text: "#44403C"
+  secondary: "#78716C"
+  accent: "#7C3AED"
+  surface: "#D6D3D1"
+  margin: "#FCA5A5"
+
+fonts:
+  display:
+    family: "Special Elite"
+    weight: 400
+  body:
+    family: "Source Serif 4"
+    weight: 400
+  meta:
+    family: "Source Serif 4"
+    weight: 600
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Special+Elite&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap"
+  meta: ""
+
+sizes:
+  heading: 46
+  about: 30
+  meta: 22
+  arrow: 32
+  line: 36
+
+arrow: "→"
+
+allowedArrows:
+  - "→"
+  - "»"
+
+roles:
+  brand: "название курса/книги слева вверху"
+  counter: "номер страницы справа: «стр. 3»"
+  sectionTitle: "заголовок раздела (display)"
+  theses: "массив 2–3 тезисов (строки)"
+  accentWord: "одно слово в одном тезисе для фиолетового выделения"
+  heading: "для mode B: название конспекта"
+  about: "источник или автор"
+  arrow: "стрелка внизу"
+
+modes:
+  A: "тетрадный лист: sectionTitle + theses"
+  B: "обложка конспекта; финал — вывод или CTA"
+
+content_rules:
+  - "theses — 2–3 пункта, каждый 1–2 строки."
+  - "accentWord — только одно слово на слайд, встречается в одном тезисе."
+  - "counter оформляй как «стр. NN»."
+  - "sectionTitle — тема слайда, не дублирует brand."
+  - "Без маркированных списков в тексте — каждый тезис отдельный блок на линии."
+
+visual_rules:
+  - "Фон с горизонтальными линиями #D6D3D1 каждые 36px; красное поле слева 4px #FCA5A5."
+  - "Текст на базовой линии линейки; межстрочный ритм совпадает с линиями."
+  - "accent #7C3AED — только accentWord, не заголовки."
+  - "sectionTitle — Special Elite; тезисы — Source Serif 4."
+  - "Без теней и скруглений."
+
+layout:
+  safe_top: 80
+  safe_bottom: 80
+  safe_x: 88
+  margin_left: 72
+  line_step: 36

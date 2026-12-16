@@ -1,0 +1,73 @@
+name: burnout_care
+description: >
+  Выгорание и забота о себе: очень много воздуха, пастельный голубой фон,
+  короткие фразы по одной на строку, мягкий sans.
+canvas:
+  width: 1080
+  height: 1350
+
+when:
+  description: "Выгорание, стресс, восстановление, ментальное здоровье"
+  topics:
+    - "выгорание"
+    - "стресс"
+    - "забота"
+    - "личный бренд"
+    - "mental health"
+  mood: ["calm", "soft", "breathing", "supportive"]
+  avoid: ["кричащий", "тёмный"]
+  priority: 2
+
+palette:
+  bg: "#EAF4F7"
+  text: "#2C3E50"
+  secondary: "#6B8A9A"
+  accent: "#7EB8DA"
+  surface: "#D6E8EF"
+
+fonts:
+  display:
+    family: "Quicksand"
+    weight: 600
+  body:
+    family: "Karla"
+    weight: 400
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Karla:wght@400;500&display=swap"
+
+sizes:
+  heading: 52
+  about: 28
+  meta: 17
+  arrow: 24
+  breath: 40
+
+arrow: "→"
+
+roles:
+  brand: "подпись мелко"
+  theme: "care notes"
+  heading: "короткая фраза, можно через \\n для переносов"
+  about: "мягкое пояснение или пусто"
+  breath: "межстрочная метка ('вдох') — опционально"
+  imagePrompt: "mode A: мягкий свет, окно, растение, размытие"
+
+modes:
+  A: "фото 40% низ, текст сверху с большими отступами"
+  B: "только текст по центру"
+
+content_rules:
+  - "heading — не больше 12 слов."
+  - "Без токсичного позитива."
+  - "Финал — разрешение отдохнуть."
+
+visual_rules:
+  - "Межстрочный интервал heading 1.6."
+  - "Никаких рамок."
+
+layout:
+  safe_top: 100
+  safe_bottom: 100
+  safe_x: 120

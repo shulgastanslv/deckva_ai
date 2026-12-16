@@ -1,0 +1,80 @@
+name: delivery_faq
+description: >
+  Доставка, оплата, гарантии: вертикальный список строк с CSS-иконками-линиями
+  (грузовик, карта, щит) и коротким ответом справа. Navy + оранжевые иконки, Outfit.
+canvas:
+  width: 1080
+  height: 1350
+
+when:
+  description: "Логистика, оплата, возврат, сроки — снятие тревог перед покупкой"
+  topics:
+    - "доставка"
+    - "оплата"
+    - "гарантия"
+    - "возврат"
+    - "сроки"
+    - "FAQ"
+    - "магазин"
+  mood: ["clear", "service", "trust"]
+  avoid: ["юридическая простыня", "мелкий текст"]
+  priority: 1
+
+palette:
+  bg: "#F0F4F8"
+  text: "#003049"
+  secondary: "#669BBC"
+  accent: "#F77F00"
+  surface: "#FFFFFF"
+  icon: "#F77F00"
+
+fonts:
+  display:
+    family: "Outfit"
+    weight: 700
+  body:
+    family: "Public Sans"
+    weight: 500
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&display=swap"
+
+sizes:
+  heading: 64
+  about: 26
+  row: 30
+
+roles:
+  items: "массив {icon:'truck'|'card'|'shield'|'clock', question, answer}"
+  heading: "обложка"
+
+modes:
+  A: "3–5 строк FAQ"
+  B: "обложка / финал"
+
+content_rules:
+  - "Первый слайд (mode B): heading — тема блока; about — «снимаем 5 типичных страхов»."
+  - "Слайды 2…N-1 (mode A): items — 3–5 строк; icon подбирать по смыслу."
+  - "answer — одно предложение; question — 3–6 слов."
+  - "Последний слайд (mode B): CTA на заказ / ссылка в шапку профиля."
+
+visual_rules:
+  - "Фон #F0F4F8; строки разделены линией 2px rgba(0,48,73,.1)."
+  - "Иконки — только CSS-контуры, цвет #F77F00, без SVG-файлов."
+  - "Заголовок Outfit 64px; вопрос 28px, ответ #669BBC."
+
+arrow: "→"
+
+allowedArrows:
+  - "→"
+  - "»"
+
+modes:
+  A: "строка FAQ с иконкой"
+  B: "обложка или финал"
+
+layout:
+  safe_top: 40
+  safe_bottom: 40
+  safe_x: 44

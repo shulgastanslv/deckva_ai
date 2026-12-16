@@ -35,6 +35,26 @@ class GenerateRequest(BaseModel):
     slides_count: int = Field(6, ge=1, le=20, description="Количество слайдов")
     brand: str | None = Field(None, description="Бренд/ник, например @username")
     language: str = Field("ru", description="Язык текстов (ru/en/...)")
+    questions: list[str] = Field(
+        default_factory=list,
+        description="Уточнения / правила — миксуются в промпт генерации",
+    )
+
+
+class AnalyzeRequest(BaseModel):
+    topic: str = Field(..., min_length=1)
+    language: str = Field("ru")
+    answers: list[str] = Field(
+        default_factory=list,
+        description="Уже выбранные чипы / ответы пользователя",
+    )
+
+
+class AnalyzeResponse(BaseModel):
+    message: str
+    suggestions: list[str]
+    questions: list[str]
+    ready_to_generate: bool
 
 
 class GenerateResponse(BaseModel):
@@ -110,6 +130,7 @@ def generate_carousel(req: GenerateRequest) -> GenerateResponse:
             slides_count=req.slides_count,
             brand=req.brand,
             language=req.language,
+            questions=req.questions or None,
         )
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e)) from e
@@ -117,4 +138,20 @@ def generate_carousel(req: GenerateRequest) -> GenerateResponse:
         raise HTTPException(status_code=500, detail=f"Ошибка генерации: {e}") from e
 
     return GenerateResponse(**result)
+
+
+@app.post("/analyze", response_model=AnalyzeResponse)
+def analyze_topic(req: AnalyzeRequest) -> AnalyzeResponse:
+    topic = req.topic.strip()
+    if not topic:
+        raise HTTPException(status_code=422, detail="topic не задан")
+    try:
+        result = engine.analyze_topic(
+            topic=topic,
+            language=req.language,
+            answers=req.answers or None,
+        )
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=f"Ошибка анализа: {e}") from e
+    return AnalyzeResponse(**result)
 

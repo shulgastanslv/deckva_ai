@@ -1,0 +1,87 @@
+name: myths
+description: >
+  Миф vs факт: экран пополам — верхняя зона МИФ с зачёркнутым заголовком,
+  нижняя ФАКТ на тёмно-зелёном. Контрастный editorial для развенчания.
+when:
+  description: "Разоблачения, популярные заблуждения, фактчек"
+  topics:
+    - "миф"
+    - "факт"
+    - "заблуждение"
+    - "фактчек"
+    - "разбор"
+    - "правда"
+  mood: ["contrasty", "clear", "punchy"]
+  avoid: ["нейтральный base", "пастель без контраста"]
+  priority: 3
+
+canvas:
+  width: 1080
+  height: 1350
+
+palette:
+  bg: "#FFF8F0"
+  text: "#1A1A1A"
+  secondary: "#5C4A42"
+  accent: "#C62828"
+  surface: "#1B5E40"
+  fact_text: "#E8F5E9"
+  myth_bg: "#FFF8F0"
+
+fonts:
+  display:
+    family: "Anton"
+    weight: 400
+  body:
+    family: "Source Sans 3"
+    weight: 600
+  meta:
+    family: "Source Sans 3"
+    weight: 600
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Anton&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap"
+
+sizes:
+  heading: 72
+  about: 32
+  meta: 20
+  arrow: 44
+  label: 52
+
+arrow: "↗"
+
+allowedArrows:
+  - "↗"
+  - "→"
+  - "»"
+
+roles:
+  brand: "в зоне мифа слева"
+  counter: "в зоне факта справа"
+  theme: "рубрика МИФЫ"
+  heading: "текст мифа (зачёркнут) на верхней половине"
+  about: "текст факта на нижней половине; slide.mythDetail опционально"
+  arrow: "между зонами справа"
+
+modes:
+  A: "mode A: фото только в нижней зоне факта (imageUrl)"
+  B: "сплит без фото"
+
+content_rules:
+  - "heading — формулировка мифа."
+  - "about — короткий факт-опровержение."
+  - "Обложка: heading «МИФЫ» + тема."
+  - "Финал: CTA."
+
+visual_rules:
+  - "Линия разреза 4px accent по центру canvas."
+  - "Миф: text-decoration line-through на heading."
+  - "Лейблы МИФ / ФАКТ — Anton."
+
+layout:
+  safe_top: 48
+  safe_bottom: 48
+  safe_x: 56
+  split_y: 675

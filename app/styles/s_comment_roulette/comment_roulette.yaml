@@ -1,0 +1,73 @@
+name: comment_roulette
+description: >
+  Чат-рулетка: казино-чипы, колода карточек правил нетворкинга, промпт
+  для комментариев по центру.
+canvas:
+  width: 1080
+  height: 1350
+
+when:
+  description: "Нетворкинг, знакомства в комментариях, рулетка тем"
+  topics:
+    - "нетворкинг"
+    - "комментарии"
+    - "рулетка"
+    - "сообщество"
+    - "интерактив"
+  mood: ["casino", "social", "bold"]
+  avoid: ["скучный b2b"]
+  priority: 1
+
+palette:
+  bg: "#1A0A2E"
+  text: "#FFF8E7"
+  secondary: "#C4B5FD"
+  accent: "#F43F5E"
+  surface: "#2E1065"
+  chip: "#FBBF24"
+
+fonts:
+  display:
+    family: "Righteous"
+    weight: 400
+  body:
+    family: "Mulish"
+    weight: 600
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Righteous&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Mulish:wght@500;600;700&display=swap"
+
+sizes:
+  heading: 44
+  about: 26
+  meta: 18
+  arrow: 40
+
+arrow: "◎"
+
+allowedArrows:
+  - "◎"
+  - "→"
+
+roles:
+  heading: "промпт рулетки"
+  about: "правило раунда"
+  cards: "массив 3–5 карточек-правил"
+  draw: "выпавшая карта (подсветить)"
+
+modes:
+  A: "imagePrompt фон рулетки"
+  B: "карточки на тёмном"
+
+content_rules:
+  - "cards — короткие задания для комментария."
+  - "draw совпадает с одной из cards."
+
+visual_rules:
+  - "Карты слегка веером."
+
+layout:
+  safe_top: 44
+  safe_bottom: 44
+  safe_x: 48

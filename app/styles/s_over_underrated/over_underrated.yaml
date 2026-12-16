@@ -1,0 +1,55 @@
+name: over_underrated
+description: >
+  Две колонки OVER / UNDER: переоценённое vs недооценённое, списки на слайд.
+when:
+  description: "Рейтинги, мнения, hot takes"
+  topics:
+    - "переоценено"
+    - "недооценено"
+    - "рейтинг"
+    - "мнение"
+    - "тренды"
+  mood: ["opinion", "columns", "bold"]
+  avoid: []
+  priority: 2
+canvas:
+  width: 1080
+  height: 1350
+palette:
+  bg: "#FF4D4D"
+  text: "#FFFFFF"
+  secondary: "#FFCCCC"
+  accent: "#4DFF88"
+  surface: "#CC0000"
+fonts:
+  display:
+    family: "Barlow Condensed"
+    weight: 800
+  body:
+    family: "Barlow"
+    weight: 600
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&display=swap"
+sizes:
+  heading: 36
+  about: 36
+  meta: 20
+  arrow: 28
+arrow: "⇅"
+roles:
+  brand: "HOT TAKE"
+  counter: "NN / NN"
+  theme: "тема списка"
+  heading: "пункты OVER через перенос строки (или overList)"
+  about: "пункты UNDER через перенос"
+  overList: "переоценённое | через |"
+  underList: "недооценённое | через |"
+modes:
+  A: "мини-иконка mode A imageUrl в шапке колонки"
+  B: "только цвета колонок"
+content_rules:
+  - "3–5 пунктов в каждой колонке, коротко."
+visual_rules:
+  - "Левая колонка красная OVER, правая зелёная UNDER."
+layout: {}

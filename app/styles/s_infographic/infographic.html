@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --bg: #F7F7F5;
+    --text: #0A0A0A;
+    --secondary: #525252;
+    --accent: #2563EB;
+    --surface: #E5E5E5;
+    --font-display: "Unbounded", system-ui, sans-serif;
+    --font-body: "Inter", system-ui, sans-serif;
+    --size-heading: 44px;
+    --size-about: 32px;
+    --size-meta: 20px;
+    --size-arrow: 40px;
+    --size-big-number: 220px;
+    --safe-top: 64px;
+    --safe-bottom: 64px;
+    --safe-x: 72px;
+    --content-w: 936px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1350px; overflow: hidden; background: var(--bg); }
+  .slide {
+    position: relative;
+    width: 1080px;
+    height: 1350px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+  }
+  .top-row {
+    position: absolute;
+    top: var(--safe-top);
+    left: var(--safe-x);
+    right: var(--safe-x);
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--size-meta);
+    font-weight: 500;
+    color: var(--secondary);
+  }
+  .footer {
+    position: absolute;
+    bottom: var(--safe-bottom);
+    left: var(--safe-x);
+    right: var(--safe-x);
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+  }
+  .arrow { font-size: var(--size-arrow); color: var(--accent); line-height: 1; }
+  .mini-chart {
+    position: absolute;
+    top: 140px;
+    left: var(--safe-x);
+    width: var(--content-w);
+    height: 200px;
+    background: var(--surface) center/cover no-repeat;
+    border-left: 6px solid var(--accent);
+  }
+  .stat-zone {
+    position: absolute;
+    left: var(--safe-x);
+    right: var(--safe-x);
+    top: 380px;
+    bottom: 160px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .mode-b .stat-zone { top: 220px; }
+  .mode-a.has-chart .stat-zone { top: 380px; }
+  .eyebrow {
+    font-size: var(--size-meta);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--secondary);
+    margin-bottom: 24px;
+  }
+  .num-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 8px;
+    line-height: 0.9;
+  }
+  .big-number {
+    font-family: var(--font-display);
+    font-size: var(--size-big-number);
+    font-weight: 700;
+    color: var(--text);
+  }
+  .unit {
+    font-family: var(--font-display);
+    font-size: calc(var(--size-big-number) * 0.35);
+    color: var(--accent);
+    padding-bottom: 28px;
+  }
+  .insight {
+    font-family: var(--font-body);
+    font-size: var(--size-heading);
+    font-weight: 600;
+    line-height: 1.2;
+    max-width: 800px;
+    margin-top: 32px;
+  }
+  .about {
+    font-size: var(--size-about);
+    color: var(--secondary);
+    margin-top: 16px;
+    max-width: 720px;
+    line-height: 1.35;
+  }
+  .mode-b .cover-title {
+    font-family: var(--font-display);
+    font-size: 72px;
+    font-weight: 700;
+    line-height: 1.05;
+    text-align: center;
+  }
+  .mode-b .big-number { display: none; }
+  .mode-b.no-stat .num-row { display: none; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="slide mode-b" id="slide">
+  <div class="top-row">
+    <span class="brand"></span>
+    <span class="counter"></span>
+  </div>
+  <div class="mini-chart hidden" id="chart"></div>
+  <div class="stat-zone" id="zone"></div>
+  <div class="footer"><span class="arrow">→</span></div>
+</div>
+<script>
+(function () {
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+  function fam(f) { return typeof f === 'string' ? f : f?.family; }
+
+  window.renderSlide = function (meta, slide, index, total) {
+    const root = document.getElementById('slide');
+  const chart = document.getElementById('chart');
+  const zone = document.getElementById('zone');
+    if (!root || !zone) return;
+
+    const mode = String(slide.mode || 'A').toUpperCase() === 'B' ? 'B' : 'A';
+    const hasChart = mode === 'A' && !!slide.imageUrl;
+    root.className = 'slide mode-' + mode.toLowerCase() + (hasChart ? ' has-chart' : '');
+
+    const r = document.documentElement.style;
+    if (meta.palette) Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
+    if (meta.layout) {
+      Object.entries(meta.layout).forEach(([k, v]) => {
+        const map = { content_width: 'content-w', safe_top: 'safe-top', safe_bottom: 'safe-bottom', safe_x: 'safe-x' };
+        r.setProperty('--' + (map[k] || k), typeof v === 'number' ? v + 'px' : v);
+      });
+    }
+    if (meta.fontUrls) {
+      Object.values(meta.fontUrls).forEach(url => {
+        if (!url) return;
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = url;
+        document.head.appendChild(link);
+      });
+    }
+    if (meta.fonts) {
+      if (meta.fonts.display) r.setProperty('--font-display', `"${fam(meta.fonts.display)}", system-ui, sans-serif`);
+      if (meta.fonts.body) r.setProperty('--font-body', `"${fam(meta.fonts.body)}", system-ui, sans-serif`);
+    }
+    if (meta.sizes) {
+      Object.entries(meta.sizes).forEach(([k, v]) => r.setProperty('--size-' + k.replace(/([A-Z])/g, m => '-' + m.toLowerCase()), v + 'px'));
+    }
+
+    root.querySelector('.brand').textContent = meta.brand ?? '';
+    root.querySelector('.counter').textContent =
+      String(index + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+    root.querySelector('.arrow').textContent = meta.arrow || '→';
+
+    if (chart) {
+      if (hasChart) {
+        chart.classList.remove('hidden');
+        chart.style.backgroundImage = `url("${slide.imageUrl}")`;
+      } else {
+        chart.classList.add('hidden');
+        chart.style.backgroundImage = '';
+      }
+    }
+
+    if (mode === 'B') {
+      zone.innerHTML =
+        '<div class="eyebrow">' + esc(slide.eyebrow || meta.theme || '') + '</div>' +
+        '<div class="cover-title">' + esc(slide.heading || '') + '</div>' +
+        '<p class="about">' + esc(slide.about || '') + '</p>';
+      return;
+    }
+
+    const num = slide.bigNumber ?? '';
+    const unit = slide.unit ?? '';
+    zone.innerHTML =
+      '<div class="eyebrow">' + esc(slide.eyebrow || '') + '</div>' +
+      '<div class="num-row"><span class="big-number">' + esc(num) + '</span>' +
+      (unit ? '<span class="unit">' + esc(unit) + '</span>' : '') + '</div>' +
+      '<div class="insight">' + esc(slide.heading || '') + '</div>' +
+      '<p class="about">' + esc(slide.about || '') + '</p>';
+  };
+})();
+</script>
+</body>
+</html>

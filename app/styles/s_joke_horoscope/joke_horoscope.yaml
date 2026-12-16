@@ -1,0 +1,54 @@
+name: joke_horoscope
+description: >
+  Шутливый гороскоп: знак/тип крупно, прогноз-панчлайн, звёздный фон.
+when:
+  description: "Пародия на гороскопы, типологии (не только зодиак)"
+  topics:
+    - "гороскоп"
+    - "знак"
+    - "типология"
+    - "шутка"
+    - "прогноз"
+  mood: ["playful", "cosmic", "meme"]
+  avoid: ["эзотерика всерьёз"]
+  priority: 2
+canvas:
+  width: 1080
+  height: 1350
+palette:
+  bg: "#0B0B2B"
+  text: "#FFF8E7"
+  secondary: "#B8A9FF"
+  accent: "#FFD93D"
+  surface: "#1E1E4A"
+fonts:
+  display:
+    family: "Cinzel Decorative"
+    weight: 700
+  body:
+    family: "Quicksand"
+    weight: 600
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap"
+sizes:
+  heading: 72
+  about: 34
+  meta: 18
+  arrow: 28
+arrow: "✦"
+roles:
+  brand: "ГОРОСКОП (но шуточный)"
+  counter: "день / знак"
+  theme: "дата или «на эту неделю»"
+  heading: "знак или тип («Овны-фрилансеры»)"
+  about: "прогноз-шутка 2–3 строки"
+  symbol: "эмодзи знака ♈︎ или slide.emoji"
+modes:
+  A: "иллюстрация знака в круге"
+  B: "только символ emoji"
+content_rules:
+  - "Прогноз — ирония, без мистических обещаний."
+visual_rules:
+  - "Звёзды точками CSS, золотой accent для знака."
+layout: {}

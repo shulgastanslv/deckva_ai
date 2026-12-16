@@ -1,0 +1,74 @@
+name: bts_work
+description: >
+  Закулисье работы: плёночный full-bleed кадр, зернистость, подписи в углах
+  моноширинным шрифтом — другая сетка, чем aesthetic.
+canvas:
+  width: 1080
+  height: 1350
+
+when:
+  description: "BTS, процесс, студия, съёмки, кулисы проекта"
+  topics:
+    - "закулисье"
+    - "процесс"
+    - "студия"
+    - "работа"
+    - "личный бренд"
+  mood: ["raw", "film", "documentary", "casual"]
+  avoid: ["глянец", "корпоратив"]
+  priority: 2
+
+palette:
+  bg: "#12100E"
+  text: "#FFF5E6"
+  secondary: "#C4B59A"
+  accent: "#FF6B35"
+  surface: "#3D362E"
+
+fonts:
+  display:
+    family: "Rubik Mono One"
+    weight: 400
+  body:
+    family: "PT Sans"
+    weight: 400
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Rubik+Mono+One&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap"
+
+sizes:
+  heading: 38
+  about: 24
+  meta: 16
+  arrow: 24
+  corner: 20
+
+arrow: "➜"
+
+roles:
+  brand: "верхний левый угол на подложке"
+  captionTR: "верхний правый ('ROLL 12')"
+  captionBL: "нижний левый (heading — короткая подпись)"
+  captionBR: "нижний правый (about или время)"
+  heading: "основная подпись кадра"
+  about: "вторичная строка"
+  frameCode: "код кадра ('BTS-04')"
+  imagePrompt: "mode A: закулисье, провода, стол, хаос, film grain"
+
+modes:
+  A: "фото + 4 угловые подписи"
+  B: "чёрный фон, только типографика в углах"
+
+content_rules:
+  - "captionBL — heading, captionBR — about."
+  - "captionTR — техническая метка (ISO, кадр)."
+  - "Подписи не длиннее 6 слов."
+
+visual_rules:
+  - "Псевдо-плёнка: зерно через overlay, оранжевый accent на frameCode."
+
+layout:
+  safe_top: 32
+  safe_bottom: 32
+  safe_x: 32

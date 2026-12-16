@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<style>
+  :root{
+    --bg:#FF4D2E;--text:#111;--secondary:#2A2A2A;--accent:#C8FF3D;--surface:#FFF5F0;--ink:#111;
+    --font-display:"Bebas Neue",system-ui,sans-serif;--font-body:"Inter",system-ui,sans-serif;--font-hand:"Caveat",cursive;
+    --size-heading:108px;--size-about:32px;--size-meta:20px;--size-arrow:52px;--size-sticker:26px;
+    --safe-top:40px;--safe-bottom:56px;--safe-x:48px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1350px;overflow:hidden;background:var(--bg)}
+  .slide{position:relative;width:1080px;height:1350px;font-family:var(--font-body);color:var(--ink);overflow:hidden;background:var(--bg)}
+  .slide.v-milk{background:var(--surface);color:var(--ink)}
+  .slide.v-lime{background:var(--accent);color:var(--ink)}
+  .top-row{position:absolute;top:var(--safe-top);left:var(--safe-x);right:var(--safe-x);display:flex;justify-content:space-between;font-size:var(--size-meta);font-weight:600;z-index:5;text-transform:uppercase;letter-spacing:.08em}
+  .body{position:absolute;inset:0;z-index:2}
+  .scene{position:relative;width:100%;height:100%}
+  .object-wrap{position:absolute;top:100px;left:50%;transform:translateX(-50%);width:640px;height:520px;display:flex;align-items:flex-end;justify-content:center}
+  .object{width:100%;height:100%;background:center/contain no-repeat;filter:drop-shadow(0 24px 40px rgba(0,0,0,.25))}
+  .sticker{position:absolute;font-family:var(--font-hand);font-size:var(--size-sticker);font-weight:700;padding:14px 22px;border-radius:4px;line-height:1.1;max-width:260px}
+  .sticker.bad{background:#111;color:#fff;transform:rotate(-12deg);top:200px;left:56px}
+  .sticker.good{background:var(--accent);color:#111;transform:rotate(8deg);top:320px;right:48px;border:3px solid #111}
+  .bottom-block{position:absolute;left:var(--safe-x);right:var(--safe-x);bottom:var(--safe-bottom)}
+  .bottom-block .heading{font-family:var(--font-display);font-size:var(--size-heading);line-height:.9;letter-spacing:.02em}
+  .bottom-block .about{margin-top:12px;font-size:var(--size-about);max-width:720px;line-height:1.35;font-weight:500}
+  .arrow-pos{position:absolute;top:var(--safe-top);right:var(--safe-x);font-size:var(--size-arrow);z-index:6}
+  .cover .mega{font-family:var(--font-display);font-size:140px;line-height:.85;color:#111}
+  .cover .sub{font-size:var(--size-about);margin-top:20px;max-width:700px}
+  .cover{position:absolute;bottom:var(--safe-bottom);left:var(--safe-x);right:var(--safe-x)}
+</style>
+</head>
+<body>
+<div class="slide" id="slide">
+  <span class="arrow-pos" id="arrow-top"></span>
+  <div class="top-row"><span class="brand"></span><span class="counter"></span></div>
+  <div class="body" id="body"></div>
+</div>
+<script>
+(function(){
+  const esc = t => String(t ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const fam = f => typeof f === 'string' ? f : f?.family;
+  window.renderSlide = function(meta, slide, index, total){
+    const s = document.getElementById('slide');
+    const body = document.getElementById('body');
+    if(!s||!body) return;
+    const variant = slide.variant || (index===0?'coral':index===total-1?'milk':'coral');
+    s.className = 'slide v-'+variant;
+    const r = document.documentElement.style;
+    if(meta.palette) Object.entries(meta.palette).forEach(([k,v]) => r.setProperty('--'+k,v));
+    if(meta.fontUrls) Object.values(meta.fontUrls).forEach(url=>{ if(!url)return; const l=document.createElement('link'); l.rel='stylesheet'; l.href=url; document.head.appendChild(l); });
+    if(meta.fonts){
+      if(fam(meta.fonts.display)) r.setProperty('--font-display',`"${fam(meta.fonts.display)}",system-ui,sans-serif`);
+      if(fam(meta.fonts.body)) r.setProperty('--font-body',`"${fam(meta.fonts.body)}",system-ui,sans-serif`);
+      if(fam(meta.fonts.hand)) r.setProperty('--font-hand',`"${fam(meta.fonts.hand)}",cursive`);
+    }
+    if(meta.sizes) Object.entries(meta.sizes).forEach(([k,v]) => r.setProperty('--size-'+k,v+'px'));
+    s.querySelector('.brand').textContent = meta.brand??'';
+    s.querySelector('.counter').textContent = (index+1)+'/'+total;
+    document.getElementById('arrow-top').textContent = meta.arrow??'➜';
+
+    const isCover = index===0;
+    const isFinal = index===total-1 && total>1;
+    const wrong = slide.wrong || slide.heading;
+    const right = slide.about || '';
+
+    if(isCover){
+      body.innerHTML = `<div class="cover"><div class="mega">${esc(slide.heading)}</div><div class="sub">${esc(slide.about)}</div></div>`;
+      return;
+    }
+    if(isFinal){
+      body.innerHTML = `<div class="cover"><div class="mega" style="font-size:96px">${esc(slide.heading)}</div><div class="sub">${esc(slide.about)}</div></div>`;
+      return;
+    }
+
+    const obj = slide.mode==='A' && slide.imageUrl
+      ? `<div class="object-wrap"><div class="object" style="background-image:url(&quot;${slide.imageUrl}&quot;)"></div></div>` : '';
+
+    body.innerHTML = `<div class="scene">${obj}
+      <div class="sticker bad">ошибка: ${esc(wrong)}</div>
+      <div class="sticker good">как надо: ${esc(right)}</div>
+      <div class="bottom-block"><div class="heading">${esc(slide.heading)}</div>
+      ${slide.about && slide.wrong ? `<div class="about">${esc(slide.about)}</div>` : ''}</div></div>`;
+  };
+})();
+</script>
+</body>
+</html>

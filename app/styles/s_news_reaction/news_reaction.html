@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@900&family=Inter:wght@700;800;900&display=swap">
+  <style>
+    :root {
+      --accent: #E63946; --bg: #fff; --text: #111;
+      --font-display: "Merriweather", serif; --font-body: "Inter", sans-serif;
+      --size-heading: 32px; --size-about: 48px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 1080px; height: 1350px; overflow: hidden; background: var(--bg); }
+    .slide { width: 1080px; height: 1350px; position: relative; font-family: var(--font-body); }
+    .breaking {
+      background: var(--accent); color: #fff; padding: 12px 40px; font-weight: 900; font-size: 14px;
+      letter-spacing: .15em; display: flex; justify-content: space-between;
+    }
+    .news-block { padding: 32px 40px; border-bottom: 4px solid #111; }
+    .outlet { font-size: 14px; color: #666; margin-bottom: 12px; }
+    .headline { font-family: var(--font-display); font-size: var(--size-heading); line-height: 1.35; color: var(--text); white-space: pre-line; }
+    .news-img { height: 360px; margin-top: 20px; background: #eee center/cover; }
+    .slide.no-img .news-img { display: none; }
+    .reaction {
+      position: absolute; left: 40px; right: 40px; bottom: 120px;
+      background: #FFEB3B; padding: 28px; border: 4px solid #111;
+      font-size: var(--size-about); font-weight: 900; line-height: 1.2; white-space: pre-line;
+      transform: rotate(-1deg);
+    }
+    .emoji { position: absolute; bottom: 40px; right: 48px; font-size: 48px; }
+  </style>
+</head>
+<body>
+  <div class="slide" id="slide">
+    <div class="breaking"><span>LIVE</span><span id="counter"></span></div>
+    <div class="news-block">
+      <div class="outlet" id="brand"></div>
+      <div class="headline" id="heading"></div>
+      <div class="news-img" id="img"></div>
+    </div>
+    <div class="reaction" id="about"></div>
+    <div class="emoji" id="arrow">💀</div>
+  </div>
+  <script>
+    function applyMeta(meta) {
+      const r = document.documentElement.style;
+      if (meta.palette?.accent) r.setProperty('--accent', meta.palette.accent);
+      if (meta.sizes) Object.entries(meta.sizes).forEach(([k, v]) => r.setProperty('--size-' + k, v + 'px'));
+    }
+    window.renderSlide = function (meta, slide, index, total) {
+      applyMeta(meta);
+      const s = document.getElementById('slide');
+      s.className = 'slide' + (slide.mode === 'A' && slide.imageUrl ? '' : ' no-img');
+      document.getElementById('brand').textContent = meta.brand || 'NEWS.EXE';
+      document.getElementById('counter').textContent = slide.counter || `${index + 1}/${total}`;
+      document.getElementById('heading').textContent = slide.heading || '';
+      document.getElementById('about').textContent = slide.about || '';
+      document.getElementById('arrow').textContent = meta.arrow || '💀';
+      document.getElementById('img').style.backgroundImage = slide.mode === 'A' && slide.imageUrl ? `url("${slide.imageUrl}")` : 'none';
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@600;700&family=Public+Sans:wght@400;500;600&display=swap">
+<style>
+  :root{--bg:#F3EFFA;--text:#2D2640;--secondary:#6B6280;--accent:#7C3AED;--surface:#FFF;
+    --font-display:"Spectral",serif;--font-body:"Public Sans",sans-serif;
+    --size-heading:34px;--size-about:30px;--size-meta:18px;--size-arrow:30px;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1350px;background:var(--bg);overflow:hidden}
+  .slide{position:relative;width:1080px;height:1350px;color:var(--text);font-family:var(--font-body)}
+  .top{position:absolute;top:52px;left:60px;right:60px;display:flex;justify-content:space-between;font-size:var(--size-meta);font-weight:600;color:var(--secondary)}
+  .block-q{position:absolute;top:140px;left:60px;right:60px;background:var(--surface);border-radius:20px;padding:36px 40px 36px 48px;border-left:8px solid var(--accent)}
+  .label-q{font-family:var(--font-display);font-size:20px;color:var(--accent);margin-bottom:16px;font-weight:700}
+  .q-text{font-family:var(--font-display);font-size:var(--size-heading);line-height:1.4;font-weight:600}
+  .author{margin-top:20px;font-size:var(--size-meta);color:var(--secondary);font-weight:600}
+  .block-a{position:absolute;top:520px;left:60px;right:60px;bottom:120px;padding:8px 8px 0 32px}
+  .label-a{font-size:14px;letter-spacing:.15em;text-transform:uppercase;color:var(--secondary);margin-bottom:20px;font-weight:600}
+  .a-text{font-size:var(--size-about);line-height:1.5;color:var(--text)}
+  .hero{width:100%;height:200px;margin-top:24px;border-radius:16px;background:var(--bg) center/cover no-repeat}
+  .mode-b .hero{display:none}
+  .foot{position:absolute;bottom:52px;left:60px;right:60px;display:flex;justify-content:space-between;align-items:center;font-size:var(--size-meta);color:var(--secondary)}
+  .arrow{font-family:var(--font-display);font-weight:700;color:var(--accent);font-size:var(--size-arrow)}
+</style>
+</head>
+<body>
+<div class="slide mode-b" id="slide">
+  <div class="top"><span class="brand"></span><span class="counter"></span></div>
+  <div class="block-q">
+    <div class="label-q">Вопрос</div>
+    <div class="q-text" id="q"></div>
+    <div class="author" id="auth"></div>
+  </div>
+  <div class="block-a">
+    <div class="label-a">Разбор</div>
+    <div class="a-text" id="a"></div>
+    <div class="hero" id="hero"></div>
+  </div>
+  <div class="foot"><span class="theme"></span><span class="arrow">Q</span></div>
+</div>
+<script>
+window.renderSlide=function(meta,slide,index,total){
+  const s=document.getElementById('slide');if(!s)return;
+  s.className='slide mode-'+String(slide.mode||'B').toLowerCase();
+  const r=document.documentElement.style;
+  if(meta.palette)Object.entries(meta.palette).forEach(([k,v])=>r.setProperty('--'+k,v));
+  if(meta.fontUrls)Object.values(meta.fontUrls).forEach(u=>{if(!u)return;const l=document.createElement('link');l.rel='stylesheet';l.href=u;document.head.appendChild(l);});
+  if(meta.fonts){const f=x=>typeof x==='string'?x:x?.family;
+    if(f(meta.fonts.display))r.setProperty('--font-display',`"${f(meta.fonts.display)}",serif`);
+    if(f(meta.fonts.body))r.setProperty('--font-body',`"${f(meta.fonts.body)}",sans-serif`);}
+  if(meta.sizes)Object.entries(meta.sizes).forEach(([k,v])=>r.setProperty('--size-'+k,v+'px'));
+  document.querySelector('.brand').textContent=meta.brand||'AMA';
+  document.querySelector('.theme').textContent=meta.theme||'';
+  document.querySelector('.counter').textContent=String(index+1).padStart(2,'0')+' / '+String(total).padStart(2,'0');
+  document.querySelector('.arrow').textContent=meta.arrow||'Q';
+  document.getElementById('q').textContent=slide.heading||'';
+  document.getElementById('a').textContent=slide.about||'';
+  document.getElementById('auth').textContent=slide.author?('— @'+slide.author):'';
+  document.getElementById('hero').style.backgroundImage=(slide.mode==='A'&&slide.imageUrl)?`url("${slide.imageUrl}")`:'';
+};
+</script>
+</body>
+</html>

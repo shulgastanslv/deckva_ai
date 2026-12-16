@@ -252,21 +252,35 @@ def load_style_yaml(yaml_path: Path) -> dict:
         return yaml.safe_load(f)
 
 
+def _format_questions(questions: list[str] | None) -> str:
+    cleaned = [q.strip() for q in (questions or []) if isinstance(q, str) and q.strip()]
+    if not cleaned:
+        return ""
+    lines = "\n".join(f"- {q}" for q in cleaned)
+    return (
+        "Правила / ответы на уточняющие вопросы (обязательно соблюдай):\n"
+        f"{lines}\n\n"
+    )
+
+
 def generate(
     topic: str,
     style: dict,
     slides_count: int = 6,
     brand: str | None = None,
     language: str = "ru",
+    questions: list[str] | None = None,
 ) -> dict:
     brand_line = f"Бренд/ник: {brand}\n" if brand else ""
     lang_line = f"Язык текстов: {language}\n"
+    rules_block = _format_questions(questions)
 
     user_message = (
         f"Тема карусели: {topic}\n"
         f"{brand_line}"
         f"{lang_line}"
         f"Количество слайдов: {slides_count}\n\n"
+        f"{rules_block}"
         f"Ориентиры по стилю:\n"
         f"{json.dumps(style, ensure_ascii=False, indent=2)}"
     )
@@ -361,12 +375,87 @@ def make_run_dir(style_name: str, out_root: Path | None = None) -> Path:
     return run_dir
 
 
+ANALYZE_PROMPT = """Ты — продюсер визуального контента. По теме пользователя реши,
+нужны ли уточнения перед генерацией карусели. Верни только JSON:
+
+{
+  "message": string,           // короткий ответ пользователю (1–3 предложения)
+  "suggestions": string[],     // 3–6 коротких чипов-ответов по теме
+  "questions": string[],       // 0–4 уточняющих вопроса как правила для генерации
+  "ready_to_generate": boolean // true если можно сразу генерировать
+}
+
+Правила:
+- suggestions — конкретные варианты ответа (площадка, тон, аудитория, формат).
+- questions — формулируй как готовые правила («Площадка: Instagram 4:5», …) только
+  если пользователь уже дал ответы в answers; иначе вопросы для уточнения.
+- Язык ответа = language.
+"""
+
+
+def analyze_topic(
+    topic: str,
+    language: str = "ru",
+    answers: list[str] | None = None,
+) -> dict:
+    answers_block = ""
+    cleaned = [a.strip() for a in (answers or []) if isinstance(a, str) and a.strip()]
+    if cleaned:
+        answers_block = "Уже известные ответы:\n" + "\n".join(f"- {a}" for a in cleaned) + "\n\n"
+
+    user_message = (
+        f"Тема: {topic}\n"
+        f"Язык: {language}\n\n"
+        f"{answers_block}"
+        "Сформулируй следующий шаг для карусели."
+    )
+
+    response = requests.post(
+        OPENROUTER_URL,
+        headers={
+            "Authorization": f"Bearer {API_KEY}",
+            "Content-Type": "application/json",
+            "HTTP-Referer": "https://localhost",
+            "X-Title": "editorial-analyze",
+        },
+        json={
+            "model": MODEL,
+            "messages": [
+                {"role": "system", "content": ANALYZE_PROMPT},
+                {"role": "user", "content": user_message},
+            ],
+            "temperature": 0.5,
+            "response_format": {"type": "json_object"},
+        },
+        timeout=60,
+    )
+    response.raise_for_status()
+    content = response.json()["choices"][0]["message"]["content"]
+    data = json.loads(content)
+    return {
+        "message": str(data.get("message") or "").strip()
+        or "Уточните пару деталей — и соберу карусель.",
+        "suggestions": [
+            str(s).strip()
+            for s in (data.get("suggestions") or [])
+            if str(s).strip()
+        ][:8],
+        "questions": [
+            str(q).strip()
+            for q in (data.get("questions") or [])
+            if str(q).strip()
+        ][:6],
+        "ready_to_generate": bool(data.get("ready_to_generate")),
+    }
+
+
 def run(
     topic: str,
     style_name: str | None = None,
     slides_count: int = 6,
     brand: str | None = None,
     language: str = "ru",
+    questions: list[str] | None = None,
     out_root: Path | None = None,
 ) -> dict:
     if not topic or not topic.strip():
@@ -389,6 +478,7 @@ def run(
         slides_count=slides_count,
         brand=brand,
         language=language,
+        questions=questions,
     )
     data = normalize(data)
 
