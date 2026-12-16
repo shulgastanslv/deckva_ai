@@ -456,9 +456,10 @@ def run(
     data["meta"]["language"] = language
 
     run_dir = make_run_dir(style_name, out_root)
+    fabric_doc = build_fabric_doc(data)
     fabric_path = run_dir / "fabric.json"
     fabric_path.write_text(
-        json.dumps(build_fabric_doc(data), ensure_ascii=False, indent=2),
+        json.dumps(fabric_doc, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
 
@@ -468,6 +469,7 @@ def run(
         "language": language,
         "content": data,
         "out_dir": str(run_dir),
-        "fabric": str(fabric_path),
+        "fabric": fabric_doc,
+        "fabric_path": str(fabric_path),
     }
 

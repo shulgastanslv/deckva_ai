@@ -62,7 +62,8 @@ class GenerateResponse(BaseModel):
     brand: str | None
     language: str
     out_dir: str
-    fabric: str
+    fabric: dict[str, Any]
+    fabric_path: str | None = None
     content: dict[str, Any]
 
 
