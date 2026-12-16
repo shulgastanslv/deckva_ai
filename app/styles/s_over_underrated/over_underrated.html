@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@500;600;700&display=swap">
+  <style>
+    :root {
+      --over: #FF4D4D; --under: #2ECC71; --text: #fff;
+      --font-display: "Barlow Condensed", sans-serif; --font-body: "Barlow", sans-serif;
+      --size-heading: 36px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 1080px; height: 1350px; overflow: hidden; }
+    .slide { width: 1080px; height: 1350px; display: flex; flex-direction: column; font-family: var(--font-body); color: var(--text); }
+    .top { padding: 36px 40px; background: #111; text-align: center; }
+    .top h1 { font-family: var(--font-display); font-size: 48px; letter-spacing: .08em; }
+    .top p { margin-top: 8px; opacity: .8; }
+    .cols { flex: 1; display: flex; min-height: 0; }
+    .col { flex: 1; padding: 32px 28px; display: flex; flex-direction: column; }
+    .col.over { background: var(--over); }
+    .col.under { background: var(--under); }
+    .lbl { font-family: var(--font-display); font-size: 42px; margin-bottom: 20px; border-bottom: 3px solid #fff; padding-bottom: 12px; }
+    .thumb { height: 120px; margin-bottom: 20px; background: rgba(0,0,0,.2) center/cover; border-radius: 8px; }
+    .slide.no-thumb .thumb { display: none; }
+    ul { list-style: none; font-size: var(--size-heading); font-weight: 600; line-height: 1.35; }
+    li { margin-bottom: 16px; padding-left: 28px; position: relative; }
+    li::before { content: "▸"; position: absolute; left: 0; }
+  </style>
+</head>
+<body>
+  <div class="slide" id="slide">
+    <div class="top"><h1 id="brand"></h1><p id="theme"></p></div>
+    <div class="cols">
+      <div class="col over">
+        <div class="lbl">OVER</div>
+        <div class="thumb" id="thumb"></div>
+        <ul id="over"></ul>
+      </div>
+      <div class="col under">
+        <div class="lbl">UNDER</div>
+        <ul id="under"></ul>
+      </div>
+    </div>
+  </div>
+  <script>
+    function lines(slide, key, fallback) {
+      const raw = slide[key] || fallback || '';
+      if (raw.includes('|')) return raw.split('|').map(s => s.trim()).filter(Boolean);
+      return raw.split(/\n/).map(s => s.replace(/^[-•]\s*/, '').trim()).filter(Boolean);
+    }
+    function applyMeta(meta) {
+      if (meta.palette?.bg) document.documentElement.style.setProperty('--over', meta.palette.bg);
+      if (meta.palette?.accent) document.documentElement.style.setProperty('--under', meta.palette.accent);
+      if (meta.sizes?.heading) document.documentElement.style.setProperty('--size-heading', meta.sizes.heading + 'px');
+    }
+    window.renderSlide = function (meta, slide, index, total) {
+      applyMeta(meta);
+      const s = document.getElementById('slide');
+      s.className = 'slide' + (slide.mode === 'A' && slide.imageUrl ? '' : ' no-thumb');
+      document.getElementById('brand').textContent = meta.brand || 'OVER / UNDER';
+      document.getElementById('theme').textContent = (slide.theme || meta.theme || '') + ` · ${index + 1}/${total}`;
+      document.getElementById('over').innerHTML = lines(slide, 'overList', slide.heading).map(l => `<li>${l.replace(/[<>&]/g, '')}</li>`).join('');
+      document.getElementById('under').innerHTML = lines(slide, 'underList', slide.about).map(l => `<li>${l.replace(/[<>&]/g, '')}</li>`).join('');
+      document.getElementById('thumb').style.backgroundImage = slide.mode === 'A' && slide.imageUrl ? `url("${slide.imageUrl}")` : 'none';
+    };
+  </script>
+</body>
+</html>

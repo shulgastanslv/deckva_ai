@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Karla:wght@400;500&display=swap">
+  <style>
+    :root {
+      --bg: #1B2838; --text: #F4F1EA; --secondary: #C9B896; --accent: #D4A574;
+      --font-display: "Cormorant Garamond", serif; --font-body: "Karla", sans-serif;
+      --size-heading: 56px; --size-about: 24px; --size-meta: 18px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 1080px; height: 1350px; overflow: hidden; }
+    .slide { width: 1080px; height: 1350px; position: relative; background: var(--bg); overflow: hidden; }
+    .bg { position: absolute; inset: 0; background: center/cover; }
+    .scrim { position: absolute; inset: 0; background: rgba(27,40,56,.78); }
+    .qmark {
+      position: absolute; font-family: var(--font-display); font-size: 220px; line-height: .8;
+      color: var(--accent); opacity: .22; z-index: 1;
+    }
+    .qmark.l { left: 48px; top: 200px; }
+    .qmark.r { right: 48px; bottom: 280px; transform: rotate(180deg); }
+    .center {
+      position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 100px 80px; text-align: center;
+    }
+    .quote {
+      font-family: var(--font-display); font-size: var(--size-heading); font-style: italic;
+      line-height: 1.35; color: var(--text); white-space: pre-line; max-width: 880px;
+    }
+    .author { margin-top: 40px; font-family: var(--font-body); font-size: var(--size-about); color: var(--secondary); letter-spacing: .06em; }
+    .meta { position: absolute; top: 40px; left: 56px; right: 56px; display: flex; justify-content: space-between;
+      font-size: var(--size-meta); color: var(--secondary); z-index: 3; }
+  </style>
+</head>
+<body>
+  <div class="slide" id="slide">
+    <div class="bg" id="bg"></div>
+    <div class="scrim" id="scrim"></div>
+    <p class="qmark l">“</p>
+    <p class="qmark r">”</p>
+    <div class="meta"><span id="brand"></span><span id="counter"></span></div>
+    <div class="center">
+      <div class="quote" id="quote"></div>
+      <div class="author" id="author"></div>
+    </div>
+  </div>
+  <script>
+    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    function applyMeta(meta) {
+      const r = document.documentElement.style;
+      if (meta.palette) Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
+      const fam = f => typeof f === 'string' ? f : f?.family;
+      if (meta.fonts?.display) r.setProperty('--font-display', `"${fam(meta.fonts.display)}", serif`);
+      if (meta.fonts?.body) r.setProperty('--font-body', `"${fam(meta.fonts.body)}", sans-serif`);
+      if (meta.sizes) Object.entries(meta.sizes).forEach(([k, v]) => r.setProperty('--size-' + k, v + 'px'));
+    }
+    window.renderSlide = function (meta, slide, index, total) {
+      applyMeta(meta);
+      document.getElementById('brand').textContent = meta.brand || '';
+      document.getElementById('counter').textContent = `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+      document.getElementById('quote').innerHTML = esc(slide.heading);
+      document.getElementById('author').textContent = slide.about ? `— ${slide.about}` : '';
+      const bg = document.getElementById('bg');
+      const scrim = document.getElementById('scrim');
+      if (slide.mode === 'A' && slide.imageUrl) {
+        bg.style.backgroundImage = `url("${slide.imageUrl}")`;
+        scrim.style.background = 'rgba(27,40,56,.65)';
+      } else {
+        bg.style.backgroundImage = 'none';
+        scrim.style.background = 'transparent';
+      }
+    };
+  </script>
+</body>
+</html>

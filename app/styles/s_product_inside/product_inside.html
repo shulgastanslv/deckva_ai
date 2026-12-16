@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <style>
+    :root { --bg:#0D0D0D; --text:#F5F5F5; --secondary:#9A9A9A; --accent:#FF6B35; --inset:#E0FBFC;
+      --font-display:"Space Grotesk",sans-serif; --font-body:"IBM Plex Sans",sans-serif;
+      --size-heading:64px; --size-about:26px; --size-meta:17px; --size-index:140px;
+      --safe:48px; }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{width:1080px;height:1350px;overflow:hidden;background:var(--bg)}
+    .slide{position:relative;width:1080px;height:1350px;background:var(--bg);color:var(--text);font-family:var(--font-body)}
+    .top{position:absolute;top:40px;left:var(--safe);right:var(--safe);display:flex;justify-content:space-between;font-size:var(--size-meta);letter-spacing:.1em;text-transform:uppercase;z-index:10;color:var(--secondary)}
+    .foot{position:absolute;bottom:40px;left:var(--safe);right:var(--safe);font-size:var(--size-meta);color:var(--secondary);display:flex;justify-content:space-between}
+    .sec{position:absolute;inset:120px var(--safe) 90px;display:grid;grid-template-columns:1fr 440px;gap:32px;align-items:center}
+    .idx{font-family:var(--font-display);font-size:var(--size-index);line-height:.8;color:var(--accent);opacity:.25;position:absolute;left:var(--safe);top:100px}
+    .txt{z-index:2}
+    .heading{font-family:var(--font-display);font-size:var(--size-heading);line-height:1.05;margin-bottom:20px}
+    .about{font-size:var(--size-about);line-height:1.45;color:var(--secondary);white-space:pre-line;max-width:95%}
+    .inset{position:relative;height:520px;border:2px solid var(--inset);background:center/cover no-repeat var(--surface,#1A1A1A)}
+    .inset::before{content:"";position:absolute;top:-12px;left:-12px;width:48px;height:48px;border-top:4px solid var(--accent);border-left:4px solid var(--accent)}
+    .inset.empty{background:repeating-linear-gradient(-45deg,#1a1a1a 0 10px,#141414 10px 20px)}
+    .cover,.final{padding:200px var(--safe) 120px}
+    .cover .heading,.final .heading{font-family:var(--font-display);font-size:88px;line-height:1}
+    .cover .tag{color:var(--accent);font-size:20px;letter-spacing:.2em;margin-bottom:16px}
+  </style>
+</head>
+<body>
+  <div class="slide" id="slide">
+    <div class="top"><span class="brand"></span><span class="category"></span></div>
+    <div id="body"></div>
+    <div class="foot"><span id="fl"></span><span id="fr"></span></div>
+  </div>
+  <script>
+    function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+    window.renderSlide=function(meta,slide,index,total){
+      const r=document.documentElement.style;
+      if(meta.palette)Object.entries(meta.palette).forEach(([k,v])=>r.setProperty('--'+k,v));
+      if(meta.sizes)Object.entries(meta.sizes).forEach(([k,v])=>r.setProperty('--size-'+k,v+'px'));
+      document.querySelector('.brand').textContent=meta.brand||'';
+      document.querySelector('.category').textContent=slide.category||'ИЗНУТРИ';
+      document.getElementById('fl').textContent=slide.footLeft||'';
+      document.getElementById('fr').textContent=(index+1)+'/'+total;
+      const b=document.getElementById('body');
+      if(index===0){b.innerHTML=`<div class="cover"><div class="tag">разбор</div><div class="heading">${esc(slide.heading||'Что внутри')}</div><p class="about">${esc(slide.about||'')}</p></div>`;return}
+      if(index===total-1&&total>1){b.innerHTML=`<div class="final"><div class="heading">${esc(slide.heading||'')}</div><p class="about">${esc(slide.about||'')}</p></div>`;return}
+      const idx=slide.index||String(index).padStart(2,'0');
+      b.innerHTML=`<div class="idx">${esc(idx)}</div><div class="sec"><div class="txt"><div class="heading">${esc(slide.heading||'')}</div><div class="about">${esc(slide.about||'')}</div></div><div class="inset ${slide.imageUrl?'':'empty'}" style="${slide.imageUrl?`background-image:url('${esc(slide.imageUrl)}')`:''}"></div></div>`;
+    };
+  </script>
+</body>
+</html>

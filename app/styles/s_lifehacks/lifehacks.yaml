@@ -1,0 +1,92 @@
+name: lifehacks
+description: >
+  Лайфхаки: стикер-заметка под углом с коротким советом, номер лайфхака
+  крупным водяным знаком на фоне. Тёплый кремовый фон, янтарный акцент.
+when:
+  description: "Быстрые советы, хитрости, экономия времени, быт, работа"
+  topics:
+    - "лайфхак"
+    - "совет"
+    - "хитрость"
+    - "продуктивность"
+    - "быт"
+    - "экономия времени"
+    - "рабочий стол"
+  mood: ["playful", "friendly", "handmade"]
+  avoid: ["корпоративный", "строгий"]
+  priority: 1
+
+canvas:
+  width: 1080
+  height: 1350
+
+palette:
+  bg: "#FFFBEB"
+  text: "#1C1917"
+  secondary: "#78716C"
+  accent: "#F59E0B"
+  surface: "#FEF3C7"
+
+fonts:
+  display:
+    family: "Patrick Hand"
+    weight: 400
+  body:
+    family: "Nunito"
+    weight: 600
+  meta:
+    family: "Nunito"
+    weight: 700
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap"
+  meta: ""
+
+sizes:
+  heading: 56
+  about: 32
+  meta: 20
+  arrow: 40
+  watermark: 280
+
+arrow: "↗"
+
+allowedArrows:
+  - "↗"
+  - "→"
+  - "»"
+
+roles:
+  brand: "бренд"
+  counter: "NN / NN"
+  hackNumber: "номер лайфхака: 01, 02… (водяной знак)"
+  heading: "текст хака на стикере, 2–4 строки"
+  about: "пояснение под стикером или мелкая подпись"
+  tape: "короткая подпись на «скотче» сверху стикера"
+  arrow: "стрелка"
+
+modes:
+  A: "стикер с heading; hackNumber обязателен"
+  B: "обложка «N лайфхаков»; финал — сохрани / подпишись"
+
+content_rules:
+  - "heading — конкретное действие, не общие слова."
+  - "hackNumber совпадает с порядком слайда (01, 02…)."
+  - "about — зачем работает или когда применять, 1–2 строки."
+  - "tape опционально: «проверено», «5 сек», «для iPhone»."
+  - "5–8 слайдов оптимально."
+
+visual_rules:
+  - "Фон #FFFBEB; стикер #FEF3C7 с лёгким поворотом −4deg и полосой скотча accent."
+  - "Водяной знак hackNumber — Patrick Hand, opacity 0.12, за стикером."
+  - "Текст на стикере — Patrick Hand; about — Nunito."
+  - "Без теней drop-shadow; обводка стикера 2px #E7E5E4."
+  - "Акцент #F59E0B — скотч и номер в углу стикера."
+
+layout:
+  safe_top: 72
+  safe_bottom: 72
+  safe_x: 64
+  sticker_width: 720
+  sticker_rotate: -4

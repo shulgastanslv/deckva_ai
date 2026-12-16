@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<style>
+:root{
+  --bg:#FFF9F2;--text:#2D2420;--secondary:#7A6A62;--accent:#E07A5F;--surface:#81B29A;
+  --font-display:"Fredoka",sans-serif;--font-body:"Work Sans",sans-serif;
+  --size-heading:56px;--size-about:28px;--size-meta:19px;--size-arrow:30px;--size-role:24px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1350px;background:var(--bg);overflow:hidden}
+.slide{position:relative;width:1080px;height:1350px;background:var(--bg);color:var(--text);font-family:var(--font-body)}
+.top{position:absolute;top:48px;left:64px;right:64px;display:flex;justify-content:space-between;font-size:var(--size-meta);font-weight:500}
+.stack{position:absolute;left:64px;right:64px;top:130px;bottom:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.avatar{width:480px;height:480px;border-radius:50%;border:6px solid var(--accent);background:var(--surface) center/cover no-repeat;margin-bottom:32px;display:none}
+.mode-a .avatar{display:block}
+.name{font-family:var(--font-display);font-size:var(--size-heading);font-weight:600;line-height:1.1}
+.role{margin-top:12px;font-size:var(--size-role);letter-spacing:.14em;text-transform:uppercase;color:var(--surface);font-weight:600}
+.fact{margin-top:24px;font-size:var(--size-about);color:var(--secondary);max-width:720px;line-height:1.4}
+.pill{margin-top:40px;background:var(--accent);color:#fff;font-family:var(--font-display);padding:10px 22px;border-radius:999px;font-size:18px}
+.bot{position:absolute;bottom:48px;left:64px;right:64px;display:flex;justify-content:space-between;align-items:center;font-size:var(--size-meta)}
+</style>
+</head>
+<body>
+<div class="slide mode-a" id="slide">
+  <div class="top"><span class="brand"></span><span class="counter"></span></div>
+  <div class="stack">
+    <div class="avatar"></div>
+    <div class="name"></div>
+    <div class="role"></div>
+    <div class="fact"></div>
+    <div class="pill"></div>
+  </div>
+  <div class="bot"><span class="theme"></span><span class="arr">→</span></div>
+</div>
+<script>
+window.renderSlide=function(meta,slide,index,total){
+  const s=document.getElementById('slide');if(!s)return;
+  s.className='slide mode-'+String(slide.mode||'A').toLowerCase();
+  const r=document.documentElement.style;
+  if(meta.palette)Object.entries(meta.palette).forEach(([k,v])=>r.setProperty('--'+k,v));
+  if(meta.fontUrls)Object.values(meta.fontUrls).forEach(u=>{if(!u)return;const l=document.createElement('link');l.rel='stylesheet';l.href=u;document.head.appendChild(l);});
+  const fn=f=>typeof f==='string'?f:f?.family;
+  if(meta.fonts?.display)r.setProperty('--font-display',`"${fn(meta.fonts.display)}",sans-serif`);
+  if(meta.fonts?.body)r.setProperty('--font-body',`"${fn(meta.fonts.body)}",sans-serif`);
+  if(meta.sizes)Object.entries(meta.sizes).forEach(([k,v])=>r.setProperty('--size-'+k,v+'px'));
+  s.querySelector('.brand').textContent=meta.brand||'';
+  s.querySelector('.counter').textContent=String(index+1)+' / '+total;
+  s.querySelector('.theme').textContent=meta.theme||'';
+  s.querySelector('.arr').textContent=meta.arrow||'→';
+  s.querySelector('.name').textContent=slide.personName||slide.heading||'';
+  s.querySelector('.role').textContent=slide.role||'';
+  s.querySelector('.fact').textContent=slide.fact||slide.about||'';
+  s.querySelector('.pill').textContent=slide.mode==='B'?'познакомимся?':(slide.fact?'1 факт':'');
+  const av=s.querySelector('.avatar');
+  if(av)av.style.backgroundImage=slide.mode==='A'&&slide.imageUrl?`url("${slide.imageUrl}")`:'';
+};
+</script>
+</body>
+</html>

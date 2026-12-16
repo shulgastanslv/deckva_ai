@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Source+Sans+3:wght@400;500;600;700;800&display=swap">
+  <style>
+    :root {
+      --bg: #0B1F3A; --text: #F4F7FB; --secondary: #8FA3BF; --accent: #3DDC97;
+      --problem: #0B1F3A; --solution: #1B5E4A; --result: #1C2333;
+      --font-display: "Bebas Neue", sans-serif;
+      --font-body: "Source Sans 3", sans-serif;
+      --size-heading: 96px; --size-about: 30px; --size-meta: 18px; --size-metric: 120px; --size-zone: 22px;
+      --safe-top: 44px; --safe-bottom: 44px; --safe-x: 48px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 1080px; height: 1350px; overflow: hidden; background: var(--bg); }
+    .slide { position: relative; width: 1080px; height: 1350px; color: var(--text); font-family: var(--font-body); overflow: hidden; }
+    .top { position: absolute; top: var(--safe-top); left: var(--safe-x); right: var(--safe-x); display: flex; justify-content: space-between; font-size: var(--size-meta); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; z-index: 10; opacity: .85; }
+    .foot { position: absolute; bottom: var(--safe-bottom); left: var(--safe-x); right: var(--safe-x); display: flex; justify-content: space-between; font-size: var(--size-meta); opacity: .7; z-index: 10; }
+    .body { position: absolute; inset: 0; padding: 130px var(--safe-x) 100px; z-index: 5; display: flex; flex-direction: column; }
+
+    .v-problem { background: var(--problem); }
+    .v-solution { background: var(--solution); }
+    .v-result { background: var(--result); }
+    .v-cover { background: var(--bg); }
+
+    .zone-badge { font-family: var(--font-display); font-size: 56px; letter-spacing: .08em; color: var(--accent); margin-bottom: 24px; }
+    .heading { font-family: var(--font-display); font-size: var(--size-heading); line-height: .95; letter-spacing: .02em; text-transform: uppercase; white-space: pre-line; max-width: 95%; }
+    .about { margin-top: 28px; font-size: var(--size-about); line-height: 1.38; color: var(--secondary); max-width: 88%; white-space: pre-line; }
+    .v-solution .about { color: rgba(244,247,251,.88); }
+    .metric { font-family: var(--font-display); font-size: var(--size-metric); color: var(--accent); line-height: .9; margin-top: 16px; }
+
+    .triple { flex: 1; display: flex; flex-direction: column; gap: 0; margin: 0 calc(var(--safe-x) * -1); width: calc(100% + var(--safe-x) * 2); }
+    .triple .band { flex: 1; padding: 28px var(--safe-x); display: flex; flex-direction: column; justify-content: center; }
+    .triple .band h3 { font-family: var(--font-display); font-size: 42px; letter-spacing: .06em; }
+    .triple .band p { font-size: 22px; margin-top: 8px; opacity: .9; max-width: 90%; }
+    .band-p { background: var(--problem); }
+    .band-s { background: var(--solution); }
+    .band-r { background: var(--result); }
+
+    .cover-tag { font-size: var(--size-zone); letter-spacing: .2em; color: var(--accent); margin-bottom: 12px; }
+    .client { font-family: var(--font-display); font-size: 64px; color: var(--accent); margin-bottom: 8px; }
+    .cover .heading { font-size: 110px; }
+    .final { justify-content: flex-end; padding-bottom: 120px; }
+    .cta-line { margin-top: 32px; font-size: 26px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .06em; }
+
+    .bg-photo { position: absolute; inset: 0; background: center/cover no-repeat; opacity: .22; z-index: 0; }
+  </style>
+</head>
+<body>
+  <div class="slide v-cover" id="slide">
+    <div class="bg-photo" id="bg-photo"></div>
+    <div class="top"><span class="brand"></span><span class="category"></span></div>
+    <div class="body" id="body"></div>
+    <div class="foot"><span id="foot-l"></span><span id="foot-r"></span></div>
+  </div>
+  <script>
+    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+    const zoneMap = { problem: 'P', solution: 'S', result: 'R' };
+
+    function renderZone(slide) {
+      const z = slide.zone || 'problem';
+      const badge = zoneMap[z] || 'P';
+      return `<div class="zone">
+        <div class="zone-badge">${badge} — ${z === 'problem' ? 'проблема' : z === 'solution' ? 'решение' : 'результат'}</div>
+        ${slide.metric && z === 'result' ? `<div class="metric">${esc(slide.metric)}</div>` : ''}
+        <div class="heading">${esc(slide.heading || '')}</div>
+        <div class="about">${esc(slide.about || '')}</div>
+      </div>`;
+    }
+
+    function renderTriple(slide) {
+      const bands = slide.bands || [
+        { type: 'problem', heading: slide.problemHead || '', about: slide.problemText || '' },
+        { type: 'solution', heading: slide.solutionHead || '', about: slide.solutionText || '' },
+        { type: 'result', heading: slide.resultHead || '', about: slide.resultText || '', metric: slide.metric }
+      ];
+      const cls = { problem: 'band-p', solution: 'band-s', result: 'band-r' };
+      return `<div class="triple">${bands.map(b => `
+        <div class="band ${cls[b.type] || 'band-p'}">
+          <h3>${esc(zoneMap[b.type] || 'P')} · ${esc(b.heading || '')}</h3>
+          ${b.metric ? `<div class="metric" style="font-size:72px;margin:4px 0">${esc(b.metric)}</div>` : ''}
+          <p>${esc(b.about || '')}</p>
+        </div>`).join('')}</div>`;
+    }
+
+    function renderCover(slide, meta) {
+      return `<div class="cover">
+        ${slide.clientName ? `<div class="client">${esc(slide.clientName)}</div>` : ''}
+        <div class="cover-tag">кейс клиента</div>
+        <div class="heading">${esc(slide.heading || '')}</div>
+        <div class="about">${esc(slide.about || '')}</div>
+      </div>`;
+    }
+
+    function renderFinal(slide) {
+      return `<div class="final">
+        ${slide.metric ? `<div class="metric">${esc(slide.metric)}</div>` : ''}
+        <div class="heading">${esc(slide.heading || '')}</div>
+        <div class="about">${esc(slide.about || '')}</div>
+        <div class="cta-line">${esc(slide.cta || 'Напишите в директ')}</div>
+      </div>`;
+    }
+
+    window.renderSlide = function (meta, slide, index, total) {
+      const s = document.getElementById('slide');
+      if (!s) return;
+      const isCover = index === 0;
+      const isFinal = index === total - 1 && total > 1;
+      const zone = slide.zone || 'problem';
+      const variant = isCover ? 'cover' : (isFinal ? 'result' : zone);
+      s.className = 'slide v-' + (slide.layout === 'triple' ? 'cover' : variant);
+
+      const r = document.documentElement.style;
+      if (meta.palette) Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
+      if (meta.fontUrls) Object.values(meta.fontUrls).forEach(url => {
+        if (!url) return;
+        const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = url; document.head.appendChild(link);
+      });
+      if (meta.fonts) {
+        const fam = f => typeof f === 'string' ? f : f?.family;
+        if (fam(meta.fonts.display)) r.setProperty('--font-display', `"${fam(meta.fonts.display)}", sans-serif`);
+        if (fam(meta.fonts.body)) r.setProperty('--font-body', `"${fam(meta.fonts.body)}", sans-serif`);
+      }
+      if (meta.sizes) Object.entries(meta.sizes).forEach(([k, v]) => r.setProperty('--size-' + k, v + 'px'));
+
+      const bg = document.getElementById('bg-photo');
+      bg.style.backgroundImage = slide.imageUrl ? `url("${slide.imageUrl}")` : 'none';
+
+      document.querySelector('.brand').textContent = meta.brand || '';
+      document.querySelector('.category').textContent = slide.category || meta.category || 'КЕЙС';
+      document.getElementById('foot-l').textContent = slide.footLeft || meta.footer_left || '';
+      document.getElementById('foot-r').textContent = `${index + 1}/${total}`;
+
+      const body = document.getElementById('body');
+      if (isCover) { body.innerHTML = renderCover(slide, meta); return; }
+      if (isFinal) { body.innerHTML = renderFinal(slide); return; }
+      body.innerHTML = slide.layout === 'triple' ? renderTriple(slide) : renderZone(slide);
+    };
+  </script>
+</body>
+</html>

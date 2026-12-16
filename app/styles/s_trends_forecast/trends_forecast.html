@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --bg: #111827;
+    --text: #F9FAFB;
+    --secondary: #9CA3AF;
+    --accent: #F472B6;
+    --surface: #1F2937;
+    --font-display: "Syne", system-ui, sans-serif;
+    --font-body: "DM Sans", system-ui, sans-serif;
+    --size-heading: 52px;
+    --size-about: 30px;
+    --size-meta: 20px;
+    --size-arrow: 48px;
+    --size-coverTitle: 120px;
+    --safe-top: 56px;
+    --safe-bottom: 56px;
+    --safe-x: 56px;
+    --rail-width: 200px;
+    --content-left: 280px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1350px; overflow: hidden; background: var(--bg); }
+  .slide {
+    position: relative;
+    width: 1080px;
+    height: 1350px;
+    background-color: var(--bg);
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 79px, var(--surface) 79px, var(--surface) 80px),
+      repeating-linear-gradient(90deg, transparent, transparent 79px, var(--surface) 79px, var(--surface) 80px);
+    color: var(--text);
+    font-family: var(--font-body);
+  }
+  .top-row {
+    position: absolute;
+    top: var(--safe-top);
+    left: var(--safe-x);
+    right: var(--safe-x);
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--size-meta);
+    font-weight: 500;
+    color: var(--secondary);
+    z-index: 2;
+  }
+  .rail {
+    position: absolute;
+    top: 140px;
+    bottom: 120px;
+    left: var(--safe-x);
+    width: var(--rail-width);
+    border-right: 3px solid var(--accent);
+    padding-right: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    z-index: 2;
+  }
+  .rail .year {
+    font-family: var(--font-display);
+    font-size: 56px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--text);
+  }
+  .rail .tag {
+    margin-top: 16px;
+    font-size: var(--size-meta);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .main {
+    position: absolute;
+    top: 140px;
+    bottom: 120px;
+    left: var(--content-left);
+    right: var(--safe-x);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    z-index: 2;
+  }
+  .main h1 {
+    font-family: var(--font-display);
+    font-size: var(--size-heading);
+    font-weight: 700;
+    line-height: 1.12;
+  }
+  .main p {
+    margin-top: 20px;
+    font-size: var(--size-about);
+    line-height: 1.45;
+    color: var(--secondary);
+    max-width: 720px;
+  }
+  .footer {
+    position: absolute;
+    bottom: var(--safe-bottom);
+    right: var(--safe-x);
+    font-size: var(--size-arrow);
+    color: var(--accent);
+    z-index: 2;
+  }
+  .mode-b .cover {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    padding: 120px var(--safe-x);
+  }
+  .mode-b .trends {
+    font-family: var(--font-display);
+    font-size: var(--size-coverTitle);
+    font-weight: 800;
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+  }
+  .mode-b .year-line {
+    font-family: var(--font-display);
+    font-size: 96px;
+    font-weight: 800;
+    color: var(--accent);
+    margin-top: 8px;
+  }
+  .mode-b .forecast {
+    font-family: var(--font-display);
+    font-size: var(--size-heading);
+    font-weight: 700;
+    line-height: 1.2;
+    max-width: 900px;
+  }
+  .mode-b.cover-final .cover { justify-content: center; }
+  .mode-b .rail, .mode-b.mode-b-content .rail { display: none; }
+  .mode-b .main { display: none; }
+  .mode-b.mode-b-content .main { display: flex; left: var(--safe-x); }
+  .hidden { display: none !important; }
+  #cover.cover { display: flex; }
+</style>
+</head>
+<body>
+<div class="slide mode-a" id="slide">
+  <div class="top-row"><span class="brand"></span><span class="counter"></span></div>
+  <aside class="rail" id="rail"></aside>
+  <div class="main" id="main"></div>
+  <div class="cover hidden" id="cover"></div>
+  <div class="footer"><span class="arrow">↗</span></div>
+</div>
+<script>
+(function () {
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+  function fam(f) { return typeof f === 'string' ? f : f?.family; }
+
+  window.renderSlide = function (meta, slide, index, total) {
+    const root = document.getElementById('slide');
+    const main = document.getElementById('main');
+    const rail = document.getElementById('rail');
+    const cover = document.getElementById('cover');
+    if (!root) return;
+
+    const mode = String(slide.mode || 'A').toUpperCase() === 'B' ? 'B' : 'A';
+    const isFinal = mode === 'B' && index === total - 1;
+    root.className = 'slide mode-' + mode.toLowerCase() + (isFinal ? ' cover-final mode-b-content' : '');
+
+    const r = document.documentElement.style;
+    if (meta.palette) Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
+    if (meta.layout) Object.entries(meta.layout).forEach(([k, v]) => {
+      r.setProperty('--' + k.replace(/_/g, '-'), typeof v === 'number' ? v + 'px' : v);
+    });
+    if (meta.fontUrls) Object.values(meta.fontUrls).forEach(url => {
+      if (!url) return;
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = url;
+      document.head.appendChild(link);
+    });
+    if (meta.fonts) {
+      if (meta.fonts.display) r.setProperty('--font-display', `"${fam(meta.fonts.display)}", sans-serif`);
+      if (meta.fonts.body) r.setProperty('--font-body', `"${fam(meta.fonts.body)}", sans-serif`);
+    }
+    if (meta.sizes) Object.entries(meta.sizes).forEach(([k, v]) => {
+      const key = k.replace(/([A-Z])/g, m => '-' + m.toLowerCase());
+      r.setProperty('--size-' + key, v + 'px');
+    });
+
+    root.querySelector('.brand').textContent = meta.brand ?? '';
+    root.querySelector('.counter').textContent =
+      String(index + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+    root.querySelector('.arrow').textContent = meta.arrow || '↗';
+
+    if (mode === 'B' && !isFinal) {
+      if (cover) {
+        cover.classList.remove('hidden');
+        const label = slide.coverLabel || 'TRENDS 2026';
+        const parts = label.split(/\s+/);
+        const trends = parts[0] || 'TRENDS';
+        const year = parts[1] || '2026';
+        cover.innerHTML =
+          '<div class="trends">' + esc(trends) + '</div>' +
+          '<div class="year-line">' + esc(year) + '</div>' +
+          '<p style="margin-top:32px;font-size:var(--size-about);color:var(--secondary);max-width:640px;line-height:1.45">' +
+          esc(slide.about || slide.heading || '') + '</p>';
+      }
+      if (rail) rail.innerHTML = '';
+      if (main) main.innerHTML = '';
+      return;
+    }
+
+    if (cover) cover.classList.add('hidden');
+
+    if (mode === 'B' && isFinal) {
+      if (rail) rail.style.display = 'none';
+      if (main) {
+        main.innerHTML =
+          '<h1 class="forecast">' + esc(slide.forecastLine || slide.heading || '') + '</h1>' +
+          '<p>' + esc(slide.about || '') + '</p>';
+      }
+      return;
+    }
+
+    if (rail) {
+      rail.style.display = 'flex';
+      rail.innerHTML =
+        '<div class="year">' + esc(slide.trendYear || '') + '</div>' +
+        '<div class="tag">' + esc(slide.trendTag || '') + '</div>';
+    }
+    if (main) {
+      main.innerHTML =
+        '<h1>' + esc(slide.heading || '') + '</h1>' +
+        '<p>' + esc(slide.about || '') + '</p>';
+    }
+  };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+name: popular_faq
+description: >
+  FAQ: вопрос огромным Archivo снизу вверх, ответ узкой колонкой справа,
+  стрелка сверху справа. Фоны milk / ink / brick — своя сетка, не как s_faq.
+when:
+  description: "Частые вопросы, Q&A, возражения аудитории"
+  topics:
+    - "FAQ"
+    - "вопросы"
+    - "ответы"
+    - "возражения"
+    - "подписчики"
+  mood: ["editorial", "confident", "warm"]
+  avoid: ["холодный SaaS", "фиолетовый gradient"]
+  priority: 3
+
+canvas:
+  width: 1080
+  height: 1350
+
+palette:
+  bg: "#F4EFE6"
+  text: "#2B0A08"
+  secondary: "#6B534F"
+  accent: "#A12B1A"
+  surface: "#1A0605"
+  ink: "#2B0A08"
+  brick: "#A12B1A"
+
+fonts:
+  display:
+    family: "Archivo Black"
+    weight: 400
+  body:
+    family: "Inter"
+    weight: 500
+  italic:
+    family: "Instrument Serif"
+    weight: 400
+  meta:
+    family: "Inter"
+    weight: 600
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
+  italic: "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&display=swap"
+
+sizes:
+  heading: 118
+  about: 30
+  meta: 18
+  arrow: 64
+
+arrow: "→"
+
+allowedArrows:
+  - "→"
+  - "↗"
+  - "»"
+
+roles:
+  brand: "верх слева"
+  counter: "не используется — стрелка top-right"
+  theme: "рубрика FAQ"
+  heading: "вопрос (slide.question или heading)"
+  about: "ответ 3–5 строк, курсивные акценты допустимы в тексте"
+  arrow: "верхний правый угол"
+
+modes:
+  A: "variant brick или ink + фото bg с затемнением"
+  B: "variant milk"
+
+content_rules:
+  - "variant: milk | ink | brick — чередовать на контентных слайдах."
+  - "Вопрос заканчивается «?»."
+  - "Обложка milk, финал brick с CTA."
+
+visual_rules:
+  - "Вопрос якорится к нижнему левому safe zone, line-height 0.92."
+  - "Колонка ответа 300px, выровнена по верхнему safe."
+  - "Стрелка отдельно от футера — только top-right."
+
+layout:
+  safe_top: 48
+  safe_bottom: 48
+  safe_x: 52
+  answer_width: 300

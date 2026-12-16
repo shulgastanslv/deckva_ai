@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@500;600;700&display=swap">
+<style>
+  :root{--bg:#0A0A0A;--text:#FFF;--secondary:#A3A3A3;--accent:#FACC15;--surface:#171717;
+    --teamX:#2563EB;--teamY:#DC2626;
+    --font-display:"Anton",sans-serif;--font-body:"Barlow",sans-serif;
+    --size-heading:52px;--size-about:28px;--size-meta:20px;--size-arrow:48px;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1350px;background:var(--bg);overflow:hidden}
+  .slide{position:relative;width:1080px;height:1350px;color:var(--text);font-family:var(--font-body)}
+  .top{position:absolute;top:36px;left:40px;right:40px;display:flex;justify-content:space-between;font-weight:700;font-size:var(--size-meta);z-index:3}
+  .title{position:absolute;top:100px;left:40px;right:40px;text-align:center;font-family:var(--font-display);font-size:38px;letter-spacing:.04em;z-index:3}
+  .x-side{position:absolute;inset:0;background:var(--teamX);clip-path:polygon(0 0,100% 0,58% 100%,0 100%)}
+  .y-side{position:absolute;inset:0;background:var(--teamY);clip-path:polygon(42% 0,100% 0,100% 100%,0 100%)}
+  .x-txt{position:absolute;left:40px;bottom:280px;max-width:420px;font-family:var(--font-display);font-size:var(--size-heading);line-height:1;z-index:2;text-transform:uppercase}
+  .y-txt{position:absolute;right:40px;bottom:280px;max-width:420px;text-align:right;font-family:var(--font-display);font-size:var(--size-heading);line-height:1;z-index:2;text-transform:uppercase}
+  .vs{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);font-family:var(--font-display);font-size:120px;color:var(--accent);z-index:4;line-height:1}
+  .scores{position:absolute;top:200px;left:40px;right:40px;display:flex;justify-content:space-between;font-family:var(--font-display);font-size:64px;z-index:3}
+  .bg-img{position:absolute;inset:0;background:center/cover no-repeat;opacity:.25;z-index:0}
+  .mode-b .bg-img{display:none}
+  .cta{position:absolute;bottom:100px;left:40px;right:40px;text-align:center;font-size:var(--size-about);font-weight:700;z-index:3}
+  .foot{position:absolute;bottom:36px;left:40px;right:40px;display:flex;justify-content:center;z-index:3}
+  .arrow{font-family:var(--font-display);font-size:var(--size-arrow);color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="slide mode-b" id="slide">
+  <div class="bg-img" id="bgimg"></div>
+  <div class="x-side"></div><div class="y-side"></div>
+  <div class="top"><span class="brand"></span><span class="counter"></span></div>
+  <div class="title" id="topic"></div>
+  <div class="scores"><span id="sx"></span><span id="sy"></span></div>
+  <div class="vs">VS</div>
+  <div class="x-txt" id="tx"></div>
+  <div class="y-txt" id="ty"></div>
+  <div class="cta" id="cta"></div>
+  <div class="foot"><span class="arrow">VS</span></div>
+</div>
+<script>
+window.renderSlide=function(meta,slide,index,total){
+  const s=document.getElementById('slide');if(!s)return;
+  s.className='slide mode-'+String(slide.mode||'B').toLowerCase();
+  const r=document.documentElement.style;
+  if(meta.palette)Object.entries(meta.palette).forEach(([k,v])=>r.setProperty('--'+k,v));
+  if(meta.fontUrls)Object.values(meta.fontUrls).forEach(u=>{if(!u)return;const l=document.createElement('link');l.rel='stylesheet';l.href=u;document.head.appendChild(l);});
+  if(meta.fonts){const f=x=>typeof x==='string'?x:x?.family;
+    if(f(meta.fonts.display))r.setProperty('--font-display',`"${f(meta.fonts.display)}",sans-serif`);
+    if(f(meta.fonts.body))r.setProperty('--font-body',`"${f(meta.fonts.body)}",sans-serif`);}
+  if(meta.sizes)Object.entries(meta.sizes).forEach(([k,v])=>r.setProperty('--size-'+k,v+'px'));
+  document.querySelector('.brand').textContent=meta.brand||'';
+  document.querySelector('.counter').textContent=String(index+1).padStart(2,'0')+' / '+String(total).padStart(2,'0');
+  document.querySelector('.arrow').textContent=meta.arrow||'VS';
+  document.getElementById('topic').textContent=slide.heading||'БИТВА МНЕНИЙ';
+  document.getElementById('tx').textContent=(slide.teamX||'TEAM X').toUpperCase();
+  document.getElementById('ty').textContent=(slide.teamY||'TEAM Y').toUpperCase();
+  document.getElementById('cta').textContent=slide.about||'За кого ты? X или Y в комментарии';
+  document.getElementById('sx').textContent=slide.scoreX!=null?slide.scoreX:'';
+  document.getElementById('sy').textContent=slide.scoreY!=null?slide.scoreY:'';
+  document.getElementById('bgimg').style.backgroundImage=(slide.mode==='A'&&slide.imageUrl)?`url("${slide.imageUrl}")`:'';
+};
+</script>
+</body>
+</html>

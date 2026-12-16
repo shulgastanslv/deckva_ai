@@ -1,0 +1,56 @@
+name: moodboard_inspo
+description: >
+  Эстетичный мудборд: сетка 2×2 фото + одно ключевое слово по центру.
+when:
+  description: "Вайб, эстетика, сезон, палитра настроения"
+  topics:
+    - "эстетика"
+    - "мудборд"
+    - "вдохновение"
+    - "вайб"
+    - "сезон"
+    - "цвет"
+  mood: ["aesthetic", "soft", "pinterest", "dreamy"]
+  avoid: ["инфографика", "таблицы"]
+  priority: 2
+canvas:
+  width: 1080
+  height: 1350
+palette:
+  bg: "#F5EBE0"
+  text: "#3D3229"
+  secondary: "#8B7E74"
+  accent: "#C97B63"
+  surface: "#E8DDD4"
+fonts:
+  display:
+    family: "Italiana"
+    weight: 400
+  body:
+    family: "Outfit"
+    weight: 300
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Italiana&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Outfit:wght@300;400&display=swap"
+sizes:
+  heading: 96
+  about: 22
+  meta: 16
+  arrow: 24
+arrow: "✦"
+roles:
+  brand: "mood"
+  counter: "NN / NN"
+  theme: "подпись под словом"
+  heading: "одно слово настроения крупно"
+  about: "микро-подпись или хэштег"
+  imageUrls: "до 4 URL через | в slide.gridImages (или imageUrl + imageUrl2...)"
+  gridImages: "url1|url2|url3|url4"
+modes:
+  A: "4 фото в сетке (gridImages или imageUrl на все ячейки)"
+  B: "пастельные плейсхолдеры без фото"
+content_rules:
+  - "heading — одно слово: «тихо», «золото», «дождь»."
+visual_rules:
+  - "Белая рамка между ячейками 8px, слово на полупрозрачной плашке."
+layout: {}

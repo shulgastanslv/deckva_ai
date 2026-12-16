@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Lato:wght@400;700&display=swap">
+  <style>
+    :root{--bg:#F1FAEE;--text:#1D3557;--stamp:#1D3557;--font-d:"Libre Baskerville",serif;--font-b:"Lato",sans-serif;--safe:44px}
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{width:1080px;height:1350px;background:var(--bg);overflow:hidden;color:var(--text);font-family:var(--font-b)}
+    .slide{width:1080px;height:1350px;padding:120px var(--safe);position:relative}
+    h1{font-family:var(--font-d);font-size:52px;margin-bottom:32px}
+    ul{list-style:none;font-size:28px;line-height:1.55}
+    li{padding-left:32px;position:relative;margin-bottom:16px}
+    li::before{content:"—";position:absolute;left:0;color:#457B9D}
+    .stamp{position:absolute;top:120px;right:60px;width:200px;height:200px;border:6px double var(--stamp);border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--font-d);font-size:20px;font-weight:700;padding:16px;transform:rotate(-12deg);color:var(--stamp);opacity:.85}
+    .stamp::after{content:"";position:absolute;inset:12px;border:2px solid var(--stamp);border-radius:50%}
+  </style>
+</head>
+<body>
+  <div class="slide" id="slide"></div>
+  <script>
+    function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+    window.renderSlide=function(meta,slide,index,total){
+      const s=document.getElementById('slide');
+      const g=slide.guarantees||[];
+      if(index===0){s.innerHTML=`<h1>${esc(slide.heading||'Гарантии')}</h1><p style="font-size:26px;margin-top:16px;color:#457B9D">${esc(slide.about||'')}</p>`;return}
+      if(index===total-1&&total>1){s.innerHTML=`<h1>${esc(slide.heading||'С заботой')}</h1><p style="margin-top:20px;font-size:26px">${esc(slide.about||'')}</p>`;return}
+      s.innerHTML=`<div class="stamp">${esc(slide.stampText||'ГАРАНТИЯ КАЧЕСТВА')}</div><h1>${esc(slide.heading||'Мы отвечаем')}</h1><ul>${(g.length?g:[slide.about]).map(x=>`<li>${esc(typeof x==='string'?x:x)}</li>`).join('')}</ul>`;
+    };
+  </script>
+</body>
+</html>

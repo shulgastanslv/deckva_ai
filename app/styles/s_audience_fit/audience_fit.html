@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Literata:wght@400;500&display=swap">
+  <style>
+    :root{--yesBg:#D8F3DC;--noBg:#FFE5E5;--accent:#2D6A4F;--no:#9D0208;--font-d:"Montserrat",sans-serif;--font-b:"Literata",serif;--safe:40px}
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{width:1080px;height:1350px;overflow:hidden;background:#F7F7F7}
+    .slide{width:1080px;height:1350px;position:relative;font-family:var(--font-b)}
+    .halves{display:grid;grid-template-columns:1fr 1fr;height:100%}
+    .col{padding:180px 36px 100px}
+    .yes{background:var(--yesBg)}
+    .not{background:var(--noBg)}
+    .col h2{font-family:var(--font-d);font-size:52px;margin-bottom:28px}
+    .yes h2{color:var(--accent)}
+    .not h2{color:var(--no)}
+    ul{list-style:none;font-size:26px;line-height:1.45}
+    li{margin-bottom:16px;padding-left:36px;position:relative}
+    .yes li::before{content:"✓";position:absolute;left:0;font-family:var(--font-d);font-weight:800;color:var(--accent)}
+    .not li::before{content:"✕";position:absolute;left:0;font-family:var(--font-d);font-weight:800;color:var(--no)}
+    .cover{padding:200px var(--safe)}
+    .cover h1{font-family:var(--font-d);font-size:72px}
+  </style>
+</head>
+<body>
+  <div class="slide" id="slide"></div>
+  <script>
+    function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+    function li(items){return (items||[]).map(i=>`<li>${esc(i)}</li>`).join('')}
+    window.renderSlide=function(meta,slide,index,total){
+      const s=document.getElementById('slide');
+      if(index===0){s.innerHTML=`<div class="cover"><h1>${esc(slide.heading||'Кому подходит')}</h1><p style="margin-top:20px;font-size:28px">${esc(slide.about||'')}</p></div>`;return}
+      if(index===total-1&&total>1){s.innerHTML=`<div class="cover"><h1>${esc(slide.heading||'Узнали себя?')}</h1><p style="margin-top:20px;font-size:28px">${esc(slide.about||slide.cta||'')}</p></div>`;return}
+      s.innerHTML=`<div class="halves"><div class="col yes"><h2>Да</h2><ul>${li(slide.yesItems)}</ul></div><div class="col not"><h2>Нет</h2><ul>${li(slide.noItems)}</ul></div></div>`;
+    };
+  </script>
+</body>
+</html>

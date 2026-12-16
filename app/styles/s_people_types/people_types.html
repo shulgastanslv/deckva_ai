@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=DM+Sans:wght@400;500;600&display=swap">
+  <style>
+    :root {
+      --bg: #E8F4F8; --text: #0F2942; --secondary: #5B7C99; --accent: #FF8C42; --surface: #FFF;
+      --font-display: "Fredoka", sans-serif; --font-body: "DM Sans", sans-serif;
+      --size-heading: 64px; --size-about: 26px; --size-meta: 20px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 1080px; height: 1350px; overflow: hidden; background: var(--bg); }
+    .slide { width: 1080px; height: 1350px; position: relative; font-family: var(--font-body); color: var(--text); }
+    .meta { position: absolute; top: 40px; left: 48px; right: 48px; display: flex; justify-content: space-between; font-size: var(--size-meta); font-weight: 600; }
+    .card {
+      position: absolute; left: 64px; right: 64px; top: 140px; bottom: 120px;
+      background: var(--surface); border: 3px solid var(--text); border-radius: 32px;
+      padding: 48px 40px; display: flex; flex-direction: column; align-items: center;
+    }
+    .avatar {
+      width: 280px; height: 280px; border-radius: 50%; border: 4px solid var(--accent);
+      background: var(--bg) center/cover; display: flex; align-items: center; justify-content: center;
+      font-size: 120px; margin-bottom: 32px;
+    }
+    .type-name {
+      font-family: var(--font-display); font-size: var(--size-heading); text-align: center;
+      line-height: 1.1; margin-bottom: 12px;
+    }
+    .theme-line { font-size: var(--size-meta); color: var(--secondary); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 28px; }
+    .traits { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 720px; }
+    .trait {
+      font-size: var(--size-about); font-weight: 600; padding: 14px 22px; border-radius: 999px;
+      border: 2px solid var(--accent); text-align: center;
+    }
+    .foot { position: absolute; bottom: 44px; right: 48px; font-size: 36px; }
+  </style>
+</head>
+<body>
+  <div class="slide" id="slide">
+    <div class="meta"><span id="brand"></span><span id="counter"></span></div>
+    <div class="card">
+      <div class="avatar" id="avatar"></div>
+      <div class="type-name" id="heading"></div>
+      <div class="theme-line" id="theme"></div>
+      <div class="traits" id="traits"></div>
+    </div>
+    <div class="foot" id="arrow">→</div>
+  </div>
+  <script>
+    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    function applyMeta(meta) {
+      const r = document.documentElement.style;
+      if (meta.palette) Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
+      const fam = f => typeof f === 'string' ? f : f?.family;
+      if (meta.fonts?.display) r.setProperty('--font-display', `"${fam(meta.fonts.display)}", sans-serif`);
+      if (meta.fonts?.body) r.setProperty('--font-body', `"${fam(meta.fonts.body)}", sans-serif`);
+      if (meta.sizes) Object.entries(meta.sizes).forEach(([k, v]) => r.setProperty('--size-' + k, v + 'px'));
+    }
+    function parseTraits(slide) {
+      if (slide.traits) return slide.traits.split('|').map(t => t.trim()).filter(Boolean).slice(0, 3);
+      const lines = (slide.about || '').split(/\n/).map(l => l.replace(/^[-•]\s*/, '').trim()).filter(Boolean);
+      return lines.slice(0, 3);
+    }
+    window.renderSlide = function (meta, slide, index, total) {
+      applyMeta(meta);
+      document.getElementById('brand').textContent = meta.brand || '';
+      document.getElementById('counter').textContent = `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+      document.getElementById('heading').textContent = slide.heading || '';
+      document.getElementById('theme').textContent = slide.theme || meta.theme || '';
+      document.getElementById('arrow').textContent = meta.arrow || '→';
+      const av = document.getElementById('avatar');
+      if (slide.mode === 'A' && slide.imageUrl) {
+        av.style.backgroundImage = `url("${slide.imageUrl}")`;
+        av.textContent = '';
+      } else {
+        av.style.backgroundImage = 'none';
+        av.textContent = slide.emoji || '🧑‍💼';
+      }
+      document.getElementById('traits').innerHTML = parseTraits(slide).map(t => `<div class="trait">${esc(t)}</div>`).join('');
+    };
+  </script>
+</body>
+</html>

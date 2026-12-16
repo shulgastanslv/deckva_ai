@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Manrope:wght@400;500;600&display=swap">
+<style>
+  :root{
+    --bg:#2B2118;
+    --text:#F2E6C9;
+    --secondary:#E6D8B8;
+    --accent:#F2E6C9;
+    --surface:#3A2C20;
+
+    --font-display: "Unbounded", system-ui, sans-serif;
+    --font-body: "Manrope", system-ui, sans-serif;
+
+    --size-heading:96px;
+    --size-about:28px;
+    --size-meta:20px;
+
+    --safe-top:36px;
+    --safe-bottom:36px;
+    --safe-x:36px;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+
+  html,body{
+    width:1080px;
+    height:1350px;
+    margin:0;
+    padding:0;
+    overflow:hidden;
+    background:var(--bg);
+  }
+
+  .slide{
+    position:relative;
+    width:1080px;
+    height:1350px;
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    overflow:hidden;
+  }
+
+  /* Фото на весь кадр */
+  .photo{
+    position:absolute;
+    inset:0;
+    background:var(--surface) center/cover no-repeat;
+  }
+
+  /* Лёгкое затемнение для читаемости текста */
+  .photo::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+      linear-gradient(to bottom, rgba(0,0,0,.25), rgba(0,0,0,.05) 35%, rgba(0,0,0,.35));
+    pointer-events:none;
+  }
+
+  /* Верхние подписи */
+  .top-row{
+    position:absolute;
+    top:var(--safe-top);
+    left:var(--safe-x);
+    right:var(--safe-x);
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:24px;
+    font-size:var(--size-meta);
+    font-weight:500;
+    line-height:1.15;
+    color:var(--secondary);
+    text-shadow:0 1px 12px rgba(0,0,0,.35);
+    z-index:2;
+  }
+
+  .brand{
+    max-width:62%;
+  }
+
+  .counter{
+    text-align:right;
+    white-space:nowrap;
+  }
+
+  /* Заголовок поверх фото */
+  .content{
+    position:absolute;
+    inset:0;
+    z-index:2;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    padding:0 var(--safe-x);
+  }
+
+  .heading{
+    font-family:var(--font-display);
+    font-size:var(--size-heading);
+    font-weight:800;
+    line-height:1.02;
+    letter-spacing:-0.02em;
+    color:var(--text);
+    text-transform:lowercase;
+    text-shadow:0 2px 24px rgba(0,0,0,.35);
+    max-width:92%;
+  }
+
+  .about{
+    margin-top:18px;
+    font-family:var(--font-body);
+    font-size:var(--size-about);
+    font-weight:500;
+    line-height:1.25;
+    color:var(--secondary);
+    text-shadow:0 1px 12px rgba(0,0,0,.35);
+  }
+
+  /* Нижняя подпись */
+  .bottom-row{
+    position:absolute;
+    bottom:var(--safe-bottom);
+    left:var(--safe-x);
+    right:var(--safe-x);
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:24px;
+    font-size:var(--size-meta);
+    font-weight:500;
+    line-height:1.2;
+    color:var(--secondary);
+    text-shadow:0 1px 12px rgba(0,0,0,.35);
+    z-index:2;
+  }
+
+  .theme{
+    max-width:72%;
+    white-space:pre-line;
+  }
+
+  .arrow{ display:none; }
+
+  /* Режим B — без фото, текст на приглушённом фоне */
+  .mode-b .photo{
+    background:var(--bg);
+  }
+  .mode-b .photo::after{
+    display:none;
+  }
+  .mode-b .content{
+    justify-content:center;
+    padding:120px var(--safe-x);
+  }
+  .mode-b .heading{
+    text-shadow:none;
+  }
+  .mode-b .about{
+    text-shadow:none;
+  }
+</style>
+</head>
+<body>
+
+<div class="slide" id="slide">
+  <div class="photo"></div>
+
+  <div class="top-row">
+    <span class="brand"></span>
+    <span class="counter"></span>
+  </div>
+
+  <div class="content">
+    <div class="heading"></div>
+    <div class="about"></div>
+  </div>
+
+  <div class="bottom-row">
+    <span class="theme"></span>
+    <span class="arrow"></span>
+  </div>
+</div>
+
+<script>
+window.renderSlide = function(meta, slide, index, total) {
+  const s = document.getElementById('slide');
+  if (!s) return;
+
+  s.className = 'slide mode-' + String(slide.mode || 'A').toLowerCase();
+
+  const r = document.documentElement.style;
+
+  if (meta.palette) {
+    Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
+  }
+
+  if (meta.fontUrls) {
+    Object.values(meta.fontUrls).forEach(url => {
+      if (!url) return;
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = url;
+      document.head.appendChild(link);
+    });
+  }
+
+  if (meta.fonts) {
+    if (meta.fonts.display) r.setProperty('--font-display', `"${meta.fonts.display}", system-ui, sans-serif`);
+    if (meta.fonts.body) r.setProperty('--font-body', `"${meta.fonts.body}", system-ui, sans-serif`);
+  }
+
+  if (meta.sizes) {
+    Object.entries(meta.sizes).forEach(([k, v]) => r.setProperty('--size-' + k, v + 'px'));
+  }
+
+  const setText = (sel, text) => {
+    const el = s.querySelector(sel);
+    if (el) el.textContent = text ?? '';
+  };
+
+  setText('.brand', meta.brand);
+  setText('.theme', meta.theme);
+  setText('.counter', meta.counter || (String(index + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0')));
+  setText('.heading', slide.heading);
+  setText('.about', slide.about || '');
+
+  const photo = s.querySelector('.photo');
+  if (photo && slide.mode === 'A' && slide.imageUrl) {
+    photo.style.backgroundImage = `url("${slide.imageUrl}")`;
+  }
+};
+</script>
+
+</body>
+</html>

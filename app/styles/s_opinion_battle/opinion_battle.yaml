@@ -1,0 +1,76 @@
+name: opinion_battle
+description: >
+  Битва мнений: постер VS, TEAM X слева / TEAM Y справа, диагональный разрез
+  и счётчик голосов.
+canvas:
+  width: 1080
+  height: 1350
+
+when:
+  description: "Споры, дилеммы, два лагеря аудитории"
+  topics:
+    - "мнения"
+    - "versus"
+    - "спор"
+    - "интерактив"
+    - "дискуссия"
+  mood: ["versus", "energetic", "poster"]
+  avoid: ["мягкая пастель"]
+  priority: 1
+
+palette:
+  bg: "#0A0A0A"
+  text: "#FFFFFF"
+  secondary: "#A3A3A3"
+  accent: "#FACC15"
+  surface: "#171717"
+  teamX: "#2563EB"
+  teamY: "#DC2626"
+
+fonts:
+  display:
+    family: "Anton"
+    weight: 400
+  body:
+    family: "Barlow"
+    weight: 600
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Anton&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&display=swap"
+
+sizes:
+  heading: 52
+  about: 28
+  meta: 20
+  arrow: 48
+
+arrow: "VS"
+
+allowedArrows:
+  - "VS"
+  - "→"
+
+roles:
+  heading: "тема битвы"
+  teamX: "тезис команды X"
+  teamY: "тезис команды Y"
+  about: "CTA «за кого ты?»"
+  scoreX: "счёт X опционально"
+  scoreY: "счёт Y"
+
+modes:
+  A: "imagePrompt коллаж битвы"
+  B: "типографический VS"
+
+content_rules:
+  - "teamX / teamY — 4–8 слов CAPS."
+  - "about — X или Y в комментарии."
+
+visual_rules:
+  - "Центральный VS жёлтый."
+
+layout:
+  safe_top: 36
+  safe_bottom: 36
+  safe_x: 40

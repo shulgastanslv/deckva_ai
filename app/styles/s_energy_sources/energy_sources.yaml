@@ -1,0 +1,72 @@
+name: energy_sources
+description: >
+  Что вдохновляет: moodboard из трёх фото-плиток и общая подпись снизу,
+  сетка 2+1, пастельный фон и тёмная типографика.
+canvas:
+  width: 1080
+  height: 1350
+
+when:
+  description: "Вдохновение, moodboard, эстетика, источники энергии"
+  topics:
+    - "вдохновение"
+    - "moodboard"
+    - "энергия"
+    - "личный бренд"
+    - "креатив"
+  mood: ["airy", "creative", "soft", "curatorial"]
+  avoid: ["агрессивный", "тёмный"]
+  priority: 2
+
+palette:
+  bg: "#EDE8E2"
+  text: "#252320"
+  secondary: "#6D6560"
+  accent: "#6C63FF"
+  surface: "#D4CEC6"
+
+fonts:
+  display:
+    family: "DM Serif Display"
+    weight: 400
+  body:
+    family: "DM Sans"
+    weight: 400
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=DM+Serif+Display&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&display=swap"
+
+sizes:
+  heading: 40
+  about: 26
+  meta: 18
+  arrow: 28
+  caption: 22
+
+arrow: "↗"
+
+roles:
+  brand: "куратор / автор"
+  theme: "energy sources"
+  heading: "название источника вдохновения"
+  about: "подпись ко всему moodboard, 1–2 строки"
+  tileLabels: "три коротких подписи к плиткам через |"
+  imagePrompt: "mode A: одна деталь для большой плитки (остальные surface)"
+
+modes:
+  A: "3 плитки + heading на каждой мини или общий heading"
+  B: "текстовый список без фото"
+
+content_rules:
+  - "tileLabels: 'море|книги|джаз' — опционально."
+  - "imageUrl — главная большая плитка."
+  - "heading — что вдохновляет на этом слайде."
+
+visual_rules:
+  - "Сетка: левая большая 520×640, две малые справа."
+
+layout:
+  safe_top: 52
+  safe_bottom: 52
+  safe_x: 60

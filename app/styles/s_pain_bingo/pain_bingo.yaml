@@ -1,0 +1,75 @@
+name: pain_bingo
+description: >
+  Бинго болей: розово-лиловая карточка, сетка 3×3 с округлыми ячейками,
+  центр «свободно», маркер отметки в углу.
+canvas:
+  width: 1080
+  height: 1350
+
+when:
+  description: "Боли ЦА, юмор, relatable-бинго, узнаваемые ситуации"
+  topics:
+    - "боли"
+    - "бинго"
+    - "аудитория"
+    - "юмор"
+    - "интерактив"
+    - "вовлечение"
+  mood: ["cute", "bold", "playful"]
+  avoid: ["корпоратив синий"]
+  priority: 1
+
+palette:
+  bg: "#FFE8F3"
+  text: "#2D1B33"
+  secondary: "#7D5A7A"
+  accent: "#FF4D8D"
+  surface: "#FFFFFF"
+  stamp: "#6C3CE1"
+
+fonts:
+  display:
+    family: "Fredoka"
+    weight: 700
+  body:
+    family: "DM Sans"
+    weight: 500
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap"
+
+sizes:
+  heading: 56
+  about: 26
+  meta: 20
+  arrow: 36
+
+arrow: "★"
+
+allowedArrows:
+  - "★"
+  - "→"
+
+roles:
+  heading: "название бинго"
+  about: "правило: отметь сколько совпало"
+  cells: "массив из 9 коротких фраз (центр может быть «★ BINGO»)"
+  marked: "индексы отмеченных ячеек 0–8"
+
+modes:
+  A: "декоративный imagePrompt в шапке (небольшая полоса)"
+  B: "только сетка"
+
+content_rules:
+  - "cells ровно 9 элементов."
+  - "Ячейки — 2–5 слов."
+  - "Финал: about с «сколько клеток у тебя?»"
+
+visual_rules:
+  - "Сетка с зазорами, центральная ячейка accent."
+
+layout:
+  safe_top: 48
+  safe_bottom: 48
+  safe_x: 48

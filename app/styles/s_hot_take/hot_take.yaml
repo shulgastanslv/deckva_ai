@@ -1,0 +1,74 @@
+name: hot_take
+description: >
+  Спорное мнение: гигантский водяной знак HOT TAKE, тезис по центру капсом,
+  минимум декора, высокий контраст чёрный/лайм.
+canvas:
+  width: 1080
+  height: 1350
+
+when:
+  description: "Непопулярное мнение, провокация, дискуссия, личная позиция"
+  topics:
+    - "hot take"
+    - "мнение"
+    - "спорное"
+    - "позиция"
+    - "личный бренд"
+    - "дискуссия"
+  mood: ["loud", "provocative", "bold", "editorial"]
+  avoid: ["мягкий", "пастель", "корпоративный"]
+  priority: 2
+
+palette:
+  bg: "#0A0A0A"
+  text: "#F5F5F5"
+  secondary: "#9A9A9A"
+  accent: "#D4FF00"
+  surface: "#1E1E1E"
+
+fonts:
+  display:
+    family: "Bebas Neue"
+    weight: 400
+  body:
+    family: "JetBrains Mono"
+    weight: 400
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+
+sizes:
+  heading: 64
+  about: 24
+  meta: 18
+  arrow: 32
+  stamp: 180
+
+arrow: "»"
+
+roles:
+  brand: "@ник мелко сверху"
+  theme: "рубрика ('HOT TAKE')"
+  heading: "спорный тезис, 2–3 строки, можно КАПС"
+  about: "одно предложение-пояснение или вопрос аудитории"
+  takeNum: "номер мнения ('03')"
+  imagePrompt: "mode A: абстрактный контрастный кадр, не буквальная иллюстрация"
+
+modes:
+  A: "фото полосой снизу 320px, тезис по центру"
+  B: "только типографика, водяной HOT TAKE"
+
+content_rules:
+  - "Не оскорбляй группы людей; провокация профессиональная."
+  - "takeNum опционален на слайдах 2+."
+  - "Финал — CTA обсудить в комментариях."
+
+visual_rules:
+  - "Водяной текст HOT TAKE 180px, opacity .08."
+  - "Акцент-лайм — только takeNum и стрелка."
+
+layout:
+  safe_top: 40
+  safe_bottom: 40
+  safe_x: 48

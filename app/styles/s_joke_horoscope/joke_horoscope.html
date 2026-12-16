@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Quicksand:wght@500;600;700&display=swap">
+  <style>
+    :root {
+      --bg: #0B0B2B; --text: #FFF8E7; --secondary: #B8A9FF; --accent: #FFD93D;
+      --font-display: "Cinzel Decorative", serif; --font-body: "Quicksand", sans-serif;
+      --size-heading: 72px; --size-about: 34px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 1080px; height: 1350px; overflow: hidden; }
+    .slide {
+      width: 1080px; height: 1350px; position: relative; background: var(--bg); color: var(--text);
+      font-family: var(--font-body);
+      background-image: radial-gradient(2px 2px at 20% 30%, #fff, transparent), radial-gradient(2px 2px at 60% 70%, #fff8, transparent),
+        radial-gradient(1px 1px at 80% 20%, #fff, transparent);
+      background-size: 100% 100%;
+    }
+    .ring {
+      position: absolute; left: 50%; top: 220px; transform: translateX(-50%);
+      width: 200px; height: 200px; border-radius: 50%; border: 3px solid var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 88px; background: center/cover; box-shadow: 0 0 40px rgba(255,217,61,.25);
+    }
+    .sign {
+      position: absolute; left: 48px; right: 48px; top: 460px; text-align: center;
+      font-family: var(--font-display); font-size: var(--size-heading); color: var(--accent); line-height: 1.1;
+    }
+    .forecast {
+      position: absolute; left: 56px; right: 56px; top: 620px;
+      font-size: var(--size-about); line-height: 1.45; text-align: center; white-space: pre-line;
+    }
+    .meta { position: absolute; top: 40px; left: 48px; right: 48px; display: flex; justify-content: space-between; font-size: 18px; color: var(--secondary); }
+    .foot { position: absolute; bottom: 48px; width: 100%; text-align: center; font-size: 28px; color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="slide" id="slide">
+    <div class="meta"><span id="brand"></span><span id="theme"></span></div>
+    <div class="ring" id="ring"></div>
+    <div class="sign" id="heading"></div>
+    <div class="forecast" id="about"></div>
+    <div class="foot" id="arrow">✦</div>
+  </div>
+  <script>
+    function applyMeta(meta) {
+      const r = document.documentElement.style;
+      if (meta.palette) Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
+      if (meta.sizes) Object.entries(meta.sizes).forEach(([k, v]) => r.setProperty('--size-' + k, v + 'px'));
+    }
+    window.renderSlide = function (meta, slide, index, total) {
+      applyMeta(meta);
+      document.getElementById('brand').textContent = meta.brand || '';
+      document.getElementById('theme').textContent = slide.theme || meta.theme || '';
+      document.getElementById('heading').textContent = slide.heading || '';
+      document.getElementById('about').textContent = slide.about || '';
+      document.getElementById('arrow').textContent = meta.arrow || '✦';
+      const ring = document.getElementById('ring');
+      if (slide.mode === 'A' && slide.imageUrl) {
+        ring.style.backgroundImage = `url("${slide.imageUrl}")`;
+        ring.textContent = '';
+      } else {
+        ring.style.backgroundImage = 'none';
+        ring.textContent = slide.symbol || slide.emoji || '♈';
+      }
+    };
+  </script>
+</body>
+</html>

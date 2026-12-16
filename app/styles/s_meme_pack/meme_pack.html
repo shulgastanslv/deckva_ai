@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto:wght@400;500;700&display=swap">
+  <style>
+    :root {
+      --bg: #0A0A0A; --text: #FFF; --secondary: #B8B8B8; --accent: #FFE600; --surface: #1E1E1E;
+      --font-display: "Anton", sans-serif; --font-body: "Roboto", sans-serif;
+      --size-heading: 72px; --size-about: 36px; --size-meta: 20px; --size-arrow: 40px;
+      --safe-top: 32px; --safe-bottom: 32px; --safe-x: 40px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 1080px; height: 1350px; overflow: hidden; background: var(--bg); }
+    .slide {
+      position: relative; width: 1080px; height: 1350px;
+      background: var(--bg); color: var(--text); font-family: var(--font-body); overflow: hidden;
+    }
+    .meta-bar {
+      position: absolute; top: var(--safe-top); left: var(--safe-x); right: var(--safe-x);
+      display: flex; justify-content: space-between; font-size: var(--size-meta); font-weight: 700;
+      text-transform: uppercase; letter-spacing: .12em; color: var(--accent); z-index: 8;
+    }
+    .meme-wrap { position: absolute; inset: 80px 0 72px; display: flex; flex-direction: column; z-index: 2; }
+    .meme-wrap.pos-bottom { flex-direction: column-reverse; }
+    .meme-photo {
+      flex: 1; min-height: 0; background: var(--surface) center/cover no-repeat;
+      border-top: 6px solid var(--accent); border-bottom: 6px solid var(--accent);
+    }
+    .meme-caption {
+      flex-shrink: 0; padding: 28px var(--safe-x);
+      font-family: var(--font-display); font-size: var(--size-heading); line-height: 1.05;
+      text-transform: uppercase; text-align: center; color: var(--text);
+      text-shadow: 3px 3px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 0 0 12px #000;
+      white-space: pre-line;
+    }
+    .meme-sub {
+      text-align: center; font-size: var(--size-about); color: var(--secondary);
+      padding: 0 var(--safe-x) 16px; white-space: pre-line;
+    }
+    .slide.mode-b .body-center {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 120px var(--safe-x); text-align: center;
+    }
+    .slide.mode-b .meme-caption { font-size: calc(var(--size-heading) * 1.15); }
+    .foot-theme {
+      position: absolute; bottom: var(--safe-bottom); left: var(--safe-x); right: var(--safe-x);
+      display: flex; justify-content: space-between; align-items: center; z-index: 8;
+      font-size: var(--size-meta); text-transform: uppercase; letter-spacing: .1em;
+    }
+    .foot-theme .arrow { font-size: var(--size-arrow); }
+  </style>
+</head>
+<body>
+  <div class="slide" id="slide">
+    <div class="meta-bar"><span id="brand"></span><span id="counter"></span></div>
+    <div id="content"></div>
+    <div class="foot-theme"><span id="theme"></span><span class="arrow" id="arrow"></span></div>
+  </div>
+  <script>
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+  function applyMeta(meta) {
+    const r = document.documentElement.style;
+    if (meta.palette) Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
+    if (meta.fontUrls) Object.values(meta.fontUrls).forEach(url => {
+      if (!url) return;
+      const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = url; document.head.appendChild(link);
+    });
+    const fam = f => typeof f === 'string' ? f : f?.family;
+    if (meta.fonts?.display) r.setProperty('--font-display', `"${fam(meta.fonts.display)}", sans-serif`);
+    if (meta.fonts?.body) r.setProperty('--font-body', `"${fam(meta.fonts.body)}", sans-serif`);
+    if (meta.sizes) Object.entries(meta.sizes).forEach(([k, v]) => r.setProperty('--size-' + k, v + 'px'));
+  }
+  window.renderSlide = function (meta, slide, index, total) {
+    const s = document.getElementById('slide');
+    applyMeta(meta);
+    const mode = slide.mode || 'A';
+    s.className = 'slide' + (mode === 'B' ? ' mode-b' : '');
+    document.getElementById('brand').textContent = meta.brand || '';
+    document.getElementById('counter').textContent = slide.counter || `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+    document.getElementById('theme').textContent = index === total - 1 ? (meta.theme || slide.theme || '') : (slide.theme || meta.theme || '');
+    document.getElementById('arrow').textContent = meta.arrow || '😂';
+    const pos = (slide.captionPos || 'bottom').toLowerCase();
+    const cap = `<div class="meme-caption">${esc(slide.heading)}</div>`;
+    const sub = slide.about ? `<div class="meme-sub">${esc(slide.about)}</div>` : '';
+    const root = document.getElementById('content');
+    if (mode === 'B') {
+      root.innerHTML = `<div class="body-center">${cap}${sub}</div>`;
+      return;
+    }
+    const img = slide.imageUrl ? `url("${slide.imageUrl}")` : 'none';
+    root.innerHTML = `
+      <div class="meme-wrap pos-${pos === 'top' ? 'top' : 'bottom'}">
+        ${cap}${sub}
+        <div class="meme-photo" style="background-image:${img}"></div>
+      </div>`;
+  };
+  </script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+name: optical_illusions
+description: >
+  Оптические иллюзии: full-bleed изображение + вопрос «Что видишь?» и ответ в about.
+when:
+  description: "Иллюзии, двусмысленные картинки, викторина"
+  topics:
+    - "иллюзия"
+    - "викторина"
+    - "что видишь"
+    - "загадка"
+    - "визуал"
+  mood: ["mysterious", "interactive", "viral"]
+  avoid: []
+  priority: 2
+canvas:
+  width: 1080
+  height: 1350
+palette:
+  bg: "#111111"
+  text: "#FFFFFF"
+  secondary: "#AAAAAA"
+  accent: "#00FF88"
+  surface: "#222222"
+fonts:
+  display:
+    family: "Syne"
+    weight: 800
+  body:
+    family: "Figtree"
+    weight: 500
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Syne:wght@700;800&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap"
+sizes:
+  heading: 40
+  about: 32
+  meta: 18
+  arrow: 32
+arrow: "👁"
+roles:
+  brand: "ILLUSION"
+  counter: "NN / NN"
+  theme: ""
+  heading: "вопрос «ЧТО ВИДИШЬ?» или варианты"
+  about: "ответ / разгадка (на след. слайде или том же)"
+modes:
+  A: "обязательно imageUrl иллюзии на весь кадр"
+  B: "геометрическая иллюзия CSS (без фото) — heading задаёт паттерн"
+content_rules:
+  - "Интрига в heading, payoff в about."
+visual_rules:
+  - "Вопрос в чёрной полосе снизу с accent."
+layout: {}

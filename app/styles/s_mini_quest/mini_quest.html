@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Fira+Sans:wght@400;500;600&display=swap">
+<style>
+  :root{--bg:#1B2E1F;--text:#F0EAD6;--secondary:#A8B5A0;--accent:#D4A574;--surface:#2A3F2D;
+    --font-display:"Merriweather",serif;--font-body:"Fira Sans",sans-serif;
+    --size-heading:36px;--size-about:28px;--size-meta:18px;--size-arrow:32px;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1350px;background:var(--bg);overflow:hidden}
+  .slide{position:relative;width:1080px;height:1350px;color:var(--text);font-family:var(--font-body)}
+  .orn{position:absolute;top:0;left:0;right:0;height:6px;background:var(--accent)}
+  .head{position:absolute;top:48px;left:56px;right:56px;display:flex;justify-content:space-between;font-size:var(--size-meta);color:var(--secondary)}
+  .scene{position:absolute;top:120px;left:56px;right:56px;height:360px;border:2px solid var(--accent);border-radius:8px;background:var(--surface) center/cover no-repeat;padding:28px}
+  .mode-b .scene{background:var(--surface);display:flex;align-items:flex-end}
+  .scene-text{font-family:var(--font-display);font-size:var(--size-heading);line-height:1.35;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+  .mode-b .scene-text{text-shadow:none}
+  .narrative{margin-top:500px;padding:0 56px;font-size:var(--size-about);line-height:1.45;color:var(--secondary);min-height:120px}
+  .fork{display:flex;gap:20px;padding:24px 56px 0}
+  .path{flex:1;border:2px solid var(--secondary);border-radius:12px;padding:24px;background:rgba(42,63,45,.6)}
+  .path h3{font-family:var(--font-display);color:var(--accent);font-size:22px;margin-bottom:10px}
+  .path p{font-size:24px;line-height:1.25}
+  .path.active{border-color:var(--accent);background:rgba(212,165,116,.12)}
+  .foot{position:absolute;bottom:48px;left:56px;right:56px;display:flex;justify-content:space-between;font-size:var(--size-about);color:var(--secondary)}
+  .arrow{font-size:var(--size-arrow);color:var(--accent)}
+  .no-fork .fork{display:none}
+</style>
+</head>
+<body>
+<div class="slide mode-b no-fork" id="slide">
+  <div class="orn"></div>
+  <div class="head"><span class="brand"></span><span class="counter"></span></div>
+  <div class="scene" id="scene"><div class="scene-text" id="scene-t"></div></div>
+  <div class="narrative" id="narr"></div>
+  <div class="fork">
+    <div class="path" id="path-a"><h3>→ A</h3><p id="ca"></p></div>
+    <div class="path" id="path-b"><h3>→ B</h3><p id="cb"></p></div>
+  </div>
+  <div class="foot"><span class="theme"></span><span class="arrow">⚔</span></div>
+</div>
+<script>
+window.renderSlide=function(meta,slide,index,total){
+  const s=document.getElementById('slide');if(!s)return;
+  const hasFork=slide.choiceA&&slide.choiceB;
+  const path=(slide.path||'').toLowerCase();
+  s.className='slide mode-'+String(slide.mode||'B').toLowerCase()+(hasFork?'':' no-fork');
+  const r=document.documentElement.style;
+  if(meta.palette)Object.entries(meta.palette).forEach(([k,v])=>r.setProperty('--'+k,v));
+  if(meta.fontUrls)Object.values(meta.fontUrls).forEach(u=>{if(!u)return;const l=document.createElement('link');l.rel='stylesheet';l.href=u;document.head.appendChild(l);});
+  if(meta.fonts){const f=x=>typeof x==='string'?x:x?.family;
+    if(f(meta.fonts.display))r.setProperty('--font-display',`"${f(meta.fonts.display)}",serif`);
+    if(f(meta.fonts.body))r.setProperty('--font-body',`"${f(meta.fonts.body)}",sans-serif`);}
+  if(meta.sizes)Object.entries(meta.sizes).forEach(([k,v])=>r.setProperty('--size-'+k,v+'px'));
+  document.querySelector('.brand').textContent=meta.brand||'КВЕСТ';
+  document.querySelector('.theme').textContent=slide.about&&hasFork?'Выбери путь':(meta.theme||'');
+  document.querySelector('.counter').textContent=String(index+1).padStart(2,'0')+' / '+String(total).padStart(2,'0');
+  document.querySelector('.arrow').textContent=meta.arrow||'⚔';
+  document.getElementById('scene-t').textContent=slide.heading||'';
+  document.getElementById('narr').textContent=slide.narrative||(!hasFork?(slide.about||''):'');
+  document.getElementById('ca').textContent=slide.choiceA||'';
+  document.getElementById('cb').textContent=slide.choiceB||'';
+  document.getElementById('path-a').classList.toggle('active',path==='a');
+  document.getElementById('path-b').classList.toggle('active',path==='b');
+  const sc=document.getElementById('scene');
+  if(slide.mode==='A'&&slide.imageUrl){sc.style.backgroundImage=`url("${slide.imageUrl}")`;}
+  else sc.style.backgroundImage='';
+};
+</script>
+</body>
+</html>

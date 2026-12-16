@@ -1,0 +1,84 @@
+name: work_cheats
+description: >
+  Рабочие шпаргалки: контентные слайды — плотная сетка 2×2 мини-карточек,
+  обложка с одной огромной цифрой. Тёмный фон slate и оранжевый акцент.
+when:
+  description: "Шаблоны, формулы, короткие подсказки, cheat sheets"
+  topics:
+    - "шпаргалка"
+    - "шаблон"
+    - "формула"
+    - "подсказки"
+    - "workflow"
+    - "продуктивность"
+  mood: ["dense", "utilitarian", "modern"]
+  avoid: ["неон s_cheatsheet", "кислотный лайм"]
+  priority: 3
+
+canvas:
+  width: 1080
+  height: 1350
+
+palette:
+  bg: "#111827"
+  text: "#F9FAFB"
+  secondary: "#9CA3AF"
+  accent: "#F97316"
+  surface: "#1F2937"
+
+fonts:
+  display:
+    family: "Unbounded"
+    weight: 700
+  body:
+    family: "Inter"
+    weight: 500
+  meta:
+    family: "Inter"
+    weight: 500
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
+
+sizes:
+  heading: 64
+  about: 24
+  meta: 18
+  arrow: 36
+  big: 280
+
+arrow: "→"
+
+allowedArrows:
+  - "→"
+  - "»"
+  - "↗"
+
+roles:
+  brand: "верх"
+  counter: "верх справа"
+  theme: "ШПАРГАЛКА"
+  heading: "заголовок слайда или тема; на обложке — цифра в slide.bigNum"
+  about: "4 ячейки через «|||» между карточками, внутри карточки «заголовок::текст»"
+  arrow: "низ"
+
+modes:
+  A: "одна ячейка сетки с imageUrl вместо текста первой карточки"
+  B: "только сетка и типографика"
+
+content_rules:
+  - "about на контенте: card1|||card2|||card3|||card4, формат «Title::body»."
+  - "Обложка: slide.bigNum или первая цифра в heading — гигантская."
+  - "Финал: CTA."
+
+visual_rules:
+  - "Сетка gap 16px, карточки surface, border-left 4px accent."
+  - "Диагональный hatch на фоне 3% opacity."
+  - "Не копировать палитру s_cheatsheet."
+
+layout:
+  safe_top: 44
+  safe_bottom: 44
+  safe_x: 48
+  grid_gap: 16

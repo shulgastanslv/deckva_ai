@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Rubik:wght@400;500;600&display=swap">
+  <style>
+    :root{--bg:#1C1C1C;--accent:#FF004D;--font-d:"Black Ops One",system-ui;--font-b:"Rubik",sans-serif;--safe:44px}
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{width:1080px;height:1350px;background:var(--bg);overflow:hidden;color:#fff;font-family:var(--font-b)}
+    .slide{width:1080px;height:1350px;padding:100px var(--safe);position:relative;text-align:center}
+    .pct{font-family:var(--font-d);font-size:160px;color:var(--accent);line-height:1;text-shadow:0 0 30px rgba(255,0,77,.5)}
+    .timer{font-family:var(--font-d);font-size:88px;letter-spacing:.12em;margin:40px 0;padding:20px;background:#2A2A2A;border:3px solid var(--accent)}
+    h1{font-size:64px;font-weight:600;margin-top:24px;text-transform:uppercase}
+    p{font-size:28px;margin-top:20px;color:#BDBDBD;line-height:1.4}
+    .ribbon{position:absolute;top:0;left:0;right:0;background:var(--accent);padding:14px;font-weight:700;text-transform:uppercase;letter-spacing:.15em}
+  </style>
+</head>
+<body>
+  <div class="slide" id="slide"></div>
+  <script>
+    function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+    window.renderSlide=function(meta,slide,index,total){
+      const s=document.getElementById('slide');
+      if(index===0){s.innerHTML=`<div class="ribbon">закрытая распродажа</div><h1 style="margin-top:80px">${esc(slide.heading||'FLASH SALE')}</h1><p>${esc(slide.about||'')}</p>`;return}
+      if(index===total-1&&total>1){s.innerHTML=`<div class="pct">${esc(slide.percent||'−30%')}</div><h1>${esc(slide.heading||'Последний шанс')}</h1><p>${esc(slide.about||slide.cta||'')}</p>`;return}
+      s.innerHTML=`<div class="pct">${esc(slide.percent||'−40%')}</div><div class="timer">${esc(slide.timer||'00:59:59')}</div><h1>${esc(slide.heading||'')}</h1><p>${esc(slide.about||'')}</p>`;
+    };
+  </script>
+</body>
+</html>

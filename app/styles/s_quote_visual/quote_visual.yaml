@@ -1,0 +1,54 @@
+name: quote_visual
+description: >
+  Цитата как постер: гигантские кавычки, текст по центру, автор мелко внизу.
+when:
+  description: "Мудрости, реплики, цитаты из мемов и кино"
+  topics:
+    - "цитата"
+    - "фраза"
+    - "афоризм"
+    - "мотивация-ирония"
+    - "кино"
+  mood: ["typographic", "elegant", "shareable"]
+  avoid: ["стена текста"]
+  priority: 2
+canvas:
+  width: 1080
+  height: 1350
+palette:
+  bg: "#1B2838"
+  text: "#F4F1EA"
+  secondary: "#C9B896"
+  accent: "#D4A574"
+  surface: "#243447"
+fonts:
+  display:
+    family: "Cormorant Garamond"
+    weight: 600
+  body:
+    family: "Karla"
+    weight: 400
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Karla:wght@400;500&display=swap"
+sizes:
+  heading: 56
+  about: 24
+  meta: 18
+  arrow: 0
+arrow: ""
+roles:
+  brand: "QUOTES"
+  counter: "NN / NN"
+  theme: "не используется или тег"
+  heading: "текст цитаты без кавычек в данных"
+  about: "автор или источник (@ник, фильм)"
+modes:
+  A: "текстура/фото на весь фон с затемнением"
+  B: "сплошной bg палитры"
+content_rules:
+  - "heading — 2–5 строк, можно курсив через *слово* не обязательно."
+  - "about — «— Имя» одна строка."
+visual_rules:
+  - "Декоративные «  размером ~200px, opacity .25."
+layout: {}

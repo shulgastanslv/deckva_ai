@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<style>
+:root{
+  --bg:#0A0A0A;--text:#F5F5F5;--secondary:#9A9A9A;--accent:#D4FF00;--surface:#1E1E1E;
+  --font-display:"Bebas Neue",sans-serif;--font-body:"JetBrains Mono",monospace;
+  --size-heading:64px;--size-about:24px;--size-meta:18px;--size-arrow:32px;--size-stamp:180px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1350px;background:var(--bg);overflow:hidden}
+.slide{position:relative;width:1080px;height:1350px;background:var(--bg);color:var(--text);font-family:var(--font-body);overflow:hidden}
+.water{position:absolute;left:-20px;right:-20px;top:42%;transform:translateY(-50%) rotate(-6deg);font-family:var(--font-display);font-size:var(--size-stamp);line-height:.9;color:var(--text);opacity:.07;pointer-events:none;text-align:center;letter-spacing:.04em}
+.top{position:absolute;top:40px;left:48px;right:48px;display:flex;justify-content:space-between;font-size:var(--size-meta);z-index:2}
+.take-num{color:var(--accent);font-weight:500}
+.core{position:absolute;left:48px;right:48px;top:200px;bottom:200px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;z-index:2}
+.mode-a .core{bottom:380px}
+.heading{font-family:var(--font-display);font-size:var(--size-heading);line-height:1.05;letter-spacing:.02em;max-width:920px;white-space:pre-line}
+.about{margin-top:28px;font-size:var(--size-about);color:var(--secondary);max-width:780px;line-height:1.5}
+.strip{position:absolute;left:0;right:0;bottom:0;height:320px;background:var(--surface) center/cover no-repeat;display:none}
+.mode-a .strip{display:block}
+.bot{position:absolute;bottom:40px;left:48px;right:48px;display:flex;justify-content:space-between;align-items:center;font-size:var(--size-meta);z-index:3}
+.mode-a .bot{bottom:340px}
+.arr{color:var(--accent);font-size:var(--size-arrow)}
+</style>
+</head>
+<body>
+<div class="slide mode-b" id="slide">
+  <div class="water">HOT TAKE</div>
+  <div class="top"><span class="brand"></span><span class="take-num"></span></div>
+  <div class="core"><div class="heading"></div><div class="about"></div></div>
+  <div class="strip"></div>
+  <div class="bot"><span class="theme"></span><span class="arr">»</span></div>
+</div>
+<script>
+window.renderSlide=function(meta,slide,index,total){
+  const s=document.getElementById('slide');if(!s)return;
+  s.className='slide mode-'+String(slide.mode||'B').toLowerCase();
+  const r=document.documentElement.style;
+  if(meta.palette)Object.entries(meta.palette).forEach(([k,v])=>r.setProperty('--'+k,v));
+  if(meta.fontUrls)Object.values(meta.fontUrls).forEach(u=>{if(!u)return;const l=document.createElement('link');l.rel='stylesheet';l.href=u;document.head.appendChild(l);});
+  const fn=f=>typeof f==='string'?f:f?.family;
+  if(meta.fonts?.display)r.setProperty('--font-display',`"${fn(meta.fonts.display)}",sans-serif`);
+  if(meta.fonts?.body)r.setProperty('--font-body',`"${fn(meta.fonts.body)}",monospace`);
+  if(meta.sizes)Object.entries(meta.sizes).forEach(([k,v])=>r.setProperty('--size-'+k,v+'px'));
+  s.querySelector('.brand').textContent=meta.brand||'';
+  s.querySelector('.theme').textContent=meta.theme||'HOT TAKE';
+  s.querySelector('.arr').textContent=meta.arrow||'»';
+  const num=s.querySelector('.take-num');
+  num.textContent=slide.takeNum?('#'+slide.takeNum):String(index+1).padStart(2,'0')+' / '+total;
+  s.querySelector('.heading').textContent=slide.heading||'';
+  s.querySelector('.about').textContent=slide.about||'';
+  const strip=s.querySelector('.strip');
+  if(strip)strip.style.backgroundImage=slide.mode==='A'&&slide.imageUrl?`url("${slide.imageUrl}")`:'';
+};
+</script>
+</body>
+</html>

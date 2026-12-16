@@ -1,0 +1,74 @@
+name: travel_notes
+description: >
+  Заметки из путешествий: открытка с маркой, названием города и короткой
+  заметкой от руки, голубой небесный фон и красная марка.
+canvas:
+  width: 1080
+  height: 1350
+
+when:
+  description: "Путешествия, города, заметки, postcard, тревел-блог"
+  topics:
+    - "путешествия"
+    - "город"
+    - "открытка"
+    - "заметки"
+    - "личный бренд"
+  mood: ["wanderlust", "postal", "light", "story"]
+  avoid: ["мрачный"]
+  priority: 2
+
+palette:
+  bg: "#A8D4E6"
+  text: "#1A3340"
+  secondary: "#4A6670"
+  accent: "#D62828"
+  surface: "#FFFEF8"
+
+fonts:
+  display:
+    family: "Pacifico"
+    weight: 400
+  body:
+    family: "Overpass"
+    weight: 400
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Pacifico&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Overpass:wght@400;500;600&display=swap"
+
+sizes:
+  heading: 56
+  about: 26
+  meta: 16
+  arrow: 24
+  stamp: 28
+
+arrow: "✈"
+
+roles:
+  brand: "отправитель"
+  theme: "postcard"
+  city: "город крупно (heading)"
+  note: "короткая заметка (about)"
+  stampLabel: "текст на марке ('AIR')"
+  postalLine: "линия адреса мелко"
+  imagePrompt: "mode A: городской вид, открытка"
+
+modes:
+  A: "фото внутри открытки + подпись"
+  B: "открытка без фото"
+
+content_rules:
+  - "city — 1–2 слова."
+  - "note — до 20 слов."
+  - "stampLabel опционален."
+
+visual_rules:
+  - "Открытка surface повёрнута 3deg, марка accent квадрат справа сверху."
+  - "Пунктирная линия адреса."
+
+layout:
+  safe_top: 48
+  safe_bottom: 48
+  safe_x: 56

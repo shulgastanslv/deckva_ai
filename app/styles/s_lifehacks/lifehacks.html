@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+  :root {
+    --bg: #FFFBEB;
+    --text: #1C1917;
+    --secondary: #78716C;
+    --accent: #F59E0B;
+    --surface: #FEF3C7;
+    --font-display: "Patrick Hand", cursive;
+    --font-body: "Nunito", system-ui, sans-serif;
+    --size-heading: 56px;
+    --size-about: 32px;
+    --size-meta: 20px;
+    --size-arrow: 40px;
+    --size-watermark: 280px;
+    --safe-top: 72px;
+    --safe-bottom: 72px;
+    --safe-x: 64px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1350px; overflow: hidden; background: var(--bg); }
+  .slide {
+    position: relative;
+    width: 1080px;
+    height: 1350px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+  }
+  .top-row {
+    position: absolute;
+    top: var(--safe-top);
+    left: var(--safe-x);
+    right: var(--safe-x);
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--size-meta);
+    font-weight: 700;
+    color: var(--secondary);
+  }
+  .footer {
+    position: absolute;
+    bottom: var(--safe-bottom);
+    right: var(--safe-x);
+    font-size: var(--size-arrow);
+    color: var(--accent);
+  }
+  .watermark {
+    position: absolute;
+    left: 50%;
+    top: 42%;
+    transform: translate(-50%, -50%);
+    font-family: var(--font-display);
+    font-size: var(--size-watermark);
+    color: var(--text);
+    opacity: 0.1;
+    line-height: 1;
+    z-index: 0;
+  }
+  .sticker-wrap {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+  }
+  .sticker {
+    width: 720px;
+    max-width: calc(100% - 128px);
+    background: var(--surface);
+    border: 2px solid #E7E5E4;
+    padding: 48px 40px 56px;
+    transform: rotate(-4deg);
+    position: relative;
+  }
+  .tape {
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    width: 140px;
+    height: 36px;
+    margin-left: -70px;
+    background: var(--accent);
+    opacity: 0.85;
+  }
+  .hack-num-corner {
+    position: absolute;
+    bottom: 16px;
+    right: 20px;
+    font-family: var(--font-display);
+    font-size: 42px;
+    color: var(--accent);
+  }
+  .sticker-text {
+    font-family: var(--font-display);
+    font-size: var(--size-heading);
+    line-height: 1.25;
+    color: var(--text);
+  }
+  .below {
+    position: absolute;
+    left: var(--safe-x);
+    right: var(--safe-x);
+    bottom: 200px;
+    text-align: center;
+    font-size: var(--size-about);
+    font-weight: 600;
+    color: var(--secondary);
+    line-height: 1.4;
+    z-index: 1;
+  }
+  .mode-b .cover {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 120px var(--safe-x);
+  }
+  .mode-b .cover h1 {
+    font-family: var(--font-display);
+    font-size: 88px;
+    line-height: 1.1;
+  }
+  .mode-b .cover p {
+    margin-top: 24px;
+    font-size: var(--size-about);
+    color: var(--secondary);
+  }
+  .mode-b .sticker-wrap, .mode-b .watermark, .mode-b .below { display: none; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="slide mode-a" id="slide">
+  <div class="top-row"><span class="brand"></span><span class="counter"></span></div>
+  <div class="watermark" id="wm"></div>
+  <div class="sticker-wrap" id="stick">
+    <div class="sticker">
+      <div class="tape" id="tape"></div>
+      <div class="sticker-text" id="stext"></div>
+      <div class="hack-num-corner" id="scorner"></div>
+    </div>
+  </div>
+  <p class="below" id="below"></p>
+  <div class="cover hidden" id="cover"></div>
+  <div class="footer"><span class="arrow">↗</span></div>
+</div>
+<script>
+(function () {
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+  function fam(f) { return typeof f === 'string' ? f : f?.family; }
+
+  window.renderSlide = function (meta, slide, index, total) {
+    const root = document.getElementById('slide');
+    if (!root) return;
+    const mode = String(slide.mode || 'A').toUpperCase() === 'B' ? 'B' : 'A';
+    root.className = 'slide mode-' + mode.toLowerCase();
+
+    const r = document.documentElement.style;
+    if (meta.palette) Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
+    if (meta.fontUrls) Object.values(meta.fontUrls).forEach(url => {
+      if (!url) return;
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = url;
+      document.head.appendChild(link);
+    });
+    if (meta.fonts) {
+      if (meta.fonts.display) r.setProperty('--font-display', `"${fam(meta.fonts.display)}", cursive`);
+      if (meta.fonts.body) r.setProperty('--font-body', `"${fam(meta.fonts.body)}", sans-serif`);
+    }
+    if (meta.sizes) Object.entries(meta.sizes).forEach(([k, v]) => {
+      const key = k.replace(/([A-Z])/g, m => '-' + m.toLowerCase());
+      r.setProperty('--size-' + key, v + 'px');
+    });
+
+    root.querySelector('.brand').textContent = meta.brand ?? '';
+    root.querySelector('.counter').textContent =
+      String(index + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+    root.querySelector('.arrow').textContent = meta.arrow || '↗';
+
+    const cover = document.getElementById('cover');
+    const stick = document.getElementById('stick');
+    if (mode === 'B') {
+      if (stick) stick.style.display = 'none';
+      document.getElementById('wm').style.display = 'none';
+      document.getElementById('below').style.display = 'none';
+      if (cover) {
+        cover.classList.remove('hidden');
+        cover.style.display = 'flex';
+        cover.innerHTML = '<h1>' + esc(slide.heading || '') + '</h1><p>' + esc(slide.about || '') + '</p>';
+      }
+      return;
+    }
+
+    if (cover) { cover.classList.add('hidden'); cover.style.display = 'none'; }
+    if (stick) stick.style.display = 'block';
+    const num = slide.hackNumber || String(index + 1).padStart(2, '0');
+    document.getElementById('wm').textContent = num;
+    document.getElementById('wm').style.display = 'block';
+    document.getElementById('stext').textContent = slide.heading || '';
+    document.getElementById('scorner').textContent = '#' + num.replace(/^#/, '');
+    const tape = document.getElementById('tape');
+    if (tape) tape.style.display = slide.tape ? 'block' : 'block';
+    if (slide.tape && tape) {
+      tape.setAttribute('data-label', slide.tape);
+      tape.style.boxShadow = 'none';
+    }
+    const below = document.getElementById('below');
+    below.textContent = slide.about || '';
+    below.style.display = slide.about ? 'block' : 'none';
+  };
+})();
+</script>
+</body>
+</html>

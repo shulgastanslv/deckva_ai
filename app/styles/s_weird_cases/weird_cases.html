@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@700;800&family=Public+Sans:wght@400;500&display=swap">
+  <style>
+    :root {
+      --bg: #F0F4F8; --text: #102A43; --secondary: #627D98; --accent: #D64545; --surface: #FFF;
+      --font-display: "Bitter", serif; --font-body: "Public Sans", sans-serif;
+      --size-heading: 48px; --size-about: 30px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 1080px; height: 1350px; overflow: hidden; background: var(--bg); }
+    .folder-tab {
+      position: absolute; left: 80px; top: 100px; width: 200px; height: 36px;
+      background: var(--surface); border: 2px solid var(--secondary); border-bottom: none;
+      border-radius: 8px 8px 0 0;
+    }
+    .card {
+      position: absolute; left: 56px; right: 56px; top: 134px; bottom: 80px;
+      background: var(--surface); border: 2px solid var(--secondary); padding: 40px;
+      box-shadow: 8px 8px 0 var(--secondary);
+    }
+    .stamp {
+      position: absolute; top: 24px; right: 24px; border: 3px solid var(--accent); color: var(--accent);
+      padding: 8px 14px; font-weight: 700; font-size: 14px; transform: rotate(8deg);
+      text-decoration: line-through; opacity: .7;
+    }
+    .case-id { font-family: var(--font-display); font-size: 28px; color: var(--accent); margin-bottom: 8px; }
+    .tag { font-size: 14px; text-transform: uppercase; letter-spacing: .1em; color: var(--secondary); margin-bottom: 20px; }
+    .title { font-family: var(--font-display); font-size: var(--size-heading); line-height: 1.2; margin-bottom: 24px; white-space: pre-line; }
+    .body { font-size: var(--size-about); line-height: 1.45; color: var(--text); white-space: pre-line; margin-bottom: 24px; }
+    .evidence { height: 280px; background: var(--bg) center/cover; border: 1px dashed var(--secondary); }
+    .slide.no-ev .evidence { display: none; }
+  </style>
+</head>
+<body>
+  <div class="slide" id="slide">
+    <div class="folder-tab"></div>
+    <div class="card">
+      <div class="stamp">CONFIDENTIAL</div>
+      <div class="case-id" id="counter"></div>
+      <div class="tag" id="theme"></div>
+      <div class="title" id="heading"></div>
+      <div class="body" id="about"></div>
+      <div class="evidence" id="ev"></div>
+    </div>
+  </div>
+  <script>
+    function applyMeta(meta) {
+      const r = document.documentElement.style;
+      if (meta.palette) Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
+      if (meta.sizes) Object.entries(meta.sizes).forEach(([k, v]) => r.setProperty('--size-' + k, v + 'px'));
+    }
+    window.renderSlide = function (meta, slide, index, total) {
+      applyMeta(meta);
+      const s = document.getElementById('slide');
+      s.className = 'slide' + (slide.mode === 'A' && slide.imageUrl ? '' : ' no-ev');
+      document.getElementById('counter').textContent = slide.counter || `CASE #${String(index + 1).padStart(2, '0')}`;
+      document.getElementById('theme').textContent = slide.theme || meta.theme || meta.brand || '';
+      document.getElementById('heading').textContent = slide.heading || '';
+      document.getElementById('about').textContent = slide.about || '';
+      document.getElementById('ev').style.backgroundImage = slide.mode === 'A' && slide.imageUrl ? `url("${slide.imageUrl}")` : 'none';
+    };
+  </script>
+</body>
+</html>

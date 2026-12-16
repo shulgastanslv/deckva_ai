@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<style>
+:root{
+  --bg:#E8ECF1;--text:#0F1B2D;--secondary:#5A6578;--accent:#FF4D6A;--surface:#C5CCD8;
+  --font-display:"Syne",system-ui,sans-serif;--font-body:"IBM Plex Sans",system-ui,sans-serif;
+  --size-heading:52px;--size-about:28px;--size-meta:20px;--size-arrow:44px;--size-label:38px;
+  --safe-top:48px;--safe-bottom:48px;--safe-x:56px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1350px;background:var(--bg);overflow:hidden}
+.slide{position:relative;width:1080px;height:1350px;background:var(--bg);color:var(--text);font-family:var(--font-body)}
+.hdr{position:absolute;top:var(--safe-top);left:var(--safe-x);right:var(--safe-x);display:flex;justify-content:space-between;font-size:var(--size-meta);font-weight:500}
+.ftr{position:absolute;bottom:var(--safe-bottom);left:var(--safe-x);right:var(--safe-x);display:flex;justify-content:space-between;align-items:center;font-size:var(--size-meta)}
+.mode-b .transform{display:none}
+.mode-b .solo{display:flex}
+.mode-a .solo{display:none}
+.solo{position:absolute;inset:140px var(--safe-x) 120px;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.solo .heading{font-family:var(--font-display);font-size:72px;font-weight:800;line-height:1;max-width:90%}
+.solo .about{margin-top:24px;font-size:var(--size-about);color:var(--secondary)}
+.transform{position:absolute;top:130px;left:var(--safe-x);right:var(--safe-x);bottom:130px;display:grid;grid-template-columns:1fr 64px 1fr;gap:20px;align-items:center}
+.zone{height:520px;background:var(--surface) center/cover no-repeat;position:relative;display:flex;align-items:flex-end;padding:20px}
+.zone .lbl{font-family:var(--font-display);font-size:var(--size-label);font-weight:800;background:var(--bg);padding:8px 16px;color:var(--text)}
+.mid{display:flex;align-items:center;justify-content:center;font-size:var(--size-arrow);color:var(--accent);font-weight:800}
+.copy{margin-top:28px;grid-column:1/-1}
+.copy .heading{font-family:var(--font-display);font-size:var(--size-heading);font-weight:800;line-height:1.1}
+.copy .about{margin-top:12px;font-size:var(--size-about);color:var(--secondary);line-height:1.35}
+</style>
+</head>
+<body>
+<div class="slide mode-a" id="slide">
+  <div class="hdr"><span class="brand"></span><span class="counter"></span></div>
+  <div class="transform">
+    <div class="zone zone-a"><span class="lbl la"></span></div>
+    <div class="mid">→</div>
+    <div class="zone zone-b"><span class="lbl lb"></span></div>
+    <div class="copy"><div class="heading"></div><div class="about"></div></div>
+  </div>
+  <div class="solo"><div class="heading"></div><div class="about"></div></div>
+  <div class="ftr"><span class="theme"></span><span class="nav-arrow">→</span></div>
+</div>
+<script>
+window.renderSlide=function(meta,slide,index,total){
+  const s=document.getElementById('slide');if(!s)return;
+  const mode=String(slide.mode||'A').toLowerCase();
+  s.className='slide mode-'+mode;
+  const r=document.documentElement.style;
+  if(meta.palette)Object.entries(meta.palette).forEach(([k,v])=>r.setProperty('--'+k,v));
+  if(meta.fontUrls)Object.values(meta.fontUrls).forEach(u=>{if(!u)return;const l=document.createElement('link');l.rel='stylesheet';l.href=u;document.head.appendChild(l);});
+  const fn=f=>typeof f==='string'?f:f?.family;
+  if(meta.fonts?.display)r.setProperty('--font-display',`"${fn(meta.fonts.display)}",system-ui,sans-serif`);
+  if(meta.fonts?.body)r.setProperty('--font-body',`"${fn(meta.fonts.body)}",system-ui,sans-serif`);
+  if(meta.sizes)Object.entries(meta.sizes).forEach(([k,v])=>r.setProperty('--size-'+k,v+'px'));
+  const set=(sel,t)=>{s.querySelectorAll(sel).forEach(e=>{if(e.childElementCount===0)e.textContent=t??'';});};
+  s.querySelector('.brand').textContent=meta.brand||'';
+  s.querySelector('.counter').textContent=String(index+1).padStart(2,'0')+' / '+total;
+  s.querySelector('.theme').textContent=meta.theme||'';
+  s.querySelector('.nav-arrow').textContent=meta.arrow||'→';
+  s.querySelector('.mid').textContent=meta.arrow||'→';
+  const h=s.querySelectorAll('.heading');h.forEach(e=>e.textContent=slide.heading||'');
+  const a=s.querySelectorAll('.about');a.forEach(e=>e.textContent=slide.about||'');
+  const za=s.querySelector('.la');if(za)za.textContent=slide.labelA||'А';
+  const zb=s.querySelector('.lb');if(zb)zb.textContent=slide.labelB||'Б';
+  const zbZone=s.querySelector('.zone-b');
+  if(zbZone)zbZone.style.backgroundImage=mode==='a'&&slide.imageUrl?`url("${slide.imageUrl}")`:'';
+};
+</script>
+</body>
+</html>

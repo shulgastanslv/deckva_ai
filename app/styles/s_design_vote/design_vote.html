@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Source+Sans+3:wght@500;600;700&display=swap">
+<style>
+  :root{--bg:#F4EFE6;--text:#111;--secondary:#5C564E;--accent:#E63B2E;--surface:#1C1C1C;
+    --font-display:"Bebas Neue",sans-serif;--font-body:"Source Sans 3",sans-serif;
+    --size-heading:120px;--size-about:32px;--size-meta:22px;--size-arrow:44px;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1350px;overflow:hidden;background:var(--bg)}
+  .slide{position:relative;width:1080px;height:1350px;overflow:hidden;font-family:var(--font-body)}
+  .split{position:absolute;inset:0}
+  .half-a{position:absolute;inset:0;background:var(--optionA,#F4EFE6);clip-path:polygon(0 0,100% 0,100% 42%,0 78%)}
+  .half-b{position:absolute;inset:0;background:var(--optionB,#1C1C1C);clip-path:polygon(0 22%,100% 58%,100% 100%,0 100%)}
+  .half-a .inner{color:var(--text)}
+  .half-b .inner{color:#F4EFE6}
+  .inner{position:absolute;padding:56px 48px;display:flex;flex-direction:column;justify-content:center;height:48%}
+  .half-a .inner{top:80px;left:0;right:0}
+  .half-b .inner{bottom:100px;left:0;right:0;text-align:right;align-items:flex-end}
+  .tag{font-size:22px;letter-spacing:.25em;font-weight:700;opacity:.8;margin-bottom:8px}
+  .opt{font-family:var(--font-display);font-size:var(--size-heading);line-height:.95;max-width:90%}
+  .thumb{width:200px;height:140px;border-radius:8px;background:var(--surface) center/cover no-repeat;margin-top:16px;border:3px solid currentColor}
+  .half-b .thumb{align-self:flex-end}
+  .top{position:absolute;top:40px;left:48px;right:48px;display:flex;justify-content:space-between;font-size:var(--size-meta);font-weight:700;z-index:3;color:var(--text)}
+  .title-bar{position:absolute;top:40%;left:48px;right:48px;text-align:center;z-index:4;font-family:var(--font-display);font-size:42px;color:var(--accent);letter-spacing:.05em}
+  .cta{position:absolute;bottom:0;left:0;right:0;background:var(--accent);color:#fff;text-align:center;padding:28px 48px;font-size:var(--size-about);font-weight:700;z-index:5}
+  .arrow-pos{position:absolute;right:48px;bottom:100px;font-size:var(--size-arrow);color:var(--accent);z-index:6}
+  .mode-b .thumb{display:none}
+</style>
+</head>
+<body>
+<div class="slide mode-b" id="slide">
+  <div class="top"><span class="brand"></span><span class="counter"></span></div>
+  <div class="title-bar" id="vote-title"></div>
+  <div class="split">
+    <div class="half-a"><div class="inner">
+      <div class="tag">OPTION A</div>
+      <div class="opt" id="opt-a">ВАРИАНТ A</div>
+      <div class="thumb" id="thumb-a"></div>
+    </div></div>
+    <div class="half-b"><div class="inner">
+      <div class="tag">OPTION B</div>
+      <div class="opt" id="opt-b">ВАРИАНТ B</div>
+      <div class="thumb" id="thumb-b"></div>
+    </div></div>
+  </div>
+  <div class="cta" id="cta"></div>
+  <span class="arrow-pos arrow">↓</span>
+</div>
+<script>
+window.renderSlide=function(meta,slide,index,total){
+  const s=document.getElementById('slide');if(!s)return;
+  s.className='slide mode-'+String(slide.mode||'B').toLowerCase();
+  const r=document.documentElement.style;
+  if(meta.palette)Object.entries(meta.palette).forEach(([k,v])=>r.setProperty('--'+k,v));
+  if(meta.fontUrls)Object.values(meta.fontUrls).forEach(u=>{if(!u)return;const l=document.createElement('link');l.rel='stylesheet';l.href=u;document.head.appendChild(l);});
+  if(meta.fonts){const f=x=>typeof x==='string'?x:x?.family;
+    if(f(meta.fonts.display))r.setProperty('--font-display',`"${f(meta.fonts.display)}",sans-serif`);
+    if(f(meta.fonts.body))r.setProperty('--font-body',`"${f(meta.fonts.body)}",sans-serif`);}
+  if(meta.sizes)Object.entries(meta.sizes).forEach(([k,v])=>r.setProperty('--size-'+k,v+'px'));
+  document.querySelector('.brand').textContent=meta.brand||'';
+  document.querySelector('.counter').textContent=String(index+1).padStart(2,'0')+' / '+String(total).padStart(2,'0');
+  document.getElementById('vote-title').textContent=slide.heading||'ЧТО ВЫБИРАЕШЬ?';
+  document.getElementById('opt-a').textContent=(slide.optionA||slide.heading||'A').toUpperCase();
+  document.getElementById('opt-b').textContent=(slide.optionB||'B').toUpperCase();
+  document.getElementById('cta').textContent=slide.about||'Пиши A или B в комментариях';
+  document.querySelector('.arrow').textContent=meta.arrow||'↓';
+  const ta=document.getElementById('thumb-a');const tb=document.getElementById('thumb-b');
+  ta.style.backgroundImage=slide.imageUrl?`url("${slide.imageUrl}")`:'';
+  tb.style.backgroundImage=slide.imageUrlB?`url("${slide.imageUrlB}")`:'';
+};
+</script>
+</body>
+</html>

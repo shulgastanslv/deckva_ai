@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <style>
+    :root {
+      --bg: #0D0221; --text: #F0E6FF; --secondary: #9B8AB8; --accent: #00F5D4; --surface: #2A1B4E;
+      --font-display: "Orbitron", sans-serif; --font-body: "IBM Plex Sans", sans-serif;
+      --size-heading: 120px; --size-about: 32px; --size-meta: 20px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 1080px; height: 1350px; overflow: hidden; background: var(--bg); }
+    .slide { width: 1080px; height: 1350px; position: relative; background: var(--bg); color: var(--text); font-family: var(--font-body); }
+    .grid-bg {
+      position: absolute; inset: 0; opacity: .15;
+      background-image: linear-gradient(var(--accent) 1px, transparent 1px), linear-gradient(90deg, var(--accent) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+    .meta { position: absolute; top: 40px; left: 48px; right: 48px; display: flex; justify-content: space-between; font-size: var(--size-meta); z-index: 2; }
+    .theme { color: var(--accent); text-transform: uppercase; letter-spacing: .15em; font-weight: 600; margin-top: 8px; }
+    .main { position: absolute; left: 48px; top: 160px; width: 520px; }
+    .year { font-family: var(--font-display); font-size: var(--size-heading); line-height: .9; color: var(--accent); text-shadow: 0 0 40px rgba(0,245,212,.35); }
+    .desc { margin-top: 28px; font-size: var(--size-about); line-height: 1.35; color: var(--text); white-space: pre-line; }
+    .tv {
+      position: absolute; right: 48px; top: 200px; width: 420px; height: 320px;
+      background: var(--surface); border: 4px solid var(--accent); border-radius: 12px; padding: 12px;
+    }
+    .tv .screen { width: 100%; height: 100%; background: #000 center/cover; border-radius: 4px; }
+    .timeline {
+      position: absolute; left: 48px; right: 48px; bottom: 100px; height: 80px;
+    }
+    .line { position: absolute; left: 0; right: 0; top: 36px; height: 4px; background: var(--secondary); border-radius: 2px; }
+    .years { display: flex; justify-content: space-between; position: relative; z-index: 1; }
+    .dot { text-align: center; font-family: var(--font-display); font-size: 14px; color: var(--secondary); }
+    .dot span {
+      display: block; width: 20px; height: 20px; margin: 0 auto 8px; border-radius: 50%;
+      background: var(--surface); border: 3px solid var(--secondary);
+    }
+    .dot.active span { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 20px var(--accent); }
+    .dot.active { color: var(--accent); }
+    .slide.no-img .tv { display: none; }
+    .slide.no-img .main { width: 900px; }
+  </style>
+</head>
+<body>
+  <div class="slide" id="slide">
+    <div class="grid-bg"></div>
+    <div class="meta"><div><span id="brand"></span><div class="theme" id="theme"></div></div><span id="counter"></span></div>
+    <div class="main"><div class="year" id="year"></div><div class="desc" id="about"></div></div>
+    <div class="tv" id="tv"><div class="screen" id="screen"></div></div>
+    <div class="timeline">
+      <div class="line"></div>
+      <div class="years" id="years"></div>
+    </div>
+  </div>
+  <script>
+    const ERA = ['2016','2017','2018','2019','2020','2021','2022','2023','2024','2025','2026'];
+    function esc(s) { return String(s ?? ''); }
+    function applyMeta(meta) {
+      const r = document.documentElement.style;
+      if (meta.palette) Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
+      const fam = f => typeof f === 'string' ? f : f?.family;
+      if (meta.fonts?.display) r.setProperty('--font-display', `"${fam(meta.fonts.display)}", sans-serif`);
+      if (meta.fonts?.body) r.setProperty('--font-body', `"${fam(meta.fonts.body)}", sans-serif`);
+      if (meta.sizes) Object.entries(meta.sizes).forEach(([k, v]) => r.setProperty('--size-' + k, v + 'px'));
+    }
+    window.renderSlide = function (meta, slide, index, total) {
+      applyMeta(meta);
+      const s = document.getElementById('slide');
+      const y = slide.year || slide.heading || '2024';
+      const yStr = String(y).replace(/\D/g, '').slice(0, 4) || '2024';
+      s.className = 'slide' + (slide.mode === 'B' || !slide.imageUrl ? ' no-img' : '');
+      document.getElementById('brand').textContent = meta.brand || '';
+      document.getElementById('theme').textContent = meta.theme || slide.theme || '';
+      document.getElementById('counter').textContent = `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+      document.getElementById('year').textContent = yStr;
+      document.getElementById('about').textContent = slide.about || '';
+      const screen = document.getElementById('screen');
+      screen.style.backgroundImage = slide.mode === 'A' && slide.imageUrl ? `url("${slide.imageUrl}")` : 'none';
+      document.getElementById('years').innerHTML = ERA.map(e =>
+        `<div class="dot${e === yStr ? ' active' : ''}"><span></span>${e}</div>`).join('');
+    };
+  </script>
+</body>
+</html>

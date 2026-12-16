@@ -1,0 +1,73 @@
+name: season_goals
+description: >
+  Цели сезона: доска с 3–5 карточками-целями, скотч-смещение, терракотовый
+  и оливковый акцент, заголовок сезона.
+canvas:
+  width: 1080
+  height: 1350
+
+when:
+  description: "Цели квартала/сезона, планы, фокус"
+  topics:
+    - "цели"
+    - "сезон"
+    - "планы"
+    - "фокус"
+    - "личный бренд"
+  mood: ["organized", "motivating", "board", "warm"]
+  avoid: ["холодный техно"]
+  priority: 2
+
+palette:
+  bg: "#E6D5C3"
+  text: "#2A2118"
+  secondary: "#6B5C4F"
+  accent: "#C45C3E"
+  surface: "#F9F6F0"
+
+fonts:
+  display:
+    family: "Abril Fatface"
+    weight: 400
+  body:
+    family: "Mulish"
+    weight: 500
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Abril+Fatface&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Mulish:wght@400;500;600&display=swap"
+
+sizes:
+  heading: 34
+  about: 24
+  meta: 17
+  arrow: 26
+  season: 72
+
+arrow: "→"
+
+roles:
+  brand: "автор"
+  theme: "season goals"
+  seasonLabel: "сезон ('Осень 2025')"
+  heading: "формулировка одной цели на слайде"
+  about: "метрика или первый шаг"
+  goalIndex: "карточка 2/5"
+  cards: "mode B: все цели через | в extra — или только heading одной"
+  imagePrompt: "mode A: доска, стикеры, кофе"
+
+modes:
+  A: "одна карточка-цель крупно + фон"
+  B: "сетка 2x2 мини-карточек из cards"
+
+content_rules:
+  - "cards: 'цель1|цель2|цель3' на обложке mode B."
+  - "goalIndex на mode A."
+
+visual_rules:
+  - "Карточка повёрнута -2deg, лента accent сверху."
+
+layout:
+  safe_top: 48
+  safe_bottom: 48
+  safe_x: 64

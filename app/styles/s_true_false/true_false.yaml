@@ -1,0 +1,73 @@
+name: true_false
+description: >
+  Правда или ложь: карточка FACT? по центру, две крупные кнопки ПРАВДА / ЛОЖЬ,
+  тёмный UI с красно-зелёным кодированием.
+canvas:
+  width: 1080
+  height: 1350
+
+when:
+  description: "Мифы, факты, проверка знаний да/нет"
+  topics:
+    - "правда"
+    - "мифы"
+    - "факты"
+    - "квиз"
+    - "интерактив"
+  mood: ["card", "game", "contrast"]
+  avoid: ["пастель"]
+  priority: 1
+
+palette:
+  bg: "#12141A"
+  text: "#F4F4F5"
+  secondary: "#9CA3AF"
+  accent: "#22C55E"
+  surface: "#1E222B"
+  false: "#EF4444"
+
+fonts:
+  display:
+    family: "Montserrat"
+    weight: 800
+  body:
+    family: "Roboto"
+    weight: 500
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap"
+
+sizes:
+  heading: 44
+  about: 26
+  meta: 18
+  arrow: 36
+
+arrow: "↺"
+
+allowedArrows:
+  - "↺"
+  - "→"
+
+roles:
+  heading: "утверждение-факт"
+  about: "пояснение после ответа или CTA"
+  verdict: "true | false | reveal — подсветка ответа"
+  slideKind: "question | reveal"
+
+modes:
+  A: "imagePrompt к факту"
+  B: "карточка без фото"
+
+content_rules:
+  - "heading — одно утверждение."
+  - "slideKind=reveal: verdict true/false, about объясняет."
+
+visual_rules:
+  - "Кнопки без градиента, плоские."
+
+layout:
+  safe_top: 48
+  safe_bottom: 48
+  safe_x: 56

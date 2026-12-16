@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<style>
+:root{
+  --bg:#A8D4E6;--text:#1A3340;--secondary:#4A6670;--accent:#D62828;--surface:#FFFEF8;
+  --font-display:"Pacifico",cursive;--font-body:"Overpass",sans-serif;
+  --size-heading:56px;--size-about:26px;--size-meta:16px;--size-stamp:28px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1350px;background:var(--bg);overflow:hidden}
+.slide{position:relative;width:1080px;height:1350px;background:var(--bg);color:var(--text);font-family:var(--font-body)}
+.clouds{position:absolute;inset:0;background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.35),transparent 40%),radial-gradient(circle at 80% 20%,rgba(255,255,255,.25),transparent 35%)}
+.card{position:absolute;left:80px;right:80px;top:160px;bottom:160px;background:var(--surface);transform:rotate(3deg);padding:36px;box-shadow:0 16px 40px rgba(26,51,64,.12)}
+.stamp{position:absolute;top:28px;right:28px;width:88px;height:104px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:var(--size-stamp);text-align:center;line-height:1.1;padding:8px}
+.view{height:420px;background:var(--secondary) center/cover no-repeat;margin-bottom:24px;border:3px solid rgba(26,51,64,.08)}
+.mode-b .view{height:200px;background:var(--surface)}
+.city{font-family:var(--font-display);font-size:var(--size-heading);line-height:1.1;color:var(--text)}
+.note{margin-top:16px;font-size:var(--size-about);line-height:1.45;color:var(--secondary);max-width:720px}
+.addr{margin-top:28px;border-top:1px dashed var(--secondary);padding-top:12px;font-size:var(--size-meta);color:var(--secondary);letter-spacing:.05em}
+.hdr{position:absolute;top:48px;left:56px;right:56px;display:flex;justify-content:space-between;font-size:var(--size-meta);z-index:2;font-weight:600}
+.ftr{position:absolute;bottom:48px;left:56px;right:56px;display:flex;justify-content:space-between;font-size:var(--size-meta);z-index:2}
+</style>
+</head>
+<body>
+<div class="slide mode-a" id="slide">
+  <div class="clouds"></div>
+  <div class="hdr"><span class="brand"></span><span class="counter"></span></div>
+  <div class="card">
+    <div class="stamp"></div>
+    <div class="view"></div>
+    <div class="city heading"></div>
+    <p class="note about"></p>
+    <div class="addr"></div>
+  </div>
+  <div class="ftr"><span class="theme"></span><span class="arr">✈</span></div>
+</div>
+<script>
+window.renderSlide=function(meta,slide,index,total){
+  const s=document.getElementById('slide');if(!s)return;
+  s.className='slide mode-'+String(slide.mode||'A').toLowerCase();
+  const r=document.documentElement.style;
+  if(meta.palette)Object.entries(meta.palette).forEach(([k,v])=>r.setProperty('--'+k,v));
+  if(meta.fontUrls)Object.values(meta.fontUrls).forEach(u=>{if(!u)return;const l=document.createElement('link');l.rel='stylesheet';l.href=u;document.head.appendChild(l);});
+  const fn=f=>typeof f==='string'?f:f?.family;
+  if(meta.fonts?.display)r.setProperty('--font-display',`"${fn(meta.fonts.display)}",cursive`);
+  if(meta.fonts?.body)r.setProperty('--font-body',`"${fn(meta.fonts.body)}",sans-serif`);
+  if(meta.sizes)Object.entries(meta.sizes).forEach(([k,v])=>r.setProperty('--size-'+k,v+'px'));
+  s.querySelector('.brand').textContent=meta.brand||'';
+  s.querySelector('.counter').textContent=String(index+1)+' / '+total;
+  s.querySelector('.theme').textContent=meta.theme||'';
+  s.querySelector('.arr').textContent=meta.arrow||'✈';
+  s.querySelector('.city').textContent=slide.city||slide.heading||'';
+  s.querySelector('.note').textContent=slide.note||slide.about||'';
+  s.querySelector('.stamp').textContent=slide.stampLabel||'MAIL';
+  s.querySelector('.addr').textContent=slide.postalLine||(meta.brand?'Кому: подписчики · От: '+meta.brand:'');
+  const v=s.querySelector('.view');
+  if(v)v.style.backgroundImage=slide.mode==='A'&&slide.imageUrl?`url("${slide.imageUrl}")`:'';
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Lora:wght@500;600&display=swap">
+<style>
+  :root{--bg:#E8DFC8;--text:#1F1A14;--secondary:#5C5348;--accent:#8B4513;--surface:#F5F0E4;
+    --font-display:"Special Elite",monospace;--font-body:"Lora",serif;
+    --size-heading:52px;--size-about:22px;--size-meta:18px;--size-arrow:28px;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1350px;background:var(--bg);overflow:hidden}
+  .slide{position:relative;width:1080px;height:1350px;color:var(--text);font-family:var(--font-body)}
+  .margin-line{position:absolute;top:0;bottom:0;left:72px;width:2px;background:rgba(139,69,19,.25)}
+  .top{position:absolute;top:64px;left:96px;right:80px;display:flex;justify-content:space-between;font-family:var(--font-display);font-size:var(--size-meta);color:var(--secondary)}
+  .paper{position:absolute;top:140px;left:96px;right:80px;bottom:120px;background:var(--surface);padding:48px 40px;border:1px solid rgba(31,26,20,.12)}
+  .riddle{font-family:var(--font-display);font-size:var(--size-heading);line-height:1.35;white-space:pre-wrap}
+  .illus{width:100%;height:320px;margin-bottom:28px;background:var(--bg) center/cover no-repeat;border:1px solid rgba(0,0,0,.08)}
+  .mode-b .illus{display:none}
+  .answer{margin-top:auto;font-size:var(--size-about);color:var(--accent);border-top:1px dashed var(--secondary);padding-top:20px;font-style:italic}
+  .kind-answer .riddle{font-size:40px;color:var(--accent)}
+  .foot{position:absolute;bottom:64px;left:96px;right:80px;display:flex;justify-content:space-between;font-size:var(--size-meta);color:var(--secondary)}
+  .arrow{font-family:var(--font-display);font-size:var(--size-arrow);color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="slide mode-b" id="slide">
+  <div class="margin-line"></div>
+  <div class="top"><span class="brand"></span><span class="counter"></span></div>
+  <div class="paper">
+    <div class="illus" id="illus"></div>
+    <div class="riddle" id="riddle"></div>
+    <div class="answer" id="answer"></div>
+  </div>
+  <div class="foot"><span class="theme"></span><span class="arrow">?</span></div>
+</div>
+<script>
+window.renderSlide=function(meta,slide,index,total){
+  const s=document.getElementById('slide');if(!s)return;
+  const kind=slide.slideKind||(slide.about&&index>0?'answer':'riddle');
+  s.className='slide mode-'+String(slide.mode||'B').toLowerCase()+' kind-'+kind;
+  const r=document.documentElement.style;
+  if(meta.palette)Object.entries(meta.palette).forEach(([k,v])=>r.setProperty('--'+k,v));
+  if(meta.fontUrls)Object.values(meta.fontUrls).forEach(u=>{if(!u)return;const l=document.createElement('link');l.rel='stylesheet';l.href=u;document.head.appendChild(l);});
+  if(meta.fonts){const f=x=>typeof x==='string'?x:x?.family;
+    if(f(meta.fonts.display))r.setProperty('--font-display',`"${f(meta.fonts.display)}",monospace`);
+    if(f(meta.fonts.body))r.setProperty('--font-body',`"${f(meta.fonts.body)}",serif`);}
+  if(meta.sizes)Object.entries(meta.sizes).forEach(([k,v])=>r.setProperty('--size-'+k,v+'px'));
+  document.querySelector('.brand').textContent=meta.brand||'';
+  document.querySelector('.theme').textContent=meta.theme||'ЗАГАДКА';
+  document.querySelector('.counter').textContent=String(index+1).padStart(2,'0')+' / '+String(total).padStart(2,'0');
+  document.querySelector('.arrow').textContent=meta.arrow||'?';
+  document.getElementById('riddle').textContent=kind==='answer'?(slide.heading||'Ответ'):(slide.heading||'');
+  const ans=document.getElementById('answer');
+  if(kind==='answer'||kind==='reveal'){ans.textContent=slide.about||'';ans.style.display='block';}
+  else if(slide.hint){ans.textContent='Подсказка: '+slide.hint;ans.style.display='block';ans.style.fontStyle='normal';}
+  else{ans.textContent=slide.about||'';ans.style.opacity=slide.about?'.65':'.4';ans.style.fontSize='20px'}
+  const ill=document.getElementById('illus');
+  ill.style.backgroundImage=(slide.mode==='A'&&slide.imageUrl)?`url("${slide.imageUrl}")`:'';
+};
+</script>
+</body>
+</html>

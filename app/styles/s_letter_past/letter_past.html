@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<style>
+:root{
+  --bg:#D4C4A8;--text:#3D3428;--secondary:#6E6254;--accent:#8B4513;--surface:#F5ECD7;
+  --font-display:"Caveat",cursive;--font-body:"EB Garamond",Georgia,serif;
+  --size-heading:44px;--size-about:32px;--size-meta:18px;--size-date:28px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1350px;background:var(--bg);overflow:hidden}
+.slide{position:relative;width:1080px;height:1350px;background:var(--bg);color:var(--text);font-family:var(--font-body)}
+.desk{position:absolute;inset:0;background:var(--secondary) center/cover no-repeat;opacity:.25}
+.mode-b .desk{display:none}
+.sheet{position:absolute;left:80px;right:80px;top:120px;bottom:120px;background:var(--surface);padding:56px 64px;
+  background-image:repeating-linear-gradient(transparent,transparent 31px,rgba(110,98,84,.18) 31px,rgba(110,98,84,.18) 32px);
+  background-position:0 48px}
+.date{font-size:var(--size-date);color:var(--accent);margin-bottom:24px}
+.salut{font-family:var(--font-display);font-size:56px;line-height:1;color:var(--text);margin-bottom:20px}
+.body{font-family:var(--font-display);font-size:var(--size-about);line-height:1.55;white-space:pre-line;color:var(--text)}
+.sign{margin-top:40px;font-family:var(--font-display);font-size:36px;text-align:right;color:var(--accent)}
+.top{position:absolute;top:48px;left:80px;right:80px;display:flex;justify-content:space-between;font-size:var(--size-meta);z-index:2}
+</style>
+</head>
+<body>
+<div class="slide mode-b" id="slide">
+  <div class="desk"></div>
+  <div class="top"><span class="brand"></span><span class="counter"></span></div>
+  <div class="sheet">
+    <div class="date"></div>
+    <div class="salut heading"></div>
+    <div class="body about"></div>
+    <div class="sign"></div>
+  </div>
+</div>
+<script>
+window.renderSlide=function(meta,slide,index,total){
+  const s=document.getElementById('slide');if(!s)return;
+  const mode=String(slide.mode||'B').toLowerCase();
+  s.className='slide mode-'+mode;
+  const r=document.documentElement.style;
+  if(meta.palette)Object.entries(meta.palette).forEach(([k,v])=>r.setProperty('--'+k,v));
+  if(meta.fontUrls)Object.values(meta.fontUrls).forEach(u=>{if(!u)return;const l=document.createElement('link');l.rel='stylesheet';l.href=u;document.head.appendChild(l);});
+  const fn=f=>typeof f==='string'?f:f?.family;
+  if(meta.fonts?.display)r.setProperty('--font-display',`"${fn(meta.fonts.display)}",cursive`);
+  if(meta.fonts?.body)r.setProperty('--font-body',`"${fn(meta.fonts.body)}",Georgia,serif`);
+  if(meta.sizes)Object.entries(meta.sizes).forEach(([k,v])=>r.setProperty('--size-'+k,v+'px'));
+  s.querySelector('.brand').textContent=meta.brand||'';
+  s.querySelector('.counter').textContent=String(index+1)+' / '+total;
+  s.querySelector('.date').textContent=slide.letterDate||'';
+  s.querySelector('.heading').textContent=slide.heading||'';
+  s.querySelector('.about').textContent=slide.about||'';
+  s.querySelector('.sign').textContent=slide.sign||'';
+  const d=s.querySelector('.desk');
+  if(d&&mode==='a'&&slide.imageUrl){d.style.opacity=1;d.style.backgroundImage=`url("${slide.imageUrl}")`;}
+};
+</script>
+</body>
+</html>

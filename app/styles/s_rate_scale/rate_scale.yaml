@@ -1,0 +1,72 @@
+name: rate_scale
+description: >
+  Оценка 1–10: швейцарская сетка, горизонтальная шкала с делениями и
+  маркером value, монохром + один красный акцент.
+canvas:
+  width: 1080
+  height: 1350
+
+when:
+  description: "Самооценка, NPS-стиль, шкала согласия"
+  topics:
+    - "оценка"
+    - "шкала"
+    - "опрос"
+    - "интерактив"
+  mood: ["swiss", "minimal", "data"]
+  avoid: ["декоративный барокко"]
+  priority: 1
+
+palette:
+  bg: "#F5F5F5"
+  text: "#111111"
+  secondary: "#757575"
+  accent: "#E53935"
+  surface: "#FFFFFF"
+
+fonts:
+  display:
+    family: "Helvetica Neue"
+    weight: 700
+  body:
+    family: "Roboto Mono"
+    weight: 500
+
+fontUrls:
+  display: ""
+  body: "https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;600&display=swap"
+
+sizes:
+  heading: 42
+  about: 26
+  meta: 16
+  arrow: 28
+
+arrow: "—"
+
+allowedArrows:
+  - "—"
+  - "→"
+
+roles:
+  heading: "что оцениваем"
+  about: "пояснение или «поставь себе балл»"
+  value: "число 1–10 маркера (опционально)"
+  minLabel: "подпись слева шкалы"
+  maxLabel: "подпись справа"
+
+modes:
+  A: "imagePrompt фона — минимальная полоса"
+  B: "шкала на чистом фоне"
+
+content_rules:
+  - "value может быть пустым — тогда маркер скрыт."
+  - "minLabel/maxLabel — антонимы («никогда» / «всегда»)."
+
+visual_rules:
+  - "Деления через border, без теней."
+
+layout:
+  safe_top: 72
+  safe_bottom: 72
+  safe_x: 80

@@ -1,0 +1,58 @@
+name: quality_guarantee
+description: >
+  Гарантии качества: спокойный trust-layout, CSS-печати и штампы,
+  Libre Baskerville + Lato, светло-зелёный фон и тёмно-синий текст.
+canvas:
+  width: 1080
+  height: 1350
+
+when:
+  description: "Гарантии, сертификаты, возврат, контроль качества"
+  topics:
+    - "гарантия"
+    - "качество"
+    - "доверие"
+    - "сертификат"
+    - "возврат"
+  mood: ["trust", "calm", "official-light"]
+  avoid: ["кричащие sale", "неон"]
+  priority: 1
+
+palette:
+  bg: "#F1FAEE"
+  text: "#1D3557"
+  secondary: "#457B9D"
+  accent: "#E63946"
+  stamp: "#1D3557"
+  surface: "#FFFFFF"
+
+fonts:
+  display:
+    family: "Libre Baskerville"
+    weight: 700
+  body:
+    family: "Lato"
+    weight: 400
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap"
+
+sizes:
+  heading: 52
+  about: 26
+  stamp: 20
+
+roles:
+  guarantees: "массив строк пунктов гарантии"
+  stampText: "текст в печати ('ГАРАНТИЯ 2 ГОДА')"
+  heading: "заголовок"
+
+modes:
+  A: "пункты + печать"
+  B: "обложка / финал"
+
+layout:
+  safe_top: 40
+  safe_bottom: 40
+  safe_x: 44

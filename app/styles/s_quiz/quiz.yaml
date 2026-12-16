@@ -1,0 +1,88 @@
+name: quiz
+description: >
+  Игровой квиз-шоу: тёмный фиолетовый сценический фон, неоновые буквы A–D,
+  сетка ответов 2×2 и финальный слайд с ключом. Для викторин и тестов в сторис.
+canvas:
+  width: 1080
+  height: 1350
+
+when:
+  description: "Викторины, тесты, проверка знаний, интерактив «угадай»"
+  topics:
+    - "квиз"
+    - "викторина"
+    - "тест"
+    - "вопросы"
+    - "интерактив"
+    - "вовлечение"
+    - "образование"
+    - "маркетинг"
+  mood: ["playful", "game", "neon", "night"]
+  avoid: ["строгий корпоратив", "пастельный детский"]
+  priority: 1
+
+palette:
+  bg: "#1A0F2E"
+  text: "#F5F0FF"
+  secondary: "#B8A9D4"
+  accent: "#FF3D9A"
+  surface: "#2D1B4E"
+  option: "#3A2560"
+  correct: "#4ADE80"
+
+fonts:
+  display:
+    family: "Rubik"
+    weight: 800
+  body:
+    family: "Nunito"
+    weight: 600
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Rubik:wght@700;800;900&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700&display=swap"
+
+sizes:
+  heading: 52
+  about: 28
+  meta: 20
+  arrow: 40
+
+arrow: "»"
+
+allowedArrows:
+  - "»"
+  - "→"
+  - "➜"
+
+roles:
+  brand: "бренд в шапке"
+  theme: "рубрика, например QUIZ"
+  heading: "текст вопроса"
+  about: "подсказка или номер вопроса"
+  options: "массив из 4 строк — варианты A B C D"
+  optionA: "вариант A (если нет массива options)"
+  optionB: "вариант B"
+  optionC: "вариант C"
+  optionD: "вариант D"
+  answers: "на последнем слайде: строки «A — ответ» или массив"
+  slideKind: "question | answers | cover"
+
+modes:
+  A: "обложка или вопрос с декоративным imagePrompt (иллюстрация темы)"
+  B: "вопросы и ответы без картинки: сетка вариантов или ключ"
+
+content_rules:
+  - "Слайды 2…N-1: slideKind=question, options из 4 коротких фраз."
+  - "Последний слайд: slideKind=answers, heading «Ответы», answers — список правильных букв."
+  - "Первый слайд: cover, heading — название квиза, about — правила."
+  - "counter NN / NN на всех слайдах."
+
+visual_rules:
+  - "Буквы A–D в кружках акцентного цвета."
+  - "На слайде answers — зелёная подсветка правильных."
+
+layout:
+  safe_top: 56
+  safe_bottom: 56
+  safe_x: 56

@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap">
+<style>
+  :root {
+    --bg: #EEF2FF;
+    --text: #1E1B4B;
+    --secondary: #4338CA;
+    --accent: #4F46E5;
+    --surface: #FFFFFF;
+    --font-display: "Lexend", system-ui, sans-serif;
+    --font-body: "Lexend", system-ui, sans-serif;
+    --size-heading: 54px;
+    --size-about: 28px;
+    --size-meta: 18px;
+    --size-arrow: 36px;
+    --size-badge: 26px;
+    --size-exercise: 30px;
+    --safe-top: 72px;
+    --safe-bottom: 72px;
+    --safe-x: 80px;
+    --content-w: 920px;
+    --exercise-min-height: 200px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1350px; overflow: hidden; background: var(--bg); }
+  .slide {
+    position: relative;
+    width: 1080px;
+    height: 1350px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+  }
+  .top-row {
+    position: absolute;
+    top: var(--safe-top);
+    left: var(--safe-x);
+    right: var(--safe-x);
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--size-meta);
+    font-weight: 600;
+    color: var(--secondary);
+  }
+  .badge {
+    display: inline-block;
+    margin-top: 140px;
+    margin-left: var(--safe-x);
+    padding: 10px 22px;
+    border: 2px solid var(--accent);
+    border-radius: 999px;
+    font-size: var(--size-badge);
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+  }
+  .principle {
+    position: absolute;
+    top: 280px;
+    left: var(--safe-x);
+    right: var(--safe-x);
+    font-size: var(--size-heading);
+    font-weight: 700;
+    line-height: 1.18;
+    max-width: var(--content-w);
+  }
+  .exercise-box {
+    position: absolute;
+    left: var(--safe-x);
+    right: var(--safe-x);
+    bottom: calc(var(--safe-bottom) + 48px);
+    min-height: var(--exercise-min-height);
+    border: 2px solid var(--accent);
+    background: var(--surface);
+    padding: 28px 32px;
+  }
+  .exercise-label {
+    font-size: var(--size-meta);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .exercise-text {
+    font-size: var(--size-exercise);
+    font-weight: 400;
+    line-height: 1.45;
+    color: var(--text);
+    white-space: pre-line;
+  }
+  .hint {
+    position: absolute;
+    left: var(--safe-x);
+    right: var(--safe-x);
+    bottom: var(--safe-bottom);
+    font-size: var(--size-about);
+    color: var(--secondary);
+    line-height: 1.35;
+  }
+  .footer {
+    position: absolute;
+    bottom: var(--safe-bottom);
+    right: var(--safe-x);
+    font-size: var(--size-arrow);
+    color: var(--accent);
+  }
+  .mode-b .lesson-ui { display: none; }
+  .mode-b .hero {
+    position: absolute;
+    inset: 0;
+    padding: 160px var(--safe-x);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .mode-b .hero h1 {
+    font-size: 72px;
+    font-weight: 800;
+    line-height: 1.08;
+    max-width: 880px;
+  }
+  .mode-b .hero p {
+    margin-top: 28px;
+    font-size: var(--size-heading);
+    font-weight: 400;
+    color: var(--secondary);
+    line-height: 1.35;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="slide mode-a" id="slide">
+  <div class="top-row"><span class="brand"></span><span class="counter"></span></div>
+  <div class="lesson-ui" id="ui">
+    <div class="badge" id="badge">Урок 1</div>
+    <h1 class="principle" id="principle"></h1>
+    <div class="exercise-box" id="exbox">
+      <div class="exercise-label">Упражнение</div>
+      <div class="exercise-text" id="exercise"></div>
+    </div>
+    <p class="hint hidden" id="hint"></p>
+  </div>
+  <div class="hero hidden" id="hero"></div>
+  <div class="footer"><span class="arrow">→</span></div>
+</div>
+<script>
+(function () {
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+  function fam(f) { return typeof f === 'string' ? f : f?.family; }
+
+  window.renderSlide = function (meta, slide, index, total) {
+    const root = document.getElementById('slide');
+    if (!root) return;
+    const mode = String(slide.mode || 'A').toUpperCase() === 'B' ? 'B' : 'A';
+    root.className = 'slide mode-' + mode.toLowerCase();
+
+    const r = document.documentElement.style;
+    if (meta.palette) Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
+    if (meta.layout) Object.entries(meta.layout).forEach(([k, v]) => {
+      const key = k.replace(/_/g, '-');
+      r.setProperty('--' + key, typeof v === 'number' ? v + 'px' : v);
+    });
+    if (meta.fontUrls) Object.values(meta.fontUrls).forEach(url => {
+      if (!url) return;
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = url;
+      document.head.appendChild(link);
+    });
+    if (meta.fonts) {
+      const f = fam(meta.fonts.display) || 'Lexend';
+      r.setProperty('--font-display', `"${f}", sans-serif`);
+      r.setProperty('--font-body', `"${fam(meta.fonts.body) || f}", sans-serif`);
+    }
+    if (meta.sizes) Object.entries(meta.sizes).forEach(([k, v]) => {
+      const key = k.replace(/([A-Z])/g, m => '-' + m.toLowerCase());
+      r.setProperty('--size-' + key, v + 'px');
+    });
+
+    root.querySelector('.brand').textContent = meta.brand ?? '';
+    root.querySelector('.counter').textContent =
+      String(index + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+    root.querySelector('.arrow').textContent = meta.arrow || '→';
+
+    const ui = document.getElementById('ui');
+    const hero = document.getElementById('hero');
+
+    if (mode === 'B') {
+      if (ui) ui.style.display = 'none';
+      if (hero) {
+        hero.classList.remove('hidden');
+        hero.style.display = 'flex';
+        hero.innerHTML =
+          '<h1>' + esc(slide.skillName || slide.heading || '') + '</h1>' +
+          '<p>' + esc(slide.about || '') + '</p>';
+      }
+      return;
+    }
+
+    if (hero) { hero.classList.add('hidden'); hero.style.display = 'none'; }
+    if (ui) ui.style.display = 'block';
+
+    const num = slide.lessonNum ?? (index + 1);
+    const badge = document.getElementById('badge');
+    if (badge) badge.textContent = 'Урок ' + num;
+    const principle = document.getElementById('principle');
+    if (principle) principle.textContent = slide.heading || '';
+    const exercise = document.getElementById('exercise');
+    if (exercise) exercise.textContent = slide.exercise || '';
+    const hint = document.getElementById('hint');
+    if (hint) {
+      if (slide.about) {
+        hint.classList.remove('hidden');
+        hint.textContent = slide.about;
+      } else {
+        hint.classList.add('hidden');
+        hint.textContent = '';
+      }
+    }
+  };
+})();
+</script>
+</body>
+</html>

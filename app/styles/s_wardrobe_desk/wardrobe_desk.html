@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<style>
+:root{
+  --bg:#F0EBE3;--text:#111;--secondary:#707070;--accent:#111;--surface:#FFF;
+  --font-display:"Bodoni Moda",Georgia,serif;--font-body:"Public Sans",sans-serif;
+  --size-heading:36px;--size-about:22px;--size-meta:16px;--size-tag:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1350px;background:var(--bg);overflow:hidden}
+.slide{position:relative;width:1080px;height:1350px;background:var(--bg);color:var(--text);font-family:var(--font-body)}
+.lay{position:absolute;inset:40px;background:var(--surface) center/cover no-repeat}
+.mode-b .lay{background:var(--bg)}
+.cap{position:absolute;padding:12px 16px;background:rgba(240,235,227,.92);max-width:280px;z-index:2}
+.cap .t{font-family:var(--font-display);font-size:var(--size-heading);text-transform:uppercase;letter-spacing:.04em;line-height:1.1}
+.cap .s{margin-top:6px;font-size:var(--size-about);color:var(--secondary)}
+.cap::after{content:"";position:absolute;width:48px;height:1px;background:var(--accent)}
+.pos-tl{top:60px;left:56px}.pos-tl::after{right:-56px;top:50%}
+.pos-tr{top:60px;right:56px;text-align:right}.pos-tr::after{left:-56px;top:50%}
+.pos-bl{bottom:80px;left:56px}.pos-bl::after{right:-56px;top:30%}
+.pos-br{bottom:80px;right:56px;text-align:right}.pos-br::after{left:-56px;top:30%}
+.list{position:absolute;left:80px;right:80px;top:200px;font-family:var(--font-display);font-size:48px;line-height:1.35;text-transform:uppercase;display:none}
+.mode-b .list{display:block}
+.mode-b .cap{display:none}
+.hdr{position:absolute;top:44px;left:48px;right:48px;display:flex;justify-content:space-between;font-size:var(--size-meta);z-index:3;letter-spacing:.14em;text-transform:uppercase}
+.ftr{position:absolute;bottom:44px;left:48px;right:48px;display:flex;justify-content:space-between;font-size:var(--size-meta);z-index:3}
+</style>
+</head>
+<body>
+<div class="slide mode-a" id="slide">
+  <div class="lay"></div>
+  <div class="hdr"><span class="brand"></span><span class="counter"></span></div>
+  <div class="cap pos-tl"><div class="t heading"></div><div class="s about"></div></div>
+  <div class="list heading-list"></div>
+  <div class="ftr"><span class="theme"></span><span class="arr">↗</span></div>
+</div>
+<script>
+window.renderSlide=function(meta,slide,index,total){
+  const s=document.getElementById('slide');if(!s)return;
+  const mode=String(slide.mode||'A').toLowerCase();
+  s.className='slide mode-'+mode;
+  const r=document.documentElement.style;
+  if(meta.palette)Object.entries(meta.palette).forEach(([k,v])=>r.setProperty('--'+k,v));
+  if(meta.fontUrls)Object.values(meta.fontUrls).forEach(u=>{if(!u)return;const l=document.createElement('link');l.rel='stylesheet';l.href=u;document.head.appendChild(l);});
+  const fn=f=>typeof f==='string'?f:f?.family;
+  if(meta.fonts?.display)r.setProperty('--font-display',`"${fn(meta.fonts.display)}",Georgia,serif`);
+  if(meta.fonts?.body)r.setProperty('--font-body',`"${fn(meta.fonts.body)}",sans-serif`);
+  if(meta.sizes)Object.entries(meta.sizes).forEach(([k,v])=>r.setProperty('--size-'+k,v+'px'));
+  s.querySelector('.brand').textContent=meta.brand||'';
+  s.querySelector('.counter').textContent=String(index+1)+' / '+total;
+  s.querySelector('.theme').textContent=meta.theme||'';
+  s.querySelector('.arr').textContent=meta.arrow||'↗';
+  const cap=s.querySelector('.cap');
+  cap.className='cap pos-'+(slide.spot||'bl');
+  cap.querySelector('.t').textContent=slide.itemName||slide.heading||'';
+  cap.querySelector('.s').textContent=slide.itemNote||slide.about||'';
+  s.querySelector('.heading-list').textContent=mode==='b'?slide.heading||'':'';
+  const lay=s.querySelector('.lay');
+  if(lay)lay.style.backgroundImage=mode==='a'&&slide.imageUrl?`url("${slide.imageUrl}")`:'';
+};
+</script>
+</body>
+</html>

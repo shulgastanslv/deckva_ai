@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;600&display=swap">
+<style>
+  :root{--bg:#F5F5F5;--text:#111;--secondary:#757575;--accent:#E53935;--surface:#FFF;
+    --font-display:"Helvetica Neue",Helvetica,Arial,sans-serif;--font-body:"Roboto Mono",monospace;
+    --size-heading:42px;--size-about:26px;--size-meta:16px;--size-arrow:28px;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1350px;background:var(--bg);overflow:hidden}
+  .slide{position:relative;width:1080px;height:1350px;color:var(--text);font-family:var(--font-body)}
+  .grid-bg{position:absolute;inset:0;background-image:linear-gradient(var(--secondary) 1px,transparent 1px),linear-gradient(90deg,var(--secondary) 1px,transparent 1px);background-size:40px 40px;opacity:.08}
+  .wrap{position:absolute;top:72px;left:80px;right:80px;bottom:72px;display:flex;flex-direction:column}
+  .meta-row{display:flex;justify-content:space-between;font-size:var(--size-meta);color:var(--secondary);margin-bottom:80px}
+  .title{font-family:var(--font-display);font-size:var(--size-heading);font-weight:700;line-height:1.2;max-width:800px;margin-bottom:24px}
+  .sub{font-size:var(--size-about);color:var(--secondary);margin-bottom:auto}
+  .scale-wrap{margin-top:auto;margin-bottom:80px}
+  .labels{display:flex;justify-content:space-between;font-size:14px;color:var(--secondary);margin-bottom:12px;text-transform:uppercase;letter-spacing:.08em}
+  .scale{position:relative;height:48px;border-top:4px solid var(--text);display:flex;justify-content:space-between;align-items:flex-start;padding-top:12px}
+  .tick{width:2px;height:16px;background:var(--text);position:relative}
+  .tick span{position:absolute;top:20px;left:50%;transform:translateX(-50%);font-size:14px}
+  .marker{position:absolute;top:-14px;width:4px;height:40px;background:var(--accent);transform:translateX(-50%);display:none}
+  .marker.show{display:block}
+  .marker::after{content:attr(data-v);position:absolute;top:-36px;left:50%;transform:translateX(-50%);font-size:28px;font-weight:600;color:var(--accent)}
+  .foot{display:flex;justify-content:space-between;font-size:var(--size-meta);color:var(--secondary)}
+  .strip{height:120px;margin:0 0 40px;background:var(--surface) center/cover no-repeat;border:1px solid #ddd}
+  .mode-b .strip{display:none}
+</style>
+</head>
+<body>
+<div class="slide mode-b" id="slide">
+  <div class="grid-bg"></div>
+  <div class="wrap">
+    <div class="meta-row"><span class="brand"></span><span class="counter"></span></div>
+    <div class="strip" id="strip"></div>
+    <div class="title" id="title"></div>
+    <div class="sub" id="sub"></div>
+    <div class="scale-wrap">
+      <div class="labels"><span id="minL">1 — никогда</span><span id="maxL">10 — всегда</span></div>
+      <div class="scale" id="scale"><div class="marker" id="marker"></div></div>
+    </div>
+    <div class="foot"><span class="theme"></span><span class="arrow">—</span></div>
+  </div>
+</div>
+<script>
+window.renderSlide=function(meta,slide,index,total){
+  const s=document.getElementById('slide');if(!s)return;
+  s.className='slide mode-'+String(slide.mode||'B').toLowerCase();
+  const r=document.documentElement.style;
+  if(meta.palette)Object.entries(meta.palette).forEach(([k,v])=>r.setProperty('--'+k,v));
+  if(meta.fontUrls)Object.values(meta.fontUrls).forEach(u=>{if(!u)return;const l=document.createElement('link');l.rel='stylesheet';l.href=u;document.head.appendChild(l);});
+  if(meta.fonts){const f=x=>typeof x==='string'?x:x?.family;
+    if(f(meta.fonts.display))r.setProperty('--font-display',`"${f(meta.fonts.display)}",Helvetica,Arial,sans-serif`);
+    if(f(meta.fonts.body))r.setProperty('--font-body',`"${f(meta.fonts.body)}",monospace`);}
+  if(meta.sizes)Object.entries(meta.sizes).forEach(([k,v])=>r.setProperty('--size-'+k,v+'px'));
+  document.querySelector('.brand').textContent=meta.brand||'';
+  document.querySelector('.theme').textContent=meta.theme||'';
+  document.querySelector('.counter').textContent=String(index+1).padStart(2,'0')+' / '+String(total).padStart(2,'0');
+  document.querySelector('.arrow').textContent=meta.arrow||'—';
+  document.getElementById('title').textContent=slide.heading||'';
+  document.getElementById('sub').textContent=slide.about||'';
+  document.getElementById('minL').textContent=slide.minLabel||'1';
+  document.getElementById('maxL').textContent=slide.maxLabel||'10';
+  const scale=document.getElementById('scale');
+  scale.querySelectorAll('.tick').forEach(t=>t.remove());
+  for(let i=1;i<=10;i++){
+    const t=document.createElement('div');t.className='tick';t.innerHTML=`<span>${i}</span>`;scale.appendChild(t);
+  }
+  const m=document.getElementById('marker');
+  const v=Number(slide.value);
+  if(v>=1&&v<=10){
+    m.classList.add('show');m.dataset.v=v;
+    m.style.left=((v-1)/9*100)+'%';
+  }else m.classList.remove('show');
+  document.getElementById('strip').style.backgroundImage=(slide.mode==='A'&&slide.imageUrl)?`url("${slide.imageUrl}")`:'';
+};
+</script>
+</body>
+</html>

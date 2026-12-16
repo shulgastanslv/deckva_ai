@@ -1,123 +1,79 @@
-import asyncio
-from typing import Any, Dict, List
-
 import requests
+from concurrent.futures import ThreadPoolExecutor
+from requests.adapters import HTTPAdapter
 
 ARENA_SEARCH_URL = "https://api.are.na/v3/search"
 
 
-def search_arena_images(
-    query: str,
-    bearer_token: str,
-    per_page: int = 100,
-    page: int = 1,
-    *,
-    debug: bool = False,
-) -> Dict[str, Any]:
-    
-    headers = {
-        "Authorization": f"Bearer {bearer_token}",
-        "Content-Type": "application/json",
-    }
-    params = {
-        "query": query,
-        "type": "Image",
-        "per": per_page,
-        "page": page,
-    }
-    response = requests.get(
-        ARENA_SEARCH_URL, headers=headers, params=params, timeout=30
-    )
-    if debug:
-        print("URL:", response.url)
-        print("Status:", response.status_code)
-        print("Body:", response.text[:500])
-    response.raise_for_status()
-    return response.json()
+def _build_session(bearer_token: str, pool_size: int) -> requests.Session:
+    session = requests.Session()
+    session.headers.update({"Authorization": f"Bearer {bearer_token}"})
+    adapter = HTTPAdapter(pool_connections=pool_size, pool_maxsize=pool_size)
+    session.mount("https://", adapter)
+    session.mount("http://", adapter)
+    return session
 
 
-def extract_image_urls(raw_response: Dict[str, Any]) -> List[str]:
-    """Достаёт прямые URL картинок из ответа v3 (src → srcset)."""
-    urls: List[str] = []
-    for block in raw_response.get("data", []):
-        if block.get("type") != "Image":
-            continue
-
-        image = block.get("image") or {}
-        url = image.get("src")
-
-        if not url and image.get("srcset"):
-            candidates = [
-                part.strip().split(" ")[0]
-                for part in image["srcset"].split(",")
-                if part.strip()
-            ]
-            url = candidates[-1] if candidates else None
-
-        if url:
-            urls.append(url)
-    return urls
-
-
-async def search_arena_for_images(
+def search_arena_for_images(
     topic: str,
-    count: int,
+    count: int = 1,
     *,
     bearer_token: str,
-    per_page: int = 100,
-    max_pages_per_query: int = 5,
+    queries: list[str] | None = None,
+    per_page: int = 30,
+    max_pages_per_query: int = 1,
+    max_workers: int = 8,
     debug: bool = False,
-) -> List[str]:
-    """
-    Ищет картинки в Are.na по теме и возвращает до `count` URL.
-    Сначала пробует всю фразу, потом — каждое слово отдельно.
-    """
-    topic = (topic or "").strip()
+) -> list[str]:
     if not topic or count <= 0:
         return []
 
-    queries: List[str] = [topic]
-    seen_q = {topic.lower()}
-    for kw in topic.split():
-        low = kw.lower()
-        if low not in seen_q and len(kw) >= 2:
-            queries.append(kw)
-            seen_q.add(low)
+    q_list = queries or [topic]
+    tasks = [(q, p) for q in q_list for p in range(1, max_pages_per_query + 1)]
 
-    urls: List[str] = []
-    seen_urls: set[str] = set()
+    with _build_session(bearer_token, pool_size=max_workers) as session:
 
-    for q in queries:
-        if len(urls) >= count:
-            break
-
-        for page in range(1, max_pages_per_query + 1):
+        def fetch_page(q: str, page: int) -> list[str]:
             try:
-                raw = await asyncio.to_thread(
-                    search_arena_images,
-                    q,
-                    bearer_token,
-                    per_page,
-                    page,
-                    debug=debug,
+                resp = session.get(
+                    ARENA_SEARCH_URL,
+                    params={"query": q, "type": "Image", "per": per_page, "page": page},
                 )
-            except Exception:
-                # один кривой запрос не должен валить генерацию
-                break
+                if debug:
+                    print("URL:", resp.url, "Status:", resp.status_code)
+                resp.raise_for_status()
+                data = resp.json()
+            except Exception as e:
+                if debug:
+                    print(f"search error q={q!r} page={page}: {e}")
+                return []
 
-            page_urls = extract_image_urls(raw)
-            if not page_urls:
-                break
-
-            for u in page_urls:
-                if u in seen_urls:
+            urls = []
+            for block in data.get("data", []):
+                if block.get("type") != "Image":
                     continue
-                seen_urls.add(u)
-                urls.append(u)
+                url = (block.get("image") or {}).get("src")
+                if url:
+                    urls.append(url)
+            return urls
+
+        urls: list[str] = []
+        seen: set[str] = set()
+
+        with ThreadPoolExecutor(max_workers=max_workers) as pool:
+            futures = [pool.submit(fetch_page, q, p) for q, p in tasks]
+
+            for fut in futures:
                 if len(urls) >= count:
+                    for f in futures:
+                        f.cancel()
                     break
+                for url in fut.result():
+                    if url in seen:
+                        continue
+                    seen.add(url)
+                    urls.append(url)
+                    if len(urls) >= count:
+                        break
 
-            if not (raw.get("meta") or {}).get("has_more_pages"):
-                break
-
-    return urls[:count]
+    return urls

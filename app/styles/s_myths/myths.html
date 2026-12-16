@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<style>
+  :root{
+    --bg:#FFF8F0;--text:#1A1A1A;--secondary:#5C4A42;--accent:#C62828;--surface:#1B5E40;--fact_text:#E8F5E9;--myth_bg:#FFF8F0;
+    --font-display:"Anton",system-ui,sans-serif;--font-body:"Source Sans 3",system-ui,sans-serif;
+    --size-heading:72px;--size-about:32px;--size-meta:20px;--size-arrow:44px;--size-label:52px;
+    --safe-top:48px;--safe-bottom:48px;--safe-x:56px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1350px;overflow:hidden;background:var(--bg)}
+  .slide{position:relative;width:1080px;height:1350px;overflow:hidden;font-family:var(--font-body)}
+  .myth-zone{position:absolute;top:0;left:0;right:0;height:675px;background:var(--myth_bg);color:var(--text);padding:var(--safe-top) var(--safe-x) 40px}
+  .fact-zone{position:absolute;top:675px;left:0;right:0;bottom:0;background:var(--surface);color:var(--fact_text);padding:40px var(--safe-x) var(--safe-bottom)}
+  .split-line{position:absolute;top:671px;left:0;right:0;height:4px;background:var(--accent);z-index:3}
+  .label{font-family:var(--font-display);font-size:var(--size-label);letter-spacing:.04em}
+  .myth-zone .label{color:var(--accent)}
+  .fact-zone .label{color:#81C784}
+  .myth-text{margin-top:24px;font-family:var(--font-display);font-size:var(--size-heading);line-height:1.05;text-decoration:line-through;text-decoration-color:var(--accent);text-decoration-thickness:4px;max-width:960px}
+  .fact-text{margin-top:24px;font-size:var(--size-about);line-height:1.42;font-weight:600;max-width:920px}
+  .meta-myth{position:absolute;top:var(--safe-top);right:var(--safe-x);font-size:var(--size-meta);color:var(--secondary)}
+  .meta-fact{position:absolute;bottom:var(--safe-bottom);right:var(--safe-x);font-size:var(--size-meta);color:rgba(232,245,233,.7)}
+  .arrow-mid{position:absolute;top:638px;right:var(--safe-x);font-size:var(--size-arrow);color:var(--accent);z-index:4}
+  .fact-photo{width:100%;height:200px;border-radius:12px;background:center/cover no-repeat;margin-top:20px;display:none}
+  .mode-a .fact-photo{display:block}
+  .cover .myth-text{text-decoration:none;font-size:96px}
+  .cover .fact-text{color:var(--secondary);font-weight:400}
+</style>
+</head>
+<body>
+<div class="slide" id="slide">
+  <div class="split-line"></div>
+  <div class="arrow-mid" id="arrow-mid"></div>
+  <div class="myth-zone" id="myth-zone"></div>
+  <div class="fact-zone" id="fact-zone"></div>
+</div>
+<script>
+(function(){
+  const esc = t => String(t ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const fam = f => typeof f === 'string' ? f : f?.family;
+  window.renderSlide = function(meta, slide, index, total){
+    const s = document.getElementById('slide');
+    if(!s) return;
+    s.className = 'slide mode-'+String(slide.mode||'B').toLowerCase() + (index===0?' cover':'');
+    const r = document.documentElement.style;
+    if(meta.palette) Object.entries(meta.palette).forEach(([k,v]) => r.setProperty('--'+k,v));
+    if(meta.fontUrls) Object.values(meta.fontUrls).forEach(url=>{ if(!url)return; const l=document.createElement('link'); l.rel='stylesheet'; l.href=url; document.head.appendChild(l); });
+    if(meta.fonts){
+      if(fam(meta.fonts.display)) r.setProperty('--font-display',`"${fam(meta.fonts.display)}",system-ui,sans-serif`);
+      if(fam(meta.fonts.body)) r.setProperty('--font-body',`"${fam(meta.fonts.body)}",system-ui,sans-serif`);
+    }
+    if(meta.sizes) Object.entries(meta.sizes).forEach(([k,v]) => r.setProperty('--size-'+k,v+'px'));
+    document.getElementById('arrow-mid').textContent = meta.arrow??'↗';
+
+    const mz = document.getElementById('myth-zone');
+    const fz = document.getElementById('fact-zone');
+    const isCover = index===0;
+    const isFinal = index===total-1 && total>1;
+
+    const photo = slide.mode==='A' && slide.imageUrl
+      ? `<div class="fact-photo" style="background-image:url(&quot;${slide.imageUrl}&quot;)"></div>` : '';
+
+    if(isCover){
+      mz.innerHTML = `<div class="meta-myth">${esc(meta.brand)}</div><div class="label">МИФЫ</div><div class="myth-text">${esc(slide.heading)}</div>`;
+      fz.innerHTML = `<div class="label">СТАРТ</div><div class="fact-text">${esc(slide.about)}</div>`;
+      return;
+    }
+    if(isFinal){
+      mz.innerHTML = `<div class="label">ФИНАЛ</div><div class="myth-text" style="text-decoration:none;font-size:64px">${esc(slide.heading)}</div>`;
+      fz.innerHTML = `<div class="fact-text">${esc(slide.about)}</div><div class="meta-fact">${esc(meta.theme)}</div>`;
+      return;
+    }
+
+    mz.innerHTML = `<div class="meta-myth">${String(index).padStart(2,'0')} / ${String(total).padStart(2,'0')}</div>
+      <div class="label">МИФ</div><div class="myth-text">${esc(slide.heading)}</div>`;
+    fz.innerHTML = `<div class="label">ФАКТ</div><div class="fact-text">${esc(slide.about)}</div>${photo}
+      <div class="meta-fact">${esc(meta.brand)}</div>`;
+  };
+})();
+</script>
+</body>
+</html>

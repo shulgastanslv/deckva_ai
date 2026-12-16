@@ -1,0 +1,54 @@
+name: then_now
+description: >
+  Ностальгический диптих «Тогда / Сейчас»: две вертикальные колонки, sepia vs modern.
+when:
+  description: "Сравнение прошлого и настоящего, ностальгия"
+  topics:
+    - "тогда и сейчас"
+    - "ностальгия"
+    - "детство"
+    - "технологии"
+    - "мода"
+  mood: ["nostalgic", "split", "warm"]
+  avoid: []
+  priority: 2
+canvas:
+  width: 1080
+  height: 1350
+palette:
+  bg: "#EDE4D3"
+  text: "#2C2416"
+  secondary: "#6B5D4F"
+  accent: "#A67C52"
+  surface: "#D4C4B0"
+fonts:
+  display:
+    family: "Abril Fatface"
+    weight: 400
+  body:
+    family: "Lora"
+    weight: 500
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Abril+Fatface&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&display=swap"
+sizes:
+  heading: 42
+  about: 42
+  meta: 18
+  arrow: 28
+arrow: "⟷"
+roles:
+  brand: "THEN / NOW"
+  counter: "NN / NN"
+  theme: "общая тема"
+  heading: "подпись колонки ТОГДА"
+  about: "подпись колонки СЕЙЧАС"
+  imageUrlNow: "правое фото mode A"
+modes:
+  A: "imageUrl = тогда, imageUrlNow = сейчас"
+  B: "цветные блоки sepia / cool tone без фото"
+content_rules:
+  - "heading и about — короткие подписи под колонками."
+visual_rules:
+  - "Вертикальный сплит 50/50, лента «⟷» по центру."
+layout: {}

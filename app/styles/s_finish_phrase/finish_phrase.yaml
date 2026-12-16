@@ -1,0 +1,70 @@
+name: finish_phrase
+description: >
+  Продолжи фразу: крупное облако речи с многоточием, стрелка в комментарии,
+  пастельный фон и маркерное подчёркивание.
+canvas:
+  width: 1080
+  height: 1350
+
+when:
+  description: "UGC, продолжи фразу, вовлечение в комментариях"
+  topics:
+    - "фраза"
+    - "комментарии"
+    - "UGC"
+    - "интерактив"
+  mood: ["speech", "social", "light"]
+  avoid: ["тяжёлый dark UI"]
+  priority: 1
+
+palette:
+  bg: "#E3F2FD"
+  text: "#0D47A1"
+  secondary: "#546E7A"
+  accent: "#FF7043"
+  surface: "#FFFFFF"
+
+fonts:
+  display:
+    family: "Poppins"
+    weight: 700
+  body:
+    family: "Kalam"
+    weight: 400
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap"
+
+sizes:
+  heading: 56
+  about: 32
+  meta: 20
+  arrow: 36
+
+arrow: "💬"
+
+allowedArrows:
+  - "💬"
+  - "→"
+
+roles:
+  heading: "недописанная фраза с …"
+  about: "CTA «допиши в комментарии»"
+  topic: "тема в углу"
+
+modes:
+  A: "иллюстрация imagePrompt сбоку"
+  B: "только облако фразы"
+
+content_rules:
+  - "heading обязательно заканчивается на …"
+  - "about — короткий CTA."
+
+visual_rules:
+  - "Подчёркивание accent волнистой линией."
+
+layout:
+  safe_top: 48
+  safe_bottom: 48
+  safe_x: 56

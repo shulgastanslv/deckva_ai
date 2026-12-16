@@ -1,0 +1,72 @@
+name: quit_list
+description: >
+  Список отказов: крупная вычёркнутая строка (старая привычка) и живая строка
+  замены снизу, лилово-чёрная типографика.
+canvas:
+  width: 1080
+  height: 1350
+
+when:
+  description: "От чего отказался, анти-список, минимализм, границы"
+  topics:
+    - "отказ"
+    - "границы"
+    - "минимализм"
+    - "личный бренд"
+    - "привычки"
+  mood: ["direct", "minimal", "honest", "sharp"]
+  avoid: ["мягкий", "детский"]
+  priority: 2
+
+palette:
+  bg: "#0F0A14"
+  text: "#F2EEFE"
+  secondary: "#9B8FB0"
+  accent: "#B388FF"
+  surface: "#221A2E"
+
+fonts:
+  display:
+    family: "Anton"
+    weight: 400
+  body:
+    family: "Roboto"
+    weight: 400
+
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Anton&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap"
+
+sizes:
+  heading: 72
+  about: 30
+  meta: 18
+  arrow: 28
+  rank: 48
+
+arrow: "»"
+
+roles:
+  brand: "автор"
+  theme: "quit list"
+  rank: "номер в топе ('#3')"
+  heading: "что бросил — будет зачёркнуто"
+  about: "чем заменил или почему"
+  imagePrompt: "mode A: символический объект, тёмный фон"
+
+modes:
+  A: "вычёркнутый heading + about снизу + фон-фото приглушённое"
+  B: "обложка: 'ТОП N' в rank"
+
+content_rules:
+  - "heading пиши в прошедшем или настоящем ('бесконечный скролл')."
+  - "rank на слайдах 2+."
+
+visual_rules:
+  - "heading text-decoration line-through 3px accent."
+  - "about без зачёркивания, цвет text."
+
+layout:
+  safe_top: 48
+  safe_bottom: 48
+  safe_x: 64

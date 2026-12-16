@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Epilogue:wght@400;500;600&display=swap">
+  <style>
+    :root{--bg:#264653;--text:#F1FAF5;--accent:#E76F51;--line:#E9C46A;--font-d:"Fraunces",serif;--font-b:"Epilogue",sans-serif;--safe:44px}
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{width:1080px;height:1350px;background:var(--bg);overflow:hidden;color:var(--text);font-family:var(--font-b)}
+    .slide{width:1080px;height:1350px;padding:130px var(--safe) 90px;position:relative}
+    h1{font-family:var(--font-d);font-size:56px;margin-bottom:40px}
+    .tl{border-left:4px solid var(--line);margin-left:20px;padding-left:40px}
+    .ch{margin-bottom:48px;position:relative}
+    .ch::before{content:"";position:absolute;left:-52px;top:8px;width:20px;height:20px;border-radius:50%;background:var(--accent);border:4px solid var(--line)}
+    .yr{font-family:var(--font-d);color:var(--line);font-size:32px}
+    .ch h2{font-family:var(--font-d);font-size:40px;margin:8px 0}
+    .ch p{font-size:24px;opacity:.9;line-height:1.45}
+  </style>
+</head>
+<body>
+  <div class="slide" id="slide"></div>
+  <script>
+    function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+    window.renderSlide=function(meta,slide,index,total){
+      const s=document.getElementById('slide');
+      const ch=(slide.chapters||[]).slice(0,6);
+      if(index===0){s.innerHTML=`<h1 style="font-size:72px">${esc(slide.heading||'С нуля')}</h1><p style="font-size:28px;margin-top:16px">${esc(slide.about||'')}</p>`;return}
+      if(index===total-1&&total>1){s.innerHTML=`<h1>${esc(slide.heading||'Сегодня')}</h1><p style="margin-top:20px;font-size:28px">${esc(slide.about||'')}</p>`;return}
+      const one=slide.chapter||ch[index-1];
+      if(one&&!slide.chapters){s.innerHTML=`<p class="yr">${esc(one.year||'')}</p><h1>${esc(one.title||slide.heading||'')}</h1><p style="font-size:28px;margin-top:24px;line-height:1.5">${esc(one.about||slide.about||'')}</p>`;return}
+      s.innerHTML=`<h1>${esc(slide.heading||'Хронология')}</h1><div class="tl">${ch.map(c=>`<div class="ch"><div class="yr">${esc(c.year||'')}</div><h2>${esc(c.title||'')}</h2><p>${esc(c.about||'')}</p></div>`).join('')}</div>`;
+    };
+  </script>
+</body>
+</html>

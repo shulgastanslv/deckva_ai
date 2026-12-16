@@ -1,0 +1,59 @@
+name: advice_parody
+description: >
+  Пародия на экспертные советы: блок «эксперты говорят» с зачёркнутым бредом
+  и ниже честный «реальный совет».
+when:
+  description: "Сатира на инфобиз, лайфхаки, LinkedIn-коучинг"
+  topics:
+    - "советы"
+    - "пародия"
+    - "эксперты"
+    - "лайфхаки"
+    - "карьера"
+    - "продуктивность"
+    - "ирония"
+  mood: ["satire", "witty", "editorial", "viral"]
+  avoid: ["агрессия", "политика"]
+  priority: 2
+canvas:
+  width: 1080
+  height: 1350
+palette:
+  bg: "#FAF7F2"
+  text: "#1C1917"
+  secondary: "#78716C"
+  accent: "#DC2626"
+  surface: "#E7E5E4"
+fonts:
+  display:
+    family: "Libre Baskerville"
+    weight: 700
+  body:
+    family: "Source Sans 3"
+    weight: 400
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap"
+sizes:
+  heading: 38
+  about: 34
+  meta: 18
+  arrow: 32
+arrow: "✓"
+roles:
+  brand: "издание-пародия"
+  counter: "NN / NN"
+  theme: "рубрика"
+  heading: "фейковый совет экспертов (будет зачёркнут)"
+  about: "реальный человеческий совет"
+modes:
+  A: "стоковое фото «успешного эксперта» вверху"
+  B: "только типографика"
+content_rules:
+  - "heading — абсурдный мотивационный штамп."
+  - "about — коротко и по делу, контраст по тону."
+visual_rules:
+  - "Зачёркивание красным, метка «ЭКСПЕРТЫ ГОВОРЯТ» капсом."
+  - "Реальный совет — зелёная полоса слева (CSS border)."
+layout:
+  safe_x: 56

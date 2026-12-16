@@ -1,0 +1,71 @@
+name: comic_strip
+description: >
+  Комикс-лента: 2–3 панели с чёрным stroke, облачка речи и подпись-реплика.
+  Шрифт Bangers для звуковых эффектов, Nunito для текста.
+when:
+  description: "Мини-комиксы, диалоги, пошаговый юмор"
+  topics:
+    - "комикс"
+    - "диалог"
+    - "история"
+    - "офисный юмор"
+    - "ситуация"
+    - "персонажи"
+    - "скетч"
+  mood: ["playful", "comic", "story", "colorful"]
+  avoid: ["минимализм", "люкс", "строгий деловой"]
+  priority: 2
+canvas:
+  width: 1080
+  height: 1350
+palette:
+  bg: "#FFF8E7"
+  text: "#1A1A2E"
+  secondary: "#5C5470"
+  accent: "#E94560"
+  surface: "#C4D7E0"
+fonts:
+  display:
+    family: "Bangers"
+    weight: 400
+  body:
+    family: "Nunito"
+    weight: 700
+  meta:
+    family: "Nunito"
+    weight: 600
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Bangers&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap"
+sizes:
+  heading: 52
+  about: 28
+  meta: 18
+  arrow: 36
+arrow: "💥"
+allowedArrows: ["💥", "→", "!"]
+roles:
+  brand: "название рубрики, напр. '4 КАДРА'"
+  counter: "NN / NN"
+  theme: "подпись эпизода"
+  heading: "заголовок эпизода или реплика в бабле"
+  about: "вторая реплика или пояснение под панелями"
+  panelCount: "2 или 3 — число панелей на слайде"
+  sfx: "звуковой эффект (BANG, ОЙ) — опционально"
+modes:
+  A: "mode A: imageUrl — картинка внутри активной панели (panelIndex 1–3)"
+  B: "mode B: только облачка и текст без фото в панелях"
+content_rules:
+  - "heading — главная реплика в speech bubble."
+  - "about — ответ или финальная панель-твист."
+  - "panelCount по умолчанию 3; на cover — 1 панель с заголовком серии."
+  - "panelIndex указывает, в какой панели mode A показывать imageUrl."
+visual_rules:
+  - "Панели: белый фон, border 4px #1A1A2E, лёгкий halftone-dot фон страницы."
+  - "Бабл: овальный, хвостик к панели, accent для рамки."
+  - "imagePrompt — простая иллюстративная сцена, flat comic lighting."
+layout:
+  safe_top: 48
+  safe_bottom: 48
+  safe_x: 44
+  panel_gap: 16

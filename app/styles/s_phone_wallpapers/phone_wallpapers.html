@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tenor+Sans&display=swap">
+  <style>
+    :root {
+      --text: #fff; --font-body: "Tenor Sans", sans-serif;
+      --size-heading: 28px; --size-about: 22px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 1080px; height: 1350px; overflow: hidden; }
+    .slide { width: 1080px; height: 1350px; position: relative; background: #111; color: var(--text); font-family: var(--font-body); }
+    .bg { position: absolute; inset: 0; background: center/cover; }
+    .slide.mode-b .bg { background: linear-gradient(160deg, #1a1a2e, #16213e, #0f3460) !important; }
+    .vignette {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,.55) 100%);
+    }
+    .cap {
+      position: absolute; left: 0; right: 0; bottom: 0; padding: 48px 40px 56px;
+      background: linear-gradient(transparent, rgba(0,0,0,.55));
+      text-align: center;
+    }
+    .cap h2 { font-size: var(--size-heading); font-weight: 400; letter-spacing: .2em; text-transform: uppercase; }
+    .cap p { margin-top: 12px; font-size: var(--size-about); opacity: .75; }
+    .save-pill {
+      display: inline-block; margin-top: 20px; padding: 14px 32px; border: 1px solid rgba(255,255,255,.6);
+      border-radius: 999px; font-size: 18px; letter-spacing: .15em; text-transform: uppercase;
+    }
+    .meta { position: absolute; top: 44px; left: 40px; right: 40px; display: flex; justify-content: space-between; font-size: 14px; opacity: .6; z-index: 2; }
+  </style>
+</head>
+<body>
+  <div class="slide" id="slide">
+    <div class="bg" id="bg"></div>
+    <div class="vignette"></div>
+    <div class="meta"><span id="brand"></span><span id="counter"></span></div>
+    <div class="cap">
+      <h2 id="heading"></h2>
+      <p id="about"></p>
+      <div class="save-pill" id="save" style="display:none"></div>
+    </div>
+  </div>
+  <script>
+    function applyMeta(meta) {
+      if (meta.sizes) {
+        const r = document.documentElement.style;
+        Object.entries(meta.sizes).forEach(([k, v]) => r.setProperty('--size-' + k, v + 'px'));
+      }
+    }
+    window.renderSlide = function (meta, slide, index, total) {
+      applyMeta(meta);
+      const final = index === total - 1 && total > 1;
+      const s = document.getElementById('slide');
+      s.className = 'slide' + (slide.mode === 'B' || !slide.imageUrl ? ' mode-b' : '');
+      document.getElementById('brand').textContent = meta.brand || '';
+      document.getElementById('counter').textContent = `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+      document.getElementById('heading').textContent = final ? (slide.heading || meta.theme || 'Сохрани обои') : (slide.heading || '');
+      document.getElementById('about').textContent = slide.about || '';
+      document.getElementById('bg').style.backgroundImage = slide.mode === 'A' && slide.imageUrl ? `url("${slide.imageUrl}")` : 'none';
+      const save = document.getElementById('save');
+      if (final) {
+        save.style.display = 'inline-block';
+        save.textContent = slide.theme || meta.theme || 'save wallpaper';
+      } else save.style.display = 'none';
+    };
+  </script>
+</body>
+</html>

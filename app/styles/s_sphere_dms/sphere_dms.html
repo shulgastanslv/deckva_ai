@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <style>
+    :root {
+      --bg: #000; --im-blue: #0A84FF; --im-gray: #3A3A3C; --tg-green: #2AABEE; --tg-out: #EFFEDD;
+      --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --size-heading: 32px; --size-about: 32px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 1080px; height: 1350px; overflow: hidden; background: var(--bg); }
+    .slide { width: 1080px; height: 1350px; position: relative; background: var(--bg); color: #fff; font-family: var(--font-body); }
+    .slide.telegram { background: #17212B; }
+    .hdr {
+      padding: 56px 24px 20px; text-align: center; border-bottom: 1px solid rgba(255,255,255,.1);
+    }
+    .slide.telegram .hdr { border-color: rgba(255,255,255,.06); }
+    .hdr .name { font-size: 18px; font-weight: 600; }
+    .hdr .sub { font-size: 13px; color: #8E8E93; margin-top: 4px; }
+    .chat { padding: 32px 24px; display: flex; flex-direction: column; gap: 16px; }
+    .row { display: flex; align-items: flex-end; gap: 10px; max-width: 85%; }
+    .row.right { margin-left: auto; flex-direction: row-reverse; }
+    .ava { width: 36px; height: 36px; border-radius: 50%; background: #555 center/cover; flex-shrink: 0; }
+    .bubble {
+      padding: 12px 16px; font-size: var(--size-heading); line-height: 1.35; border-radius: 18px;
+      white-space: pre-line; position: relative;
+    }
+    .left .bubble { background: var(--im-gray); }
+    .right .bubble { background: var(--im-blue); }
+    .slide.telegram .left .bubble { background: #182533; }
+    .slide.telegram .right .bubble { background: #2B5278; color: #fff; }
+    .time { font-size: 12px; color: #8E8E93; text-align: center; margin: 8px 0; }
+  </style>
+</head>
+<body>
+  <div class="slide" id="slide">
+    <div class="hdr"><div class="name" id="brand"></div><div class="sub" id="theme"></div></div>
+    <div class="time" id="counter"></div>
+    <div class="chat">
+      <div class="row left"><div class="ava" id="ava"></div><div class="bubble" id="them"></div></div>
+      <div class="row right"><div class="bubble" id="me"></div></div>
+    </div>
+  </div>
+  <script>
+    function applyMeta(meta) {
+      const r = document.documentElement.style;
+      if (meta.palette?.accent) r.setProperty('--im-blue', meta.palette.accent);
+      if (meta.sizes) Object.entries(meta.sizes).forEach(([k, v]) => r.setProperty('--size-' + k, v + 'px'));
+    }
+    window.renderSlide = function (meta, slide, index, total) {
+      applyMeta(meta);
+      const style = (slide.chatStyle || 'imessage').toLowerCase();
+      const s = document.getElementById('slide');
+      s.className = 'slide' + (style === 'telegram' ? ' telegram' : '');
+      document.getElementById('brand').textContent = meta.brand || slide.brand || 'Контакт';
+      document.getElementById('theme').textContent = slide.theme || meta.theme || 'был(а) недавно';
+      document.getElementById('counter').textContent = slide.counter || 'сегодня 14:32';
+      document.getElementById('them').textContent = slide.heading || '';
+      document.getElementById('me').textContent = slide.about || '';
+      const ava = document.getElementById('ava');
+      if (slide.mode === 'A' && slide.imageUrl) {
+        ava.style.backgroundImage = `url("${slide.imageUrl}")`;
+        ava.style.visibility = 'visible';
+      } else {
+        ava.style.backgroundImage = 'none';
+        ava.style.visibility = slide.mode === 'B' ? 'hidden' : 'visible';
+      }
+    };
+  </script>
+</body>
+</html>

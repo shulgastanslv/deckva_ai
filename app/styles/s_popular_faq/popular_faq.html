@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<style>
+  :root{
+    --bg:#F4EFE6;--text:#2B0A08;--secondary:#6B534F;--accent:#A12B1A;--surface:#1A0605;--ink:#2B0A08;--brick:#A12B1A;
+    --font-display:"Archivo Black",system-ui,sans-serif;--font-body:"Inter",system-ui,sans-serif;--font-italic:"Instrument Serif",Georgia,serif;
+    --size-heading:118px;--size-about:30px;--size-meta:18px;--size-arrow:64px;
+    --safe-top:48px;--safe-bottom:48px;--safe-x:52px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1350px;overflow:hidden}
+  .slide{position:relative;width:1080px;height:1350px;font-family:var(--font-body);overflow:hidden}
+  .slide.v-milk{background:var(--bg);color:var(--text)}
+  .slide.v-ink{background:var(--surface);color:#F4EFE6}
+  .slide.v-brick{background:var(--brick);color:#F4EFE6}
+  .slide.v-milk .answer{color:var(--secondary)}
+  .slide.v-ink .answer{color:rgba(244,239,230,.85)}
+  .slide.v-brick .answer{color:rgba(255,248,240,.9)}
+  .bg-photo{position:absolute;inset:0;background:center/cover no-repeat;z-index:0}
+  .bg-photo::after{content:"";position:absolute;inset:0;background:rgba(26,6,5,.72)}
+  .slide.has-photo .bg-photo{display:block}
+  .top-left{position:absolute;top:var(--safe-top);left:var(--safe-x);font-size:var(--size-meta);font-weight:600;letter-spacing:.1em;text-transform:uppercase;z-index:4}
+  .arrow-tr{position:absolute;top:var(--safe-top);right:var(--safe-x);font-size:var(--size-arrow);line-height:1;z-index:5}
+  .slide.v-milk .arrow-tr{color:var(--accent)}
+  .slide.v-ink .arrow-tr{color:#F4EFE6}
+  .slide.v-brick .arrow-tr{color:#F4EFE6}
+  .body{position:absolute;inset:0;z-index:2;pointer-events:none}
+  .answer{position:absolute;top:calc(var(--safe-top) + 72px);right:var(--safe-x);width:300px;font-size:var(--size-about);line-height:1.45;font-weight:500}
+  .answer em{font-family:var(--font-italic);font-style:italic;font-weight:400}
+  .question{position:absolute;left:var(--safe-x);right:calc(var(--safe-x) + 320px);bottom:var(--safe-bottom);
+    font-family:var(--font-display);font-size:var(--size-heading);line-height:.92;letter-spacing:-.02em;text-transform:uppercase}
+  .cover-wrap{position:absolute;left:var(--safe-x);right:var(--safe-x);bottom:120px}
+  .cover-wrap .question{position:static;font-size:96px}
+  .cover-wrap .tag{font-size:var(--size-meta);letter-spacing:.15em;margin-bottom:16px;color:var(--accent)}
+  .theme-foot{position:absolute;bottom:var(--safe-bottom);left:var(--safe-x);font-size:var(--size-meta);z-index:4;opacity:.85}
+</style>
+</head>
+<body>
+<div class="slide v-milk" id="slide">
+  <div class="bg-photo" id="bg-photo"></div>
+  <div class="top-left brand"></div>
+  <div class="arrow-tr" id="arrow-tr"></div>
+  <div class="body" id="body"></div>
+  <div class="theme-foot theme"></div>
+</div>
+<script>
+(function(){
+  const esc = t => String(t ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const fam = f => typeof f === 'string' ? f : f?.family;
+  window.renderSlide = function(meta, slide, index, total){
+    const s = document.getElementById('slide');
+    const body = document.getElementById('body');
+    const bg = document.getElementById('bg-photo');
+    if(!s||!body) return;
+    const variant = slide.variant || (index===0?'milk':index===total-1?'brick':['ink','milk','brick'][index%3]);
+    s.className = 'slide v-'+variant + (slide.mode==='A' && slide.imageUrl ? ' has-photo' : '');
+    const r = document.documentElement.style;
+    if(meta.palette) Object.entries(meta.palette).forEach(([k,v]) => r.setProperty('--'+k,v));
+    if(meta.fontUrls) Object.values(meta.fontUrls).forEach(url=>{ if(!url)return; const l=document.createElement('link'); l.rel='stylesheet'; l.href=url; document.head.appendChild(l); });
+    if(meta.fonts){
+      if(fam(meta.fonts.display)) r.setProperty('--font-display',`"${fam(meta.fonts.display)}",system-ui,sans-serif`);
+      if(fam(meta.fonts.body)) r.setProperty('--font-body',`"${fam(meta.fonts.body)}",system-ui,sans-serif`);
+      if(fam(meta.fonts.italic)) r.setProperty('--font-italic',`"${fam(meta.fonts.italic)}",Georgia,serif`);
+    }
+    if(meta.sizes) Object.entries(meta.sizes).forEach(([k,v]) => r.setProperty('--size-'+k,v+'px'));
+    s.querySelector('.brand').textContent = meta.brand??'';
+    s.querySelector('.theme').textContent = meta.theme??'FAQ';
+    document.getElementById('arrow-tr').textContent = meta.arrow??'→';
+
+    if(slide.mode==='A' && slide.imageUrl){ bg.style.backgroundImage=`url("${slide.imageUrl}")`; }
+    else { bg.style.backgroundImage='none'; }
+
+    const q = esc(slide.question || slide.heading || '');
+    const isCover = index===0;
+    const isFinal = index===total-1 && total>1;
+
+    if(isCover){
+      body.innerHTML = `<div class="cover-wrap"><div class="tag">FAQ</div><div class="question">${q}</div></div>`;
+      return;
+    }
+    if(isFinal){
+      body.innerHTML = `<div class="answer">${esc(slide.about)}</div><div class="question" style="font-size:72px">${q}</div>`;
+      return;
+    }
+    body.innerHTML = `<div class="answer">${esc(slide.about)}</div><div class="question">${q}</div>`;
+  };
+})();
+</script>
+</body>
+</html>

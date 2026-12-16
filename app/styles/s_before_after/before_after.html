@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&display=swap">
+  <style>
+    :root {
+      --bg: #1A1A1A; --text: #FFF; --secondary: #B8B8B8; --accent: #00A3FF;
+      --before: #3D3D3D; --after: #004E89; --labelBg: #00A3FF;
+      --font-display: "Oswald", sans-serif; --font-body: "Nunito Sans", sans-serif;
+      --size-heading: 88px; --size-about: 28px; --size-meta: 20px; --size-label: 52px;
+      --safe-top: 40px; --safe-bottom: 40px; --safe-x: 44px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 1080px; height: 1350px; overflow: hidden; }
+    .slide { position: relative; width: 1080px; height: 1350px; background: var(--bg); color: var(--text); font-family: var(--font-body); }
+    .top { position: absolute; top: var(--safe-top); left: var(--safe-x); right: var(--safe-x); display: flex; justify-content: space-between; font-size: var(--size-meta); font-weight: 700; z-index: 20; }
+    .foot { position: absolute; bottom: var(--safe-bottom); left: var(--safe-x); right: var(--safe-x); font-size: var(--size-meta); z-index: 20; display: flex; justify-content: space-between; opacity: .8; }
+
+    .compare { position: absolute; inset: 120px 0 80px; }
+    .split { display: grid; grid-template-columns: 1fr 1fr; height: 100%; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+    .split .half { position: relative; overflow: hidden; }
+    .split .half.before { background: var(--before); clip-path: polygon(0 0, 100% 0, 92% 100%, 0 100%); }
+    .split .half.after { background: var(--after); margin-left: -8%; }
+    .photo { position: absolute; inset: 0; background: center/cover no-repeat; opacity: .75; }
+    .photo.empty { background: repeating-linear-gradient(45deg, rgba(255,255,255,.06) 0 12px, transparent 12px 24px); }
+    .label { position: absolute; top: 24px; left: 24px; font-family: var(--font-display); font-size: var(--size-label); padding: 6px 18px; background: var(--labelBg); color: #0A0A0A; letter-spacing: .08em; z-index: 5; }
+    .half.after .label { left: auto; right: 24px; background: #fff; color: var(--after); }
+
+    .stacked { display: flex; flex-direction: column; height: 100%; gap: 16px; padding: 0 var(--safe-x); }
+    .stacked .pane { flex: 1; position: relative; border: 3px solid rgba(255,255,255,.15); overflow: hidden; }
+    .stacked .pane.before { background: var(--before); }
+    .stacked .pane.after { background: var(--after); }
+    .caption { position: absolute; bottom: 0; left: 0; right: 0; padding: 20px 24px; background: rgba(0,0,0,.55); }
+    .caption h3 { font-family: var(--font-display); font-size: 36px; text-transform: uppercase; }
+    .caption p { font-size: var(--size-about); margin-top: 6px; opacity: .95; }
+
+    .cover-body, .final-body { padding: 180px var(--safe-x) 140px; height: 100%; display: flex; flex-direction: column; justify-content: center; }
+    .cover-body .heading, .final-body .heading { font-family: var(--font-display); font-size: 120px; line-height: .92; text-transform: uppercase; }
+    .cover-body .heading span { color: var(--accent); }
+    .about { margin-top: 24px; font-size: var(--size-about); line-height: 1.4; max-width: 85%; color: var(--secondary); }
+    .final-body .cta { margin-top: 36px; display: inline-block; padding: 16px 32px; background: var(--accent); color: #000; font-weight: 700; font-size: 24px; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <div class="slide" id="slide">
+    <div class="top"><span class="brand"></span><span class="category"></span></div>
+    <div id="main"></div>
+    <div class="foot"><span id="idx"></span><span class="handle"></span></div>
+  </div>
+  <script>
+    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+
+    function renderCompare(slide) {
+      const layout = slide.layout || 'split';
+      if (layout === 'stacked') {
+        return `<div class="compare"><div class="stacked">
+          <div class="pane before"><div class="photo ${slide.imageBefore ? '' : 'empty'}" style="${slide.imageBefore ? `background-image:url('${esc(slide.imageBefore)}')` : ''}"></div><span class="label">ДО</span>
+            <div class="caption"><h3>${esc(slide.beforeText || slide.heading || '')}</h3><p>${esc(slide.aboutBefore || '')}</p></div></div>
+          <div class="pane after"><div class="photo ${slide.imageAfter ? '' : 'empty'}" style="${slide.imageAfter ? `background-image:url('${esc(slide.imageAfter)}')` : ''}"></div><span class="label">ПОСЛЕ</span>
+            <div class="caption"><h3>${esc(slide.afterText || '')}</h3><p>${esc(slide.aboutAfter || slide.about || '')}</p></div></div>
+        </div></div>`;
+      }
+      return `<div class="compare"><div class="split">
+        <div class="half before"><div class="photo ${slide.imageBefore ? '' : 'empty'}" style="${slide.imageBefore ? `background-image:url('${esc(slide.imageBefore)}')` : ''}"></div><span class="label">ДО</span></div>
+        <div class="half after"><div class="photo ${slide.imageAfter ? '' : 'empty'}" style="${slide.imageAfter ? `background-image:url('${esc(slide.imageAfter)}')` : ''}"></div><span class="label">ПОСЛЕ</span></div>
+      </div>
+      <div style="position:absolute;bottom:100px;left:44px;right:44px;display:flex;gap:24px;font-size:26px">
+        <div style="flex:1"><strong>ДО:</strong> ${esc(slide.beforeText || '')}</div>
+        <div style="flex:1;text-align:right"><strong>ПОСЛЕ:</strong> ${esc(slide.afterText || slide.about || '')}</div>
+      </div></div>`;
+    }
+
+    window.renderSlide = function (meta, slide, index, total) {
+      const r = document.documentElement.style;
+      if (meta.palette) Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
+      if (meta.fontUrls) Object.values(meta.fontUrls).forEach(url => { if (!url) return; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = url; document.head.appendChild(l); });
+      if (meta.sizes) Object.entries(meta.sizes).forEach(([k, v]) => r.setProperty('--size-' + k, v + 'px'));
+
+      document.querySelector('.brand').textContent = meta.brand || '';
+      document.querySelector('.category').textContent = slide.category || 'ДО / ПОСЛЕ';
+      document.querySelector('.handle').textContent = meta.handle || meta.brand || '';
+      document.getElementById('idx').textContent = `${index + 1}/${total}`;
+
+      const main = document.getElementById('main');
+      if (index === 0) {
+        main.innerHTML = `<div class="cover-body"><div class="heading">ДО <span>/</span> ПОСЛЕ</div><div class="about">${esc(slide.about || slide.heading || '')}</div></div>`;
+        return;
+      }
+      if (index === total - 1 && total > 1) {
+        main.innerHTML = `<div class="final-body"><div class="heading">${esc(slide.heading || 'Хотите так же?')}</div><div class="about">${esc(slide.about || '')}</div><span class="cta">${esc(slide.cta || 'Записаться')}</span></div>`;
+        return;
+      }
+      main.innerHTML = renderCompare(slide);
+    };
+  </script>
+</body>
+</html>

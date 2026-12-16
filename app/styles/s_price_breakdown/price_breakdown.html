@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Hind:wght@400;500;600&display=swap">
+  <style>
+    :root{--bg:#14213D;--accent:#FCA311;--c2:#4CC9F0;--c3:#4361EE;--c4:#F72585;--font-d:"Teko",sans-serif;--font-b:"Hind",sans-serif;--safe:44px}
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{width:1080px;height:1350px;background:var(--bg);overflow:hidden;color:#fff;font-family:var(--font-b)}
+    .slide{width:1080px;height:1350px;padding:140px var(--safe)}
+    h1{font-family:var(--font-d);font-size:72px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:48px}
+    .stack{display:flex;height:64px;width:100%;border-radius:4px;overflow:hidden;margin-bottom:40px}
+    .seg{height:100%;display:flex;align-items:center;justify-content:center;font-family:var(--font-d);font-size:36px}
+    .legend{display:grid;gap:20px}
+    .leg{display:flex;align-items:center;gap:16px;font-size:28px}
+    .dot{width:24px;height:24px;border-radius:2px}
+  </style>
+</head>
+<body>
+  <div class="slide" id="slide"></div>
+  <script>
+    function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+    const colors={accent:'var(--accent)',bar2:'var(--c2)',bar3:'var(--c3)',bar4:'var(--c4)'}
+    window.renderSlide=function(meta,slide,index,total){
+      const s=document.getElementById('slide');
+      const seg=(slide.segments||[{label:'Материалы',percent:40,colorKey:'accent'},{label:'Работа',percent:35,colorKey:'bar2'},{label:'Логистика',percent:15,colorKey:'bar3'},{label:'Маржа',percent:10,colorKey:'bar4'}]);
+      if(index===0){s.innerHTML=`<h1>${esc(slide.heading||'Из чего цена')}</h1><p style="font-size:26px;opacity:.85">${esc(slide.about||'')}</p>`;return}
+      if(index===total-1&&total>1){s.innerHTML=`<h1>${esc(slide.heading||'Честно')}</h1><p style="margin-top:24px;font-size:28px">${esc(slide.about||'')}</p>`;return}
+      s.innerHTML=`<h1 style="font-size:56px">${esc(slide.heading||'Состав')}</h1>
+      <div class="stack">${seg.map(x=>`<div class="seg" style="width:${Number(x.percent)||10}%;background:${colors[x.colorKey]||colors.accent}">${esc(x.percent)}%</div>`).join('')}</div>
+      <div class="legend">${seg.map(x=>`<div class="leg"><span class="dot" style="background:${colors[x.colorKey]||colors.accent}"></span>${esc(x.label)} — <strong>${esc(x.percent)}%</strong></div>`).join('')}</div>`;
+    };
+  </script>
+</body>
+</html>

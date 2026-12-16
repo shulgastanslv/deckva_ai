@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Cormorant+Garamond:wght@500;600&display=swap">
+<style>
+  :root{--bg:#0B1228;--text:#F3E6C8;--secondary:#8B9BB8;--accent:#D4A853;--surface:#151D3A;
+    --font-display:"Cinzel",serif;--font-body:"Cormorant Garamond",serif;
+    --size-heading:44px;--size-about:36px;--size-meta:18px;--size-arrow:32px;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1350px;background:var(--bg);overflow:hidden}
+  .slide{position:relative;width:1080px;height:1350px;color:var(--text);font-family:var(--font-body)}
+  .stars{position:absolute;inset:0;background:var(--surface) center/cover no-repeat;opacity:.35}
+  .frame{position:absolute;inset:64px 56px;border:1px solid var(--accent);pointer-events:none}
+  .frame::before{content:"";position:absolute;top:-1px;left:50%;transform:translateX(-50%);width:120px;height:1px;background:var(--bg)}
+  .meta-row{position:absolute;top:72px;left:72px;right:72px;display:flex;justify-content:space-between;font-family:var(--font-display);font-size:var(--size-meta);letter-spacing:.2em;color:var(--secondary)}
+  .title{font-family:var(--font-display);font-size:var(--size-heading);text-align:center;margin-top:160px;letter-spacing:.12em}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:520px;margin:80px auto 0;padding:0 20px}
+  .cell{aspect-ratio:1;border:1px solid rgba(212,168,83,.5);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:48px;color:var(--accent)}
+  .cell.active{background:rgba(212,168,83,.15);box-shadow:0 0 0 2px var(--accent) inset}
+  .reveal{text-align:center;margin-top:100px}
+  .big-num{font-family:var(--font-display);font-size:160px;line-height:1;color:var(--accent)}
+  .oracle{font-size:var(--size-about);max-width:780px;margin:40px auto 0;line-height:1.45;color:var(--text);padding:0 72px}
+  .foot{position:absolute;bottom:72px;left:72px;right:72px;display:flex;justify-content:space-between;align-items:center;font-size:var(--size-meta);color:var(--secondary)}
+  .arrow{color:var(--accent);font-size:var(--size-arrow)}
+  .view-pick .grid{display:none}
+  .view-grid .reveal{display:none}
+</style>
+</head>
+<body>
+<div class="slide view-grid" id="slide">
+  <div class="stars" id="stars"></div>
+  <div class="frame"></div>
+  <div class="meta-row"><span class="brand"></span><span class="counter"></span></div>
+  <div id="content">
+    <div class="title" id="heading"></div>
+    <div class="grid" id="grid"></div>
+    <div class="reveal">
+      <div class="big-num" id="pick"></div>
+      <div class="oracle" id="oracle"></div>
+    </div>
+  </div>
+  <div class="foot"><span class="theme"></span><span class="arrow">✦</span></div>
+</div>
+<script>
+window.renderSlide=function(meta,slide,index,total){
+  const s=document.getElementById('slide');if(!s)return;
+  const r=document.documentElement.style;
+  if(meta.palette)Object.entries(meta.palette).forEach(([k,v])=>r.setProperty('--'+k,v));
+  if(meta.fontUrls)Object.values(meta.fontUrls).forEach(u=>{if(!u)return;const l=document.createElement('link');l.rel='stylesheet';l.href=u;document.head.appendChild(l);});
+  if(meta.fonts){const f=x=>typeof x==='string'?x:x?.family;
+    if(f(meta.fonts.display))r.setProperty('--font-display',`"${f(meta.fonts.display)}",serif`);
+    if(f(meta.fonts.body))r.setProperty('--font-body',`"${f(meta.fonts.body)}",serif`);}
+  if(meta.sizes)Object.entries(meta.sizes).forEach(([k,v])=>r.setProperty('--size-'+k,v+'px'));
+  document.querySelector('.brand').textContent=meta.brand||'';
+  document.querySelector('.theme').textContent=meta.theme||'ОРАКУЛ';
+  document.querySelector('.counter').textContent=String(index+1).padStart(2,'0')+' / '+String(total).padStart(2,'0');
+  document.querySelector('.arrow').textContent=meta.arrow||'✦';
+  const stars=document.getElementById('stars');
+  stars.style.backgroundImage=(slide.mode==='A'&&slide.imageUrl)?`url("${slide.imageUrl}")`:'';
+  document.getElementById('heading').textContent=slide.heading||'';
+  const pick=slide.pick!=null&&slide.pick!==''?String(slide.pick):'';
+  s.className='slide '+(pick?'view-pick':'view-grid');
+  if(pick){
+    document.getElementById('pick').textContent=pick;
+    document.getElementById('oracle').textContent=slide.about||'';
+  }else{
+    const nums=Array.isArray(slide.numbers)?slide.numbers:[1,2,3,4,5,6,7,8,9];
+    document.getElementById('grid').innerHTML=nums.map((n,i)=>`<div class="cell">${n}</div>`).join('');
+    document.getElementById('oracle').textContent='';
+  }
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Figtree:wght@400;500;600&display=swap">
+  <style>
+    :root {
+      --bg: #111; --text: #fff; --accent: #00FF88;
+      --font-display: "Syne", sans-serif; --font-body: "Figtree", sans-serif;
+      --size-heading: 40px; --size-about: 32px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 1080px; height: 1350px; overflow: hidden; }
+    .slide { width: 1080px; height: 1350px; position: relative; background: var(--bg); }
+    .full { position: absolute; inset: 0; background: center/cover; }
+    .css-illusion {
+      position: absolute; inset: 80px;
+      background: repeating-conic-gradient(from 0deg, #fff 0deg 10deg, #000 10deg 20deg);
+    }
+    .bar {
+      position: absolute; left: 0; right: 0; bottom: 0; min-height: 240px;
+      background: rgba(0,0,0,.92); padding: 32px 48px; border-top: 4px solid var(--accent);
+      color: var(--text); font-family: var(--font-body);
+    }
+    .q { font-family: var(--font-display); font-size: var(--size-heading); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 16px; color: var(--accent); }
+    .a { font-size: var(--size-about); line-height: 1.35; white-space: pre-line; opacity: .95; }
+    .meta { position: absolute; top: 36px; left: 48px; right: 48px; display: flex; justify-content: space-between;
+      font-family: var(--font-display); font-size: 18px; color: #fff; text-shadow: 0 2px 8px #000; z-index: 2; }
+  </style>
+</head>
+<body>
+  <div class="slide" id="slide">
+    <div class="full" id="visual"></div>
+    <div class="meta"><span id="brand"></span><span id="counter"></span></div>
+    <div class="bar">
+      <div class="q" id="heading"></div>
+      <div class="a" id="about"></div>
+    </div>
+  </div>
+  <script>
+    function applyMeta(meta) {
+      const r = document.documentElement.style;
+      if (meta.palette) Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
+      if (meta.sizes) Object.entries(meta.sizes).forEach(([k, v]) => r.setProperty('--size-' + k, v + 'px'));
+    }
+    window.renderSlide = function (meta, slide, index, total) {
+      applyMeta(meta);
+      document.getElementById('brand').textContent = meta.brand || 'ЧТО ВИДИШЬ?';
+      document.getElementById('counter').textContent = `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+      document.getElementById('heading').textContent = slide.heading || 'Что видишь?';
+      document.getElementById('about').textContent = slide.about || '';
+      const v = document.getElementById('visual');
+      v.className = slide.mode === 'B' ? 'css-illusion' : 'full';
+      v.style.backgroundImage = slide.mode === 'A' && slide.imageUrl ? `url("${slide.imageUrl}")` : (slide.mode === 'B' ? '' : 'none');
+    };
+  </script>
+</body>
+</html>

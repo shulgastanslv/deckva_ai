@@ -1,0 +1,54 @@
+name: aesthetic_shots
+description: >
+  Эстетичные скрины: рамка телефона, блокнот / заметка с текстом heading+about.
+when:
+  description: "Notes app, скрин переписки, diary aesthetic"
+  topics:
+    - "заметки"
+    - "скрин"
+    - "эстетика"
+    - "дневник"
+    - "мысли"
+  mood: ["soft", "iphone", "notes", "cozy"]
+  avoid: ["агрессивный дизайн"]
+  priority: 2
+canvas:
+  width: 1080
+  height: 1350
+palette:
+  bg: "#E8E4DF"
+  text: "#2C2C2C"
+  secondary: "#8A8580"
+  accent: "#F5D76E"
+  surface: "#FFFEF8"
+fonts:
+  display:
+    family: "Nanum Pen Script"
+    weight: 400
+  body:
+    family: "Helvetica Neue"
+    weight: 400
+fontUrls:
+  display: "https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap"
+  body: ""
+sizes:
+  heading: 44
+  about: 32
+  meta: 13
+  arrow: 0
+arrow: ""
+roles:
+  brand: "Заметки"
+  counter: "время в статус-баре"
+  theme: "название папки заметок"
+  heading: "заголовок заметки"
+  about: "тело заметки, 3–6 строк"
+  noteStyle: "yellow | lined | dark"
+modes:
+  A: "фон за телефоном imageUrl blur"
+  B: "однотонный bg"
+content_rules:
+  - "Тон личного дневника или notes app."
+visual_rules:
+  - "Скруглённая рамка устройства, жёлтая или lined заметка внутри."
+layout: {}
