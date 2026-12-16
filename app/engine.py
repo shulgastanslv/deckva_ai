@@ -336,21 +336,21 @@ def make_run_dir(style_name: str, out_root: Path | None = None) -> Path:
     return run_dir
 
 
-ANALYZE_PROMPT = """Ты — продюсер визуального контента. По теме пользователя реши,
-нужны ли уточнения перед генерацией карусели. Верни только JSON:
+ANALYZE_PROMPT = """Ты помогаешь уточнить бриф карусели. Верни только JSON:
 
 {
-  "message": string,           // короткий ответ пользователю (1–3 предложения)
-  "suggestions": string[],     // 3–6 коротких чипов-ответов по теме
-  "questions": string[],       // 0–4 уточняющих вопроса как правила для генерации
-  "ready_to_generate": boolean // true если можно сразу генерировать
+  "message": string,              // один короткий вопрос ИЛИ фраза «можно генерировать»
+  "suggestions": string[],        // ровно 3 коротких чипа-ответа (2–5 слов), либо []
+  "questions": string[],          // всегда []
+  "ready_to_generate": boolean
 }
 
-Правила:
-- suggestions — конкретные варианты ответа (площадка, тон, аудитория, формат).
-- questions — формулируй как готовые правила («Площадка: Instagram 4:5», …) только
-  если пользователь уже дал ответы в answers; иначе вопросы для уточнения.
-- Язык ответа = language.
+Правила (строго):
+- Максимум один уточняющий вопрос за раз.
+- Если в answers уже есть 2+ ответа — всегда ready_to_generate=true и suggestions=[].
+- Не повторяй варианты, которые уже есть в answers.
+- Если темы достаточно — ready_to_generate=true, suggestions=[].
+- Язык = language.
 """
 
 
@@ -393,20 +393,23 @@ def analyze_topic(
     response.raise_for_status()
     content = response.json()["choices"][0]["message"]["content"]
     data = json.loads(content)
+    taken = {a.casefold() for a in cleaned}
+    suggestions = [
+        str(s).strip()
+        for s in (data.get("suggestions") or [])
+        if str(s).strip() and str(s).strip().casefold() not in taken
+    ][:3]
+    ready = bool(data.get("ready_to_generate")) or len(cleaned) >= 2 or not suggestions
     return {
         "message": str(data.get("message") or "").strip()
-        or "Уточните пару деталей — и соберу карусель.",
-        "suggestions": [
-            str(s).strip()
-            for s in (data.get("suggestions") or [])
-            if str(s).strip()
-        ][:8],
-        "questions": [
-            str(q).strip()
-            for q in (data.get("questions") or [])
-            if str(q).strip()
-        ][:6],
-        "ready_to_generate": bool(data.get("ready_to_generate")),
+        or (
+            "Можно собирать карусель."
+            if ready
+            else "Уточните пару деталей — и соберу карусель."
+        ),
+        "suggestions": [] if ready else suggestions,
+        "questions": [],
+        "ready_to_generate": ready,
     }
 
 
