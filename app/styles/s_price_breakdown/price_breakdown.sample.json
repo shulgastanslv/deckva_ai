@@ -1,0 +1,57 @@
+{
+  "meta": {
+    "title": "Preview · s_price_breakdown",
+    "category": "PRICE_BREAKDOWN",
+    "brand": "@deckva",
+    "theme": "PRICE",
+    "arrow": "→",
+    "palette": {
+      "bg": "#F4F4F1",
+      "text": "#14213D",
+      "secondary": "#5C5C5C",
+      "accent": "#FCA311",
+      "surface": "#EAE6DE",
+      "bar2": "#4CC9F0",
+      "bar3": "#4361EE",
+      "bar4": "#F72585"
+    },
+    "fonts": {
+      "display": "Teko",
+      "body": "Hind"
+    },
+    "sizes": {
+      "heading": 52,
+      "about": 26,
+      "meta": 14,
+      "arrow": 22
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600&display=swap"
+    }
+  },
+  "slides": [
+    {
+      "mode": "B",
+      "heading": "Из чего складывается цена",
+      "about": "Прозрачный разбор без «магии маркетинга»"
+    },
+    {
+      "mode": "A",
+      "heading": "Честный состав",
+      "about": "Пример для услуги дизайна карусели",
+      "segments": [
+        { "label": "Работа", "percent": 45, "colorKey": "accent" },
+        { "label": "Ревизии", "percent": 25, "colorKey": "bar2" },
+        { "label": "Сервис", "percent": 20, "colorKey": "bar3" },
+        { "label": "Резерв", "percent": 10, "colorKey": "bar4" }
+      ],
+      "imageUrl": "https://picsum.photos/seed/price/920/520"
+    },
+    {
+      "mode": "B",
+      "heading": "Почему не демпингуем",
+      "about": "Качество и сроки стоят денег — и это нормально"
+    }
+  ]
+}

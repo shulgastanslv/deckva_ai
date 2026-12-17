@@ -1,19 +1,45 @@
 from __future__ import annotations
 
-import json
 import os
 from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
-import engine 
+import engine
 from search import search_arena_for_images
+
+APP_DIR = Path(__file__).resolve().parent
+PREVIEW_DIR = APP_DIR / "preview"
+STYLES_DIR = APP_DIR / "styles"
 
 app = FastAPI(
     version="1.0.0",
 )
+
+# HTML/sample файлы стилей (не путать с API GET /styles)
+app.mount("/style-files", StaticFiles(directory=STYLES_DIR), name="style_files")
+
+
+@app.get("/preview", include_in_schema=False)
+def preview_index() -> RedirectResponse:
+    return RedirectResponse(url="/preview/viewer")
+
+
+@app.get("/preview/viewer", include_in_schema=False)
+def preview_viewer() -> FileResponse:
+    path = PREVIEW_DIR / "viewer.html"
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="preview/viewer.html не найден")
+    return FileResponse(path)
+
+
+@app.get("/health")
+def health() -> dict[str, str]:
+    """Liveness for deploy/ubuntu.sh curl checks."""
+    return {"status": "ok"}
 
 
 class StyleInfo(BaseModel):

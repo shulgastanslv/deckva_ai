@@ -1,0 +1,56 @@
+{
+  "meta": {
+    "title": "Preview · s_base",
+    "category": "BASE",
+    "brand": "@deckva",
+    "theme": "BASE",
+    "arrow": "→",
+    "palette": {
+      "bg": "#F7F5F0",
+      "text": "#171717",
+      "secondary": "#77736D",
+      "accent": "#D95D39",
+      "surface": "#EAE6DE"
+    },
+    "fonts": {
+      "display": "Inter",
+      "body": "Inter"
+    },
+    "sizes": {
+      "heading": 64,
+      "about": 30,
+      "meta": 22,
+      "arrow": 32
+    },
+    "fontUrls": {}
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "heading": "Обложка карусели",
+      "about": "Тестовый слайд с изображением",
+      "imageUrl": "https://picsum.photos/seed/deckva/920/520"
+    },
+    {
+      "mode": "B",
+      "heading": "Главная мысль",
+      "about": "Короткое пояснение без фото"
+    },
+    {
+      "mode": "B",
+      "heading": "Ещё один тезис",
+      "about": "Проверка типографики и отступов"
+    },
+    {
+      "mode": "A",
+      "heading": "Кадр с фото",
+      "about": "Mode A + imageUrl",
+      "imageUrl": "https://picsum.photos/seed/deckva/920/520"
+    },
+    {
+      "mode": "B",
+      "heading": "Сохрани и подпишись",
+      "about": "CTA · тестовые данные"
+    }
+  ]
+}

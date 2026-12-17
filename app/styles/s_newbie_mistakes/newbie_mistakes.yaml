@@ -20,16 +20,16 @@ canvas:
   height: 1350
 
 palette:
-  bg: "#FF4D2E"
-  text: "#111111"
-  secondary: "#2A2A2A"
-  accent: "#C8FF3D"
-  surface: "#FFF5F0"
+  bg: "#1A1612"
+  text: "#FFFFFF"
+  secondary: "#E8E0D6"
+  accent: "#FFFFFF"
+  surface: "#2A2420"
   ink: "#111111"
 
 fonts:
   display:
-    family: "Bebas Neue"
+    family: split_thought
     weight: 400
   body:
     family: "Inter"
@@ -73,12 +73,17 @@ modes:
   B: "типографика без фото"
 
 content_rules:
+  - "У каждого заголовка — параграф 1–2 предложения (about / leftAbout / rightAbout)."
   - "slide.wrong или первая строка heading — текст стикера «ошибка»."
   - "about — решение для стикера «как надо»."
   - "Обложка: крупный заголовок серии."
   - "Финал: CTA."
 
+
+pinterest_family: split_thought
+visual_pack: Pinterest human lifestyle (split_thought)
 visual_rules:
+  - "Без soft_card / цветков / неона / AI-слопа — только lifestyle Pinterest."
   - "Стикеры повёрнуты -12° и +8°, цвет accent и surface."
   - "Заголовок Bebas внизу на 40% высоты."
   - "Не повторять композицию s_mistakes (там заголовок сверху)."

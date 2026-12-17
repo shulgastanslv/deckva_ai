@@ -1,0 +1,55 @@
+{
+  "meta": {
+    "title": "Preview · s_news_reaction",
+    "brand": "@deckva",
+    "theme": "news reaction",
+    "footer_left": "блог про интеллектуальный блогинг & посты-карусели",
+    "arrow": "→",
+    "palette": {
+      "bg": "#1A1816",
+      "text": "#F3D5D0",
+      "secondary": "#FFFFFF",
+      "accent": "#F3D5D0",
+      "surface": "#2A2624"
+    },
+    "fonts": {
+      "display": "Manrope",
+      "body": "Manrope"
+    },
+    "sizes": {
+      "heading": 64,
+      "about": 28,
+      "meta": 16,
+      "arrow": 36
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
+    }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "heading": "я бы могла,",
+      "subheading": "(но не буду)",
+      "about": "иногда лучший контент — честный отказ от тренда",
+      "tag": "life",
+      "imageUrl": "https://picsum.photos/seed/news_reactions1/1080/1350"
+    },
+    {
+      "mode": "A",
+      "heading": "горячее мнение",
+      "subheading": "(и я права)",
+      "about": "карусель без жизни внутри не спасает ни шаблон",
+      "tag": "take",
+      "imageUrl": "https://picsum.photos/seed/news_reactions2/1080/1350"
+    },
+    {
+      "mode": "B",
+      "heading": "твоя очередь",
+      "subheading": "(напиши в комментах)",
+      "about": "Короткая реакция на новость: что важно лично тебе и что с этим делать.",
+      "tag": "chat"
+    }
+  ]
+}

@@ -21,15 +21,15 @@ canvas:
   height: 1350
 
 palette:
-  bg: "#FFFBEB"
-  text: "#1C1917"
-  secondary: "#78716C"
-  accent: "#F59E0B"
-  surface: "#FEF3C7"
+  bg: "#141210"
+  text: "#FAF7F2"
+  secondary: "#D8D0C4"
+  accent: "#FAF7F2"
+  surface: "#2A2420"
 
 fonts:
   display:
-    family: "Patrick Hand"
+    family: bleed_meta
     weight: 400
   body:
     family: "Nunito"
@@ -71,13 +71,18 @@ modes:
   B: "обложка «N лайфхаков»; финал — сохрани / подпишись"
 
 content_rules:
+  - "У каждого заголовка — параграф 1–2 предложения (about / leftAbout / rightAbout)."
   - "heading — конкретное действие, не общие слова."
   - "hackNumber совпадает с порядком слайда (01, 02…)."
   - "about — зачем работает или когда применять, 1–2 строки."
   - "tape опционально: «проверено», «5 сек», «для iPhone»."
   - "5–8 слайдов оптимально."
 
+
+pinterest_family: bleed_meta
+visual_pack: Pinterest human lifestyle (bleed_meta)
 visual_rules:
+  - "Без soft_card / цветков / неона / AI-слопа — только lifestyle Pinterest."
   - "Фон #FFFBEB; стикер #FEF3C7 с лёгким поворотом −4deg и полосой скотча accent."
   - "Водяной знак hackNumber — Patrick Hand, opacity 0.12, за стикером."
   - "Текст на стикере — Patrick Hand; about — Nunito."

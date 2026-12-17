@@ -1,0 +1,49 @@
+{
+  "meta": {
+    "title": "Preview · s_trends_forecast",
+    "category": "TRENDS FORECAST",
+    "brand": "@deckva",
+    "theme": "TRENDS FORECAST",
+    "arrow": "→",
+    "palette": {
+      "bg": "#111827",
+      "text": "#F9FAFB",
+      "secondary": "#9CA3AF",
+      "accent": "#F472B6",
+      "surface": "#1F2937"
+    },
+    "fonts": {
+      "display": "Syne",
+      "body": "DM Sans"
+    },
+    "sizes": {
+      "heading": 52,
+      "about": 26,
+      "meta": 16,
+      "arrow": 32
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap"
+    },
+    "layout": {
+      "family": "selection_frame",
+      "template": "F4"
+    }
+  },
+  "slides": [
+    {
+      "mode": "B",
+      "coverLabel": "TRENDS 2026",
+      "heading": "прогноз на год",
+      "about": "что зайдёт в ленте"
+    },
+    {
+      "mode": "A",
+      "trendTag": "ai fatigue",
+      "forecastLine": "сырой контент побеждает polish",
+      "about": "аудитория устала от одинакового «нейро-визуала»",
+      "imageUrl": "https://picsum.photos/seed/tf/1080/1350"
+    }
+  ]
+}

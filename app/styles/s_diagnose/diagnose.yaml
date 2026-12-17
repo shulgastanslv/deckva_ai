@@ -79,6 +79,7 @@ content_rules:
   - "Один кейс на слайд."
 
 visual_rules:
+  - "Pinterest selection_frame (F4): full-bleed, CSS vars meta.*, mode A/B."
   - "Три прямоугольных блока с левой полосой: symptom surface, cause text, action accent border."
   - "Между блоками стрелка ↓ accent, не SVG-иконки."
   - "Подписи СИМПТОМ / ПРИЧИНА / ДЕЙСТВИЕ — uppercase meta."
@@ -86,6 +87,8 @@ visual_rules:
   - "Без скруглений больше 4px."
 
 layout:
+  family: selection_frame
+  template: F4
   safe_top: 64
   safe_bottom: 64
   safe_x: 72

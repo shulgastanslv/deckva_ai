@@ -50,5 +50,6 @@ content_rules:
   - "Минимум текста на промежуточных слайдах."
   - "Последний слайд: heading или theme = «сохрани как обои»."
 visual_rules:
+  - "Pinterest magazine_meta (F5): full-bleed, CSS vars meta.*, mode A/B."
   - "Лёгкий vignette, типографика внизу полупрозрачная."
 layout: {}

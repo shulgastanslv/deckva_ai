@@ -49,6 +49,9 @@ modes:
 content_rules:
   - "heading — 2–5 строк, можно курсив через *слово* не обязательно."
   - "about — «— Имя» одна строка."
+
+pinterest_family: F9_memories_bleed
+visual_pack: Pinterest editorial carousel (F9_memories_bleed)
 visual_rules:
   - "Декоративные «  размером ~200px, opacity .25."
 layout: {}

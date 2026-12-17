@@ -1,0 +1,49 @@
+{
+  "meta": {
+    "title": "Preview · s_recent_insights",
+    "category": "RECENT INSIGHTS",
+    "brand": "@deckva",
+    "theme": "RECENT INSIGHTS",
+    "arrow": "→",
+    "palette": {
+      "bg": "#16121A",
+      "text": "#FFF8FB",
+      "secondary": "#D8C8D4",
+      "accent": "#F47CB4",
+      "surface": "#2A2230"
+    },
+    "fonts": {
+      "display": "Libre Baskerville",
+      "body": "Nunito Sans"
+    },
+    "sizes": {
+      "heading": 52,
+      "about": 26,
+      "meta": 16,
+      "arrow": 32
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,700;1,400&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600&display=swap"
+    },
+    "layout": {
+      "family": "selection_frame",
+      "template": "F4"
+    }
+  },
+  "slides": [
+    {
+      "mode": "B",
+      "heading": "инсайты недели",
+      "about": "коротко, с цифрами"
+    },
+    {
+      "mode": "A",
+      "keyword": "тишина",
+      "heading": "тишина продаёт лучше крика",
+      "about": "ugc без музыки дал +22% к сохранениям",
+      "week": "48",
+      "imageUrl": "https://picsum.photos/seed/ri/1080/1350"
+    }
+  ]
+}

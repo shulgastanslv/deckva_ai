@@ -14,16 +14,16 @@ when:
     - "энергия"
     - "личный бренд"
     - "креатив"
-  mood: ["airy", "creative", "soft", "curatorial"]
+  mood: ["pinterest", "split-seam", "lifestyle", "warm"]
   avoid: ["агрессивный", "тёмный"]
   priority: 2
 
 palette:
-  bg: "#EDE8E2"
-  text: "#252320"
-  secondary: "#6D6560"
-  accent: "#6C63FF"
-  surface: "#D4CEC6"
+  bg: "#F5F0E8"
+  text: "#1F1A17"
+  secondary: "#6B5F55"
+  accent: "#C4A882"
+  surface: "#E8DFD3"
 
 fonts:
   display:

@@ -1,0 +1,53 @@
+{
+  "meta": {
+    "title": "Preview · s_lifehacks",
+    "brand": "@deckva",
+    "theme": "lifehacks",
+    "footer_left": "блог про интеллектуальный блогинг & посты-карусели",
+    "arrow": "→",
+    "palette": {
+      "bg": "#141210",
+      "text": "#FAF7F2",
+      "secondary": "#D8D0C4",
+      "accent": "#FAF7F2",
+      "surface": "#2A2420"
+    },
+    "fonts": {
+      "display": "Outfit",
+      "body": "Outfit"
+    },
+    "sizes": {
+      "heading": 64,
+      "about": 28,
+      "meta": 16,
+      "arrow": 36
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap"
+    }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "eyebrow": "6 идей от блогеров // part 1",
+      "heading": "посты-карусели, которые сохраняют",
+      "about": "короткий формат с человеческим вайбом. Один приём, который экономит время или нервы — и сразу можно применить.",
+      "imageUrl": "https://picsum.photos/seed/lifehacks1/1080/1350"
+    },
+    {
+      "mode": "A",
+      "eyebrow": "вопрос",
+      "heading": "С чего начать?",
+      "question": "С чего начать карусель?",
+      "answer": "С одного сильного кадра и короткого хука в первой строке.",
+      "imageUrl": "https://picsum.photos/seed/lifehacks2/1080/1350",
+      "about": "Один приём, который экономит время или нервы — и сразу можно применить."
+    },
+    {
+      "mode": "B",
+      "heading": "сохрани и вернись",
+      "about": "когда будешь собирать следующий пост. Один приём, который экономит время или нервы — и сразу можно применить."
+    }
+  ]
+}

@@ -65,11 +65,14 @@ content_rules:
   - "Шапка: brand | insightLabel | week."
 
 visual_rules:
+  - "Pinterest selection_frame (F4): full-bleed, CSS vars meta.*, mode A/B."
   - "keyword цвет accent, курсив serif."
   - "Контент выровнен по левому краю, max-width 560px."
   - "Лёгкий scrim слева, не по центру."
 
 layout:
+  family: selection_frame
+  template: F4
   safe_top: 44
   safe_bottom: 48
   safe_x: 56

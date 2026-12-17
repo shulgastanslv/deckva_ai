@@ -1,0 +1,49 @@
+{
+  "meta": {
+    "title": "Preview · s_opinion_battle",
+    "brand": "@deckva",
+    "theme": "opinion battle",
+    "footer_left": "блог про интеллектуальный блогинг & посты-карусели",
+    "arrow": "→",
+    "palette": {
+      "bg": "#1C1814",
+      "text": "#F2E6C8",
+      "secondary": "#E4D7B8",
+      "accent": "#F2E6C8",
+      "surface": "#2A2420"
+    },
+    "fonts": {
+      "display": "Manrope",
+      "body": "Manrope"
+    },
+    "sizes": {
+      "heading": 64,
+      "about": 28,
+      "meta": 16,
+      "arrow": 36
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
+    }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "heading": "* быть женщиной —",
+      "about": "это строить что-то своё. Две позиции без токсичности: аргумент слева и аргумент справа.",
+      "imageUrl": "https://picsum.photos/seed/opinion_battlel1/1080/1350"
+    },
+    {
+      "mode": "A",
+      "heading": "* быть женщиной —",
+      "about": "это выглядеть идеально и оставить после себя бардак в комнате",
+      "imageUrl": "https://picsum.photos/seed/opinion_battlel2/1080/1350"
+    },
+    {
+      "mode": "B",
+      "heading": "подписывайся",
+      "about": "если откликается этот вайб. Две позиции без токсичности: аргумент слева и аргумент справа."
+    }
+  ]
+}

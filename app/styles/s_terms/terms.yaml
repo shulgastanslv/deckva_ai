@@ -1,87 +1,63 @@
 name: terms
 description: >
-  Словарные разборы: термин CAPS сверху, тонкая линия-разделитель,
-  определение ниже, микро-подписи «термин / смысл». Тёмный графит и золотой акцент.
-when:
-  description: "Термины, определения, глоссарий профессиональных слов"
-  topics:
-    - "термин"
-    - "определение"
-    - "словарь"
-    - "понятие"
-    - "жаргон"
-    - "маркетинг"
-    - "финансы"
-    - "IT"
-  mood: ["serious", "editorial", "precise"]
-  avoid: ["детский", "пастельный flat", "мем"]
-  priority: 3
-
+  Pinterest human-vibe карусель: lifestyle-фото, спокойная типографика, без AI-слопа.
 canvas:
   width: 1080
   height: 1350
 
+when:
+  description: "термины, словарные карточки, объяснение понятий"
+  topics: ["термины", "словарь", "понятия", "определения"]
+  mood: ["pinterest", "quiet luxury", "human", "editorial"]
+  avoid: ["AI-slop", "неон", "карточки с тенями"]
+  priority: 2
+
 palette:
-  bg: "#121212"
-  text: "#F3ECDF"
-  secondary: "#A89F92"
-  accent: "#E8C547"
-  surface: "#1E1E1E"
+  bg: "#EDE6DA"
+  text: "#3A2F28"
+  secondary: "#6B5E54"
+  accent: "#3A2F28"
+  surface: "#D9D0C3"
 
 fonts:
   display:
-    family: "Instrument Serif"
-    weight: 400
+    family: grid_footer
+    weight: 700
   body:
     family: "Manrope"
     weight: 500
-  meta:
-    family: "Manrope"
-    weight: 600
 
 fontUrls:
-  display: "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap"
-  body: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap"
+  display: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&display=swap"
 
 sizes:
-  heading: 96
-  about: 34
-  meta: 18
+  heading: 64
+  about: 28
+  meta: 16
   arrow: 36
-  micro: 14
 
 arrow: "→"
 
-allowedArrows:
-  - "→"
-  - "⟶"
-  - "»"
-
-roles:
-  brand: "верх слева, приглушённый"
-  counter: "верх справа"
-  theme: "микро-рубрика «ТЕРМИН»"
-  heading: "сам термин CAPS"
-  about: "определение 2–4 строки"
-  arrow: "низ справа"
-
 modes:
-  A: "фоновое фото с тёмным scrim, термин и определение поверх"
-  B: "чистый графит с золотой линией"
+  A: "lifestyle фото / сетка"
+  B: "текстовый слайд"
 
 content_rules:
-  - "heading — одно слово или короткая фраза термина."
-  - "about — ясное определение без воды."
-  - "Обложка: heading «ТЕРМИНЫ» или тема подборки, about — анонс."
-  - "Финал: CTA пролистать ещё / сохранить."
+  - "У каждого заголовка — параграф 1–2 предложения (about / leftAbout / rightAbout)."
+  - "heading — термин или заголовок."
+  - "about — короткое определение / пояснение."
+  - "Сохраняй человеческий тон, без корпоративщины."
 
+pinterest_family: grid_footer
+visual_pack: Pinterest human lifestyle (grid_footer)
 visual_rules:
-  - "Горизонтальная линия accent между термином и текстом — 2px."
-  - "Подписи micro: слева «термин», справа «смысл»."
-  - "Лёгкий vignette по краям canvas."
+  - "Full-bleed lifestyle / collage, grain, soft scrim."
+  - "Без карточек, цветков, неона, soft_card."
+  - "Типографика поверх фото, углы meta, тёплая приглушённая палитра."
 
 layout:
-  safe_top: 64
-  safe_bottom: 64
-  safe_x: 80
-  term_zone: 420
+  family: grid_footer
+  safe_top: 48
+  safe_bottom: 48
+  safe_x: 52

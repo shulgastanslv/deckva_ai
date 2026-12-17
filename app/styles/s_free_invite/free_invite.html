@@ -1,34 +1,181 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Jost:wght@400;500;600&display=swap">
-  <style>
-    :root{--bg:#2B2D42;--cta:#EF233C;--font-d:"Yeseva One",serif;--font-b:"Jost",sans-serif;--safe:44px}
-    *{box-sizing:border-box;margin:0;padding:0}
-    html,body{width:1080px;height:1350px;background:var(--bg);overflow:hidden;color:#EDF2F4;font-family:var(--font-b)}
-    .slide{width:1080px;height:1350px;padding:100px var(--safe);display:flex;flex-direction:column;justify-content:center;min-height:1350px;position:relative}
-    .free{display:inline-block;background:rgba(239,35,60,.2);color:#ff6b7a;padding:8px 16px;font-size:18px;letter-spacing:.15em;text-transform:uppercase;margin-bottom:24px;width:fit-content}
-    h1{font-family:var(--font-d);font-size:72px;line-height:1.12;margin-bottom:24px}
-    .date{font-size:40px;font-weight:600;color:#8D99AE;margin-bottom:32px}
-    p{font-size:28px;line-height:1.45;color:#C8CDD6;max-width:85%}
-    .btn{margin-top:48px;display:inline-block;background:var(--cta);color:#fff;font-size:30px;font-weight:600;padding:22px 48px;border-radius:4px;text-align:center}
-    .orb{position:absolute;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(239,35,60,.25),transparent 70%);top:-80px;right:-100px;pointer-events:none}
-  </style>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+
+  :root{
+    --bg:#1c1814;--text:#F2E6C8;--secondary:rgba(242,230,200,.85);--accent:#F2E6C8;--surface:#2a2420;
+    --font-display:"Manrope",sans-serif;--font-body:"Manrope",sans-serif;
+    --size-heading:64px;--size-about:30px;--size-meta:16px;
+    --safe-top:56px;--safe-x:56px;--safe-bottom:48px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1350px;overflow:hidden;background:var(--bg)}
+  .slide{position:relative;width:1080px;height:1350px;color:var(--text);font-family:var(--font-body);overflow:hidden}
+  .photo{position:absolute;inset:0;background:var(--surface) center/cover no-repeat;filter:saturate(.86) contrast(1.03) brightness(.95)}
+  .scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,14,10,.2) 0%,rgba(20,14,10,.15) 45%,rgba(20,14,10,.55) 100%);z-index:1}
+  .grain{position:absolute;inset:0;z-index:2;opacity:.08;pointer-events:none;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .copy{position:absolute;left:var(--safe-x);right:var(--safe-x);top:18%;z-index:4}
+  .title{font-size:var(--size-heading);font-weight:700;line-height:1.08;letter-spacing:-.02em;text-shadow:0 2px 18px rgba(0,0,0,.25)}
+  .about{margin-top:16px;margin-left:28px;font-size:var(--size-about);line-height:1.4;color:var(--secondary);max-width:860px;font-weight:500}
+  .foot{position:absolute;left:var(--safe-x);right:var(--safe-x);bottom:var(--safe-bottom);z-index:5;display:flex;justify-content:space-between;gap:20px;font-size:var(--size-meta);color:rgba(255,255,255,.9)}
+  .foot .blog{max-width:65%;line-height:1.35}
+  .mode-b .photo{opacity:.2}
+  .mode-b{background:var(--bg)}
+  .sale{display:inline-block;margin-top:20px;padding:10px 18px;border:1px solid rgba(242,230,200,.55);font-size:var(--size-meta);letter-spacing:.14em;text-transform:uppercase}
+
+
+
+  /* auto contrast + paragraph */
+  .slide.theme-light{
+    --text:#161210;--secondary:rgba(22,18,16,.78);--accent:#161210;color:var(--text)}
+  .slide.theme-dark{
+    --text:#FAF7F2;--secondary:rgba(250,247,242,.84);--accent:#FAF7F2;color:var(--text)}
+  .slide.theme-light .foot,
+  .slide.theme-light .tl,.slide.theme-light .tr,
+  .slide.theme-light .bl,.slide.theme-light .bc,.slide.theme-light .br,
+  .slide.theme-light .top,.slide.theme-light .label,
+  .slide.theme-light .meta-tr{color:rgba(22,18,16,.88)}
+  .slide.theme-light .title,.slide.theme-light .heading,.slide.theme-light .hook,
+  .slide.theme-light .sub,.slide.theme-light .about,.slide.theme-light .body,
+  .slide.theme-light .line,.slide.theme-light .copy{text-shadow:0 1px 0 rgba(255,255,255,.25)}
+  .slide.theme-dark .title,.slide.theme-dark .heading,.slide.theme-dark .hook,
+  .slide.theme-dark .sub,.slide.theme-dark .about,.slide.theme-dark .body,
+  .slide.theme-dark .line,.slide.theme-dark .copy{text-shadow:0 4px 24px rgba(0,0,0,.45)}
+  .about,.para{margin-top:16px;font-size:var(--size-about);line-height:1.4;color:var(--secondary);max-width:860px}
+
+</style>
 </head>
 <body>
-  <div class="slide" id="slide"></div>
-  <script>
-    function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-    window.renderSlide=function(meta,slide,index,total){
-      const s=document.getElementById('slide');
-      const inner=(extra='')=>`<div class="orb"></div><span class="free">бесплатно</span><h1>${esc(slide.heading||'Разбор')}</h1>
-        ${slide.date?`<div class="date">${esc(slide.date)}</div>`:''}<p>${esc(slide.about||'')}</p>
-        <div class="btn">${esc(slide.cta||'Записаться')}</div>${extra}`;
-      if(index===0){s.innerHTML=inner();return}
-      if(index===total-1&&total>1){s.innerHTML=inner(`<p style="margin-top:24px;font-size:22px">${esc(slide.foot||'Мест ограничено')}</p>`);return}
-      s.innerHTML=inner();
+
+<div class="slide mode-a" id="slide">
+  <div class="photo" id="photo"></div>
+  <div class="scrim"></div><div class="grain"></div>
+  <div class="copy" id="copy"></div>
+  <div class="foot"><span class="blog" id="blog"></span><span id="handle"></span></div>
+</div>
+
+<script>
+(function () {
+
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+  function fam(f) { return typeof f === 'string' ? f : f?.family; }
+  function applyMeta(meta) {
+    const r = document.documentElement.style;
+    if (meta.palette) Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
+    if (meta.layout) Object.entries(meta.layout).forEach(([k, v]) => {
+      const key = k.replace(/_/g, '-');
+      r.setProperty('--' + key, typeof v === 'number' ? v + 'px' : v);
+    });
+    if (meta.fontUrls) Object.values(meta.fontUrls).forEach(url => {
+      if (!url) return;
+      const link = document.createElement('link');
+      link.rel = 'stylesheet'; link.href = url;
+      document.head.appendChild(link);
+    });
+    if (meta.fonts) {
+      if (meta.fonts.display) r.setProperty('--font-display', '"' + fam(meta.fonts.display) + '", sans-serif');
+      if (meta.fonts.body) r.setProperty('--font-body', '"' + fam(meta.fonts.body) + '", sans-serif');
+      if (meta.fonts.meta) r.setProperty('--font-meta', '"' + fam(meta.fonts.meta) + '", sans-serif');
+      if (meta.fonts.script) r.setProperty('--font-script', '"' + fam(meta.fonts.script) + '", serif');
+      if (meta.fonts.hand) r.setProperty('--font-hand', '"' + fam(meta.fonts.hand) + '", cursive');
+    }
+    if (meta.sizes) Object.entries(meta.sizes).forEach(([k, v]) => {
+      const key = k.replace(/([A-Z])/g, m => '-' + m.toLowerCase());
+      r.setProperty('--size-' + key, v + 'px');
+    });
+  }
+  function brandOf(meta) {
+    const b = meta.brand || '@deckva';
+    return b.startsWith('@') ? b : '@' + b;
+  }
+  function richBrackets(text) {
+    return esc(text || '').replace(/\[([^\]]+)\]/g, '<span class="brk">[ $1 ]</span>');
+  }
+  function linesFrom(about) {
+    return String(about || '').split(/\n+/).map(s => s.trim()).filter(Boolean);
+  }
+
+
+
+  function ensureParagraph(about, fallback) {
+    const raw = String(about || '').trim();
+    if (raw) return raw;
+    return fallback || 'Короткий абзац к заголовку: одна-две фразы, чтобы мысль читалась целиком и звучала по-человечески.';
+  }
+  function setTheme(root, tone) {
+    if (!root) return;
+    root.classList.toggle('theme-light', tone === 'light');
+    root.classList.toggle('theme-dark', tone !== 'light');
+  }
+  function contrastFromUrls(urls, root, forced) {
+    if (forced === 'light' || forced === 'dark') {
+      setTheme(root, forced);
+      return;
+    }
+    const list = (urls || []).filter(Boolean);
+    if (!list.length) {
+      setTheme(root, 'dark');
+      return;
+    }
+    let pending = list.length;
+    let sum = 0;
+    let ok = 0;
+    const done = () => {
+      pending -= 1;
+      if (pending > 0) return;
+      if (!ok) { setTheme(root, 'dark'); return; }
+      setTheme(root, (sum / ok) > 145 ? 'light' : 'dark');
     };
-  </script>
+    list.forEach((url) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          const c = document.createElement('canvas');
+          c.width = 24; c.height = 24;
+          const ctx = c.getContext('2d', { willReadFrequently: true });
+          ctx.drawImage(img, 0, 0, 24, 24);
+          const data = ctx.getImageData(0, 0, 24, 24).data;
+          let local = 0; let n = 0;
+          for (let i = 0; i < data.length; i += 4) {
+            local += 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+            n += 1;
+          }
+          sum += local / n;
+          ok += 1;
+        } catch (e) { /* tainted canvas → ignore */ }
+        done();
+      };
+      img.onerror = done;
+      img.src = url + (url.includes('?') ? '&' : '?') + 'deckva_cb=1';
+    });
+  }
+
+  window.renderSlide = function (meta, slide, index, total) {
+    applyMeta(meta);
+    const root = document.getElementById('slide');
+    const mode = String(slide.mode || 'A').toUpperCase() === 'B' ? 'B' : 'A';
+    root.className = 'slide mode-' + mode.toLowerCase();
+    const ph = document.getElementById('photo');
+    const imgUrl = (mode === 'A' && slide.imageUrl) ? slide.imageUrl : '';
+    ph.style.backgroundImage = imgUrl ? 'url("' + imgUrl + '")' : '';
+    contrastFromUrls(imgUrl ? [imgUrl] : [], root, slide.textTone || meta.textTone);
+    document.getElementById('blog').textContent = meta.footer_left || 'блог про осознанный лайфстайл & блогинг';
+    document.getElementById('handle').textContent = brandOf(meta);
+    let html = '<h1 class="title">' + esc(slide.heading || '') + '</h1>';
+    html += '<p class="about">' + esc(ensureParagraph(slide.about, "Мягкий приглашающий тон: зачем приходить и что человек получит без давления.")) + '</p>';
+    if (slide.price || slide.badge) html += '<div class="sale">' + esc(slide.badge || slide.price) + '</div>';
+    document.getElementById('copy').innerHTML = html;
+  };
+
+})();
+</script>
 </body>
 </html>

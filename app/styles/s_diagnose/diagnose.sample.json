@@ -1,0 +1,62 @@
+{
+  "meta": {
+    "title": "Preview · s_diagnose",
+    "category": "DIAGNOSE",
+    "brand": "@deckva",
+    "theme": "DIAGNOSE",
+    "arrow": "→",
+    "palette": {
+      "bg": "#FFF1F2",
+      "text": "#881337",
+      "secondary": "#9F1239",
+      "accent": "#E11D48",
+      "surface": "#FFE4E6"
+    },
+    "fonts": {
+      "display": "Red Hat Display",
+      "body": "Red Hat Text"
+    },
+    "sizes": {
+      "heading": 52,
+      "about": 26,
+      "meta": 16,
+      "arrow": 32
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700;800&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@400;500;600&display=swap"
+    },
+    "layout": {
+      "family": "selection_frame",
+      "template": "F4"
+    }
+  },
+  "slides": [
+    {
+      "mode": "B",
+      "heading": "диагностика по симптомам",
+      "about": "три шага — симптом, причина, действие"
+    },
+    {
+      "mode": "A",
+      "caseTitle": "падение охватов",
+      "symptom": "ER упал за неделю на 40%",
+      "cause": "однообразный hook в первых 3 сек",
+      "action": "протестируй 3 новых формата открытия",
+      "imageUrl": "https://picsum.photos/seed/diag1/1080/1350"
+    },
+    {
+      "mode": "A",
+      "caseTitle": "выгорание",
+      "symptom": "нет сил на контент после работы",
+      "cause": "съёмка только вечером без батча",
+      "action": "1 час в воскресенье — план + 5 черновиков",
+      "imageUrl": "https://picsum.photos/seed/diag2/1080/1350"
+    },
+    {
+      "mode": "B",
+      "heading": "сохрани чек-лист",
+      "about": "вернись, когда снова «что-то не так»"
+    }
+  ]
+}

@@ -62,6 +62,9 @@ content_rules:
   - "factId с ведущим нулём."
   - "Чередуй variant."
 
+
+pinterest_family: F9_memories_bleed
+visual_pack: Pinterest editorial carousel (F9_memories_bleed)
 visual_rules:
   - "Штамп FACT {id} рамка 2px accent."
 

@@ -41,6 +41,9 @@ fonts:
   body:
     family: "Manrope"
     weight: 500
+  script:
+    family: "Cormorant Garamond"
+    weight: 500
   meta:
     family: "Manrope"
     weight: 500
@@ -48,6 +51,7 @@ fonts:
 fontUrls:
   display: "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap"
   body: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap"
+  script: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap"
 
 sizes:
   heading: 96
@@ -86,6 +90,7 @@ content_rules:
   - "footer_left — описание блога (например 'блог про интеллектуальный блогинг & лайфстайл')."
 
 visual_rules:
+  - "Pinterest magazine_meta (F5): full-bleed, CSS vars meta.*, mode A/B."
   - "Фон-фото на слайдах mode A размывается (blur 14px) и увеличивается (scale 1.08), чтобы не было светлых краёв."
   - "Поверх блюра — тёплое затемнение: сверху 35%, в центре 18%, снизу 45%."
   - "Коллаж: 2 фото разного размера, с перекрытием 10–25%, без рамок и теней."
@@ -95,6 +100,8 @@ visual_rules:
   - "imagePrompt — конкретная сцена: предмет + свет + материал + кадрирование; обязателен один «неидеальный» элемент."
 
 layout:
+  family: magazine_meta
+  template: F5
   safe_top: 40
   safe_bottom: 44
   safe_x: 56

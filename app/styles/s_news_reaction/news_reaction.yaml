@@ -9,21 +9,21 @@ when:
     - "мем"
     - "хайп"
     - "инфоповод"
-  mood: ["reactive", "bold", "viral"]
+  mood: ["pinterest", "highlight-box", "editorial"]
   avoid: ["фейковые новости как факт"]
   priority: 2
 canvas:
   width: 1080
   height: 1350
 palette:
-  bg: "#FFFFFF"
-  text: "#111111"
-  secondary: "#666666"
-  accent: "#E63946"
-  surface: "#F1F1F1"
+  bg: "#1A1816"
+  text: "#F3D5D0"
+  secondary: "#FFFFFF"
+  accent: "#F3D5D0"
+  surface: "#2A2624"
 fonts:
   display:
-    family: "Merriweather"
+    family: soft_accent
     weight: 900
   body:
     family: "Inter"
@@ -47,8 +47,13 @@ modes:
   A: "фото к новости в блоке headline"
   B: "без фото, красная полоса breaking"
 content_rules:
+  - "У каждого заголовка — параграф 1–2 предложения (about / leftAbout / rightAbout)."
   - "heading — стиль новостного заголовка."
   - "about — разговорная реакция."
 visual_rules:
+  - "Без soft_card / цветков / неона / AI-слопа — только lifestyle Pinterest."
   - "Breaking strip красный, реакция на жёлтом фоне как субтитры."
 layout: {}
+
+pinterest_family: soft_accent
+visual_pack: Pinterest human lifestyle (soft_accent)

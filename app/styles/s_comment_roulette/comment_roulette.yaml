@@ -14,16 +14,16 @@ when:
     - "рулетка"
     - "сообщество"
     - "интерактив"
-  mood: ["casino", "social", "bold"]
+  mood: ["pinterest", "scatter", "lifestyle", "warm"]
   avoid: ["скучный b2b"]
   priority: 1
 
 palette:
-  bg: "#1A0A2E"
-  text: "#FFF8E7"
-  secondary: "#C4B5FD"
-  accent: "#F43F5E"
-  surface: "#2E1065"
+  bg: "#1A1614"
+  text: "#FFFFFF"
+  secondary: "#E8E4DF"
+  accent: "#3B82F6"
+  surface: "#2C2420"
   chip: "#FBBF24"
 
 fonts:

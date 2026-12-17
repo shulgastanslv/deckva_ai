@@ -81,6 +81,7 @@ content_rules:
   - "Без выдуманной статистики."
 
 visual_rules:
+  - "Pinterest selection_frame (F4): full-bleed, CSS vars meta.*, mode A/B."
   - "Фон #111827; левая колонка 200px с вертикальной accent-линией."
   - "trendTag — uppercase, accent #F472B6."
   - "Обложка: giant TRENDS Syne, год accent смещён вниз."
@@ -88,6 +89,8 @@ visual_rules:
   - "Без градиентного текста."
 
 layout:
+  family: selection_frame
+  template: F4
   safe_top: 56
   safe_bottom: 56
   safe_x: 56

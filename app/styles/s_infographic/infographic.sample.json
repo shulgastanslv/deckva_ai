@@ -1,0 +1,62 @@
+{
+  "meta": {
+    "title": "Preview · s_infographic",
+    "category": "INFOGRAPHIC",
+    "brand": "@deckva",
+    "theme": "INFOGRAPHIC",
+    "arrow": "→",
+    "palette": {
+      "bg": "#F4F4F1",
+      "text": "#0A0A0A",
+      "secondary": "#525252",
+      "accent": "#2563EB",
+      "surface": "#E5E5E5"
+    },
+    "fonts": {
+      "display": "Unbounded",
+      "body": "Inter"
+    },
+    "sizes": {
+      "heading": 44,
+      "about": 28,
+      "meta": 14,
+      "arrow": 22,
+      "bigNumber": 120
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
+    }
+  },
+  "slides": [
+    {
+      "mode": "B",
+      "eyebrow": "обложка",
+      "heading": "Цифры, которые стоит знать",
+      "about": "Короткая карусель в Pinterest-формате"
+    },
+    {
+      "mode": "A",
+      "eyebrow": "конверсия",
+      "bigNumber": "73",
+      "unit": "%",
+      "heading": "Люди дочитывают до 3-го слайда",
+      "about": "Опрос подписчиков · n=840",
+      "imageUrl": "https://picsum.photos/seed/deckva-chart/920/520"
+    },
+    {
+      "mode": "A",
+      "eyebrow": "скорость",
+      "bigNumber": "4.2",
+      "unit": "×",
+      "heading": "Быстрее готовится карусель с шаблоном",
+      "about": "Среднее по команде за ноябрь",
+      "imageUrl": "https://picsum.photos/seed/deckva2/920/520"
+    },
+    {
+      "mode": "B",
+      "heading": "Сохрани — пригодится в планировании",
+      "about": "листай и забери в закладки"
+    }
+  ]
+}

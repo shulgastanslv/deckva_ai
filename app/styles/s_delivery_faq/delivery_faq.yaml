@@ -21,16 +21,16 @@ when:
   priority: 1
 
 palette:
-  bg: "#F0F4F8"
-  text: "#003049"
-  secondary: "#669BBC"
-  accent: "#F77F00"
-  surface: "#FFFFFF"
+  bg: "#141210"
+  text: "#FAF7F2"
+  secondary: "#D8D0C4"
+  accent: "#FAF7F2"
+  surface: "#2A2420"
   icon: "#F77F00"
 
 fonts:
   display:
-    family: "Outfit"
+    family: bleed_meta
     weight: 700
   body:
     family: "Public Sans"
@@ -54,12 +54,17 @@ modes:
   B: "обложка / финал"
 
 content_rules:
+  - "У каждого заголовка — параграф 1–2 предложения (about / leftAbout / rightAbout)."
   - "Первый слайд (mode B): heading — тема блока; about — «снимаем 5 типичных страхов»."
   - "Слайды 2…N-1 (mode A): items — 3–5 строк; icon подбирать по смыслу."
   - "answer — одно предложение; question — 3–6 слов."
   - "Последний слайд (mode B): CTA на заказ / ссылка в шапку профиля."
 
+
+pinterest_family: bleed_meta
+visual_pack: Pinterest human lifestyle (bleed_meta)
 visual_rules:
+  - "Без soft_card / цветков / неона / AI-слопа — только lifestyle Pinterest."
   - "Фон #F0F4F8; строки разделены линией 2px rgba(0,48,73,.1)."
   - "Иконки — только CSS-контуры, цвет #F77F00, без SVG-файлов."
   - "Заголовок Outfit 64px; вопрос 28px, ответ #669BBC."

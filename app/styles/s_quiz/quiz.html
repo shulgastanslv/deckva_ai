@@ -1,105 +1,248 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@700;800&family=Nunito:wght@500;600;700&display=swap">
-<style>
-  :root{
-    --bg:#1A0F2E;--text:#F5F0FF;--secondary:#B8A9D4;--accent:#FF3D9A;--surface:#2D1B4E;
-    --option:#3A2560;--correct:#4ADE80;
-    --font-display:"Rubik",system-ui,sans-serif;--font-body:"Nunito",system-ui,sans-serif;
-    --size-heading:52px;--size-about:28px;--size-meta:20px;--size-arrow:40px;
-    --safe-top:56px;--safe-bottom:56px;--safe-x:56px;
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@700;800&family=Nunito:wght@500;600;700&display=swap">
+  <style>
+
+  :root {
+    --bg: #141414;
+    --text: #F5F5F2;
+    --secondary: #A8A8A3;
+    --accent: #F5F5F2;
+    --surface: #2A2A28;
+    --font-display: "Inter", system-ui, sans-serif;
+    --font-body: "Inter", system-ui, sans-serif;
+    --size-heading: 38px;
+    --size-about: 24px;
+    --size-meta: 14px;
+    --size-arrow: 22px;
+    --safe-top: 52px;
+    --safe-bottom: 56px;
+    --safe-x: 56px;
+    --card-radius: 32px;
   }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{width:1080px;height:1350px;overflow:hidden;background:var(--bg)}
-  .slide{position:relative;width:1080px;height:1350px;background:var(--bg);color:var(--text);font-family:var(--font-body);overflow:hidden}
-  .slide::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(255,61,154,.18),transparent 60%);pointer-events:none}
-  .top-row{position:absolute;top:var(--safe-top);left:var(--safe-x);right:var(--safe-x);display:flex;justify-content:space-between;font-size:var(--size-meta);font-weight:700;letter-spacing:.12em;text-transform:uppercase;z-index:2}
-  .footer{position:absolute;bottom:var(--safe-bottom);left:var(--safe-x);right:var(--safe-x);display:flex;justify-content:space-between;align-items:center;font-size:var(--size-meta);z-index:2}
-  .arrow{color:var(--accent);font-size:var(--size-arrow);line-height:1}
-  .body{position:absolute;top:120px;left:var(--safe-x);right:var(--safe-x);bottom:120px;z-index:1;display:flex;flex-direction:column}
-  .mode-a .hero-img{width:100%;height:280px;border-radius:20px;background:var(--surface) center/cover no-repeat;margin-bottom:28px;flex-shrink:0}
-  .mode-b .hero-img{display:none}
-  .q-label{font-size:18px;color:var(--accent);letter-spacing:.2em;text-transform:uppercase;margin-bottom:12px}
-  .question{font-family:var(--font-display);font-size:var(--size-heading);font-weight:800;line-height:1.15;margin-bottom:8px}
-  .sub{font-size:var(--size-about);color:var(--secondary);line-height:1.35;margin-bottom:24px}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:auto;margin-bottom:8px}
-  .opt{display:flex;align-items:flex-start;gap:14px;background:var(--option);border-radius:16px;padding:18px 20px;min-height:100px}
-  .opt .letter{flex-shrink:0;width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;font-family:var(--font-display);font-weight:800;font-size:22px;display:flex;align-items:center;justify-content:center}
-  .opt .txt{font-size:24px;line-height:1.25;font-weight:600}
-  .opt.is-correct{background:rgba(74,222,128,.15);border:2px solid var(--correct)}
-  .opt.is-correct .letter{background:var(--correct);color:#0a1f12}
-  .cover-center{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center}
-  .cover-center .question{font-size:72px}
-  .answers-list{display:flex;flex-direction:column;gap:14px;margin-top:16px}
-  .ans-row{font-size:26px;padding:14px 18px;background:var(--surface);border-radius:12px;border-left:4px solid var(--correct)}
-</style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1350px; overflow: hidden; background: var(--bg); }
+  .slide {
+    position: relative;
+    width: 1080px;
+    height: 1350px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    overflow: hidden;
+  }
+  .slide.theme-light { --bg: #F4F4F1; --text: #0A0A0A; --secondary: #5C5C5C; --surface: #E8E8E4; }
+  .top {
+    position: absolute;
+    top: var(--safe-top);
+    left: var(--safe-x);
+    right: var(--safe-x);
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--size-meta);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--secondary);
+    z-index: 3;
+  }
+  .stacks {
+    position: absolute;
+    left: var(--safe-x);
+    right: var(--safe-x);
+    top: 108px;
+    bottom: 130px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    z-index: 2;
+  }
+  .stack-card {
+    flex: 1;
+    min-height: 0;
+    border-radius: var(--card-radius);
+    background: var(--surface);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 24px 60px rgba(0,0,0,.22);
+  }
+  .theme-light .stack-card { box-shadow: 0 16px 40px rgba(0,0,0,.08); }
+  .stack-photo {
+    height: 54%;
+    min-height: 200px;
+    background: #1a1a1a center/cover no-repeat;
+    flex-shrink: 0;
+  }
+  .theme-light .stack-photo { background-color: #ddd; }
+  .stack-photo.placeholder { background: linear-gradient(135deg, rgba(255,255,255,.08), transparent); }
+  .stack-body { padding: 22px 28px 26px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .stack-cap {
+    font-size: var(--size-meta);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--secondary);
+    margin-bottom: 8px;
+  }
+  .stack-title {
+    font-family: var(--font-display);
+    font-size: var(--size-heading);
+    font-weight: 700;
+    line-height: 1.15;
+  }
+  .stack-text { margin-top: 10px; font-size: var(--size-about); color: var(--secondary); line-height: 1.35; }
+  .annotations {
+    margin-top: 12px;
+    padding: 0 var(--safe-x) 0;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--safe-bottom) + 48px);
+    z-index: 2;
+  }
+  .annotations ul { list-style: none; display: flex; flex-wrap: wrap; gap: 10px 18px; }
+  .annotations li {
+    font-size: 15px;
+    color: var(--secondary);
+    padding-left: 16px;
+    position: relative;
+  }
+  .annotations li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 8px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .footer {
+    position: absolute;
+    left: var(--safe-x);
+    right: var(--safe-x);
+    bottom: var(--safe-bottom);
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    font-size: var(--size-meta);
+    color: var(--secondary);
+    z-index: 4;
+  }
+  .swipe { opacity: 0.75; }
+  .arrow { color: var(--accent); font-size: var(--size-arrow); }
+
+  </style>
 </head>
 <body>
-<div class="slide mode-b" id="slide">
-  <div class="top-row"><span class="brand"></span><span class="counter"></span></div>
-  <div class="body" id="body"></div>
-  <div class="footer"><span class="theme"></span><span class="arrow">»</span></div>
+
+<div class="slide theme-light" id="slide">
+  <div class="top"><span class="brand"></span><span class="theme"></span></div>
+  <div class="stacks" id="stacks"></div>
+  <div class="annotations" id="anno"></div>
+  <div class="footer"><span class="swipe">листай /</span><span class="arrow"></span></div>
 </div>
-<script>
-(function(){
-  function esc(t){if(t==null)return'';const d=document.createElement('div');d.textContent=String(t);return d.innerHTML;}
-  function getOptions(slide){
-    if(Array.isArray(slide.options)&&slide.options.length)return slide.options.slice(0,4);
-    const letters=['A','B','C','D'];
-    return letters.map(L=>slide['option'+L]||'').filter(Boolean);
+
+  <script>
+(function () {
+
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
   }
-  function renderQuestion(slide){
-    const opts=getOptions(slide);
-    const letters=['A','B','C','D'];
-    const grid=opts.map((txt,i)=>`<div class="opt"><span class="letter">${letters[i]||'?'}</span><span class="txt">${esc(txt)}</span></div>`).join('');
-    return `<div class="hero-img" id="hero"></div>
-      <div class="q-label">${esc(slide.about||'Вопрос')}</div>
-      <div class="question">${esc(slide.heading)}</div>
-      ${slide.hint?`<div class="sub">${esc(slide.hint)}</div>`:''}
-      <div class="grid">${grid||'<div class="sub">Добавьте 4 варианта в options</div>'}</div>`;
-  }
-  function renderAnswers(slide){
-    const rows=Array.isArray(slide.answers)?slide.answers:
-      (slide.about||'').split('\n').filter(Boolean);
-    const list=rows.map(r=>`<div class="ans-row">${esc(r)}</div>`).join('');
-    return `<div class="q-label">Ключ</div>
-      <div class="question">${esc(slide.heading||'Ответы')}</div>
-      <div class="answers-list">${list}</div>`;
-  }
-  function renderCover(slide){
-    return `<div class="cover-center">
-      <div class="hero-img" id="hero"></div>
-      <div class="question">${esc(slide.heading)}</div>
-      <div class="sub">${esc(slide.about)}</div>
-    </div>`;
-  }
-  window.renderSlide=function(meta,slide,index,total){
-    const s=document.getElementById('slide');if(!s)return;
-    const mode=String(slide.mode||'B').toLowerCase();
-    s.className='slide mode-'+mode;
-    const r=document.documentElement.style;
-    if(meta.palette)Object.entries(meta.palette).forEach(([k,v])=>r.setProperty('--'+k,v));
-    if(meta.fontUrls)Object.values(meta.fontUrls).forEach(url=>{if(!url)return;const l=document.createElement('link');l.rel='stylesheet';l.href=url;document.head.appendChild(l);});
-    if(meta.fonts){
-      const fam=f=>typeof f==='string'?f:f?.family;
-      if(fam(meta.fonts.display))r.setProperty('--font-display',`"${fam(meta.fonts.display)}",system-ui,sans-serif`);
-      if(fam(meta.fonts.body))r.setProperty('--font-body',`"${fam(meta.fonts.body)}",system-ui,sans-serif`);
+  function fam(f) { return typeof f === 'string' ? f : f?.family; }
+  function applyMeta(meta) {
+    const r = document.documentElement.style;
+    if (meta.palette) Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
+    if (meta.layout) {
+      Object.entries(meta.layout).forEach(([k, v]) => {
+        const map = { content_width: 'content-w', safe_top: 'safe-top', safe_bottom: 'safe-bottom', safe_x: 'safe-x' };
+        r.setProperty('--' + (map[k] || k), typeof v === 'number' ? v + 'px' : v);
+      });
     }
-    if(meta.sizes)Object.entries(meta.sizes).forEach(([k,v])=>r.setProperty('--size-'+k,v+'px'));
-    s.querySelector('.brand').textContent=meta.brand||'';
-    s.querySelector('.theme').textContent=meta.theme||'QUIZ';
-    s.querySelector('.counter').textContent=String(index+1).padStart(2,'0')+' / '+String(total).padStart(2,'0');
-    s.querySelector('.arrow').textContent=meta.arrow||'»';
-    const kind=slide.slideKind||(index===0?'cover':(index===total-1&&total>2?'answers':'question'));
-    const body=document.getElementById('body');
-    body.innerHTML=kind==='cover'?renderCover(slide):kind==='answers'?renderAnswers(slide):renderQuestion(slide);
-    const hero=body.querySelector('#hero')||body.querySelector('.hero-img');
-    if(hero&&mode==='a'&&slide.imageUrl)hero.style.backgroundImage=`url("${slide.imageUrl}")`;
-    else if(hero)hero.style.backgroundImage='';
+    if (meta.fontUrls) {
+      Object.values(meta.fontUrls).forEach(url => {
+        if (!url) return;
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = url;
+        document.head.appendChild(link);
+      });
+    }
+    if (meta.fonts) {
+      if (meta.fonts.display) r.setProperty('--font-display', '"' + fam(meta.fonts.display) + '", system-ui, sans-serif');
+      if (meta.fonts.body) r.setProperty('--font-body', '"' + fam(meta.fonts.body) + '", system-ui, sans-serif');
+    }
+    if (meta.sizes) {
+      Object.entries(meta.sizes).forEach(([k, v]) => {
+        const key = k.replace(/([A-Z])/g, m => '-' + m.toLowerCase());
+        r.setProperty('--size-' + key, v + 'px');
+      });
+    }
+  }
+  function bindChrome(meta, index, total) {
+    document.querySelector('.brand').textContent = meta.brand ?? '';
+    const theme = document.querySelector('.theme');
+    if (theme) theme.textContent = meta.theme ?? '';
+    const counter = document.querySelector('.counter');
+    if (counter) counter.textContent = String(index + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+    const ar = document.querySelector('.arrow');
+    if (ar) ar.textContent = meta.arrow || '→';
+  }
+  function modeOf(slide) {
+    return String(slide.mode || 'B').toUpperCase() === 'A' ? 'A' : 'B';
+  }
+
+
+  function getOptions(slide) {
+    if (Array.isArray(slide.options) && slide.options.length) return slide.options.slice(0, 4);
+    return ['A', 'B', 'C', 'D'].map(L => slide['option' + L] || '').filter(Boolean);
+  }
+  function stackCard(photoUrl, cap, title, text, placeholder) {
+    const ph = photoUrl
+      ? 'style="background-image:url(\'' + photoUrl + '\')"'
+      : (placeholder ? 'class="stack-photo placeholder"' : 'class="stack-photo placeholder"');
+    return '<div class="stack-card"><div class="stack-photo" ' + (photoUrl ? 'style="background-image:url(\'' + photoUrl + '\')"' : 'class="placeholder"') + '></div>' +
+      '<div class="stack-body"><div class="stack-cap">' + esc(cap) + '</div><div class="stack-title">' + title + '</div>' +
+      (text ? '<div class="stack-text">' + text + '</div>' : '') + '</div></div>';
+  }
+  window.renderSlide = function (meta, slide, index, total) {
+    const root = document.getElementById('slide');
+    if (!root) return;
+    applyMeta(meta);
+    const mode = modeOf(slide);
+    root.className = 'slide theme-light mode-' + mode.toLowerCase();
+    bindChrome(meta, index, total);
+    const kind = slide.slideKind || (index === 0 ? 'cover' : (index === total - 1 && total > 2 ? 'answers' : 'question'));
+    const stacks = document.getElementById('stacks');
+    const anno = document.getElementById('anno');
+    const img = mode === 'A' && slide.imageUrl ? slide.imageUrl : '';
+
+    if (kind === 'cover') {
+      stacks.innerHTML = stackCard(img, 'квиз', esc(slide.heading || 'Квиз'), esc(slide.about || ''), true) +
+        stackCard('', 'формат', '4 варианта', 'Листай и отмечай ответ у себя');
+      anno.innerHTML = '<ul><li>без спойлеров в ленте</li><li>ответы на финале</li></ul>';
+    } else if (kind === 'answers') {
+      const rows = Array.isArray(slide.answers) ? slide.answers : (slide.about || '').split('\n').filter(Boolean);
+      stacks.innerHTML = stackCard(img, 'ключ', esc(slide.heading || 'Ответы'), '', false) +
+        '<div class="stack-card"><div class="stack-body"><div class="stack-cap">проверка</div>' +
+        rows.map(r => '<div class="stack-text" style="margin-top:8px">' + esc(r) + '</div>').join('') + '</div></div>';
+      anno.innerHTML = '<ul><li>сверься с ответами</li><li>сохрани квиз</li></ul>';
+    } else {
+      const opts = getOptions(slide);
+      const letters = ['A', 'B', 'C', 'D'];
+      const optHtml = opts.map((t, i) => '<div style="display:flex;gap:12px;margin-bottom:10px;align-items:flex-start"><span style="font-weight:800;width:28px">' + letters[i] + '</span><span>' + esc(t) + '</span></div>').join('') ||
+        '<div class="stack-text">Добавьте options</div>';
+      stacks.innerHTML = stackCard(img, esc(slide.about || 'вопрос'), esc(slide.heading || ''), esc(slide.hint || ''), false) +
+        '<div class="stack-card"><div class="stack-body"><div class="stack-cap">варианты</div>' + optHtml + '</div></div>';
+      anno.innerHTML = '<ul>' + opts.slice(0, 3).map(o => '<li>' + esc(o) + '</li>').join('') + '</ul>';
+    }
   };
+
 })();
-</script>
+  </script>
 </body>
 </html>

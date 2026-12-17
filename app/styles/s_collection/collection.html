@@ -1,461 +1,136 @@
 <!doctype html>
 <html lang="ru">
-
 <head>
-  <meta charset="utf-8">
-  <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=Manrope:wght@400;500;600;700&display=swap">
-  <style>
-    :root {
-      --bg: #161311;
-      --text: #FFFFFF;
-      --secondary: #E6DFD5;
-      --accent: #F2E9A0;
-      --surface: #2A2420;
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap">
+<style>
 
-      --font-display: "Playfair Display", Georgia, serif;
-      --font-body: "Manrope", system-ui, sans-serif;
+  :root {
+    --bg:#161311;--text:#fff;--secondary:#e6dfd5;--accent:#f2e9a0;--surface:#2a2420;
+    --font-display:"Anton",sans-serif;--font-body:"Manrope",sans-serif;--font-meta:"Manrope",sans-serif;--font-script:"Cormorant Garamond",serif;
+    --size-heading:118px;--size-about:30px;--size-meta:15px;--size-kicker:36px;
+    --safe-top:44px;--safe-x:48px;--safe-bottom:44px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1350px;overflow:hidden;background:var(--bg)}
+  .slide{position:relative;width:1080px;height:1350px;color:var(--text);font-family:var(--font-body);overflow:hidden}
+  .photo{position:absolute;inset:0;background:var(--surface) center/cover no-repeat}
+  .photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,.1) 35%,rgba(0,0,0,.65) 100%)}
+  .top-meta{position:absolute;top:var(--safe-top);left:var(--safe-x);right:var(--safe-x);z-index:3;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;font-size:var(--size-meta);letter-spacing:.18em;text-transform:uppercase;color:var(--secondary)}
+  .top-meta .c{text-align:center;color:var(--text)}
+  .top-meta .r{text-align:right}
+  .lower{position:absolute;left:var(--safe-x);right:var(--safe-x);bottom:120px;z-index:3;text-align:center}
+  .hero-title{font-family:var(--font-display);font-size:var(--size-heading);line-height:.88;font-weight:400;letter-spacing:-.03em;text-transform:lowercase;color:var(--text);text-wrap:balance}
+  .hero-title .acc{color:var(--accent)}
+  .kicker{margin-top:18px;font-family:var(--font-script);font-size:var(--size-kicker);font-style:italic;font-weight:500;color:var(--accent)}
+  .bottom-tags{position:absolute;left:var(--safe-x);right:var(--safe-x);bottom:var(--safe-bottom);z-index:3;display:flex;justify-content:space-between;gap:16px;font-size:var(--size-meta);letter-spacing:.2em;text-transform:lowercase;color:var(--secondary)}
+  .bottom-tags span{flex:1;text-align:center}
+  .mode-b .photo{filter:brightness(.35)}
+  .mode-b .inset{position:absolute;left:64px;right:64px;bottom:64px;height:420px;border-radius:28px;background:var(--surface) center/cover no-repeat;z-index:2;box-shadow:0 24px 80px rgba(0,0,0,.45)}
+  .mode-b.no-inset .inset{display:none}
+  .variant-notes .hero-title{font-size:calc(var(--size-heading) * .72)}
+  .variant-wall .hero-title{font-size:calc(var(--size-heading) * .85)}
 
-      --size-heading: 96px;
-      --size-about: 34px;
-      --size-meta: 22px;
-      --size-arrow: 48px;
-
-      --safe-top: 40px;
-      --safe-bottom: 44px;
-      --safe-x: 56px;
-
-      /* блюр фона */
-      --bg-blur: 14px;
-      --bg-scale: 1.08;
-      --bg-brightness: 0.88;
-      --bg-scrim-top: 0.35;
-      --bg-scrim-mid: 0.18;
-      --bg-scrim-bottom: 0.45;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html, body {
-      width: 1080px;
-      height: 1350px;
-      margin: 0;
-      padding: 0;
-      overflow: hidden;
-      background: var(--bg);
-    }
-
-    .slide {
-      position: relative;
-      width: 1080px;
-      height: 1350px;
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font-body);
-      overflow: hidden;
-    }
-
-    /* ---------- ФОН ---------- */
-    .photo {
-      position: absolute;
-      inset: 0;
-      background: var(--surface) center/cover no-repeat;
-      filter: blur(var(--bg-blur)) brightness(var(--bg-brightness));
-      transform: scale(var(--bg-scale));
-      transform-origin: center;
-      will-change: filter, transform;
-      z-index: 0;
-    }
-
-    .photo::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to bottom,
-        rgba(0, 0, 0, var(--bg-scrim-top)) 0%,
-        rgba(0, 0, 0, var(--bg-scrim-mid)) 35%,
-        rgba(0, 0, 0, var(--bg-scrim-bottom)) 100%);
-      pointer-events: none;
-    }
-
-    /* ---------- ШАПКА ---------- */
-    .top-row {
-      position: absolute;
-      top: var(--safe-top);
-      left: var(--safe-x);
-      right: var(--safe-x);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: var(--size-meta);
-      font-weight: 500;
-      color: var(--text);
-      text-shadow: 0 1px 10px rgba(0, 0, 0, .45);
-      z-index: 4;
-    }
-    .top-row .brand { opacity: .92; }
-    .top-row .theme {
-      text-transform: uppercase;
-      letter-spacing: .12em;
-      opacity: .85;
-    }
-    .top-row .arrow {
-      font-size: var(--size-arrow);
-      line-height: 1;
-      color: var(--accent);
-      text-shadow: none;
-    }
-
-    /* ---------- ОБЛОЖКА (slide 0) ---------- */
-    .cover {
-      position: absolute;
-      inset: 0;
-      z-index: 2;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: calc(var(--safe-top) + 70px) var(--safe-x) calc(var(--safe-bottom) + 70px);
-    }
-
-    .cover-title {
-      font-family: var(--font-display);
-      font-size: var(--size-heading);
-      font-weight: 800;
-      line-height: .95;
-      letter-spacing: -.01em;
-      color: var(--text);
-      text-transform: uppercase;
-    }
-    .cover-title .bracket { color: var(--accent); }
-
-    .cover-subtitle {
-      font-family: var(--font-display);
-      font-style: italic;
-      font-size: calc(var(--size-heading) * 0.58);
-      font-weight: 700;
-      line-height: 1.02;
-      color: var(--text);
-      margin-top: 8px;
-    }
-
-    .cover-bottom {
-      font-family: var(--font-display);
-      font-style: italic;
-      font-size: calc(var(--size-heading) * 0.54);
-      font-weight: 700;
-      line-height: 1.02;
-      color: var(--text);
-      max-width: 80%;
-    }
-
-    /* ---------- ПУНКТ ПОДБОРКИ (mode A) ---------- */
-    .item {
-      position: absolute;
-      inset: 0;
-      z-index: 2;
-    }
-
-    .collage {
-      position: absolute;
-      top: 150px;
-      left: var(--safe-x);
-      right: var(--safe-x);
-      height: 600px;
-    }
-
-    .collage-item {
-      position: absolute;
-      background-size: cover;
-      background-position: center;
-      background-color: var(--surface);
-      filter: none;
-    }
-
-    .collage-item.one {
-      top: 0;
-      left: 0;
-      width: 460px;
-      height: 360px;
-      z-index: 2;
-    }
-
-    .collage-item.two {
-      top: 190px;
-      left: 430px;
-      width: 420px;
-      height: 390px;
-      z-index: 1;
-    }
-
-    .item-body {
-      position: absolute;
-      left: var(--safe-x);
-      right: var(--safe-x);
-      bottom: 160px;
-      z-index: 3;
-    }
-
-    .item-heading {
-      font-family: var(--font-display);
-      font-size: var(--size-heading);
-      font-weight: 800;
-      line-height: 1;
-      letter-spacing: -.01em;
-      color: var(--text);
-      margin-bottom: 18px;
-    }
-    .item-heading .num { color: var(--accent); }
-
-    .item-about {
-      font-family: var(--font-body);
-      font-size: var(--size-about);
-      font-weight: 500;
-      line-height: 1.28;
-      color: var(--secondary);
-      max-width: 700px;
-      white-space: pre-line;
-    }
-
-    /* ---------- CTA (последний слайд) ---------- */
-    .cta {
-      position: absolute;
-      inset: 0;
-      z-index: 2;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: flex-start;
-      padding: 0 var(--safe-x);
-      gap: 24px;
-    }
-    .cta-heading {
-      font-family: var(--font-display);
-      font-size: calc(var(--size-heading) * 0.92);
-      font-weight: 800;
-      line-height: .98;
-      color: var(--text);
-    }
-    .cta-about {
-      font-family: var(--font-body);
-      font-size: var(--size-about);
-      font-weight: 500;
-      line-height: 1.3;
-      color: var(--secondary);
-      max-width: 720px;
-      white-space: pre-line;
-    }
-    .cta-arrow {
-      font-family: var(--font-display);
-      font-size: var(--size-arrow);
-      color: var(--accent);
-    }
-
-    /* ---------- ФУТЕР ---------- */
-    .footer {
-      position: absolute;
-      left: var(--safe-x);
-      right: var(--safe-x);
-      bottom: var(--safe-bottom);
-      z-index: 5;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      font-size: var(--size-meta);
-      font-weight: 500;
-      line-height: 1.25;
-      color: var(--text);
-      text-shadow: 0 1px 10px rgba(0, 0, 0, .45);
-      opacity: .92;
-    }
-    .footer-left { max-width: 460px; }
-    .footer-right { white-space: nowrap; }
-
-    /* mode B — без фото */
-    .mode-b .photo { background: var(--bg); filter: none; transform: none; }
-    .mode-b .photo::after { display: none; }
-  </style>
+</style>
 </head>
-
 <body>
-  <div class="slide" id="slide">
-    <div class="photo"></div>
-
-    <!-- Шапка -->
-    <div class="top-row">
-      <span class="brand"></span>
-      <span class="theme"></span>
-      <span class="arrow"></span>
-    </div>
-
-    <!-- Обложка -->
-    <div class="cover" id="cover" style="display:none;">
-      <div>
-        <div class="cover-title" id="cover-title"></div>
-        <div class="cover-subtitle" id="cover-subtitle"></div>
-      </div>
-      <div class="cover-bottom" id="cover-bottom"></div>
-    </div>
-
-    <!-- Пункт -->
-    <div class="item" id="item" style="display:none;">
-      <div class="collage">
-        <div class="collage-item one" id="img-one"></div>
-        <div class="collage-item two" id="img-two"></div>
-      </div>
-      <div class="item-body">
-        <div class="item-heading" id="item-heading"></div>
-        <div class="item-about" id="item-about"></div>
-      </div>
-    </div>
-
-    <!-- CTA -->
-    <div class="cta" id="cta" style="display:none;">
-      <div class="cta-heading" id="cta-heading"></div>
-      <div class="cta-about" id="cta-about"></div>
-      <div class="cta-arrow" id="cta-arrow"></div>
-    </div>
-
-    <!-- Футер -->
-    <div class="footer">
-      <div class="footer-left" id="footer-left"></div>
-      <div class="footer-right" id="footer-right"></div>
-    </div>
+<div class="slide mode-a" id="slide">
+  <div class="photo" id="photo"></div>
+  <div class="top-meta">
+    <span id="meta-l"></span>
+    <span class="c" id="meta-c"></span>
+    <span class="r" id="meta-r"></span>
   </div>
+  <div class="lower">
+    <h1 class="hero-title" id="hero-title"></h1>
+    <p class="kicker" id="kicker"></p>
+  </div>
+  <div class="bottom-tags" id="bottom-tags"></div>
+  <div class="inset" id="inset"></div>
+</div>
+<script>
+(function () {
 
-  <script>
-    function esc(s) {
-      return String(s ?? '').replace(/[&<>"']/g, c => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[c]));
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+  function fam(f) { return typeof f === 'string' ? f : f?.family; }
+  function applyMeta(meta) {
+    const r = document.documentElement.style;
+    if (meta.palette) Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
+    if (meta.layout) Object.entries(meta.layout).forEach(([k, v]) => {
+      const key = k.replace(/_/g, '-');
+      r.setProperty('--' + key, typeof v === 'number' ? v + 'px' : v);
+    });
+    if (meta.fontUrls) Object.values(meta.fontUrls).forEach(url => {
+      if (!url) return;
+      const link = document.createElement('link');
+      link.rel = 'stylesheet'; link.href = url;
+      document.head.appendChild(link);
+    });
+    if (meta.fonts) {
+      if (meta.fonts.display) r.setProperty('--font-display', '"' + fam(meta.fonts.display) + '", sans-serif');
+      if (meta.fonts.body) r.setProperty('--font-body', '"' + fam(meta.fonts.body) + '", sans-serif');
+      if (meta.fonts.meta) r.setProperty('--font-meta', '"' + fam(meta.fonts.meta) + '", sans-serif');
+      if (meta.fonts.script) r.setProperty('--font-script', '"' + fam(meta.fonts.script) + '", cursive');
     }
+    if (meta.sizes) Object.entries(meta.sizes).forEach(([k, v]) => {
+      const key = k.replace(/([A-Z])/g, m => '-' + m.toLowerCase());
+      r.setProperty('--size-' + key, v + 'px');
+    });
+  }
+  function setPhoto(slide) {
+    const ph = document.getElementById('photo');
+    if (!ph) return;
+    const mode = String(slide.mode || 'A').toUpperCase();
+    ph.style.backgroundImage = mode === 'A' && slide.imageUrl ? 'url("' + slide.imageUrl + '")' : 'none';
+  }
+  function setProgress(index, total) {
+    const pill = document.getElementById('progress');
+    if (pill) pill.style.setProperty('--progress', ((index + 1) / total * 100) + '%');
+  }
+  function frameHtml(innerTitle) {
+    return '<div class="sel-frame"><span class="sel-handle tl"></span><span class="sel-handle tr"></span>' +
+      '<span class="sel-handle bl"></span><span class="sel-handle br"></span>' +
+      '<div class="sel-title">' + innerTitle + '</div></div>';
+  }
+  function linesHtml(lines) {
+    return (lines || []).filter(Boolean).map(l => '<p class="sec-line">' + esc(l) + '</p>').join('');
+  }
+  function richBrackets(text) {
+    const safe = esc(text || '');
+    return safe.replace(/\[([^\]]+)\]/g, '<span class="brk">[ $1 ]</span>');
+  }
+  function lowerHeading(t) { return String(t || '').toLowerCase(); }
 
-    function setText(id, text) {
-      const el = document.getElementById(id);
-      if (el) el.textContent = text ?? '';
-    }
+  function setBottomTags(arr) {
+    const el = document.getElementById('bottom-tags');
+    if (!el) return;
+    const tags = (arr || []).slice(0, 3);
+    while (tags.length < 3) tags.push('—');
+    el.innerHTML = tags.map(t => '<span>' + esc(t) + '</span>').join('');
+  }
+  window.renderSlide = function (meta, slide, index, total) {
+    const root = document.getElementById('slide');
+    if (!root) return;
+    applyMeta(meta);
+    setPhoto(slide);
 
-    function setBg(el, url) {
-      if (!el) return;
-      if (url) el.style.backgroundImage = `url("${url}")`;
-      else el.style.backgroundImage = 'none';
-    }
+    const mode = String(slide.mode || 'A').toUpperCase() === 'B' ? 'B' : 'A';
+    root.className = 'slide mode-' + mode.toLowerCase() + ' no-inset';
+    document.getElementById('meta-l').textContent = meta.theme || 'подборка';
+    document.getElementById('meta-c').textContent = '(' + (meta.brand || '') + ')';
+    document.getElementById('meta-r').textContent = String(index + 1) + ' / ' + total;
+    document.getElementById('hero-title').innerHTML = richBrackets(lowerHeading(slide.heading || ''));
+    document.getElementById('kicker').textContent = slide.about || 'curated list';
+    const parts = (slide.heading || '').includes('/') ? slide.heading.split('/') : ['save', 'share', 'repeat'];
+    setBottomTags(parts.slice(0, 3).map(p => p.trim().toLowerCase()));
 
-    window.renderSlide = function (meta, slide, index, total) {
-      const s = document.getElementById('slide');
-      if (!s) return;
-
-      const mode = String(slide.mode || 'A').toUpperCase();
-      s.className = 'slide mode-' + mode.toLowerCase();
-
-      const r = document.documentElement.style;
-
-      if (meta.palette) {
-        Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
-      }
-
-      if (meta.layout) {
-        if (meta.layout.bg_blur != null) r.setProperty('--bg-blur', meta.layout.bg_blur + 'px');
-        if (meta.layout.bg_scale != null) r.setProperty('--bg-scale', meta.layout.bg_scale);
-        if (meta.layout.bg_brightness != null) r.setProperty('--bg-brightness', meta.layout.bg_brightness);
-        if (meta.layout.bg_scrim_top != null) r.setProperty('--bg-scrim-top', meta.layout.bg_scrim_top);
-        if (meta.layout.bg_scrim_mid != null) r.setProperty('--bg-scrim-mid', meta.layout.bg_scrim_mid);
-        if (meta.layout.bg_scrim_bottom != null) r.setProperty('--bg-scrim-bottom', meta.layout.bg_scrim_bottom);
-      }
-
-      if (meta.fontUrls) {
-        Object.values(meta.fontUrls).forEach(url => {
-          if (!url) return;
-          const link = document.createElement('link');
-          link.rel = 'stylesheet';
-          link.href = url;
-          document.head.appendChild(link);
-        });
-      }
-
-      if (meta.fonts) {
-        if (meta.fonts.display) {
-          const fam = typeof meta.fonts.display === 'string' ? meta.fonts.display : meta.fonts.display.family;
-          if (fam) r.setProperty('--font-display', `"${fam}", Georgia, serif`);
-        }
-        if (meta.fonts.body) {
-          const fam = typeof meta.fonts.body === 'string' ? meta.fonts.body : meta.fonts.body.family;
-          if (fam) r.setProperty('--font-body', `"${fam}", system-ui, sans-serif`);
-        }
-      }
-
-      if (meta.sizes) {
-        Object.entries(meta.sizes).forEach(([k, v]) => r.setProperty('--size-' + k, v + 'px'));
-      }
-
-      // Футер
-      setText('footer-left', meta.footer_left || meta.brand || '');
-      setText('footer-right', meta.brand || '');
-
-      // Шапка
-      setText('brand', meta.brand || '');
-      setText('theme', meta.theme || 'ПОДБОРКА');
-      setText('arrow', meta.arrow || '→');
-
-      // Определяем тип слайда
-      const isCover = index === 0;
-      const isCta = index === total - 1 && total > 1;
-
-      // Сброс
-      document.getElementById('cover').style.display = 'none';
-      document.getElementById('item').style.display = 'none';
-      document.getElementById('cta').style.display = 'none';
-
-      const photo = document.querySelector('.photo');
-
-      if (isCover) {
-        // фон-фото, если есть
-        setBg(photo, slide.imageUrl || '');
-        document.getElementById('cover').style.display = 'flex';
-
-        const h = slide.heading || '';
-        const m = h.match(/^\[(.+?)\]\s*(.*)$/s);
-        const titleEl = document.getElementById('cover-title');
-        if (m) {
-          titleEl.innerHTML = `<span class="bracket">[${esc(m[1])}]</span>`;
-          setText('cover-subtitle', m[2] || '');
-        } else {
-          titleEl.textContent = h;
-          setText('cover-subtitle', '');
-        }
-        setText('cover-bottom', slide.about || '');
-        return;
-      }
-
-      if (isCta) {
-        setBg(photo, '');
-        document.getElementById('cta').style.display = 'flex';
-        setText('cta-heading', slide.heading || '');
-        setText('cta-about', slide.about || '');
-        setText('cta-arrow', meta.arrow || '→');
-        return;
-      }
-
-      // Пункт
-      setBg(photo, slide.imageUrl || '');
-      document.getElementById('item').style.display = 'block';
-
-      const urls = slide.imageUrls || slide.arenaImages || [];
-      setBg(document.getElementById('img-one'), urls[0] || slide.imageUrl || '');
-      setBg(document.getElementById('img-two'), urls[1] || urls[0] || slide.imageUrl || '');
-
-      // Заголовок "K / название"
-      const heading = slide.heading || '';
-      const hm = heading.match(/^(\d+)\s*\/\s*(.+)$/);
-      const headingEl = document.getElementById('item-heading');
-      if (hm) {
-        headingEl.innerHTML = `<span class="num">${esc(hm[1])} /</span> ${esc(hm[2])}`;
-      } else {
-        headingEl.textContent = heading;
-      }
-
-      setText('item-about', slide.about || '');
-    };
-  </script>
+  };
+})();
+</script>
 </body>
-
 </html>

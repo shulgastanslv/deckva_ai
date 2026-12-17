@@ -1,0 +1,50 @@
+{
+  "meta": {
+    "title": "Preview · s_core_values",
+    "category": "CORE_VALUES",
+    "brand": "@deckva",
+    "theme": "core values",
+    "arrow": "→",
+    "palette": {
+      "bg": "#121212",
+      "text": "#ffffff",
+      "secondary": "#f5f5f5",
+      "accent": "#E8FF47",
+      "surface": "#2a2a2a"
+    },
+    "fonts": {
+      "display": "Archivo Black",
+      "body": "Inter"
+    },
+    "sizes": {
+      "heading": 64,
+      "about": 26,
+      "meta": 14,
+      "arrow": 28
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
+    }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "heading": "hot take",
+      "about": "но вот почему это не работает\nпиши в комментах",
+      "imageUrl": "https://picsum.photos/seed/core_valuesa/1080/675"
+    },
+    {
+      "mode": "A",
+      "heading": "миф",
+      "about": "качество важнее частоты",
+      "imageUrl": "https://picsum.photos/seed/core_valuesa/1080/675",
+      "valueNum": "03"
+    },
+    {
+      "mode": "B",
+      "heading": "save & share",
+      "about": "если откликается"
+    }
+  ]
+}

@@ -89,6 +89,7 @@ content_rules:
   - "Без мата и оскорблений, если нужен безопасный контент."
 
 visual_rules:
+  - "Pinterest sparkle_overlay (F6): full-bleed, CSS vars meta.*, mode A/B."
   - "При блюре фон слегка увеличивается (scale 1.08), чтобы не было светлых краёв."
   - "Фото на весь кадр, лёгкое затемнение для читаемости."
   - "Фон-фото размывается (blur 10–14px), чтобы текст читался; поверх — затемнение 35–45%."
@@ -98,6 +99,8 @@ visual_rules:
   - "imagePrompt — атмосферный lifestyle-кадр (двор, лестница, скамейка, кафе)."
 
 layout:
+  family: sparkle_overlay
+  template: F6
   safe_top: 36
   safe_bottom: 40
   safe_x: 48

@@ -1,0 +1,60 @@
+{
+  "meta": {
+    "title": "Preview · s_goal_roadmap",
+    "category": "GOAL ROADMAP",
+    "brand": "@deckva",
+    "theme": "GOAL ROADMAP",
+    "arrow": "→",
+    "palette": {
+      "bg": "#ECFDF5",
+      "text": "#064E3B",
+      "secondary": "#047857",
+      "accent": "#10B981",
+      "surface": "#D1FAE5"
+    },
+    "fonts": {
+      "display": "Figtree",
+      "body": "Figtree"
+    },
+    "sizes": {
+      "heading": 52,
+      "about": 26,
+      "meta": 16,
+      "arrow": 32
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap"
+    },
+    "layout": {
+      "family": "magazine_meta",
+      "template": "F5"
+    }
+  },
+  "slides": [
+    {
+      "mode": "B",
+      "goalTitle": "запуск",
+      "heading": "дорожная карта",
+      "about": "this quarter"
+    },
+    {
+      "mode": "A",
+      "heading": "mvp за 14 дней",
+      "steps": [
+        {
+          "title": "бриф"
+        },
+        {
+          "title": "дизайн"
+        },
+        {
+          "title": "релиз"
+        }
+      ],
+      "activeStep": 1,
+      "about": "середина пути",
+      "imageUrl": "https://picsum.photos/seed/gr/1080/1350"
+    }
+  ]
+}

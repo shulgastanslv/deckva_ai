@@ -23,16 +23,16 @@ canvas:
   height: 1350
 
 palette:
-  bg: "#E8F4FC"
-  text: "#0E1A24"
-  secondary: "#4A6275"
-  accent: "#2F6FED"
-  surface: "#C5DFF0"
+  bg: "#141210"
+  text: "#FAF7F2"
+  secondary: "#D8D0C4"
+  accent: "#FAF7F2"
+  surface: "#2A2420"
   ice: "#D6EBFA"
 
 fonts:
   display:
-    family: "Syne"
+    family: bleed_meta
     weight: 800
   body:
     family: "DM Sans"
@@ -74,13 +74,18 @@ modes:
   B: "только лестница и текст; mode B на обложке и финале"
 
 content_rules:
+  - "У каждого заголовка — параграф 1–2 предложения (about / leftAbout / rightAbout)."
   - "Слайд 1 (mode B): heading — тема туториала, about — 1–2 строки обещания."
   - "Слайды 2…N-1: heading — действие шага («Открой…», «Собери…»), about — 2–3 строки деталей."
   - "Последний слайд: CTA — сохрани / повтори позже."
   - "На контентных слайдах stepTotal в meta или total слайдов задаёт длину лестницы."
   - "Mode A: imagePrompt — конкретный UI/руки/экран, холодный дневной свет."
 
+
+pinterest_family: bleed_meta
+visual_pack: Pinterest human lifestyle (bleed_meta)
 visual_rules:
+  - "Без soft_card / цветков / неона / AI-слопа — только lifestyle Pinterest."
   - "Фон: мягкие ледяные пятна и тонкая сетка 48px, без фиолетового."
   - "Активный шаг на лестнице — заливка accent, остальные — контур surface."
   - "Водяной знак STEP только на обложке."

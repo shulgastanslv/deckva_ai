@@ -15,16 +15,16 @@ when:
     - "личный бренд"
     - "этика"
     - "позиция"
-  mood: ["manifesto", "minimal", "confident", "editorial"]
+  mood: ["pinterest", "highlight-box", "editorial"]
   avoid: ["игривый", "детский"]
   priority: 2
 
 palette:
-  bg: "#F2F0EB"
-  text: "#111111"
-  secondary: "#5C5C5C"
-  accent: "#B80C09"
-  surface: "#111111"
+  bg: "#141414"
+  text: "#FFFFFF"
+  secondary: "#F5F5F5"
+  accent: "#E8FF47"
+  surface: "#2A2A2A"
 
 fonts:
   display:

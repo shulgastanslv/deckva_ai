@@ -14,16 +14,16 @@ when:
     - "привычки"
     - "личный бренд"
     - "wellness"
-  mood: ["cozy", "orderly", "gentle", "routine"]
+  mood: ["pinterest", "split-seam", "lifestyle", "warm"]
   avoid: ["неон", "агрессия"]
   priority: 2
 
 palette:
-  bg: "#F5F1E8"
-  text: "#1F2D1A"
-  secondary: "#5F6B56"
-  accent: "#3D8C40"
-  surface: "#FFFFFF"
+  bg: "#F5F0E8"
+  text: "#1F1A17"
+  secondary: "#6B5F55"
+  accent: "#C4A882"
+  surface: "#E8DFD3"
 
 fonts:
   display:

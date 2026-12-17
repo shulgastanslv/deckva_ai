@@ -14,16 +14,16 @@ when:
     - "юмор"
     - "ситуации"
     - "интерактив"
-  mood: ["bold", "meme-adjacent", "loud"]
+  mood: ["pinterest", "scatter", "lifestyle", "warm"]
   avoid: ["тонкий serif editorial"]
   priority: 1
 
 palette:
-  bg: "#FFFF00"
-  text: "#000000"
-  secondary: "#333333"
-  accent: "#FF00AA"
-  surface: "#FFFFFF"
+  bg: "#1A1614"
+  text: "#FFFFFF"
+  secondary: "#E8E4DF"
+  accent: "#3B82F6"
+  surface: "#2C2420"
 
 fonts:
   display:

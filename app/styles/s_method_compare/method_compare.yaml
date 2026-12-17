@@ -22,16 +22,16 @@ canvas:
   height: 1350
 
 palette:
-  bg: "#0F172A"
-  text: "#E2E8F0"
-  secondary: "#94A3B8"
-  accent: "#38BDF8"
-  surface: "#1E293B"
+  bg: "#1A1612"
+  text: "#FFFFFF"
+  secondary: "#E8E0D6"
+  accent: "#FFFFFF"
+  surface: "#2A2420"
   accentB: "#FB7185"
 
 fonts:
   display:
-    family: "Outfit"
+    family: split_thought
     weight: 700
   body:
     family: "Inter"
@@ -75,6 +75,7 @@ modes:
   B: "обложка «A vs B» или финальный вывод без колонок"
 
 content_rules:
+  - "У каждого заголовка — параграф 1–2 предложения (about / leftAbout / rightAbout)."
   - "columnAItems и columnBItems — ровно по 3 пункта, параллельная структура."
   - "Пункты — до 8 слов, без вложенных списков."
   - "columnALabel / columnBLabel — 1–3 слова."
@@ -82,6 +83,8 @@ content_rules:
   - "Последний слайд: about — явный выбор или рекомендация."
 
 visual_rules:
+  - "Без soft_card / цветков / неона / AI-слопа — только lifestyle Pinterest."
+  - "Pinterest selection_frame (F4): full-bleed, CSS vars meta.*, mode A/B."
   - "Фон #0F172A; левая колонка — акцент #38BDF8 точечно; правая — #FB7185."
   - "Вертикальный divider 2px #334155 по центру."
   - "Пункты — маркер-квадрат 6px, не буллет-круг."
@@ -89,9 +92,14 @@ visual_rules:
   - "Шрифт заголовков колонок — Outfit 700."
 
 layout:
+  family: selection_frame
+  template: F4
   safe_top: 56
   safe_bottom: 56
   safe_x: 56
   content_width: 968
   column_gap: 48
   divider_x: 540
+
+pinterest_family: split_thought
+visual_pack: Pinterest human lifestyle (split_thought)

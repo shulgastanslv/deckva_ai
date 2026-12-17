@@ -52,5 +52,6 @@ modes:
 content_rules:
   - "heading — одно слово: «тихо», «золото», «дождь»."
 visual_rules:
+  - "Pinterest magazine_meta (F5): full-bleed, CSS vars meta.*, mode A/B."
   - "Белая рамка между ячейками 8px, слово на полупрозрачной плашке."
 layout: {}

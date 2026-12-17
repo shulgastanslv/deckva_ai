@@ -1,142 +1,127 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Source+Sans+3:wght@400;500;600;700;800&display=swap">
-  <style>
-    :root {
-      --bg: #0B1F3A; --text: #F4F7FB; --secondary: #8FA3BF; --accent: #3DDC97;
-      --problem: #0B1F3A; --solution: #1B5E4A; --result: #1C2333;
-      --font-display: "Bebas Neue", sans-serif;
-      --font-body: "Source Sans 3", sans-serif;
-      --size-heading: 96px; --size-about: 30px; --size-meta: 18px; --size-metric: 120px; --size-zone: 22px;
-      --safe-top: 44px; --safe-bottom: 44px; --safe-x: 48px;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { width: 1080px; height: 1350px; overflow: hidden; background: var(--bg); }
-    .slide { position: relative; width: 1080px; height: 1350px; color: var(--text); font-family: var(--font-body); overflow: hidden; }
-    .top { position: absolute; top: var(--safe-top); left: var(--safe-x); right: var(--safe-x); display: flex; justify-content: space-between; font-size: var(--size-meta); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; z-index: 10; opacity: .85; }
-    .foot { position: absolute; bottom: var(--safe-bottom); left: var(--safe-x); right: var(--safe-x); display: flex; justify-content: space-between; font-size: var(--size-meta); opacity: .7; z-index: 10; }
-    .body { position: absolute; inset: 0; padding: 130px var(--safe-x) 100px; z-index: 5; display: flex; flex-direction: column; }
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
 
-    .v-problem { background: var(--problem); }
-    .v-solution { background: var(--solution); }
-    .v-result { background: var(--result); }
-    .v-cover { background: var(--bg); }
+  :root{
+    --bg:#1A1614;--text:#FFF8F0;--secondary:rgba(255,248,240,.82);--accent:#E8D5B5;--surface:rgba(12,10,9,.58);
+    --font-display:"Inter",system-ui,sans-serif;--font-body:"Inter",system-ui,sans-serif;
+    --size-heading:72px;--size-about:28px;--size-meta:16px;--size-glyph:22px;
+    --safe-top:44px;--safe-bottom:44px;--safe-x:48px;--radius-cap:28px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1350px;overflow:hidden;background:#000}
+  .slide{position:relative;width:1080px;height:1350px;color:var(--text);font-family:var(--font-body);overflow:hidden}
+  .bleed{position:absolute;inset:0;background:#2a2420 center/cover no-repeat;transform:scale(1.02)}
+  .bleed.solid{background:var(--bg);transform:none}
+  .scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,6,5,.55) 0%,rgba(8,6,5,.15) 38%,rgba(8,6,5,.72) 100%)}
+  .glyph{position:absolute;top:var(--safe-top);right:var(--safe-x);width:44px;height:44px;border-radius:50%;
+    border:1.5px solid rgba(255,248,240,.45);display:flex;align-items:center;justify-content:center;
+    font-size:var(--size-glyph);line-height:1;z-index:6;backdrop-left:var(--safe-x);right:var(--safe-x);top:calc(var(--safe-top) + 56px);z-index:5}
+  .title{font-family:var(--font-display);font-size:var(--size-heading);font-weight:800;line-height:.95;letter-spacing:-.03em}
+  .sub{margin-top:14px;font-size:calc(var(--size-meta) + 2px);font-weight:500;color:var(--secondary);max-width:780px;line-height:1.35}
+  .caption{position:absolute;left:var(--safe-x);right:var(--safe-x);bottom:calc(var(--safe-bottom) + 36px);z-index:5;
+    background:var(--surface);border-radius:var(--radius-cap);padding:28px 32px;backdrop-
+    border:1px solid rgba(255,255,255,.08)}
+  .caption .about{font-size:var(--size-about);line-height:1.42;color:var(--secondary)}
+  .caption .rich{font-size:var(--size-about);line-height:1.42;color:var(--secondary)}
+  .progress{position:absolute;left:var(--safe-x);bottom:var(--safe-bottom);z-index:6;display:flex;align-items:center;gap:10px}
+  .pill{background:rgba(255,248,240,.14);border:1px solid rgba(255,248,240,.25);border-radius:999px;padding:8px 18px;
+    font-size:var(--size-meta);font-weight:600;letter-spacing:.06em}
+  .bar{width:120px;height:4px;border-radius:4px;background:rgba(255,248,240,.2);overflow:hidden}
+  .bar>i{display:block;height:100%;background:var(--accent);border-radius:4px}
+  .mode-b:not(.has-img) .bleed{background:var(--bg)}
+  .mode-b:not(.has-img) .scrim{background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.35) 100%)}
+  
 
-    .zone-badge { font-family: var(--font-display); font-size: 56px; letter-spacing: .08em; color: var(--accent); margin-bottom: 24px; }
-    .heading { font-family: var(--font-display); font-size: var(--size-heading); line-height: .95; letter-spacing: .02em; text-transform: uppercase; white-space: pre-line; max-width: 95%; }
-    .about { margin-top: 28px; font-size: var(--size-about); line-height: 1.38; color: var(--secondary); max-width: 88%; white-space: pre-line; }
-    .v-solution .about { color: rgba(244,247,251,.88); }
-    .metric { font-family: var(--font-display); font-size: var(--size-metric); color: var(--accent); line-height: .9; margin-top: 16px; }
-
-    .triple { flex: 1; display: flex; flex-direction: column; gap: 0; margin: 0 calc(var(--safe-x) * -1); width: calc(100% + var(--safe-x) * 2); }
-    .triple .band { flex: 1; padding: 28px var(--safe-x); display: flex; flex-direction: column; justify-content: center; }
-    .triple .band h3 { font-family: var(--font-display); font-size: 42px; letter-spacing: .06em; }
-    .triple .band p { font-size: 22px; margin-top: 8px; opacity: .9; max-width: 90%; }
-    .band-p { background: var(--problem); }
-    .band-s { background: var(--solution); }
-    .band-r { background: var(--result); }
-
-    .cover-tag { font-size: var(--size-zone); letter-spacing: .2em; color: var(--accent); margin-bottom: 12px; }
-    .client { font-family: var(--font-display); font-size: 64px; color: var(--accent); margin-bottom: 8px; }
-    .cover .heading { font-size: 110px; }
-    .final { justify-content: flex-end; padding-bottom: 120px; }
-    .cta-line { margin-top: 32px; font-size: 26px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .06em; }
-
-    .bg-photo { position: absolute; inset: 0; background: center/cover no-repeat; opacity: .22; z-index: 0; }
-  </style>
+</style>
 </head>
 <body>
-  <div class="slide v-cover" id="slide">
-    <div class="bg-photo" id="bg-photo"></div>
-    <div class="top"><span class="brand"></span><span class="category"></span></div>
-    <div class="body" id="body"></div>
-    <div class="foot"><span id="foot-l"></span><span id="foot-r"></span></div>
+<div class="slide mode-b" id="slide">
+  <div class="bleed solid" id="bleed"></div>
+  <div class="scrim"></div>
+  <div class="glyph" id="glyph">◆</div>
+  <div class="title-block" id="titles">
+    <h1 class="title" id="title"></h1>
+    <p class="sub" id="subtitle" style="display:none"></p>
   </div>
-  <script>
-    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
-    const zoneMap = { problem: 'P', solution: 'S', result: 'R' };
+  
+  <div class="caption" id="caption"><div class="rich" id="cap-body"></div></div>
+  <div class="progress" id="progress"></div>
+</div>
+<script>
 
-    function renderZone(slide) {
-      const z = slide.zone || 'problem';
-      const badge = zoneMap[z] || 'P';
-      return `<div class="zone">
-        <div class="zone-badge">${badge} — ${z === 'problem' ? 'проблема' : z === 'solution' ? 'решение' : 'результат'}</div>
-        ${slide.metric && z === 'result' ? `<div class="metric">${esc(slide.metric)}</div>` : ''}
-        <div class="heading">${esc(slide.heading || '')}</div>
-        <div class="about">${esc(slide.about || '')}</div>
-      </div>`;
-    }
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function fam(f){return typeof f==='string'?f:(f&&f.family);}
+function applyMeta(meta){
+  const r=document.documentElement.style;
+  if(meta.palette)Object.entries(meta.palette).forEach(([k,v])=>r.setProperty('--'+k,v));
+  if(meta.fontUrls)Object.values(meta.fontUrls).forEach(url=>{if(!url)return;const l=document.createElement('link');l.rel='stylesheet';l.href=url;document.head.appendChild(l);});
+  if(meta.fonts){
+    if(fam(meta.fonts.display))r.setProperty('--font-display','"'+fam(meta.fonts.display)+'",system-ui,sans-serif');
+    if(fam(meta.fonts.body))r.setProperty('--font-body','"'+fam(meta.fonts.body)+'",system-ui,sans-serif');
+    if(fam(meta.fonts.italic))r.setProperty('--font-italic','"'+fam(meta.fonts.italic)+'",Georgia,serif');
+    if(fam(meta.fonts.hand))r.setProperty('--font-hand','"'+fam(meta.fonts.hand)+'",cursive');
+  }
+  if(meta.sizes)Object.entries(meta.sizes).forEach(([k,v])=>r.setProperty('--size-'+k,v+'px'));
+}
 
-    function renderTriple(slide) {
-      const bands = slide.bands || [
-        { type: 'problem', heading: slide.problemHead || '', about: slide.problemText || '' },
-        { type: 'solution', heading: slide.solutionHead || '', about: slide.solutionText || '' },
-        { type: 'result', heading: slide.resultHead || '', about: slide.resultText || '', metric: slide.metric }
-      ];
-      const cls = { problem: 'band-p', solution: 'band-s', result: 'band-r' };
-      return `<div class="triple">${bands.map(b => `
-        <div class="band ${cls[b.type] || 'band-p'}">
-          <h3>${esc(zoneMap[b.type] || 'P')} · ${esc(b.heading || '')}</h3>
-          ${b.metric ? `<div class="metric" style="font-size:72px;margin:4px 0">${esc(b.metric)}</div>` : ''}
-          <p>${esc(b.about || '')}</p>
-        </div>`).join('')}</div>`;
-    }
 
-    function renderCover(slide, meta) {
-      return `<div class="cover">
-        ${slide.clientName ? `<div class="client">${esc(slide.clientName)}</div>` : ''}
-        <div class="cover-tag">кейс клиента</div>
-        <div class="heading">${esc(slide.heading || '')}</div>
-        <div class="about">${esc(slide.about || '')}</div>
-      </div>`;
-    }
+function formatTitle(h,slide){
+  if(slide.clientName) return esc(slide.clientName);
+  return esc(h||'');
+}
+const zoneMap={problem:'P',solution:'S',result:'R'};
+function buildCaption(slide,meta,index,total){
+  if(slide.layout==='triple'){
+    const bands=slide.bands||[];
+    return bands.map(b=>'<div style="margin-bottom:14px"><b>'+esc(zoneMap[b.type]||'')+' · '+esc(b.heading||'')+'</b><br/>'+esc(b.about||'')+'</div>').join('');
+  }
+  const z=slide.zone||'problem';
+  const badge=zoneMap[z]||'P';
+  let h='<div style="font-size:var(--size-meta);opacity:.75;margin-bottom:8px">'+badge+' · '+esc(z)+'</div>';
+  if(slide.metric) h+='<div style="font-size:42px;font-weight:800;margin-bottom:8px">'+esc(slide.metric)+'</div>';
+  h+='<div class="about">'+esc(slide.about||'')+'</div>';
+  return h;
+}
 
-    function renderFinal(slide) {
-      return `<div class="final">
-        ${slide.metric ? `<div class="metric">${esc(slide.metric)}</div>` : ''}
-        <div class="heading">${esc(slide.heading || '')}</div>
-        <div class="about">${esc(slide.about || '')}</div>
-        <div class="cta-line">${esc(slide.cta || 'Напишите в директ')}</div>
-      </div>`;
-    }
-
-    window.renderSlide = function (meta, slide, index, total) {
-      const s = document.getElementById('slide');
-      if (!s) return;
-      const isCover = index === 0;
-      const isFinal = index === total - 1 && total > 1;
-      const zone = slide.zone || 'problem';
-      const variant = isCover ? 'cover' : (isFinal ? 'result' : zone);
-      s.className = 'slide v-' + (slide.layout === 'triple' ? 'cover' : variant);
-
-      const r = document.documentElement.style;
-      if (meta.palette) Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
-      if (meta.fontUrls) Object.values(meta.fontUrls).forEach(url => {
-        if (!url) return;
-        const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = url; document.head.appendChild(link);
-      });
-      if (meta.fonts) {
-        const fam = f => typeof f === 'string' ? f : f?.family;
-        if (fam(meta.fonts.display)) r.setProperty('--font-display', `"${fam(meta.fonts.display)}", sans-serif`);
-        if (fam(meta.fonts.body)) r.setProperty('--font-body', `"${fam(meta.fonts.body)}", sans-serif`);
-      }
-      if (meta.sizes) Object.entries(meta.sizes).forEach(([k, v]) => r.setProperty('--size-' + k, v + 'px'));
-
-      const bg = document.getElementById('bg-photo');
-      bg.style.backgroundImage = slide.imageUrl ? `url("${slide.imageUrl}")` : 'none';
-
-      document.querySelector('.brand').textContent = meta.brand || '';
-      document.querySelector('.category').textContent = slide.category || meta.category || 'КЕЙС';
-      document.getElementById('foot-l').textContent = slide.footLeft || meta.footer_left || '';
-      document.getElementById('foot-r').textContent = `${index + 1}/${total}`;
-
-      const body = document.getElementById('body');
-      if (isCover) { body.innerHTML = renderCover(slide, meta); return; }
-      if (isFinal) { body.innerHTML = renderFinal(slide); return; }
-      body.innerHTML = slide.layout === 'triple' ? renderTriple(slide) : renderZone(slide);
-    };
-  </script>
+function titleParts(slide){
+  const h=slide.question||slide.heading||'';
+  const sub=slide.subtitle||slide.sub||'';
+  return {h, sub};
+}
+function setProgress(index,total){
+  const el=document.getElementById('progress');
+  const pct=total?((index+1)/total)*100:0;
+  if('bar'==='bar'){
+    el.innerHTML=`<div class="pill">${String(index+1).padStart(2,'0')}</div><div class="bar"><i style="width:${pct}%"></i></div>`;
+  }else{
+    el.innerHTML=`<div class="pill">${index+1} / ${total}</div>`;
+  }
+}
+window.renderSlide=function(meta,slide,index,total){
+  applyMeta(meta);
+  const s=document.getElementById('slide');
+  const isCover=index===0;
+  const isFinal=index===total-1&&total>1;
+  const mode=(isCover||isFinal)?'B':String(slide.mode||'A').toUpperCase();
+  const hasImg=mode==='A'&&!!slide.imageUrl;
+  s.className='slide mode-'+mode.toLowerCase()+(hasImg?' has-img':'');
+  const bleed=document.getElementById('bleed');
+  bleed.classList.toggle('solid',!hasImg);
+  bleed.style.backgroundImage=hasImg?`url("${slide.imageUrl}")`:'';
+  document.getElementById('glyph').textContent=slide.glyph||'◆';
+  const tp=titleParts(slide);
+  const titleHtml=(typeof formatTitle==='function')?formatTitle(tp.h,slide):esc(tp.h);
+  document.getElementById('title').innerHTML=titleHtml;
+  const subEl=document.getElementById('subtitle');
+  if(tp.sub){subEl.style.display='block';subEl.textContent=tp.sub.startsWith('(')?tp.sub:'('+tp.sub+')';}
+  else subEl.style.display='none';
+  document.getElementById('cap-body').innerHTML=buildCaption(slide,meta,index,total);
+  setProgress(index,total);
+};
+</script>
 </body>
 </html>

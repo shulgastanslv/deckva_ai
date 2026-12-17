@@ -2,76 +2,193 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Manrope:wght@400;500;600&display=swap">
 <style>
+
   :root{
-    --bg:#121212;--text:#F3ECDF;--secondary:#A89F92;--accent:#E8C547;--surface:#1E1E1E;
-    --font-display:"Instrument Serif",Georgia,serif;--font-body:"Manrope",system-ui,sans-serif;
-    --size-heading:96px;--size-about:34px;--size-meta:18px;--size-arrow:36px;--size-micro:14px;
-    --safe-top:64px;--safe-bottom:64px;--safe-x:80px;
+    --bg:#EDE6DA;--text:#3A2F28;--secondary:#6B5E54;--accent:#3A2F28;--surface:#D9D0C3;
+    --font-display:"Cormorant Garamond",serif;--font-body:"Manrope",sans-serif;
+    --size-heading:72px;--size-about:26px;--size-meta:16px;
+    --safe-x:48px;--safe-bottom:40px;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{width:1080px;height:1350px;overflow:hidden;background:var(--bg)}
-  .slide{position:relative;width:1080px;height:1350px;background:var(--bg);color:var(--text);font-family:var(--font-body);overflow:hidden}
-  .slide::before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 120px rgba(0,0,0,.55);pointer-events:none;z-index:1}
-  .bg-photo{position:absolute;inset:0;background:center/cover no-repeat;z-index:0}
-  .bg-photo::after{content:"";position:absolute;inset:0;background:rgba(18,18,18,.78)}
-  .top-row{position:absolute;top:var(--safe-top);left:var(--safe-x);right:var(--safe-x);display:flex;justify-content:space-between;
-    font-size:var(--size-micro);letter-spacing:.14em;text-transform:uppercase;color:var(--secondary);z-index:3}
-  .bottom-row{position:absolute;bottom:var(--safe-bottom);left:var(--safe-x);right:var(--safe-x);display:flex;justify-content:space-between;z-index:3}
-  .arrow{font-size:var(--size-arrow);color:var(--accent)}
-  .body{position:absolute;left:var(--safe-x);right:var(--safe-x);top:140px;bottom:140px;z-index:2;display:flex;flex-direction:column}
-  .micro-row{display:flex;justify-content:space-between;font-size:var(--size-micro);letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:32px}
-  .term{font-family:var(--font-display);font-size:var(--size-heading);line-height:.95;text-transform:uppercase;letter-spacing:.02em;max-width:920px}
-  .divider{width:100%;height:2px;background:var(--accent);margin:36px 0}
-  .def{font-size:var(--size-about);line-height:1.45;color:var(--text);max-width:880px}
-  .cover .term{font-size:calc(var(--size-heading)*0.85);text-transform:none}
-  .cover .def{color:var(--secondary)}
-  .theme-tag{position:absolute;top:var(--safe-top);left:50%;transform:translateX(-50%);font-size:var(--size-micro);letter-spacing:.25em;color:var(--accent);z-index:3}
+  .slide{position:relative;width:1080px;height:1350px;color:var(--text);font-family:var(--font-body);background:var(--bg);overflow:hidden}
+  .mosaic{position:absolute;left:0;right:0;top:0;height:820px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:4px;padding:4px;background:var(--bg)}
+  .tile{background:var(--surface) center/cover no-repeat;filter:saturate(.92) contrast(1.02)}
+  .footer{position:absolute;left:0;right:0;bottom:0;top:820px;padding:40px var(--safe-x) var(--safe-bottom);display:grid;grid-template-columns:1fr 180px;gap:28px;align-items:end}
+  .title{font-family:var(--font-display);font-size:var(--size-heading);font-style:italic;font-weight:700;line-height:.95;letter-spacing:-.02em;margin-bottom:16px}
+  .about{font-size:var(--size-about);line-height:1.45;color:var(--secondary);max-width:680px}
+  .meta{margin-top:22px;font-size:var(--size-meta);letter-spacing:.04em;color:var(--secondary)}
+  .avatar-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+  .avatar{width:140px;height:140px;border-radius:50%;background:var(--surface) center/cover no-repeat;filter:grayscale(1) contrast(1.05)}
+  .cred{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--secondary);line-height:1.4}
+  .mode-b .mosaic{opacity:.35}
+
+
+
+  /* auto contrast + paragraph */
+  .slide.theme-light{
+    --text:#161210;--secondary:rgba(22,18,16,.78);--accent:#161210;color:var(--text)}
+  .slide.theme-dark{
+    --text:#FAF7F2;--secondary:rgba(250,247,242,.84);--accent:#FAF7F2;color:var(--text)}
+  .slide.theme-light .foot,
+  .slide.theme-light .tl,.slide.theme-light .tr,
+  .slide.theme-light .bl,.slide.theme-light .bc,.slide.theme-light .br,
+  .slide.theme-light .top,.slide.theme-light .label,
+  .slide.theme-light .meta-tr{color:rgba(22,18,16,.88)}
+  .slide.theme-light .title,.slide.theme-light .heading,.slide.theme-light .hook,
+  .slide.theme-light .sub,.slide.theme-light .about,.slide.theme-light .body,
+  .slide.theme-light .line,.slide.theme-light .copy{text-shadow:0 1px 0 rgba(255,255,255,.25)}
+  .slide.theme-dark .title,.slide.theme-dark .heading,.slide.theme-dark .hook,
+  .slide.theme-dark .sub,.slide.theme-dark .about,.slide.theme-dark .body,
+  .slide.theme-dark .line,.slide.theme-dark .copy{text-shadow:0 4px 24px rgba(0,0,0,.45)}
+  .about,.para{margin-top:16px;font-size:var(--size-about);line-height:1.4;color:var(--secondary);max-width:860px}
+
 </style>
 </head>
 <body>
-<div class="slide" id="slide">
-  <div class="bg-photo" id="bg-photo"></div>
-  <span class="theme-tag" id="theme-tag"></span>
-  <div class="top-row"><span class="brand"></span><span class="counter"></span></div>
-  <div class="body" id="body"></div>
-  <div class="bottom-row"><span class="theme"></span><span class="arrow"></span></div>
+
+<div class="slide mode-a" id="slide">
+  <div class="mosaic" id="mosaic"></div>
+  <div class="footer">
+    <div>
+      <h1 class="title" id="title"></h1>
+      <p class="about" id="about"></p>
+      <div class="meta" id="meta"></div>
+    </div>
+    <div class="avatar-wrap">
+      <div class="avatar" id="avatar"></div>
+      <div class="cred" id="cred"></div>
+    </div>
+  </div>
 </div>
+
 <script>
-(function(){
-  const esc = t => String(t ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  const fam = f => typeof f === 'string' ? f : f?.family;
-  window.renderSlide = function(meta, slide, index, total){
-    const s = document.getElementById('slide');
-    const body = document.getElementById('body');
-  const bg = document.getElementById('bg-photo');
-    if(!s||!body) return;
-    const mode = String(slide.mode||'B').toUpperCase();
-    s.className = 'slide mode-'+mode.toLowerCase();
+(function () {
+
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+  function fam(f) { return typeof f === 'string' ? f : f?.family; }
+  function applyMeta(meta) {
     const r = document.documentElement.style;
-    if(meta.palette) Object.entries(meta.palette).forEach(([k,v]) => r.setProperty('--'+k,v));
-    if(meta.fontUrls) Object.values(meta.fontUrls).forEach(url=>{ if(!url)return; const l=document.createElement('link'); l.rel='stylesheet'; l.href=url; document.head.appendChild(l); });
-    if(meta.fonts){
-      if(fam(meta.fonts.display)) r.setProperty('--font-display',`"${fam(meta.fonts.display)}",Georgia,serif`);
-      if(fam(meta.fonts.body)) r.setProperty('--font-body',`"${fam(meta.fonts.body)}",system-ui,sans-serif`);
+    if (meta.palette) Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
+    if (meta.layout) Object.entries(meta.layout).forEach(([k, v]) => {
+      const key = k.replace(/_/g, '-');
+      r.setProperty('--' + key, typeof v === 'number' ? v + 'px' : v);
+    });
+    if (meta.fontUrls) Object.values(meta.fontUrls).forEach(url => {
+      if (!url) return;
+      const link = document.createElement('link');
+      link.rel = 'stylesheet'; link.href = url;
+      document.head.appendChild(link);
+    });
+    if (meta.fonts) {
+      if (meta.fonts.display) r.setProperty('--font-display', '"' + fam(meta.fonts.display) + '", sans-serif');
+      if (meta.fonts.body) r.setProperty('--font-body', '"' + fam(meta.fonts.body) + '", sans-serif');
+      if (meta.fonts.meta) r.setProperty('--font-meta', '"' + fam(meta.fonts.meta) + '", sans-serif');
+      if (meta.fonts.script) r.setProperty('--font-script', '"' + fam(meta.fonts.script) + '", serif');
+      if (meta.fonts.hand) r.setProperty('--font-hand', '"' + fam(meta.fonts.hand) + '", cursive');
     }
-    if(meta.sizes) Object.entries(meta.sizes).forEach(([k,v]) => r.setProperty('--size-'+k,v+'px'));
-    s.querySelector('.brand').textContent = meta.brand??'';
-    s.querySelector('.theme').textContent = meta.theme??'';
-    s.querySelector('.counter').textContent = String(index+1).padStart(2,'0')+' / '+String(total).padStart(2,'0');
-    s.querySelector('.arrow').textContent = meta.arrow??'→';
-    document.getElementById('theme-tag').textContent = (meta.theme||'термин').toUpperCase();
+    if (meta.sizes) Object.entries(meta.sizes).forEach(([k, v]) => {
+      const key = k.replace(/([A-Z])/g, m => '-' + m.toLowerCase());
+      r.setProperty('--size-' + key, v + 'px');
+    });
+  }
+  function brandOf(meta) {
+    const b = meta.brand || '@deckva';
+    return b.startsWith('@') ? b : '@' + b;
+  }
+  function richBrackets(text) {
+    return esc(text || '').replace(/\[([^\]]+)\]/g, '<span class="brk">[ $1 ]</span>');
+  }
+  function linesFrom(about) {
+    return String(about || '').split(/\n+/).map(s => s.trim()).filter(Boolean);
+  }
 
-    if(mode==='A' && slide.imageUrl){ bg.style.backgroundImage = `url("${slide.imageUrl}")`; bg.style.display='block'; }
-    else { bg.style.backgroundImage=''; bg.style.display='none'; }
 
-    const isCover = index===0;
-    const inner = isCover ? 'cover' : '';
-    const termText = esc(slide.heading);
-    body.className = 'body '+inner;
-    body.innerHTML = `<div class="micro-row"><span>термин</span><span>смысл</span></div>
-      <div class="term">${termText}</div><div class="divider"></div><div class="def">${esc(slide.about)}</div>`;
+
+  function ensureParagraph(about, fallback) {
+    const raw = String(about || '').trim();
+    if (raw) return raw;
+    return fallback || 'Короткий абзац к заголовку: одна-две фразы, чтобы мысль читалась целиком и звучала по-человечески.';
+  }
+  function setTheme(root, tone) {
+    if (!root) return;
+    root.classList.toggle('theme-light', tone === 'light');
+    root.classList.toggle('theme-dark', tone !== 'light');
+  }
+  function contrastFromUrls(urls, root, forced) {
+    if (forced === 'light' || forced === 'dark') {
+      setTheme(root, forced);
+      return;
+    }
+    const list = (urls || []).filter(Boolean);
+    if (!list.length) {
+      setTheme(root, 'dark');
+      return;
+    }
+    let pending = list.length;
+    let sum = 0;
+    let ok = 0;
+    const done = () => {
+      pending -= 1;
+      if (pending > 0) return;
+      if (!ok) { setTheme(root, 'dark'); return; }
+      setTheme(root, (sum / ok) > 145 ? 'light' : 'dark');
+    };
+    list.forEach((url) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          const c = document.createElement('canvas');
+          c.width = 24; c.height = 24;
+          const ctx = c.getContext('2d', { willReadFrequently: true });
+          ctx.drawImage(img, 0, 0, 24, 24);
+          const data = ctx.getImageData(0, 0, 24, 24).data;
+          let local = 0; let n = 0;
+          for (let i = 0; i < data.length; i += 4) {
+            local += 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+            n += 1;
+          }
+          sum += local / n;
+          ok += 1;
+        } catch (e) { /* tainted canvas → ignore */ }
+        done();
+      };
+      img.onerror = done;
+      img.src = url + (url.includes('?') ? '&' : '?') + 'deckva_cb=1';
+    });
+  }
+
+  window.renderSlide = function (meta, slide, index, total) {
+    applyMeta(meta);
+    const root = document.getElementById('slide');
+    const mode = String(slide.mode || 'A').toUpperCase() === 'B' ? 'B' : 'A';
+    root.className = 'slide mode-' + mode.toLowerCase();
+    const mosaic = document.getElementById('mosaic');
+    const urls = Array.isArray(slide.imageUrls) ? slide.imageUrls.slice() : [];
+    if (slide.imageUrl) urls.unshift(slide.imageUrl);
+    while (urls.length < 6) urls.push(urls[urls.length % Math.max(urls.length, 1)] || '');
+    mosaic.innerHTML = '';
+    urls.slice(0, 6).forEach(u => {
+      const d = document.createElement('div');
+      d.className = 'tile';
+      if (u) d.style.backgroundImage = 'url("' + u + '")';
+      mosaic.appendChild(d);
+    });
+    document.getElementById('title').innerHTML = richBrackets(slide.heading || '');
+    document.getElementById('about').textContent = ensureParagraph(slide.about, "Термин простыми словами и пример, где он встречается в реальной работе.");
+    document.getElementById('meta').textContent = brandOf(meta);
+    const av = slide.avatarUrl || slide.portraitUrl || urls[0] || '';
+    document.getElementById('avatar').style.backgroundImage = av ? 'url("' + av + '")' : '';
+    document.getElementById('cred').innerHTML = esc(slide.sourcePlatform || meta.theme || 'TIKTOK') + '<br>' + esc(slide.sourceHandle || brandOf(meta));
   };
+
 })();
 </script>
 </body>

@@ -54,7 +54,10 @@ content_rules:
   - "Слайды идут хронологически или выборочно по ключевым годам."
   - "heading — только год или год + короткий лейбл."
 visual_rules:
+  - "Pinterest selection_frame (F4): full-bleed, CSS vars meta.*, mode A/B."
   - "Neon accent на тёмном, горизонтальная шкала с точками."
   - "Активная точка пульсирует (статичный ring в CSS)."
 layout:
+  family: selection_frame
+  template: F4
   timeline_y: 1180

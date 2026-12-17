@@ -68,6 +68,9 @@ content_rules:
   - "Финал: heading — вывод; about — где купить / ссылка."
   - "Не больше 5 внутренних секций на карусель."
 
+
+pinterest_family: F7_caption_bar
+visual_pack: Pinterest editorial carousel (F7_caption_bar)
 visual_rules:
   - "Фото-врезка: 420×520px справа, рамка 2px #E0FBFC, угол-скоба accent."
   - "Номер секции — Space Grotesk 140px, opacity .15 на фоне слева."

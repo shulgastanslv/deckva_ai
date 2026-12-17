@@ -1,0 +1,61 @@
+{
+  "meta": {
+    "title": "Preview · s_product_origin",
+    "category": "PRODUCT_ORIGIN",
+    "brand": "@deckva",
+    "theme": "ORIGIN",
+    "arrow": "→",
+    "palette": {
+      "bg": "#F4F4F1",
+      "text": "#1A1A1A",
+      "secondary": "#5C5C5C",
+      "accent": "#E76F51",
+      "surface": "#E8E8E4",
+      "line": "#E9C46A"
+    },
+    "fonts": {
+      "display": "Fraunces",
+      "body": "Epilogue"
+    },
+    "sizes": {
+      "heading": 44,
+      "about": 26,
+      "meta": 14,
+      "arrow": 22
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Epilogue:wght@400;500;600&display=swap"
+    }
+  },
+  "slides": [
+    {
+      "mode": "B",
+      "heading": "Как появился продукт",
+      "about": "От идеи в заметках до первых клиентов"
+    },
+    {
+      "mode": "A",
+      "chapter": {
+        "year": "2023",
+        "title": "Первая таблица в Notion",
+        "about": "Считали сроки каруселей вручную и устали копировать отступы"
+      },
+      "imageUrl": "https://picsum.photos/seed/origin1/920/520"
+    },
+    {
+      "mode": "B",
+      "chapter": {
+        "year": "2024",
+        "title": "Шаблоны под бренды",
+        "about": "Собрали библиотеку frame-семейств и палитр"
+      }
+    },
+    {
+      "mode": "A",
+      "heading": "Сегодня",
+      "about": "Deckva помогает собирать карусели за минуты, а не часы",
+      "imageUrl": "https://picsum.photos/seed/origin2/920/520"
+    }
+  ]
+}

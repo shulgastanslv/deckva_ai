@@ -1,0 +1,53 @@
+{
+  "meta": {
+    "title": "Preview · s_hidden_meanings",
+    "category": "HIDDEN MEANINGS",
+    "brand": "@deckva",
+    "theme": "HIDDEN MEANINGS",
+    "arrow": "→",
+    "palette": {
+      "bg": "#161616",
+      "text": "#F5F5F5",
+      "secondary": "#9E9E9E",
+      "accent": "#FF6B35",
+      "surface": "#2A2A2A"
+    },
+    "fonts": {
+      "display": "JetBrains Mono",
+      "body": "Roboto Slab"
+    },
+    "sizes": {
+      "heading": 52,
+      "about": 26,
+      "meta": 16,
+      "arrow": 32
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;500&display=swap"
+    },
+    "layout": {
+      "family": "selection_frame",
+      "template": "F4"
+    }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "heading": "логотип присмотрись",
+      "about": "стрелка между E и x — скрытая улыбка бренда",
+      "imageUrl": "https://picsum.photos/seed/hm/1080/1350"
+    },
+    {
+      "mode": "A",
+      "heading": "цвет фона",
+      "about": "не серый — оттенок упаковки 1997 года",
+      "imageUrl": "https://picsum.photos/seed/hm2/1080/1350"
+    },
+    {
+      "mode": "B",
+      "heading": "ещё примеры?",
+      "about": "пиши в комментах свою находку"
+    }
+  ]
+}

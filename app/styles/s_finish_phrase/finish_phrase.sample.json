@@ -1,0 +1,60 @@
+{
+  "meta": {
+    "title": "Preview · s_finish_phrase",
+    "category": "FINISH_PHRASE",
+    "brand": "@deckva",
+    "theme": "finish phrase",
+    "arrow": "→",
+    "palette": {
+      "bg": "#1a1614",
+      "text": "#ffffff",
+      "secondary": "#e8e4df",
+      "accent": "#3B82F6",
+      "surface": "#2c2420"
+    },
+    "fonts": {
+      "display": "Archivo Black",
+      "body": "Inter"
+    },
+    "sizes": {
+      "heading": 52,
+      "about": 22,
+      "meta": 16,
+      "arrow": 28,
+      "scatter": 19
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
+    }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "heading": "reasons to follow me",
+      "highlightWord": "follow",
+      "tags": [
+        "i document my life",
+        "curious about everything",
+        "soft chaos",
+        "no drama please"
+      ],
+      "imageUrl": "https://picsum.photos/seed/finish_phrasea/1080/675",
+      "topic": "december dump"
+    },
+    {
+      "mode": "A",
+      "heading": "when monday feels personal",
+      "about": "coffee first\nmeetings second\ncrying optional",
+      "imageUrl": "https://picsum.photos/seed/finish_phrasea/1080/675"
+    },
+    {
+      "mode": "B",
+      "heading": "save this for later",
+      "tags": [
+        "comment if same",
+        "share with a friend"
+      ]
+    }
+  ]
+}

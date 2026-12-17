@@ -19,15 +19,15 @@ when:
   priority: 1
 
 palette:
-  bg: "#1B2E1F"
-  text: "#F0EAD6"
-  secondary: "#A8B5A0"
-  accent: "#D4A574"
-  surface: "#2A3F2D"
+  bg: "#1A1612"
+  text: "#F5EBD8"
+  secondary: "#D9CFBE"
+  accent: "#F5EBD8"
+  surface: "#2A2420"
 
 fonts:
   display:
-    family: "Merriweather"
+    family: collage_brackets
     weight: 700
   body:
     family: "Fira Sans"
@@ -62,13 +62,21 @@ modes:
   B: "текстовый квест"
 
 content_rules:
+  - "У каждого заголовка — параграф 1–2 предложения (about / leftAbout / rightAbout)."
   - "На развилке оба choiceA и choiceB заполнены."
   - "narrative — на следующих слайдах после выбора."
 
 visual_rules:
+  - "Без soft_card / цветков / неона / AI-слопа — только lifestyle Pinterest."
+  - "Pinterest sparkle_overlay (F6): full-bleed, CSS vars meta.*, mode A/B."
   - "Развилка — две карты со стрелками."
 
 layout:
+  family: sparkle_overlay
+  template: F6
   safe_top: 48
   safe_bottom: 48
   safe_x: 56
+
+pinterest_family: collage_brackets
+visual_pack: Pinterest human lifestyle (collage_brackets)

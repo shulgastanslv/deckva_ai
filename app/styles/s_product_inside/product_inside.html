@@ -1,53 +1,116 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-  <style>
-    :root { --bg:#0D0D0D; --text:#F5F5F5; --secondary:#9A9A9A; --accent:#FF6B35; --inset:#E0FBFC;
-      --font-display:"Space Grotesk",sans-serif; --font-body:"IBM Plex Sans",sans-serif;
-      --size-heading:64px; --size-about:26px; --size-meta:17px; --size-index:140px;
-      --safe:48px; }
-    *{box-sizing:border-box;margin:0;padding:0}
-    html,body{width:1080px;height:1350px;overflow:hidden;background:var(--bg)}
-    .slide{position:relative;width:1080px;height:1350px;background:var(--bg);color:var(--text);font-family:var(--font-body)}
-    .top{position:absolute;top:40px;left:var(--safe);right:var(--safe);display:flex;justify-content:space-between;font-size:var(--size-meta);letter-spacing:.1em;text-transform:uppercase;z-index:10;color:var(--secondary)}
-    .foot{position:absolute;bottom:40px;left:var(--safe);right:var(--safe);font-size:var(--size-meta);color:var(--secondary);display:flex;justify-content:space-between}
-    .sec{position:absolute;inset:120px var(--safe) 90px;display:grid;grid-template-columns:1fr 440px;gap:32px;align-items:center}
-    .idx{font-family:var(--font-display);font-size:var(--size-index);line-height:.8;color:var(--accent);opacity:.25;position:absolute;left:var(--safe);top:100px}
-    .txt{z-index:2}
-    .heading{font-family:var(--font-display);font-size:var(--size-heading);line-height:1.05;margin-bottom:20px}
-    .about{font-size:var(--size-about);line-height:1.45;color:var(--secondary);white-space:pre-line;max-width:95%}
-    .inset{position:relative;height:520px;border:2px solid var(--inset);background:center/cover no-repeat var(--surface,#1A1A1A)}
-    .inset::before{content:"";position:absolute;top:-12px;left:-12px;width:48px;height:48px;border-top:4px solid var(--accent);border-left:4px solid var(--accent)}
-    .inset.empty{background:repeating-linear-gradient(-45deg,#1a1a1a 0 10px,#141414 10px 20px)}
-    .cover,.final{padding:200px var(--safe) 120px}
-    .cover .heading,.final .heading{font-family:var(--font-display);font-size:88px;line-height:1}
-    .cover .tag{color:var(--accent);font-size:20px;letter-spacing:.2em;margin-bottom:16px}
-  </style>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+
+  :root{
+    --bg:#1A1614;--text:#FFF8F0;--secondary:rgba(255,248,240,.82);--accent:#E8D5B5;--surface:rgba(12,10,9,.58);
+    --font-display:"Inter",system-ui,sans-serif;--font-body:"Inter",system-ui,sans-serif;
+    --size-heading:72px;--size-about:28px;--size-meta:16px;--size-glyph:22px;
+    --safe-top:44px;--safe-bottom:44px;--safe-x:48px;--radius-cap:28px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1350px;overflow:hidden;background:#000}
+  .slide{position:relative;width:1080px;height:1350px;color:var(--text);font-family:var(--font-body);overflow:hidden}
+  .bleed{position:absolute;inset:0;background:#2a2420 center/cover no-repeat;transform:scale(1.02)}
+  .bleed.solid{background:var(--bg);transform:none}
+  .scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,6,5,.55) 0%,rgba(8,6,5,.15) 38%,rgba(8,6,5,.72) 100%)}
+  .glyph{position:absolute;top:var(--safe-top);right:var(--safe-x);width:44px;height:44px;border-radius:50%;
+    border:1.5px solid rgba(255,248,240,.45);display:flex;align-items:center;justify-content:center;
+    font-size:var(--size-glyph);line-height:1;z-index:6;backdrop-left:var(--safe-x);right:var(--safe-x);top:calc(var(--safe-top) + 56px);z-index:5}
+  .title{font-family:var(--font-display);font-size:var(--size-heading);font-weight:800;line-height:.95;letter-spacing:-.03em}
+  .sub{margin-top:14px;font-size:calc(var(--size-meta) + 2px);font-weight:500;color:var(--secondary);max-width:780px;line-height:1.35}
+  .caption{position:absolute;left:var(--safe-x);right:var(--safe-x);bottom:calc(var(--safe-bottom) + 36px);z-index:5;
+    background:var(--surface);border-radius:var(--radius-cap);padding:28px 32px;backdrop-
+    border:1px solid rgba(255,255,255,.08)}
+  .caption .about{font-size:var(--size-about);line-height:1.42;color:var(--secondary)}
+  .caption .rich{font-size:var(--size-about);line-height:1.42;color:var(--secondary)}
+  .progress{position:absolute;left:var(--safe-x);bottom:var(--safe-bottom);z-index:6;display:flex;align-items:center;gap:10px}
+  .pill{background:rgba(255,248,240,.14);border:1px solid rgba(255,248,240,.25);border-radius:999px;padding:8px 18px;
+    font-size:var(--size-meta);font-weight:600;letter-spacing:.06em}
+  .bar{width:120px;height:4px;border-radius:4px;background:rgba(255,248,240,.2);overflow:hidden}
+  .bar>i{display:block;height:100%;background:var(--accent);border-radius:4px}
+  .mode-b:not(.has-img) .bleed{background:var(--bg)}
+  .mode-b:not(.has-img) .scrim{background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.35) 100%)}
+  .title-block{bottom:auto;top:calc(var(--safe-top) + 8px)}
+
+</style>
 </head>
 <body>
-  <div class="slide" id="slide">
-    <div class="top"><span class="brand"></span><span class="category"></span></div>
-    <div id="body"></div>
-    <div class="foot"><span id="fl"></span><span id="fr"></span></div>
+<div class="slide mode-b" id="slide">
+  <div class="bleed solid" id="bleed"></div>
+  <div class="scrim"></div>
+  <div class="glyph" id="glyph">▣</div>
+  <div class="title-block" id="titles">
+    <h1 class="title" id="title"></h1>
+    <p class="sub" id="subtitle" style="display:none"></p>
   </div>
-  <script>
-    function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-    window.renderSlide=function(meta,slide,index,total){
-      const r=document.documentElement.style;
-      if(meta.palette)Object.entries(meta.palette).forEach(([k,v])=>r.setProperty('--'+k,v));
-      if(meta.sizes)Object.entries(meta.sizes).forEach(([k,v])=>r.setProperty('--size-'+k,v+'px'));
-      document.querySelector('.brand').textContent=meta.brand||'';
-      document.querySelector('.category').textContent=slide.category||'ИЗНУТРИ';
-      document.getElementById('fl').textContent=slide.footLeft||'';
-      document.getElementById('fr').textContent=(index+1)+'/'+total;
-      const b=document.getElementById('body');
-      if(index===0){b.innerHTML=`<div class="cover"><div class="tag">разбор</div><div class="heading">${esc(slide.heading||'Что внутри')}</div><p class="about">${esc(slide.about||'')}</p></div>`;return}
-      if(index===total-1&&total>1){b.innerHTML=`<div class="final"><div class="heading">${esc(slide.heading||'')}</div><p class="about">${esc(slide.about||'')}</p></div>`;return}
-      const idx=slide.index||String(index).padStart(2,'0');
-      b.innerHTML=`<div class="idx">${esc(idx)}</div><div class="sec"><div class="txt"><div class="heading">${esc(slide.heading||'')}</div><div class="about">${esc(slide.about||'')}</div></div><div class="inset ${slide.imageUrl?'':'empty'}" style="${slide.imageUrl?`background-image:url('${esc(slide.imageUrl)}')`:''}"></div></div>`;
-    };
-  </script>
+  
+  <div class="caption" id="caption"><div class="rich" id="cap-body"></div></div>
+  <div class="progress" id="progress"></div>
+</div>
+<script>
+
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function fam(f){return typeof f==='string'?f:(f&&f.family);}
+function applyMeta(meta){
+  const r=document.documentElement.style;
+  if(meta.palette)Object.entries(meta.palette).forEach(([k,v])=>r.setProperty('--'+k,v));
+  if(meta.fontUrls)Object.values(meta.fontUrls).forEach(url=>{if(!url)return;const l=document.createElement('link');l.rel='stylesheet';l.href=url;document.head.appendChild(l);});
+  if(meta.fonts){
+    if(fam(meta.fonts.display))r.setProperty('--font-display','"'+fam(meta.fonts.display)+'",system-ui,sans-serif');
+    if(fam(meta.fonts.body))r.setProperty('--font-body','"'+fam(meta.fonts.body)+'",system-ui,sans-serif');
+    if(fam(meta.fonts.italic))r.setProperty('--font-italic','"'+fam(meta.fonts.italic)+'",Georgia,serif');
+    if(fam(meta.fonts.hand))r.setProperty('--font-hand','"'+fam(meta.fonts.hand)+'",cursive');
+  }
+  if(meta.sizes)Object.entries(meta.sizes).forEach(([k,v])=>r.setProperty('--size-'+k,v+'px'));
+}
+
+
+function buildCaption(slide,meta,index,total){
+  const idx=slide.index?('0'+slide.index).slice(-2):'';
+  let h=idx?'<div style="font-size:var(--size-meta);opacity:.6;margin-bottom:8px">'+idx+'</div>':'';
+  h+='<div class="about">'+esc(slide.about||'')+'</div>';
+  return h;
+}
+
+function titleParts(slide){
+  const h=slide.question||slide.heading||'';
+  const sub=slide.subtitle||slide.sub||'';
+  return {h, sub};
+}
+function setProgress(index,total){
+  const el=document.getElementById('progress');
+  const pct=total?((index+1)/total)*100:0;
+  if('pill'==='bar'){
+    el.innerHTML=`<div class="pill">${String(index+1).padStart(2,'0')}</div><div class="bar"><i style="width:${pct}%"></i></div>`;
+  }else{
+    el.innerHTML=`<div class="pill">${index+1} / ${total}</div>`;
+  }
+}
+window.renderSlide=function(meta,slide,index,total){
+  applyMeta(meta);
+  const s=document.getElementById('slide');
+  const isCover=index===0;
+  const isFinal=index===total-1&&total>1;
+  const mode=(isCover||isFinal)?'B':String(slide.mode||'A').toUpperCase();
+  const hasImg=mode==='A'&&!!slide.imageUrl;
+  s.className='slide mode-'+mode.toLowerCase()+(hasImg?' has-img':'');
+  const bleed=document.getElementById('bleed');
+  bleed.classList.toggle('solid',!hasImg);
+  bleed.style.backgroundImage=hasImg?`url("${slide.imageUrl}")`:'';
+  document.getElementById('glyph').textContent=slide.glyph||'▣';
+  const tp=titleParts(slide);
+  const titleHtml=(typeof formatTitle==='function')?formatTitle(tp.h,slide):esc(tp.h);
+  document.getElementById('title').innerHTML=titleHtml;
+  const subEl=document.getElementById('subtitle');
+  if(tp.sub){subEl.style.display='block';subEl.textContent=tp.sub.startsWith('(')?tp.sub:'('+tp.sub+')';}
+  else subEl.style.display='none';
+  document.getElementById('cap-body').innerHTML=buildCaption(slide,meta,index,total);
+  setProgress(index,total);
+};
+</script>
 </body>
 </html>

@@ -16,16 +16,16 @@ when:
     - "личный бренд"
     - "путь"
     - "изменения"
-  mood: ["bold", "comparative", "motivating", "clear"]
+  mood: ["pinterest", "split-seam", "lifestyle", "warm"]
   avoid: ["мрачный", "исповедальный"]
   priority: 2
 
 palette:
-  bg: "#E8ECF1"
-  text: "#0F1B2D"
-  secondary: "#5A6578"
-  accent: "#FF4D6A"
-  surface: "#C5CCD8"
+  bg: "#F5F0E8"
+  text: "#1F1A17"
+  secondary: "#6B5F55"
+  accent: "#C4A882"
+  surface: "#E8DFD3"
 
 fonts:
   display:

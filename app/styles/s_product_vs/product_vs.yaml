@@ -64,6 +64,7 @@ content_rules:
   - "Финал: одно УТП + CTA."
 
 visual_rules:
+  - "Pinterest selection_frame (F4): full-bleed, CSS vars meta.*, mode A/B."
   - "Фон #212529; колонка «Мы» — фон rgba(32,201,151,.08) и жирный текст."
   - "Шапка таблицы Barlow Condensed CAPS 36px."
   - "Без иконок и скруглений ячеек."
@@ -75,6 +76,8 @@ allowedArrows:
   - "↗"
 
 layout:
+  family: selection_frame
+  template: F4
   safe_top: 40
   safe_bottom: 40
   safe_x: 44

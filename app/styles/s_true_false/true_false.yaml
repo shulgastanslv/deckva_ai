@@ -14,21 +14,21 @@ when:
     - "факты"
     - "квиз"
     - "интерактив"
-  mood: ["card", "game", "contrast"]
+  mood: ["pinterest", "highlight-box", "editorial"]
   avoid: ["пастель"]
   priority: 1
 
 palette:
-  bg: "#12141A"
-  text: "#F4F4F5"
-  secondary: "#9CA3AF"
-  accent: "#22C55E"
-  surface: "#1E222B"
+  bg: "#1A1612"
+  text: "#FFFFFF"
+  secondary: "#E8E0D6"
+  accent: "#FFFFFF"
+  surface: "#2A2420"
   false: "#EF4444"
 
 fonts:
   display:
-    family: "Montserrat"
+    family: split_thought
     weight: 800
   body:
     family: "Roboto"
@@ -61,13 +61,18 @@ modes:
   B: "карточка без фото"
 
 content_rules:
+  - "У каждого заголовка — параграф 1–2 предложения (about / leftAbout / rightAbout)."
   - "heading — одно утверждение."
   - "slideKind=reveal: verdict true/false, about объясняет."
 
 visual_rules:
+  - "Без soft_card / цветков / неона / AI-слопа — только lifestyle Pinterest."
   - "Кнопки без градиента, плоские."
 
 layout:
   safe_top: 48
   safe_bottom: 48
   safe_x: 56
+
+pinterest_family: split_thought
+visual_pack: Pinterest human lifestyle (split_thought)

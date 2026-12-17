@@ -1,0 +1,62 @@
+{
+  "meta": {
+    "title": "Preview · s_mini_quest",
+    "brand": "@deckva",
+    "theme": "mini quest",
+    "footer_left": "блог про интеллектуальный блогинг & посты-карусели",
+    "arrow": "→",
+    "palette": {
+      "bg": "#1A1612",
+      "text": "#F5EBD8",
+      "secondary": "#D9CFBE",
+      "accent": "#F5EBD8",
+      "surface": "#2A2420"
+    },
+    "fonts": {
+      "display": "Manrope",
+      "body": "Manrope"
+    },
+    "sizes": {
+      "heading": 64,
+      "about": 28,
+      "meta": 16,
+      "arrow": 36
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
+    }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "slideKind": "cover",
+      "heading": "[ мелочи ]",
+      "about": "которые сделают\nв 2027\nТВОЮ\nЖИЗНЬ...",
+      "imageUrls": [
+        "https://picsum.photos/seed/mini_questa0/1080/1350",
+        "https://picsum.photos/seed/mini_questa1/1080/1350",
+        "https://picsum.photos/seed/mini_questa2/1080/1350",
+        "https://picsum.photos/seed/mini_questa3/1080/1350"
+      ]
+    },
+    {
+      "mode": "A",
+      "slideKind": "list",
+      "heading": "чек-лист на неделю",
+      "about": "Собрать референсы\nНаписать хук\nСнять 3 кадра\nСобрать карусель\nОпубликовать до 12:00",
+      "imageUrls": [
+        "https://picsum.photos/seed/mini_questb0/1080/1350",
+        "https://picsum.photos/seed/mini_questb1/1080/1350",
+        "https://picsum.photos/seed/mini_questb2/1080/1350",
+        "https://picsum.photos/seed/mini_questb3/1080/1350"
+      ]
+    },
+    {
+      "mode": "B",
+      "slideKind": "cta",
+      "heading": "[ сохрани ]",
+      "about": "чтобы вернуться завтра. Маленькое задание на день — выполнимое и с ощущением прогресса."
+    }
+  ]
+}

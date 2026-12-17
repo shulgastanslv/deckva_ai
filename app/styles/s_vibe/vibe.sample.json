@@ -1,0 +1,42 @@
+{
+  "meta": {
+    "title": "Preview · s_vibe",
+    "category": "VIBE",
+    "brand": "@deckva",
+    "theme": "VIBE",
+    "arrow": "→",
+    "palette": {
+      "bg": "#141414",
+      "text": "#FFFFFF",
+      "secondary": "#E8E8E8",
+      "accent": "#F4B6D0",
+      "surface": "#2A2A2A"
+    },
+    "fonts": {
+      "display": "Playfair Display",
+      "body": "Manrope"
+    },
+    "sizes": {
+      "heading": 52,
+      "about": 26,
+      "meta": 16,
+      "arrow": 32
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap"
+    },
+    "layout": {
+      "family": "sparkle_overlay",
+      "template": "F6"
+    }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "heading": "REASONS TO [ follow ] me",
+      "about": "честно и без глянца",
+      "imageUrl": "https://picsum.photos/seed/vibe/1080/1350"
+    }
+  ]
+}

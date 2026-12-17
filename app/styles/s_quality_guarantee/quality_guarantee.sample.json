@@ -1,0 +1,54 @@
+{
+  "meta": {
+    "title": "Preview · s_quality_guarantee",
+    "category": "QUALITY_GUARANTEE",
+    "brand": "@deckva",
+    "theme": "QUALITY",
+    "arrow": "→",
+    "palette": {
+      "bg": "#F4F4F1",
+      "text": "#1D3557",
+      "secondary": "#457B9D",
+      "accent": "#1D3557",
+      "surface": "#FFFFFF",
+      "stamp": "#1D3557"
+    },
+    "fonts": {
+      "display": "Libre Baskerville",
+      "body": "Lato"
+    },
+    "sizes": {
+      "heading": 48,
+      "about": 26,
+      "meta": 14,
+      "arrow": 22
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap"
+    }
+  },
+  "slides": [
+    {
+      "mode": "B",
+      "heading": "Гарантии сервиса",
+      "about": "Коротко и по делу — без мелкого шрифта"
+    },
+    {
+      "mode": "A",
+      "heading": "Мы отвечаем за качество",
+      "stampText": "гарантия",
+      "guarantees": [
+        "Правки по брифу в согласованные сроки",
+        "Исходники и шаблоны остаются у вас",
+        "Поддержка в рабочих чатах 5/2"
+      ],
+      "imageUrl": "https://picsum.photos/seed/quality/920/520"
+    },
+    {
+      "mode": "B",
+      "heading": "С заботой о результате",
+      "about": "Напишите, если что-то пошло не так — разберёмся"
+    }
+  ]
+}

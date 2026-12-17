@@ -21,16 +21,16 @@ canvas:
   height: 1350
 
 palette:
-  bg: "#F6F3EA"
-  text: "#1A1A1A"
-  secondary: "#5C5C5C"
-  accent: "#1FA97A"
-  surface: "#E8E2D4"
+  bg: "#1A1612"
+  text: "#F5EBD8"
+  secondary: "#D9CFBE"
+  accent: "#F5EBD8"
+  surface: "#2A2420"
   line: "#C9BFA8"
 
 fonts:
   display:
-    family: "Space Grotesk"
+    family: collage_brackets
     weight: 700
   body:
     family: "IBM Plex Sans"
@@ -70,12 +70,17 @@ modes:
   B: "обложка или финал: только типографика"
 
 content_rules:
+  - "У каждого заголовка — параграф 1–2 предложения (about / leftAbout / rightAbout)."
   - "Обложка: heading — CHECKLIST или «ЧЕК-ЛИСТ: …», about — зачем список."
   - "Контент: about — 4–7 строк, каждая строка отдельный пункт без маркеров."
   - "Финал: призыв сохранить и отмечать по мере выполнения."
   - "Чекбоксы всегда пустые (UI, не галочки)."
 
+
+pinterest_family: collage_brackets
+visual_pack: Pinterest human lifestyle (collage_brackets)
 visual_rules:
+  - "Без soft_card / цветков / неона / AI-слопа — только lifestyle Pinterest."
   - "Текстура бумаги — едва заметный grain, не плоский лист."
   - "Разделители пунктов — тонкая линия line."
   - "Акцент — только рамка чекбокса при hover-стиле на первом пункте опционально."

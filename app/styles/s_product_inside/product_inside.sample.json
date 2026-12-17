@@ -1,0 +1,54 @@
+{
+  "meta": {
+    "title": "Preview · s_product_inside",
+    "brand": "@deckva",
+    "theme": "FAQ",
+    "arrow": "→",
+    "palette": {
+      "bg": "#1C1917",
+      "text": "#FFF8F0",
+      "secondary": "rgba(255,248,240,.82)",
+      "accent": "#E7C9A9",
+      "surface": "rgba(12,10,9,.58)"
+    },
+    "fonts": {
+      "display": "Inter",
+      "body": "Inter"
+    },
+    "sizes": {
+      "heading": 68,
+      "about": 28,
+      "meta": 16,
+      "glyph": 20
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Inter:wght@700;800&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
+    }
+  },
+  "slides": [
+    {
+      "mode": "B",
+      "heading": "how I fill up my cup",
+      "subtitle": "as a self-employed creative",
+      "about": "Короткий вводный текст обложки в caption box."
+    },
+    {
+      "mode": "A",
+      "heading": "Главный вопрос слайда",
+      "about": "Ответ в полупрозрачной подписи внизу.",
+      "imageUrl": "https://picsum.photos/seed/deckva-f7/1080/1350"
+    },
+    {
+      "mode": "A",
+      "heading": "Ещё один тезис",
+      "about": "Проверка типографики и прогресса.",
+      "imageUrl": "https://picsum.photos/seed/deckva-f7b/1080/1350"
+    },
+    {
+      "mode": "B",
+      "heading": "Сохрани карусель",
+      "about": "CTA · подпишись"
+    }
+  ]
+}

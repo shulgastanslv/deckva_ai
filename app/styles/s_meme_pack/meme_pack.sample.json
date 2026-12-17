@@ -1,0 +1,62 @@
+{
+  "meta": {
+    "title": "Preview · s_meme_pack",
+    "brand": "@deckva",
+    "theme": "meme pack",
+    "footer_left": "блог про интеллектуальный блогинг & посты-карусели",
+    "arrow": "→",
+    "palette": {
+      "bg": "#1A1612",
+      "text": "#F5EBD8",
+      "secondary": "#D9CFBE",
+      "accent": "#F5EBD8",
+      "surface": "#2A2420"
+    },
+    "fonts": {
+      "display": "Manrope",
+      "body": "Manrope"
+    },
+    "sizes": {
+      "heading": 64,
+      "about": 28,
+      "meta": 16,
+      "arrow": 36
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
+    }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "slideKind": "cover",
+      "heading": "[ мелочи ]",
+      "about": "которые сделают\nв 2027\nТВОЮ\nЖИЗНЬ...",
+      "imageUrls": [
+        "https://picsum.photos/seed/meme_packa0/1080/1350",
+        "https://picsum.photos/seed/meme_packa1/1080/1350",
+        "https://picsum.photos/seed/meme_packa2/1080/1350",
+        "https://picsum.photos/seed/meme_packa3/1080/1350"
+      ]
+    },
+    {
+      "mode": "A",
+      "slideKind": "list",
+      "heading": "чек-лист на неделю",
+      "about": "Собрать референсы\nНаписать хук\nСнять 3 кадра\nСобрать карусель\nОпубликовать до 12:00",
+      "imageUrls": [
+        "https://picsum.photos/seed/meme_packb0/1080/1350",
+        "https://picsum.photos/seed/meme_packb1/1080/1350",
+        "https://picsum.photos/seed/meme_packb2/1080/1350",
+        "https://picsum.photos/seed/meme_packb3/1080/1350"
+      ]
+    },
+    {
+      "mode": "B",
+      "slideKind": "cta",
+      "heading": "[ сохрани ]",
+      "about": "чтобы вернуться завтра. Подборка кадров с подписью, которую хочется отправить в чат без объяснений."
+    }
+  ]
+}

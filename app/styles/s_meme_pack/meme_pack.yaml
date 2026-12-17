@@ -22,14 +22,14 @@ canvas:
   width: 1080
   height: 1350
 palette:
-  bg: "#0A0A0A"
-  text: "#FFFFFF"
-  secondary: "#B8B8B8"
-  accent: "#FFE600"
-  surface: "#1E1E1E"
+  bg: "#1A1612"
+  text: "#F5EBD8"
+  secondary: "#D9CFBE"
+  accent: "#F5EBD8"
+  surface: "#2A2420"
 fonts:
   display:
-    family: "Anton"
+    family: collage_brackets
     weight: 400
   body:
     family: "Roboto"
@@ -62,18 +62,26 @@ modes:
   A: "фото + мем-подпись (captionPos: top или bottom)"
   B: "чёрный фон, только текст мема по центру без фото"
 content_rules:
+  - "У каждого заголовка — параграф 1–2 предложения (about / leftAbout / rightAbout)."
   - "heading — ВСЕ ЗАГЛАВНЫЕ, коротко, как классический мем."
   - "Один слайд — одна шутка или один кадр серии."
   - "captionPos на mode A: top (текст сверху) или bottom (снизу)."
   - "Последний слайд — CTA: подпишись / сохрани / тегни друга."
   - "Без мата, если контент должен быть brand-safe."
 visual_rules:
+  - "Без soft_card / цветков / неона / AI-слопа — только lifestyle Pinterest."
+  - "Pinterest sparkle_overlay (F6): full-bleed, CSS vars meta.*, mode A/B."
   - "Текст мема: белый + чёрная обводка (text-shadow), шрифт Anton."
   - "Фото mode A занимает ~55% кадра, object-fit cover."
   - "accent — жёлтый для мелких меток."
   - "imagePrompt — узнаваемая бытовая/офисная сцена, экспрессивное лицо или абсурд."
 layout:
+  family: sparkle_overlay
+  template: F6
   safe_top: 32
   safe_bottom: 32
   safe_x: 40
   meme_stroke: 4
+
+pinterest_family: collage_brackets
+visual_pack: Pinterest human lifestyle (collage_brackets)

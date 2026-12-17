@@ -2,70 +2,187 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600;1,700&family=Montserrat:wght@400;500;600&display=swap">
 <style>
-:root{
-  --bg:#FFE8D6;--text:#4A3228;--secondary:#8C6B5D;--accent:#E76F51;--surface:#FFF5EE;
-  --font-display:"Fraunces",Georgia,serif;--font-body:"Nunito",sans-serif;
-  --size-heading:44px;--size-about:28px;--size-meta:18px;--size-name:32px;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{width:1080px;height:1350px;background:var(--bg);overflow:hidden}
-.slide{position:relative;width:1080px;height:1350px;background:var(--bg);color:var(--text);font-family:var(--font-body)}
-.top{position:absolute;top:56px;left:72px;right:72px;display:flex;justify-content:space-between;font-size:var(--size-meta);font-weight:600}
-.row{position:absolute;left:72px;right:72px;top:140px;bottom:130px;display:flex;gap:32px;align-items:center}
-.blob{flex:1;background:var(--surface);border-radius:28px;padding:48px 40px;max-width:620px}
-.tag{display:inline-block;background:var(--accent);color:#fff;padding:6px 14px;border-radius:999px;font-size:15px;margin-bottom:20px}
-.who{font-family:var(--font-display);font-size:var(--size-name);line-height:1.2}
-.moment{margin-top:16px;font-size:var(--size-about);line-height:1.45;color:var(--secondary)}
-.photo{width:340px;height:440px;border-radius:28px;background:var(--secondary) center/cover no-repeat;display:none}
-.mode-a .photo{display:block}
-.mode-b .row{align-items:flex-start}
-.mode-b .photo{display:none}
-.mode-b .blob{max-width:100%}
-.list{font-family:var(--font-display);font-size:var(--size-heading);line-height:1.5;white-space:pre-line}
-.bot{position:absolute;bottom:56px;left:72px;right:72px;display:flex;justify-content:space-between;font-size:var(--size-meta)}
-.arr{color:var(--accent);font-size:28px}
+
+  :root{
+    --bg:#111;--text:#F4EEE4;--secondary:rgba(244,238,228,.82);--accent:#F4EEE4;--surface:#222;
+    --font-display:"Cormorant Garamond",serif;--font-body:"Montserrat",sans-serif;
+    --size-heading:96px;--size-about:28px;--size-meta:16px;
+    --safe-top:48px;--safe-x:56px;--safe-bottom:48px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1350px;overflow:hidden;background:#000}
+  .slide{position:relative;width:1080px;height:1350px;color:var(--text);font-family:var(--font-body);overflow:hidden}
+  .photo{position:absolute;inset:0;background:var(--surface) center/cover no-repeat;filter:grayscale(1) contrast(1.08) brightness(.92)}
+  .scrim{position:absolute;inset:0;background:rgba(0,0,0,.28);z-index:1}
+  .grain{position:absolute;inset:0;z-index:2;opacity:.12;pointer-events:none;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .center{position:absolute;left:var(--safe-x);right:var(--safe-x);top:46%;transform:translateY(-50%);z-index:4;text-align:center}
+  .title{font-family:var(--font-display);font-size:var(--size-heading);font-style:italic;font-weight:600;line-height:.95;letter-spacing:-.02em}
+  .title .brk{font-style:italic}
+  .sub{margin-top:18px;font-size:calc(var(--size-about) + 2px);font-weight:500;letter-spacing:.18em;text-transform:uppercase}
+  .about{margin-top:22px;font-size:var(--size-about);line-height:1.4;color:var(--secondary);max-width:780px;margin-left:auto;margin-right:auto;text-transform:none;letter-spacing:0;font-weight:400}
+  .bl{position:absolute;bottom:var(--safe-bottom);left:var(--safe-x);z-index:5;font-size:var(--size-meta)}
+  .br{position:absolute;bottom:var(--safe-bottom);right:var(--safe-x);z-index:5;font-size:var(--size-meta)}
+  .mode-b .photo{opacity:.2}
+  .mode-b{background:var(--bg)}
+
+
+
+  /* auto contrast + paragraph */
+  .slide.theme-light{
+    --text:#161210;--secondary:rgba(22,18,16,.78);--accent:#161210;color:var(--text)}
+  .slide.theme-dark{
+    --text:#FAF7F2;--secondary:rgba(250,247,242,.84);--accent:#FAF7F2;color:var(--text)}
+  .slide.theme-light .foot,
+  .slide.theme-light .tl,.slide.theme-light .tr,
+  .slide.theme-light .bl,.slide.theme-light .bc,.slide.theme-light .br,
+  .slide.theme-light .top,.slide.theme-light .label,
+  .slide.theme-light .meta-tr{color:rgba(22,18,16,.88)}
+  .slide.theme-light .title,.slide.theme-light .heading,.slide.theme-light .hook,
+  .slide.theme-light .sub,.slide.theme-light .about,.slide.theme-light .body,
+  .slide.theme-light .line,.slide.theme-light .copy{text-shadow:0 1px 0 rgba(255,255,255,.25)}
+  .slide.theme-dark .title,.slide.theme-dark .heading,.slide.theme-dark .hook,
+  .slide.theme-dark .sub,.slide.theme-dark .about,.slide.theme-dark .body,
+  .slide.theme-dark .line,.slide.theme-dark .copy{text-shadow:0 4px 24px rgba(0,0,0,.45)}
+  .about,.para{margin-top:16px;font-size:var(--size-about);line-height:1.4;color:var(--secondary);max-width:860px}
+
 </style>
 </head>
 <body>
+
 <div class="slide mode-a" id="slide">
-  <div class="top"><span class="brand"></span><span class="counter"></span></div>
-  <div class="row">
-    <div class="blob">
-      <span class="tag heart"></span>
-      <div class="who heading"></div>
-      <div class="moment about"></div>
-      <div class="list" style="display:none"></div>
-    </div>
-    <div class="photo"></div>
+  <div class="photo" id="photo"></div>
+  <div class="scrim"></div><div class="grain"></div>
+  <div class="center">
+    <h1 class="title" id="title"></h1>
+    <p class="sub" id="sub"></p>
+    <p class="about" id="about"></p>
   </div>
-  <div class="bot"><span class="theme"></span><span class="arr">♥</span></div>
+  <span class="bl" id="bl"></span>
+  <span class="br" id="br"></span>
 </div>
+
 <script>
-window.renderSlide=function(meta,slide,index,total){
-  const s=document.getElementById('slide');if(!s)return;
-  const mode=String(slide.mode||'A').toLowerCase();
-  s.className='slide mode-'+mode;
-  const r=document.documentElement.style;
-  if(meta.palette)Object.entries(meta.palette).forEach(([k,v])=>r.setProperty('--'+k,v));
-  if(meta.fontUrls)Object.values(meta.fontUrls).forEach(u=>{if(!u)return;const l=document.createElement('link');l.rel='stylesheet';l.href=u;document.head.appendChild(l);});
-  const fn=f=>typeof f==='string'?f:f?.family;
-  if(meta.fonts?.display)r.setProperty('--font-display',`"${fn(meta.fonts.display)}",Georgia,serif`);
-  if(meta.fonts?.body)r.setProperty('--font-body',`"${fn(meta.fonts.body)}",sans-serif`);
-  if(meta.sizes)Object.entries(meta.sizes).forEach(([k,v])=>r.setProperty('--size-'+k,v+'px'));
-  s.querySelector('.brand').textContent=meta.brand||'';
-  s.querySelector('.counter').textContent=String(index+1)+' / '+total;
-  s.querySelector('.theme').textContent=meta.theme||'';
-  s.querySelector('.arr').textContent=meta.arrow||'♥';
-  s.querySelector('.heart').textContent=slide.heart||'спасибо';
-  const who=s.querySelector('.who');
-  const list=s.querySelector('.list');
-  if(mode==='b'){who.style.display='none';list.style.display='block';list.textContent=slide.heading||'';}
-  else{who.style.display='';list.style.display='none';who.textContent=slide.person||slide.heading||'';}
-  s.querySelector('.moment').textContent=slide.moment||slide.about||'';
-  const ph=s.querySelector('.photo');
-  if(ph)ph.style.backgroundImage=mode==='a'&&slide.imageUrl?`url("${slide.imageUrl}")`:'';
-};
+(function () {
+
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+  function fam(f) { return typeof f === 'string' ? f : f?.family; }
+  function applyMeta(meta) {
+    const r = document.documentElement.style;
+    if (meta.palette) Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
+    if (meta.layout) Object.entries(meta.layout).forEach(([k, v]) => {
+      const key = k.replace(/_/g, '-');
+      r.setProperty('--' + key, typeof v === 'number' ? v + 'px' : v);
+    });
+    if (meta.fontUrls) Object.values(meta.fontUrls).forEach(url => {
+      if (!url) return;
+      const link = document.createElement('link');
+      link.rel = 'stylesheet'; link.href = url;
+      document.head.appendChild(link);
+    });
+    if (meta.fonts) {
+      if (meta.fonts.display) r.setProperty('--font-display', '"' + fam(meta.fonts.display) + '", sans-serif');
+      if (meta.fonts.body) r.setProperty('--font-body', '"' + fam(meta.fonts.body) + '", sans-serif');
+      if (meta.fonts.meta) r.setProperty('--font-meta', '"' + fam(meta.fonts.meta) + '", sans-serif');
+      if (meta.fonts.script) r.setProperty('--font-script', '"' + fam(meta.fonts.script) + '", serif');
+      if (meta.fonts.hand) r.setProperty('--font-hand', '"' + fam(meta.fonts.hand) + '", cursive');
+    }
+    if (meta.sizes) Object.entries(meta.sizes).forEach(([k, v]) => {
+      const key = k.replace(/([A-Z])/g, m => '-' + m.toLowerCase());
+      r.setProperty('--size-' + key, v + 'px');
+    });
+  }
+  function brandOf(meta) {
+    const b = meta.brand || '@deckva';
+    return b.startsWith('@') ? b : '@' + b;
+  }
+  function richBrackets(text) {
+    return esc(text || '').replace(/\[([^\]]+)\]/g, '<span class="brk">[ $1 ]</span>');
+  }
+  function linesFrom(about) {
+    return String(about || '').split(/\n+/).map(s => s.trim()).filter(Boolean);
+  }
+
+
+
+  function ensureParagraph(about, fallback) {
+    const raw = String(about || '').trim();
+    if (raw) return raw;
+    return fallback || 'Короткий абзац к заголовку: одна-две фразы, чтобы мысль читалась целиком и звучала по-человечески.';
+  }
+  function setTheme(root, tone) {
+    if (!root) return;
+    root.classList.toggle('theme-light', tone === 'light');
+    root.classList.toggle('theme-dark', tone !== 'light');
+  }
+  function contrastFromUrls(urls, root, forced) {
+    if (forced === 'light' || forced === 'dark') {
+      setTheme(root, forced);
+      return;
+    }
+    const list = (urls || []).filter(Boolean);
+    if (!list.length) {
+      setTheme(root, 'dark');
+      return;
+    }
+    let pending = list.length;
+    let sum = 0;
+    let ok = 0;
+    const done = () => {
+      pending -= 1;
+      if (pending > 0) return;
+      if (!ok) { setTheme(root, 'dark'); return; }
+      setTheme(root, (sum / ok) > 145 ? 'light' : 'dark');
+    };
+    list.forEach((url) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          const c = document.createElement('canvas');
+          c.width = 24; c.height = 24;
+          const ctx = c.getContext('2d', { willReadFrequently: true });
+          ctx.drawImage(img, 0, 0, 24, 24);
+          const data = ctx.getImageData(0, 0, 24, 24).data;
+          let local = 0; let n = 0;
+          for (let i = 0; i < data.length; i += 4) {
+            local += 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+            n += 1;
+          }
+          sum += local / n;
+          ok += 1;
+        } catch (e) { /* tainted canvas → ignore */ }
+        done();
+      };
+      img.onerror = done;
+      img.src = url + (url.includes('?') ? '&' : '?') + 'deckva_cb=1';
+    });
+  }
+
+  window.renderSlide = function (meta, slide, index, total) {
+    applyMeta(meta);
+    const root = document.getElementById('slide');
+    const mode = String(slide.mode || 'A').toUpperCase() === 'B' ? 'B' : 'A';
+    root.className = 'slide mode-' + mode.toLowerCase();
+    const ph = document.getElementById('photo');
+    const imgUrl = (mode === 'A' && slide.imageUrl) ? slide.imageUrl : '';
+    ph.style.backgroundImage = imgUrl ? 'url("' + imgUrl + '")' : '';
+    contrastFromUrls(imgUrl ? [imgUrl] : [], root, slide.textTone || meta.textTone);
+    let h = slide.heading || '';
+    if (h && !h.includes('[')) h = '[ ' + h + ' ]';
+    document.getElementById('title').innerHTML = richBrackets(h);
+    document.getElementById('sub').textContent = (slide.subheading || slide.eyebrow || meta.theme || '').toUpperCase();
+    document.getElementById('about').textContent = ensureParagraph(slide.about, "Одна конкретная благодарность звучит сильнее общего «спасибо всем».");
+    document.getElementById('bl').textContent = brandOf(meta);
+    document.getElementById('br').textContent = slide.tag || meta.category || 'о контенте';
+  };
+
+})();
 </script>
 </body>
 </html>

@@ -16,14 +16,14 @@ canvas:
   width: 1080
   height: 1350
 palette:
-  bg: "#0B0B2B"
-  text: "#FFF8E7"
-  secondary: "#B8A9FF"
-  accent: "#FFD93D"
-  surface: "#1E1E4A"
+  bg: "#1A1816"
+  text: "#F3D5D0"
+  secondary: "#FFFFFF"
+  accent: "#F3D5D0"
+  surface: "#2A2624"
 fonts:
   display:
-    family: "Cinzel Decorative"
+    family: soft_accent
     weight: 700
   body:
     family: "Quicksand"
@@ -48,7 +48,13 @@ modes:
   A: "иллюстрация знака в круге"
   B: "только символ emoji"
 content_rules:
+  - "У каждого заголовка — параграф 1–2 предложения (about / leftAbout / rightAbout)."
   - "Прогноз — ирония, без мистических обещаний."
 visual_rules:
+  - "Без soft_card / цветков / неона / AI-слопа — только lifestyle Pinterest."
+  - "Pinterest sparkle_overlay (F6): full-bleed, CSS vars meta.*, mode A/B."
   - "Звёзды точками CSS, золотой accent для знака."
 layout: {}
+
+pinterest_family: soft_accent
+visual_pack: Pinterest human lifestyle (soft_accent)

@@ -13,16 +13,16 @@ when:
     - "комментарии"
     - "UGC"
     - "интерактив"
-  mood: ["speech", "social", "light"]
+  mood: ["pinterest", "scatter", "lifestyle", "warm"]
   avoid: ["тяжёлый dark UI"]
   priority: 1
 
 palette:
-  bg: "#E3F2FD"
-  text: "#0D47A1"
-  secondary: "#546E7A"
-  accent: "#FF7043"
-  surface: "#FFFFFF"
+  bg: "#1A1614"
+  text: "#FFFFFF"
+  secondary: "#E8E4DF"
+  accent: "#3B82F6"
+  surface: "#2C2420"
 
 fonts:
   display:

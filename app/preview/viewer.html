@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Style viewer</title>
+<style>
+  :root {
+    --ui-bg: #121212;
+    --ui-panel: #1c1c1c;
+    --ui-border: #2e2e2e;
+    --ui-text: #f2f2f2;
+    --ui-muted: #9a9a9a;
+    --ui-accent: #e8ff47;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: var(--ui-bg);
+    color: var(--ui-text);
+    font: 14px/1.4 "Segoe UI", system-ui, sans-serif;
+  }
+  body {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    min-height: 100%;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 16px;
+    background: var(--ui-panel);
+    border-bottom: 1px solid var(--ui-border);
+  }
+  header label { color: var(--ui-muted); }
+  select, button {
+    background: #0f0f0f;
+    color: var(--ui-text);
+    border: 1px solid var(--ui-border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font: inherit;
+  }
+  select { min-width: 220px; }
+  button {
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--ui-accent); }
+  button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .meta {
+    color: var(--ui-muted);
+    margin-left: auto;
+  }
+  .err {
+    color: #ff7b7b;
+    white-space: pre-wrap;
+  }
+  main {
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    overflow: auto;
+    background:
+      radial-gradient(circle at top, #222 0%, transparent 45%),
+      var(--ui-bg);
+  }
+  .stage {
+    width: min(100%, 540px);
+    aspect-ratio: 1080 / 1350;
+    background: #000;
+    border: 1px solid var(--ui-border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,.45);
+  }
+  iframe {
+    width: 1080px;
+    height: 1350px;
+    border: 0;
+    transform-origin: top left;
+    background: #fff;
+  }
+</style>
+</head>
+<body>
+<header>
+  <label for="styleSelect">Стиль</label>
+  <button type="button" id="prevStyleBtn" title="Предыдущий стиль ([)">‹ стиль</button>
+  <select id="styleSelect"></select>
+  <button type="button" id="nextStyleBtn" title="Следующий стиль (])">стиль ›</button>
+  <button type="button" id="prevBtn" title="Предыдущий слайд (←)">← слайд</button>
+  <button type="button" id="nextBtn" title="Следующий слайд (→)">слайд →</button>
+  <span class="meta" id="status">загрузка…</span>
+</header>
+<main>
+  <div class="stage" id="stage">
+    <iframe id="frame" title="slide preview"></iframe>
+  </div>
+</main>
+<script>
+(() => {
+  const PLACEHOLDER = "https://picsum.photos/seed/deckva/920/520";
+  const styleSelect = document.getElementById("styleSelect");
+  const prevStyleBtn = document.getElementById("prevStyleBtn");
+  const nextStyleBtn = document.getElementById("nextStyleBtn");
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  const statusEl = document.getElementById("status");
+  const stage = document.getElementById("stage");
+  const frame = document.getElementById("frame");
+
+  let styles = [];
+  let currentStyle = "";
+  let data = null;
+  let index = 0;
+  let scale = 1;
+
+  function styleIndex() {
+    return styles.indexOf(currentStyle);
+  }
+
+  function shiftStyle(delta) {
+    const i = styleIndex();
+    if (i < 0) return;
+    const next = i + delta;
+    if (next < 0 || next >= styles.length) return;
+    styleSelect.value = styles[next];
+    loadStyle(styles[next]);
+  }
+
+  function stemOf(styleName) {
+    return styleName.startsWith("s_") ? styleName.slice(2) : styleName;
+  }
+
+  function setStatus(text, isError = false) {
+    statusEl.textContent = text;
+    statusEl.classList.toggle("err", isError);
+  }
+
+  function fitFrame() {
+    const w = stage.clientWidth;
+    scale = w / 1080;
+    frame.style.transform = `scale(${scale})`;
+    stage.style.height = `${1350 * scale}px`;
+  }
+
+  function updateNav() {
+    const total = data?.slides?.length || 0;
+    const si = styleIndex();
+    prevStyleBtn.disabled = si <= 0;
+    nextStyleBtn.disabled = si < 0 || si >= styles.length - 1;
+    prevBtn.disabled = !total || index <= 0;
+    nextBtn.disabled = !total || index >= total - 1;
+    if (!data) return;
+    const stylePos = si >= 0 ? `${si + 1}/${styles.length}` : "—";
+    setStatus(`${currentStyle} (${stylePos}) · слайд ${index + 1} / ${total}`);
+  }
+
+  function paint() {
+    if (!data?.slides?.length) return;
+    const win = frame.contentWindow;
+    if (!win || typeof win.renderSlide !== "function") {
+      setStatus("В шаблоне нет window.renderSlide", true);
+      return;
+    }
+    const slide = data.slides[index];
+    win.renderSlide(data.meta || {}, slide, index, data.slides.length);
+    updateNav();
+  }
+
+  function loadStyle(styleName) {
+    currentStyle = styleName;
+    index = 0;
+    data = null;
+    const stem = stemOf(styleName);
+    const htmlUrl = `/style-files/${styleName}/${stem}.html`;
+    const sampleUrl = `/style-files/${styleName}/${stem}.sample.json`;
+    setStatus(`загрузка ${styleName}…`);
+
+    const url = new URL(location.href);
+    url.searchParams.set("style", styleName);
+    history.replaceState(null, "", url);
+
+    Promise.all([
+      fetch(sampleUrl).then(async (r) => {
+        if (!r.ok) throw new Error(`sample ${r.status}: ${sampleUrl}`);
+        return r.json();
+      }),
+      new Promise((resolve, reject) => {
+        frame.onload = () => resolve();
+        frame.onerror = () => reject(new Error(`не удалось открыть ${htmlUrl}`));
+        frame.src = htmlUrl;
+      }),
+    ])
+      .then(([sample]) => {
+        data = sample;
+        if (!Array.isArray(data.slides) || !data.slides.length) {
+          throw new Error("sample.json: пустой slides[]");
+        }
+        // запасной imageUrl для mode A
+        data.slides.forEach((s) => {
+          if (s.mode === "A" && !s.imageUrl) s.imageUrl = PLACEHOLDER;
+        });
+        paint();
+      })
+      .catch((err) => {
+        setStatus(String(err.message || err), true);
+        updateNav();
+      });
+  }
+
+  async function init() {
+    fitFrame();
+    window.addEventListener("resize", fitFrame);
+
+    const res = await fetch("/styles");
+    if (!res.ok) throw new Error(`GET /styles → ${res.status}`);
+    const payload = await res.json();
+    styles = (payload.styles || []).map((s) => s.name).sort();
+    if (!styles.length) {
+      setStatus("Стили не найдены", true);
+      return;
+    }
+
+    styleSelect.innerHTML = styles
+      .map((name) => `<option value="${name}">${name}</option>`)
+      .join("");
+
+    const wanted = new URLSearchParams(location.search).get("style");
+    const initial = styles.includes(wanted) ? wanted : styles[0];
+    styleSelect.value = initial;
+
+    styleSelect.addEventListener("change", () => loadStyle(styleSelect.value));
+    prevStyleBtn.addEventListener("click", () => shiftStyle(-1));
+    nextStyleBtn.addEventListener("click", () => shiftStyle(1));
+    prevBtn.addEventListener("click", () => {
+      if (index > 0) {
+        index -= 1;
+        paint();
+      }
+    });
+    nextBtn.addEventListener("click", () => {
+      if (data && index < data.slides.length - 1) {
+        index += 1;
+        paint();
+      }
+    });
+    window.addEventListener("keydown", (e) => {
+      if (e.target === styleSelect) return;
+      if (e.key === "ArrowLeft") prevBtn.click();
+      if (e.key === "ArrowRight") nextBtn.click();
+      if (e.key === "[") prevStyleBtn.click();
+      if (e.key === "]") nextStyleBtn.click();
+    });
+
+    loadStyle(initial);
+  }
+
+  init().catch((err) => setStatus(String(err.message || err), true));
+})();
+</script>
+</body>
+</html>

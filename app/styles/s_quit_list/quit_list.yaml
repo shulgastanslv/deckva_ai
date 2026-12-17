@@ -14,16 +14,16 @@ when:
     - "минимализм"
     - "личный бренд"
     - "привычки"
-  mood: ["direct", "minimal", "honest", "sharp"]
+  mood: ["pinterest", "highlight-box", "editorial"]
   avoid: ["мягкий", "детский"]
   priority: 2
 
 palette:
-  bg: "#0F0A14"
-  text: "#F2EEFE"
-  secondary: "#9B8FB0"
-  accent: "#B388FF"
-  surface: "#221A2E"
+  bg: "#141414"
+  text: "#FFFFFF"
+  secondary: "#F5F5F5"
+  accent: "#E8FF47"
+  surface: "#2A2A2A"
 
 fonts:
   display:

@@ -14,16 +14,16 @@ when:
     - "забота"
     - "личный бренд"
     - "mental health"
-  mood: ["calm", "soft", "breathing", "supportive"]
+  mood: ["pinterest", "split-seam", "lifestyle", "warm"]
   avoid: ["кричащий", "тёмный"]
   priority: 2
 
 palette:
-  bg: "#EAF4F7"
-  text: "#2C3E50"
-  secondary: "#6B8A9A"
-  accent: "#7EB8DA"
-  surface: "#D6E8EF"
+  bg: "#F5F0E8"
+  text: "#1F1A17"
+  secondary: "#6B5F55"
+  accent: "#C4A882"
+  surface: "#E8DFD3"
 
 fonts:
   display:

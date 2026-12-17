@@ -1,0 +1,65 @@
+{
+  "meta": {
+    "title": "Preview · s_glossary",
+    "brand": "@deckva",
+    "theme": "glossary",
+    "footer_left": "блог про интеллектуальный блогинг & посты-карусели",
+    "arrow": "→",
+    "palette": {
+      "bg": "#EDE6DA",
+      "text": "#3A2F28",
+      "secondary": "#6B5E54",
+      "accent": "#3A2F28",
+      "surface": "#D9D0C3"
+    },
+    "fonts": {
+      "display": "Cormorant Garamond",
+      "body": "Manrope"
+    },
+    "sizes": {
+      "heading": 64,
+      "about": 28,
+      "meta": 16,
+      "arrow": 36
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&display=swap"
+    }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "heading": "Аутфиты недели",
+      "about": "В карусели — живые кадры и короткие заметки. Отличная рубрика для лайфстайл-блога.",
+      "imageUrls": [
+        "https://picsum.photos/seed/glossaryg0/1080/1350",
+        "https://picsum.photos/seed/glossaryg1/1080/1350",
+        "https://picsum.photos/seed/glossaryg2/1080/1350",
+        "https://picsum.photos/seed/glossaryg3/1080/1350",
+        "https://picsum.photos/seed/glossaryg4/1080/1350",
+        "https://picsum.photos/seed/glossaryg5/1080/1350"
+      ],
+      "sourcePlatform": "TIKTOK",
+      "sourceHandle": "@deckva"
+    },
+    {
+      "mode": "A",
+      "heading": "Термин недели",
+      "about": "Короткое определение без академичности — как объясняешь подруге.",
+      "imageUrls": [
+        "https://picsum.photos/seed/glossaryh0/1080/1350",
+        "https://picsum.photos/seed/glossaryh1/1080/1350",
+        "https://picsum.photos/seed/glossaryh2/1080/1350",
+        "https://picsum.photos/seed/glossaryh3/1080/1350",
+        "https://picsum.photos/seed/glossaryh4/1080/1350",
+        "https://picsum.photos/seed/glossaryh5/1080/1350"
+      ]
+    },
+    {
+      "mode": "B",
+      "heading": "Листай дальше",
+      "about": "ещё кадры и пояснения внутри. Объясни термин так, будто рассказываешь подруге — просто, с примером из жизни."
+    }
+  ]
+}

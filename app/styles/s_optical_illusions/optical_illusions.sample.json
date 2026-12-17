@@ -1,0 +1,42 @@
+{
+  "meta": {
+    "title": "Preview · s_optical_illusions",
+    "category": "OPTICAL ILLUSIONS",
+    "brand": "@deckva",
+    "theme": "OPTICAL ILLUSIONS",
+    "arrow": "→",
+    "palette": {
+      "bg": "#111111",
+      "text": "#FFFFFF",
+      "secondary": "#AAAAAA",
+      "accent": "#00FF88",
+      "surface": "#222222"
+    },
+    "fonts": {
+      "display": "Syne",
+      "body": "Figtree"
+    },
+    "sizes": {
+      "heading": 52,
+      "about": 26,
+      "meta": 16,
+      "arrow": 32
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Syne:wght@700;800&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap"
+    },
+    "layout": {
+      "family": "sparkle_overlay",
+      "template": "F6"
+    }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "heading": "ЛИЦО [ или ] ваза?",
+      "about": "первое, что увидел — не случайно",
+      "imageUrl": "https://picsum.photos/seed/oi/1080/1350"
+    }
+  ]
+}

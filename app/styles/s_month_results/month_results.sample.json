@@ -1,0 +1,59 @@
+{
+  "meta": {
+    "title": "Preview · s_month_results",
+    "category": "MONTH RESULTS",
+    "brand": "@deckva",
+    "theme": "MONTH RESULTS",
+    "arrow": "→",
+    "palette": {
+      "bg": "#111827",
+      "text": "#F9FAFB",
+      "secondary": "#9CA3AF",
+      "accent": "#10B981",
+      "surface": "#1F2937"
+    },
+    "fonts": {
+      "display": "IBM Plex Mono",
+      "body": "IBM Plex Sans"
+    },
+    "sizes": {
+      "heading": 52,
+      "about": 26,
+      "meta": 16,
+      "arrow": 32
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+    },
+    "layout": {
+      "family": "magazine_meta",
+      "template": "F5"
+    }
+  },
+  "slides": [
+    {
+      "mode": "B",
+      "period": "декабрь",
+      "heading": "итоги месяца",
+      "about": "this month in numbers"
+    },
+    {
+      "mode": "A",
+      "period": "декабрь",
+      "heading": "охват +38%",
+      "about": "лучший ролик — серия про бриф",
+      "metrics": [
+        {
+          "label": "охват",
+          "value": "1.2M"
+        },
+        {
+          "label": "сохранения",
+          "value": "12k"
+        }
+      ],
+      "imageUrl": "https://picsum.photos/seed/mr/1080/1350"
+    }
+  ]
+}

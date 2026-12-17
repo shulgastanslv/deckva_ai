@@ -28,18 +28,18 @@ when:
   priority: 1
 
 palette:
-  bg: "#FF5A2A"           # коралловый
+  bg: "#1A1612"           # коралловый
   text: "#FFFFFF"
-  secondary: "#FFE9E0"
-  accent: "#D9FF3F"       # кислотный лайм
-  surface: "#F4F1E8"      # молочный
+  secondary: "#E8E0D6"
+  accent: "#FFFFFF"       # кислотный лайм
+  surface: "#2A2420"      # молочный
   ink: "#141414"          # чёрный
   coral: "#FF5A2A"
   lime: "#D9FF3F"
 
 fonts:
   display:
-    family: "Unbounded"
+    family: split_thought
     weight: 800
   body:
     family: "Inter"
@@ -85,6 +85,7 @@ modes:
   B: "обложка или финальный CTA: крупный заголовок + рукописная подпись + превью"
 
 content_rules:
+  - "У каждого заголовка — параграф 1–2 предложения (about / leftAbout / rightAbout)."
   - "Первый слайд (mode B, variant=coral): 'N ОШИБОК НОВИЧКОВ' + рукописная подпись + @ник."
   - "Слайды 2…N-1 (mode A): заголовок-ошибка, 1 рукописное слово, 1–2 стикера, 1–2 строки пояснения."
   - "Стикеры: короткие (1–3 слова): 'ошибка', 'как надо', 'часто', 'запомни', 'вывод'."
@@ -93,7 +94,11 @@ content_rules:
   - "brand и category заданы в meta; футер: '1/7' + '@ник'."
   - "Чередуй варианты фона: coral → milk → lime → dark → coral → milk."
 
+
+pinterest_family: split_thought
+visual_pack: Pinterest human lifestyle (split_thought)
 visual_rules:
+  - "Без soft_card / цветков / неона / AI-слопа — только lifestyle Pinterest."
   - "Плоские яркие фоны: #FF5A2A, #D9FF3F, #141414, #F4F1E8. Без градиентов."
   - "Заголовок — тяжёлый гротеск CAPS, акцентное слово — контрастным цветом."
   - "Рукописная вставка (Caveat) наезжает на заголовок или фото, слегка наклонена."

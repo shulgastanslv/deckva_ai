@@ -20,17 +20,17 @@ when:
   priority: 1
 
 palette:
-  bg: "#F4EFE6"
-  text: "#111111"
-  secondary: "#5C564E"
-  accent: "#E63B2E"
-  surface: "#1C1C1C"
+  bg: "#1A1612"
+  text: "#F5EBD8"
+  secondary: "#D9CFBE"
+  accent: "#F5EBD8"
+  surface: "#2A2420"
   optionA: "#F4EFE6"
   optionB: "#1C1C1C"
 
 fonts:
   display:
-    family: "Bebas Neue"
+    family: collage_brackets
     weight: 400
   body:
     family: "Source Sans 3"
@@ -64,11 +64,16 @@ modes:
   B: "типографический сплит без фото"
 
 content_rules:
+  - "У каждого заголовка — параграф 1–2 предложения (about / leftAbout / rightAbout)."
   - "optionA и optionB — 2–6 слов."
   - "about всегда призыв к комментарию."
   - "Первый слайд — heading с вопросом «что выбираешь?»."
 
+
+pinterest_family: collage_brackets
+visual_pack: Pinterest human lifestyle (collage_brackets)
 visual_rules:
+  - "Без soft_card / цветков / неона / AI-слопа — только lifestyle Pinterest."
   - "Диагональ делит экран; A светлый, B тёмный."
 
 layout:

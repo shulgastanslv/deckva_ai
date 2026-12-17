@@ -2,225 +2,192 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
 <style>
-  :root {
-    --bg: #FFFBEB;
-    --text: #1C1917;
-    --secondary: #78716C;
-    --accent: #F59E0B;
-    --surface: #FEF3C7;
-    --font-display: "Patrick Hand", cursive;
-    --font-body: "Nunito", system-ui, sans-serif;
-    --size-heading: 56px;
-    --size-about: 32px;
-    --size-meta: 20px;
-    --size-arrow: 40px;
-    --size-watermark: 280px;
-    --safe-top: 72px;
-    --safe-bottom: 72px;
-    --safe-x: 64px;
+
+  :root{
+    --bg:#141210;--text:#FAF7F2;--secondary:rgba(250,247,242,.82);--accent:#FAF7F2;--surface:#2a2420;
+    --font-display:"Outfit",sans-serif;--font-body:"Outfit",sans-serif;
+    --size-heading:64px;--size-about:28px;--size-meta:18px;
+    --safe-top:48px;--safe-x:52px;--safe-bottom:52px;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 1080px; height: 1350px; overflow: hidden; background: var(--bg); }
-  .slide {
-    position: relative;
-    width: 1080px;
-    height: 1350px;
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--font-body);
-  }
-  .top-row {
-    position: absolute;
-    top: var(--safe-top);
-    left: var(--safe-x);
-    right: var(--safe-x);
-    display: flex;
-    justify-content: space-between;
-    font-size: var(--size-meta);
-    font-weight: 700;
-    color: var(--secondary);
-  }
-  .footer {
-    position: absolute;
-    bottom: var(--safe-bottom);
-    right: var(--safe-x);
-    font-size: var(--size-arrow);
-    color: var(--accent);
-  }
-  .watermark {
-    position: absolute;
-    left: 50%;
-    top: 42%;
-    transform: translate(-50%, -50%);
-    font-family: var(--font-display);
-    font-size: var(--size-watermark);
-    color: var(--text);
-    opacity: 0.1;
-    line-height: 1;
-    z-index: 0;
-  }
-  .sticker-wrap {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 2;
-  }
-  .sticker {
-    width: 720px;
-    max-width: calc(100% - 128px);
-    background: var(--surface);
-    border: 2px solid #E7E5E4;
-    padding: 48px 40px 56px;
-    transform: rotate(-4deg);
-    position: relative;
-  }
-  .tape {
-    position: absolute;
-    top: -14px;
-    left: 50%;
-    width: 140px;
-    height: 36px;
-    margin-left: -70px;
-    background: var(--accent);
-    opacity: 0.85;
-  }
-  .hack-num-corner {
-    position: absolute;
-    bottom: 16px;
-    right: 20px;
-    font-family: var(--font-display);
-    font-size: 42px;
-    color: var(--accent);
-  }
-  .sticker-text {
-    font-family: var(--font-display);
-    font-size: var(--size-heading);
-    line-height: 1.25;
-    color: var(--text);
-  }
-  .below {
-    position: absolute;
-    left: var(--safe-x);
-    right: var(--safe-x);
-    bottom: 200px;
-    text-align: center;
-    font-size: var(--size-about);
-    font-weight: 600;
-    color: var(--secondary);
-    line-height: 1.4;
-    z-index: 1;
-  }
-  .mode-b .cover {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 120px var(--safe-x);
-  }
-  .mode-b .cover h1 {
-    font-family: var(--font-display);
-    font-size: 88px;
-    line-height: 1.1;
-  }
-  .mode-b .cover p {
-    margin-top: 24px;
-    font-size: var(--size-about);
-    color: var(--secondary);
-  }
-  .mode-b .sticker-wrap, .mode-b .watermark, .mode-b .below { display: none; }
-  .hidden { display: none !important; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1350px;overflow:hidden;background:var(--bg)}
+  .slide{position:relative;width:1080px;height:1350px;color:var(--text);font-family:var(--font-body);overflow:hidden}
+  .photo{position:absolute;inset:0;background:var(--surface) center/cover no-repeat;filter:saturate(.9) contrast(1.04)}
+  .scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,8,6,.42) 0%,rgba(10,8,6,.12) 40%,rgba(10,8,6,.72) 100%);z-index:1}
+  .grain{position:absolute;inset:0;z-index:2;opacity:.09;pointer-events:none;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .top{position:absolute;top:var(--safe-top);left:var(--safe-x);right:var(--safe-x);z-index:4;display:flex;justify-content:space-between;align-items:flex-start;gap:24px;font-size:var(--size-meta);letter-spacing:.04em}
+  .top .left{max-width:70%;line-height:1.35;font-weight:500}
+  .top .right{text-transform:uppercase;letter-spacing:.14em;opacity:.92}
+  .lower{position:absolute;left:var(--safe-x);right:var(--safe-x);bottom:calc(var(--safe-bottom) + 56px);z-index:4}
+  .heading{font-family:var(--font-display);font-size:var(--size-heading);font-weight:800;line-height:1.02;letter-spacing:-.03em;max-width:920px;text-wrap:balance}
+  .about{margin-top:18px;font-size:var(--size-about);line-height:1.4;color:var(--secondary);max-width:860px}
+  .qa{margin-top:22px}
+  .q{font-weight:700;font-size:calc(var(--size-about) + 2px);margin-bottom:10px}
+  .a{color:var(--secondary);font-size:var(--size-about);line-height:1.4}
+  .foot{position:absolute;left:var(--safe-x);right:var(--safe-x);bottom:var(--safe-bottom);z-index:4;display:flex;justify-content:space-between;align-items:center;font-size:var(--size-meta)}
+  .arr{font-size:42px;line-height:1}
+  .mode-b .photo{opacity:.18}
+  .mode-b{background:var(--bg)}
+
+
+
+  /* auto contrast + paragraph */
+  .slide.theme-light{
+    --text:#161210;--secondary:rgba(22,18,16,.78);--accent:#161210;color:var(--text)}
+  .slide.theme-dark{
+    --text:#FAF7F2;--secondary:rgba(250,247,242,.84);--accent:#FAF7F2;color:var(--text)}
+  .slide.theme-light .foot,
+  .slide.theme-light .tl,.slide.theme-light .tr,
+  .slide.theme-light .bl,.slide.theme-light .bc,.slide.theme-light .br,
+  .slide.theme-light .top,.slide.theme-light .label,
+  .slide.theme-light .meta-tr{color:rgba(22,18,16,.88)}
+  .slide.theme-light .title,.slide.theme-light .heading,.slide.theme-light .hook,
+  .slide.theme-light .sub,.slide.theme-light .about,.slide.theme-light .body,
+  .slide.theme-light .line,.slide.theme-light .copy{text-shadow:0 1px 0 rgba(255,255,255,.25)}
+  .slide.theme-dark .title,.slide.theme-dark .heading,.slide.theme-dark .hook,
+  .slide.theme-dark .sub,.slide.theme-dark .about,.slide.theme-dark .body,
+  .slide.theme-dark .line,.slide.theme-dark .copy{text-shadow:0 4px 24px rgba(0,0,0,.45)}
+  .about,.para{margin-top:16px;font-size:var(--size-about);line-height:1.4;color:var(--secondary);max-width:860px}
+
 </style>
 </head>
 <body>
+
 <div class="slide mode-a" id="slide">
-  <div class="top-row"><span class="brand"></span><span class="counter"></span></div>
-  <div class="watermark" id="wm"></div>
-  <div class="sticker-wrap" id="stick">
-    <div class="sticker">
-      <div class="tape" id="tape"></div>
-      <div class="sticker-text" id="stext"></div>
-      <div class="hack-num-corner" id="scorner"></div>
-    </div>
-  </div>
-  <p class="below" id="below"></p>
-  <div class="cover hidden" id="cover"></div>
-  <div class="footer"><span class="arrow">↗</span></div>
+  <div class="photo" id="photo"></div>
+  <div class="scrim"></div><div class="grain"></div>
+  <div class="top"><div class="left" id="top-l"></div><div class="right" id="top-r"></div></div>
+  <div class="lower" id="lower"></div>
+  <div class="foot"><span id="foot-l"></span><span class="arr" id="arr">→</span></div>
 </div>
+
 <script>
 (function () {
+
   function esc(s) {
     return String(s ?? '').replace(/[&<>"']/g, c => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[c]));
   }
   function fam(f) { return typeof f === 'string' ? f : f?.family; }
-
-  window.renderSlide = function (meta, slide, index, total) {
-    const root = document.getElementById('slide');
-    if (!root) return;
-    const mode = String(slide.mode || 'A').toUpperCase() === 'B' ? 'B' : 'A';
-    root.className = 'slide mode-' + mode.toLowerCase();
-
+  function applyMeta(meta) {
     const r = document.documentElement.style;
     if (meta.palette) Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
+    if (meta.layout) Object.entries(meta.layout).forEach(([k, v]) => {
+      const key = k.replace(/_/g, '-');
+      r.setProperty('--' + key, typeof v === 'number' ? v + 'px' : v);
+    });
     if (meta.fontUrls) Object.values(meta.fontUrls).forEach(url => {
       if (!url) return;
       const link = document.createElement('link');
-      link.rel = 'stylesheet';
-      link.href = url;
+      link.rel = 'stylesheet'; link.href = url;
       document.head.appendChild(link);
     });
     if (meta.fonts) {
-      if (meta.fonts.display) r.setProperty('--font-display', `"${fam(meta.fonts.display)}", cursive`);
-      if (meta.fonts.body) r.setProperty('--font-body', `"${fam(meta.fonts.body)}", sans-serif`);
+      if (meta.fonts.display) r.setProperty('--font-display', '"' + fam(meta.fonts.display) + '", sans-serif');
+      if (meta.fonts.body) r.setProperty('--font-body', '"' + fam(meta.fonts.body) + '", sans-serif');
+      if (meta.fonts.meta) r.setProperty('--font-meta', '"' + fam(meta.fonts.meta) + '", sans-serif');
+      if (meta.fonts.script) r.setProperty('--font-script', '"' + fam(meta.fonts.script) + '", serif');
+      if (meta.fonts.hand) r.setProperty('--font-hand', '"' + fam(meta.fonts.hand) + '", cursive');
     }
     if (meta.sizes) Object.entries(meta.sizes).forEach(([k, v]) => {
       const key = k.replace(/([A-Z])/g, m => '-' + m.toLowerCase());
       r.setProperty('--size-' + key, v + 'px');
     });
+  }
+  function brandOf(meta) {
+    const b = meta.brand || '@deckva';
+    return b.startsWith('@') ? b : '@' + b;
+  }
+  function richBrackets(text) {
+    return esc(text || '').replace(/\[([^\]]+)\]/g, '<span class="brk">[ $1 ]</span>');
+  }
+  function linesFrom(about) {
+    return String(about || '').split(/\n+/).map(s => s.trim()).filter(Boolean);
+  }
 
-    root.querySelector('.brand').textContent = meta.brand ?? '';
-    root.querySelector('.counter').textContent =
-      String(index + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
-    root.querySelector('.arrow').textContent = meta.arrow || '↗';
 
-    const cover = document.getElementById('cover');
-    const stick = document.getElementById('stick');
-    if (mode === 'B') {
-      if (stick) stick.style.display = 'none';
-      document.getElementById('wm').style.display = 'none';
-      document.getElementById('below').style.display = 'none';
-      if (cover) {
-        cover.classList.remove('hidden');
-        cover.style.display = 'flex';
-        cover.innerHTML = '<h1>' + esc(slide.heading || '') + '</h1><p>' + esc(slide.about || '') + '</p>';
-      }
+
+  function ensureParagraph(about, fallback) {
+    const raw = String(about || '').trim();
+    if (raw) return raw;
+    return fallback || 'Короткий абзац к заголовку: одна-две фразы, чтобы мысль читалась целиком и звучала по-человечески.';
+  }
+  function setTheme(root, tone) {
+    if (!root) return;
+    root.classList.toggle('theme-light', tone === 'light');
+    root.classList.toggle('theme-dark', tone !== 'light');
+  }
+  function contrastFromUrls(urls, root, forced) {
+    if (forced === 'light' || forced === 'dark') {
+      setTheme(root, forced);
       return;
     }
-
-    if (cover) { cover.classList.add('hidden'); cover.style.display = 'none'; }
-    if (stick) stick.style.display = 'block';
-    const num = slide.hackNumber || String(index + 1).padStart(2, '0');
-    document.getElementById('wm').textContent = num;
-    document.getElementById('wm').style.display = 'block';
-    document.getElementById('stext').textContent = slide.heading || '';
-    document.getElementById('scorner').textContent = '#' + num.replace(/^#/, '');
-    const tape = document.getElementById('tape');
-    if (tape) tape.style.display = slide.tape ? 'block' : 'block';
-    if (slide.tape && tape) {
-      tape.setAttribute('data-label', slide.tape);
-      tape.style.boxShadow = 'none';
+    const list = (urls || []).filter(Boolean);
+    if (!list.length) {
+      setTheme(root, 'dark');
+      return;
     }
-    const below = document.getElementById('below');
-    below.textContent = slide.about || '';
-    below.style.display = slide.about ? 'block' : 'none';
+    let pending = list.length;
+    let sum = 0;
+    let ok = 0;
+    const done = () => {
+      pending -= 1;
+      if (pending > 0) return;
+      if (!ok) { setTheme(root, 'dark'); return; }
+      setTheme(root, (sum / ok) > 145 ? 'light' : 'dark');
+    };
+    list.forEach((url) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          const c = document.createElement('canvas');
+          c.width = 24; c.height = 24;
+          const ctx = c.getContext('2d', { willReadFrequently: true });
+          ctx.drawImage(img, 0, 0, 24, 24);
+          const data = ctx.getImageData(0, 0, 24, 24).data;
+          let local = 0; let n = 0;
+          for (let i = 0; i < data.length; i += 4) {
+            local += 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+            n += 1;
+          }
+          sum += local / n;
+          ok += 1;
+        } catch (e) { /* tainted canvas → ignore */ }
+        done();
+      };
+      img.onerror = done;
+      img.src = url + (url.includes('?') ? '&' : '?') + 'deckva_cb=1';
+    });
+  }
+
+  window.renderSlide = function (meta, slide, index, total) {
+    applyMeta(meta);
+    const root = document.getElementById('slide');
+    const mode = String(slide.mode || 'A').toUpperCase() === 'B' ? 'B' : 'A';
+    root.className = 'slide mode-' + mode.toLowerCase();
+    const ph = document.getElementById('photo');
+    const imgUrl = (mode === 'A' && slide.imageUrl) ? slide.imageUrl : '';
+    ph.style.backgroundImage = imgUrl ? 'url("' + imgUrl + '")' : '';
+    contrastFromUrls(imgUrl ? [imgUrl] : [], root, slide.textTone || meta.textTone);
+    const eye = slide.eyebrow || meta.theme || '';
+    document.getElementById('top-l').textContent = eye ? (eye + (slide.part ? ' // ' + slide.part : '')) : (meta.theme || '');
+    document.getElementById('top-r').textContent = brandOf(meta).replace('@','').toUpperCase();
+    document.getElementById('foot-l').textContent = (index + 1) + ' / ' + total;
+    document.getElementById('arr').textContent = meta.arrow || '→';
+    let body = '<h1 class="heading">' + richBrackets(slide.heading || '') + '</h1>';
+    if (slide.question || slide.answer) {
+      body += '<div class="qa"><div class="q">' + esc(slide.question || slide.heading || '') + '</div>' +
+        '<div class="a">' + esc(slide.answer || slide.about || '') + '</div></div>';
+    } else {
+      body += '<p class="about">' + esc(ensureParagraph(slide.about || slide.answer, "Один приём, который экономит время или нервы — и сразу можно применить.")) + '</p>';
+    }
+    document.getElementById('lower').innerHTML = body;
   };
+
 })();
 </script>
 </body>

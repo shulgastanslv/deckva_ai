@@ -1,0 +1,59 @@
+{
+  "meta": {
+    "title": "Preview · s_aesthetic",
+    "category": "AESTHETIC",
+    "brand": "@deckva",
+    "theme": "AESTHETIC",
+    "arrow": "→",
+    "palette": {
+      "bg": "#2B2118",
+      "text": "#F2E6C9",
+      "secondary": "#E6D8B8",
+      "accent": "#F2E6C9",
+      "surface": "#3A2C20"
+    },
+    "fonts": {
+      "display": "Unbounded",
+      "body": "Manrope"
+    },
+    "sizes": {
+      "heading": 96,
+      "about": 28,
+      "meta": 20,
+      "arrow": 0
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&display=swap"
+    }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "heading": "Обложка карусели",
+      "about": "Тестовый слайд с изображением",
+      "imageUrl": "https://picsum.photos/seed/deckva/920/520"
+    },
+    {
+      "mode": "B",
+      "heading": "Главная мысль",
+      "about": "Короткое пояснение без фото"
+    },
+    {
+      "mode": "B",
+      "heading": "Ещё один тезис",
+      "about": "Проверка типографики и отступов"
+    },
+    {
+      "mode": "A",
+      "heading": "Кадр с фото",
+      "about": "Mode A + imageUrl",
+      "imageUrl": "https://picsum.photos/seed/deckva/920/520"
+    },
+    {
+      "mode": "B",
+      "heading": "Сохрани и подпишись",
+      "about": "CTA · тестовые данные"
+    }
+  ]
+}

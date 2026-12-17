@@ -1,26 +1,26 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
-<style>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+  <style>
+
   :root {
-    --bg: #F7F7F5;
+    --bg: #F4F4F1;
     --text: #0A0A0A;
-    --secondary: #525252;
-    --accent: #2563EB;
-    --surface: #E5E5E5;
-    --font-display: "Unbounded", system-ui, sans-serif;
+    --secondary: #5C5C5C;
+    --accent: #1A1A1A;
+    --surface: #E6E6E2;
+    --font-display: "Inter", system-ui, sans-serif;
     --font-body: "Inter", system-ui, sans-serif;
-    --size-heading: 44px;
-    --size-about: 32px;
-    --size-meta: 20px;
-    --size-arrow: 40px;
-    --size-big-number: 220px;
-    --safe-top: 64px;
-    --safe-bottom: 64px;
-    --safe-x: 72px;
-    --content-w: 936px;
+    --size-heading: 50px;
+    --size-about: 26px;
+    --size-meta: 14px;
+    --size-arrow: 22px;
+    --safe-top: 52px;
+    --safe-bottom: 56px;
+    --safe-x: 64px;
+    --photo-radius: 36px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 1080px; height: 1350px; overflow: hidden; background: var(--bg); }
@@ -31,133 +31,113 @@
     background: var(--bg);
     color: var(--text);
     font-family: var(--font-body);
+    overflow: hidden;
   }
-  .top-row {
+  .top {
     position: absolute;
     top: var(--safe-top);
     left: var(--safe-x);
     right: var(--safe-x);
     display: flex;
     justify-content: space-between;
+    align-items: center;
     font-size: var(--size-meta);
     font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     color: var(--secondary);
+    z-index: 4;
   }
-  .footer {
-    position: absolute;
-    bottom: var(--safe-bottom);
-    left: var(--safe-x);
-    right: var(--safe-x);
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-  }
-  .arrow { font-size: var(--size-arrow); color: var(--accent); line-height: 1; }
-  .mini-chart {
-    position: absolute;
-    top: 140px;
-    left: var(--safe-x);
-    width: var(--content-w);
-    height: 200px;
-    background: var(--surface) center/cover no-repeat;
-    border-left: 6px solid var(--accent);
-  }
-  .stat-zone {
+  .upper {
     position: absolute;
     left: var(--safe-x);
     right: var(--safe-x);
-    top: 380px;
-    bottom: 160px;
+    top: calc(var(--safe-top) + 44px);
+    height: 520px;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
+    justify-content: flex-start;
+    z-index: 2;
   }
-  .mode-b .stat-zone { top: 220px; }
-  .mode-a.has-chart .stat-zone { top: 380px; }
   .eyebrow {
     font-size: var(--size-meta);
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--secondary);
-    margin-bottom: 24px;
+    margin-bottom: 20px;
   }
-  .num-row {
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    gap: 8px;
-    line-height: 0.9;
-  }
-  .big-number {
+  .quote {
     font-family: var(--font-display);
-    font-size: var(--size-big-number);
-    font-weight: 700;
-    color: var(--text);
-  }
-  .unit {
-    font-family: var(--font-display);
-    font-size: calc(var(--size-big-number) * 0.35);
-    color: var(--accent);
-    padding-bottom: 28px;
-  }
-  .insight {
-    font-family: var(--font-body);
     font-size: var(--size-heading);
-    font-weight: 600;
-    line-height: 1.2;
-    max-width: 800px;
-    margin-top: 32px;
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    white-space: pre-line;
+    max-width: 920px;
   }
   .about {
+    margin-top: 20px;
     font-size: var(--size-about);
+    line-height: 1.4;
     color: var(--secondary);
-    margin-top: 16px;
-    max-width: 720px;
-    line-height: 1.35;
+    max-width: 820px;
+    white-space: pre-line;
   }
-  .mode-b .cover-title {
-    font-family: var(--font-display);
-    font-size: 72px;
-    font-weight: 700;
-    line-height: 1.05;
-    text-align: center;
+  .extra { margin-top: 24px; flex: 1; min-height: 0; overflow: hidden; }
+  .inset-photo {
+    position: absolute;
+    left: var(--safe-x);
+    right: var(--safe-x);
+    bottom: calc(var(--safe-bottom) + 52px);
+    height: 520px;
+    border-radius: var(--photo-radius);
+    background: var(--surface) center/cover no-repeat;
+    z-index: 1;
   }
-  .mode-b .big-number { display: none; }
-  .mode-b.no-stat .num-row { display: none; }
-  .hidden { display: none !important; }
-</style>
+  .mode-b .inset-photo { display: none; }
+  .mode-b .upper { height: auto; bottom: calc(var(--safe-bottom) + 80px); }
+  .footer {
+    position: absolute;
+    left: var(--safe-x);
+    right: var(--safe-x);
+    bottom: var(--safe-bottom);
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    font-size: var(--size-meta);
+    color: var(--secondary);
+    z-index: 5;
+  }
+  .swipe { opacity: 0.7; letter-spacing: 0.04em; }
+  .arrow { font-size: var(--size-arrow); color: var(--accent); line-height: 1; }
+
+  </style>
 </head>
 <body>
+
 <div class="slide mode-b" id="slide">
-  <div class="top-row">
-    <span class="brand"></span>
-    <span class="counter"></span>
+  <div class="top"><span class="brand"></span><span class="theme"></span></div>
+  <div class="upper">
+    <div class="eyebrow" id="eyebrow"></div>
+    <div class="quote" id="quote"></div>
+    <div class="about" id="about"></div>
+    <div class="extra" id="extra"></div>
   </div>
-  <div class="mini-chart hidden" id="chart"></div>
-  <div class="stat-zone" id="zone"></div>
-  <div class="footer"><span class="arrow">→</span></div>
+  <div class="inset-photo" id="photo"></div>
+  <div class="footer"><span class="swipe">листай /</span><span class="arrow"></span></div>
 </div>
-<script>
+
+  <script>
 (function () {
+
   function esc(s) {
     return String(s ?? '').replace(/[&<>"']/g, c => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[c]));
   }
   function fam(f) { return typeof f === 'string' ? f : f?.family; }
-
-  window.renderSlide = function (meta, slide, index, total) {
-    const root = document.getElementById('slide');
-  const chart = document.getElementById('chart');
-  const zone = document.getElementById('zone');
-    if (!root || !zone) return;
-
-    const mode = String(slide.mode || 'A').toUpperCase() === 'B' ? 'B' : 'A';
-    const hasChart = mode === 'A' && !!slide.imageUrl;
-    root.className = 'slide mode-' + mode.toLowerCase() + (hasChart ? ' has-chart' : '');
-
+  function applyMeta(meta) {
     const r = document.documentElement.style;
     if (meta.palette) Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
     if (meta.layout) {
@@ -176,46 +156,72 @@
       });
     }
     if (meta.fonts) {
-      if (meta.fonts.display) r.setProperty('--font-display', `"${fam(meta.fonts.display)}", system-ui, sans-serif`);
-      if (meta.fonts.body) r.setProperty('--font-body', `"${fam(meta.fonts.body)}", system-ui, sans-serif`);
+      if (meta.fonts.display) r.setProperty('--font-display', '"' + fam(meta.fonts.display) + '", system-ui, sans-serif');
+      if (meta.fonts.body) r.setProperty('--font-body', '"' + fam(meta.fonts.body) + '", system-ui, sans-serif');
     }
     if (meta.sizes) {
-      Object.entries(meta.sizes).forEach(([k, v]) => r.setProperty('--size-' + k.replace(/([A-Z])/g, m => '-' + m.toLowerCase()), v + 'px'));
+      Object.entries(meta.sizes).forEach(([k, v]) => {
+        const key = k.replace(/([A-Z])/g, m => '-' + m.toLowerCase());
+        r.setProperty('--size-' + key, v + 'px');
+      });
     }
+  }
+  function bindChrome(meta, index, total) {
+    document.querySelector('.brand').textContent = meta.brand ?? '';
+    const theme = document.querySelector('.theme');
+    if (theme) theme.textContent = meta.theme ?? '';
+    const counter = document.querySelector('.counter');
+    if (counter) counter.textContent = String(index + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+    const ar = document.querySelector('.arrow');
+    if (ar) ar.textContent = meta.arrow || '→';
+  }
+  function modeOf(slide) {
+    return String(slide.mode || 'B').toUpperCase() === 'A' ? 'A' : 'B';
+  }
 
-    root.querySelector('.brand').textContent = meta.brand ?? '';
-    root.querySelector('.counter').textContent =
-      String(index + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
-    root.querySelector('.arrow').textContent = meta.arrow || '→';
 
-    if (chart) {
-      if (hasChart) {
-        chart.classList.remove('hidden');
-        chart.style.backgroundImage = `url("${slide.imageUrl}")`;
-      } else {
-        chart.classList.add('hidden');
-        chart.style.backgroundImage = '';
-      }
-    }
+  window.renderSlide = function (meta, slide, index, total) {
+    const root = document.getElementById('slide');
+    if (!root) return;
+    applyMeta(meta);
+    const mode = modeOf(slide);
+    root.className = 'slide mode-' + mode.toLowerCase();
+    bindChrome(meta, index, total);
+
+    const eyebrow = document.getElementById('eyebrow');
+    const quote = document.getElementById('quote');
+    const about = document.getElementById('about');
+    const extra = document.getElementById('extra');
+    const photo = document.getElementById('photo');
+
+    eyebrow.textContent = slide.eyebrow || meta.theme || '';
 
     if (mode === 'B') {
-      zone.innerHTML =
-        '<div class="eyebrow">' + esc(slide.eyebrow || meta.theme || '') + '</div>' +
-        '<div class="cover-title">' + esc(slide.heading || '') + '</div>' +
-        '<p class="about">' + esc(slide.about || '') + '</p>';
-      return;
+      quote.textContent = slide.heading || '';
+      about.textContent = slide.about || '';
+      extra.innerHTML = '';
+    } else {
+      const num = slide.bigNumber ?? '';
+      const unit = slide.unit ?? '';
+      quote.innerHTML = num
+        ? '<span style="font-size:calc(var(--size-heading)*1.6);line-height:1;display:block;margin-bottom:12px">' + esc(num) + esc(unit) + '</span>' + esc(slide.heading || '')
+        : esc(slide.heading || '');
+      about.textContent = slide.about || '';
+      extra.innerHTML = '';
     }
 
-    const num = slide.bigNumber ?? '';
-    const unit = slide.unit ?? '';
-    zone.innerHTML =
-      '<div class="eyebrow">' + esc(slide.eyebrow || '') + '</div>' +
-      '<div class="num-row"><span class="big-number">' + esc(num) + '</span>' +
-      (unit ? '<span class="unit">' + esc(unit) + '</span>' : '') + '</div>' +
-      '<div class="insight">' + esc(slide.heading || '') + '</div>' +
-      '<p class="about">' + esc(slide.about || '') + '</p>';
+    if (photo) {
+      if (mode === 'A' && slide.imageUrl) {
+        photo.style.backgroundImage = 'url("' + slide.imageUrl + '")';
+        photo.style.display = '';
+      } else {
+        photo.style.backgroundImage = '';
+        photo.style.display = 'none';
+      }
+    }
   };
+
 })();
-</script>
+  </script>
 </body>
 </html>

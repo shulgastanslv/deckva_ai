@@ -1,0 +1,62 @@
+{
+  "meta": {
+    "title": "Preview · s_design_vote",
+    "brand": "@deckva",
+    "theme": "design vote",
+    "footer_left": "блог про интеллектуальный блогинг & посты-карусели",
+    "arrow": "→",
+    "palette": {
+      "bg": "#1A1612",
+      "text": "#F5EBD8",
+      "secondary": "#D9CFBE",
+      "accent": "#F5EBD8",
+      "surface": "#2A2420"
+    },
+    "fonts": {
+      "display": "Manrope",
+      "body": "Manrope"
+    },
+    "sizes": {
+      "heading": 64,
+      "about": 28,
+      "meta": 16,
+      "arrow": 36
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
+    }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "slideKind": "cover",
+      "heading": "[ мелочи ]",
+      "about": "которые сделают\nв 2027\nТВОЮ\nЖИЗНЬ...",
+      "imageUrls": [
+        "https://picsum.photos/seed/design_votea0/1080/1350",
+        "https://picsum.photos/seed/design_votea1/1080/1350",
+        "https://picsum.photos/seed/design_votea2/1080/1350",
+        "https://picsum.photos/seed/design_votea3/1080/1350"
+      ]
+    },
+    {
+      "mode": "A",
+      "slideKind": "list",
+      "heading": "чек-лист на неделю",
+      "about": "Собрать референсы\nНаписать хук\nСнять 3 кадра\nСобрать карусель\nОпубликовать до 12:00",
+      "imageUrls": [
+        "https://picsum.photos/seed/design_voteb0/1080/1350",
+        "https://picsum.photos/seed/design_voteb1/1080/1350",
+        "https://picsum.photos/seed/design_voteb2/1080/1350",
+        "https://picsum.photos/seed/design_voteb3/1080/1350"
+      ]
+    },
+    {
+      "mode": "B",
+      "slideKind": "cta",
+      "heading": "[ сохрани ]",
+      "about": "чтобы вернуться завтра. Выбери вариант, который ближе по вайбу — не идеальный, а тот, с которым хочется жить в ленте."
+    }
+  ]
+}

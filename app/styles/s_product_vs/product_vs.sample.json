@@ -1,0 +1,56 @@
+{
+  "meta": {
+    "title": "Preview · s_product_vs",
+    "category": "PRODUCT VS",
+    "brand": "@deckva",
+    "theme": "PRODUCT VS",
+    "arrow": "→",
+    "palette": {
+      "bg": "#212529",
+      "text": "#F8F9FA",
+      "secondary": "#ADB5BD",
+      "accent": "#20C997",
+      "surface": "#343A40"
+    },
+    "fonts": {
+      "display": "Barlow Condensed",
+      "body": "Barlow"
+    },
+    "sizes": {
+      "heading": 52,
+      "about": 26,
+      "meta": 16,
+      "arrow": 32
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap"
+    },
+    "layout": {
+      "family": "selection_frame",
+      "template": "F4"
+    }
+  },
+  "slides": [
+    {
+      "mode": "B",
+      "heading": "почему мы другие",
+      "about": "честное сравнение без имён"
+    },
+    {
+      "mode": "A",
+      "heading": "доставка",
+      "rows": [
+        {
+          "usual": "3–5 дней",
+          "us": "на следующий"
+        },
+        {
+          "usual": "скрытая цена",
+          "us": "всё в корзине"
+        }
+      ],
+      "imageUrl": "https://picsum.photos/seed/pv/1080/1350"
+    }
+  ]
+}

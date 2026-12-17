@@ -54,6 +54,9 @@ content_rules:
   - "heading — яркое имя типа, без реальных ФИО."
   - "Ровно 3 признака — короткие фразы."
   - "Юмор дружелюбный, без токсичности."
+
+pinterest_family: F9_memories_bleed
+visual_pack: Pinterest editorial carousel (F9_memories_bleed)
 visual_rules:
   - "Белая карточка с тенью-только border 3px, аватар 280px круг."
   - "Признаки — овальные pills accent-outline."

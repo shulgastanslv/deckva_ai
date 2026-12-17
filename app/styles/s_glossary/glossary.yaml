@@ -20,15 +20,15 @@ canvas:
   height: 1350
 
 palette:
-  bg: "#F0EDE4"
-  text: "#1E1E1E"
-  secondary: "#5A564E"
-  accent: "#0F766E"
-  surface: "#E4DFD3"
+  bg: "#EDE6DA"
+  text: "#3A2F28"
+  secondary: "#6B5E54"
+  accent: "#3A2F28"
+  surface: "#D9D0C3"
 
 fonts:
   display:
-    family: "Libre Baskerville"
+    family: grid_footer
     weight: 700
   body:
     family: "Karla"
@@ -68,12 +68,18 @@ modes:
   B: "только типографика"
 
 content_rules:
+  - "У каждого заголовка — параграф 1–2 предложения (about / leftAbout / rightAbout)."
   - "slide.example — живая фраза использования в кавычках."
   - "heading — одно слово или короткий сленг."
   - "Обложка: heading «СЛОВАРЬ» + тема."
   - "Финал: сохрани / поделись."
 
+
+pinterest_family: grid_footer
+visual_pack: Pinterest human lifestyle (grid_footer)
 visual_rules:
+  - "Без soft_card / цветков / неона / AI-слопа — только lifestyle Pinterest."
+  - "Без soft_card / цветков / неона / AI-слопа — только lifestyle Pinterest."
   - "Вертикальное слово: writing-mode vertical-rl, accent цвет."
   - "Блок примера — surface с кавычками типографскими."
   - "Тонкая рамка dotted accent вокруг зоны определения."

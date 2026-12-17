@@ -1,0 +1,43 @@
+{
+  "meta": {
+    "title": "Preview · s_wardrobe_desk",
+    "category": "WARDROBE DESK",
+    "brand": "@deckva",
+    "theme": "WARDROBE DESK",
+    "arrow": "→",
+    "palette": {
+      "bg": "#F0EBE3",
+      "text": "#111111",
+      "secondary": "#707070",
+      "accent": "#111111",
+      "surface": "#FFFFFF"
+    },
+    "fonts": {
+      "display": "Bodoni Moda",
+      "body": "Helvetica Neue"
+    },
+    "sizes": {
+      "heading": 52,
+      "about": 26,
+      "meta": 16,
+      "arrow": 32
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;600&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500&display=swap"
+    },
+    "layout": {
+      "family": "magazine_meta",
+      "template": "F5"
+    }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "itemName": "ламинированный стул",
+      "itemNote": "винтаж с flea market",
+      "spot": "bl",
+      "imageUrl": "https://picsum.photos/seed/wd/1080/1350"
+    }
+  ]
+}

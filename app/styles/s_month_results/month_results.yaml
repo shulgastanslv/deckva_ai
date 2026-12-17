@@ -54,6 +54,8 @@ modes:
   B: "обложка / финал"
 
 layout:
+  family: magazine_meta
+  template: F5
   safe_top: 40
   safe_bottom: 40
   safe_x: 44

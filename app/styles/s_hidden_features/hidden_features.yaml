@@ -53,6 +53,8 @@ modes:
   B: "обложка / финал"
 
 layout:
+  family: selection_frame
+  template: F4
   safe_top: 40
   safe_bottom: 40
   safe_x: 44

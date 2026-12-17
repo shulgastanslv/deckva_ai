@@ -91,6 +91,9 @@ content_rules:
   - "Чередуй одиночные полосы и при необходимости combined-слайд с тремя блоками (slide.layout='triple')."
   - "imagePrompt (опционально): нейтральное фото ниши клиента без лиц крупным планом."
 
+
+pinterest_family: F7_caption_bar
+visual_pack: Pinterest editorial carousel (F7_caption_bar)
 visual_rules:
   - "Три фона полос: #0B1F3A, #1B5E4A, #1C2333 — без градиентов между зонами."
   - "Лейблы P / S / R — квадрат 48px, Bebas Neue, uppercase."

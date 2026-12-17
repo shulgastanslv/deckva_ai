@@ -14,20 +14,20 @@ when:
     - "люди"
     - "личный бренд"
     - "итоги"
-  mood: ["warm", "soft", "heartfelt", "gentle"]
+  mood: ["pinterest", "highlight-box", "editorial"]
   avoid: ["холодный", "агрессивный"]
   priority: 2
 
 palette:
-  bg: "#FFE8D6"
-  text: "#4A3228"
-  secondary: "#8C6B5D"
-  accent: "#E76F51"
-  surface: "#FFF5EE"
+  bg: "#111111"
+  text: "#F4EEE4"
+  secondary: "#D8D0C4"
+  accent: "#F4EEE4"
+  surface: "#222222"
 
 fonts:
   display:
-    family: "Fraunces"
+    family: bw_serif
     weight: 600
   body:
     family: "Nunito"
@@ -59,10 +59,12 @@ modes:
   B: "список благодарностей в heading через \\n"
 
 content_rules:
+  - "У каждого заголовка — параграф 1–2 предложения (about / leftAbout / rightAbout)."
   - "Один человек/событие на слайд mode A."
   - "Тон искренний, без пафоса."
 
 visual_rules:
+  - "Без soft_card / цветков / неона / AI-слопа — только lifestyle Pinterest."
   - "Блок surface border-radius 28px."
   - "heart — капсула accent."
 
@@ -70,3 +72,6 @@ layout:
   safe_top: 56
   safe_bottom: 56
   safe_x: 72
+
+pinterest_family: bw_serif
+visual_pack: Pinterest human lifestyle (bw_serif)

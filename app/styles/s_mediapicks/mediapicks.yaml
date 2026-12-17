@@ -74,11 +74,14 @@ content_rules:
   - "Последний слайд — CTA сохранить список."
 
 visual_rules:
+  - "Pinterest magazine_meta (F5): full-bleed, CSS vars meta.*, mode A/B."
   - "Вертикальный стек: верхнее фото 72% ширины колонки, нижнее сдвиг +12px вправо."
   - "Тёплый grain-overlay 6% opacity."
   - "Номер пункта — accent, serif-название."
 
 layout:
+  family: magazine_meta
+  template: F5
   safe_top: 44
   safe_bottom: 48
   safe_x: 56

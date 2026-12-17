@@ -27,17 +27,17 @@ when:
   priority: 1
 
 palette:
-  bg: "#F1EDE4"           # кремовая бумага
-  text: "#2A0908"         # почти чёрный с бордовым отливом
-  secondary: "#5C504C"
-  accent: "#B33B1E"       # кирпично-красный
-  surface: "#1C1B19"      # графит
+  bg: "#141210"           # кремовая бумага
+  text: "#FAF7F2"         # почти чёрный с бордовым отливом
+  secondary: "#D8D0C4"
+  accent: "#FAF7F2"       # кирпично-красный
+  surface: "#2A2420"      # графит
   light: "#F1EDE4"
   red: "#A9311A"
 
 fonts:
   display:
-    family: "Archivo"
+    family: bleed_meta
     weight: 800
   body:
     family: "Inter"
@@ -80,6 +80,7 @@ modes:
   B: "обложка или финальный CTA: крупный слоган + стрелка"
 
 content_rules:
+  - "У каждого заголовка — параграф 1–2 предложения (about / leftAbout / rightAbout)."
   - "Первый слайд (mode B, variant=milk): 'Do you really need...?' или 'FAQ' + подзаголовок."
   - "Слайды 2…N-1 (mode A): question — вопросительное предложение (2–4 строки), about — 2–4 строки ответа."
   - "Курсивом выделяется 1–2 слова в вопросе (accentWord) через serif-italic."
@@ -88,7 +89,11 @@ content_rules:
   - "brand = 'HERGROUND' (или бренд пользователя), category = 'FAQ' / 'CREATIVE STUDIO'."
   - "imagePrompt (для variant=photo): атмосферное фото в тёплом зерне — руки, ноутбук, кофе, бумаги, студия."
 
+
+pinterest_family: bleed_meta
+visual_pack: Pinterest human lifestyle (bleed_meta)
 visual_rules:
+  - "Без soft_card / цветков / неона / AI-слопа — только lifestyle Pinterest."
   - "Только 4 плоских фона: кремовый #F1EDE4, графит #1C1B19, кирпичный #A9311A, фото-фон."
   - "Заголовок — сверхплотный гротеск (Archivo 800), line-height 0.92, без засечек."
   - "Один приём акцента на карусель: курсив serif, обводка овалом или подчёркивание."

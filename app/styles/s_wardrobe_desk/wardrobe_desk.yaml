@@ -63,10 +63,13 @@ content_rules:
   - "spot задаёт угол подписи."
 
 visual_rules:
+  - "Pinterest magazine_meta (F5): full-bleed, CSS vars meta.*, mode A/B."
   - "Подпись: тонкая линия 1px к краю кадра."
   - "itemName Bodoni caps."
 
 layout:
+  family: magazine_meta
+  template: F5
   safe_top: 40
   safe_bottom: 40
   safe_x: 40

@@ -18,16 +18,16 @@ when:
     - "рефлексия"
     - "карьера"
     - "предпринимательство"
-  mood: ["confessional", "dark", "intimate", "serious", "honest"]
+  mood: ["pinterest", "scatter", "lifestyle", "warm"]
   avoid: ["весёлый", "неон", "детский"]
   priority: 2
 
 palette:
-  bg: "#0C0C0E"
-  text: "#F4EFE6"
-  secondary: "#8A8478"
-  accent: "#C9A227"
-  surface: "#1A1A1F"
+  bg: "#1A1614"
+  text: "#FFFFFF"
+  secondary: "#E8E4DF"
+  accent: "#3B82F6"
+  surface: "#2C2420"
 
 fonts:
   display:

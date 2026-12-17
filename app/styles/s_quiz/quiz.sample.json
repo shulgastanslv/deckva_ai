@@ -1,0 +1,69 @@
+{
+  "meta": {
+    "title": "Preview · s_quiz",
+    "category": "QUIZ",
+    "brand": "@deckva",
+    "theme": "QUIZ",
+    "arrow": "→",
+    "palette": {
+      "bg": "#F4F4F1",
+      "text": "#0A0A0A",
+      "secondary": "#5C5C5C",
+      "accent": "#FF3D9A",
+      "surface": "#E8E8E4"
+    },
+    "fonts": {
+      "display": "Rubik",
+      "body": "Nunito"
+    },
+    "sizes": {
+      "heading": 40,
+      "about": 24,
+      "meta": 14,
+      "arrow": 22
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Rubik:wght@700;800&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700&display=swap"
+    }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "slideKind": "cover",
+      "heading": "Квиз: угадаешь?",
+      "about": "5 вопросов · без спойлеров",
+      "imageUrl": "https://picsum.photos/seed/quiz-cover/920/520"
+    },
+    {
+      "mode": "B",
+      "slideKind": "question",
+      "heading": "Что важнее в первом экране?",
+      "about": "Вопрос 1",
+      "hint": "Думай как новый пользователь",
+      "options": [
+        "Крупный заголовок",
+        "Мелкий текст",
+        "Скрытое меню",
+        "Всё сразу"
+      ]
+    },
+    {
+      "mode": "A",
+      "slideKind": "question",
+      "heading": "Сколько CTA на обложке?",
+      "about": "Вопрос 2",
+      "options": ["Один", "Два", "Три", "Сколько влезет"],
+      "imageUrl": "https://picsum.photos/seed/quiz-q2/920/520"
+    },
+    {
+      "mode": "B",
+      "slideKind": "answers",
+      "heading": "Ключ",
+      "answers": [
+        "1 → Крупный заголовок",
+        "2 → Один"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "meta": {
+    "title": "Preview · s_true_false",
+    "brand": "@deckva",
+    "theme": "true false",
+    "footer_left": "блог про интеллектуальный блогинг & посты-карусели",
+    "arrow": "→",
+    "palette": {
+      "bg": "#1A1612",
+      "text": "#FFFFFF",
+      "secondary": "#E8E0D6",
+      "accent": "#FFFFFF",
+      "surface": "#2A2420"
+    },
+    "fonts": {
+      "display": "Cormorant Garamond",
+      "body": "Manrope"
+    },
+    "sizes": {
+      "heading": 52,
+      "about": 24,
+      "meta": 16,
+      "arrow": 36
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600;1,700&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap"
+    }
+  },
+  "slides": [
+    {
+      "mode": "B",
+      "heading": "правда или миф?",
+      "about": "свайпни и проверь себя. Проверь утверждение: миф слева, факт справа — и коротко почему."
+    },
+    {
+      "mode": "A",
+      "leftLabel": "МИФ",
+      "rightLabel": "ФАКТ",
+      "leftHook": "говорили —",
+      "rightHook": "а на деле",
+      "leftAbout": "карусели умерли в 2024",
+      "rightAbout": "их всё ещё сохраняют чаще одиночных постов",
+      "imageUrl": "https://picsum.photos/seed/tf1/1080/1350",
+      "imageUrlRight": "https://picsum.photos/seed/tf2/1080/1350"
+    },
+    {
+      "mode": "A",
+      "leftLabel": "МИФ",
+      "rightLabel": "ФАКТ",
+      "leftHook": "казалось —",
+      "rightHook": "оказалось",
+      "leftAbout": "нужен идеальный свет студии",
+      "rightAbout": "достаточно окна и живой текстуры",
+      "imageUrl": "https://picsum.photos/seed/tf3/1080/1350",
+      "imageUrlRight": "https://picsum.photos/seed/tf4/1080/1350"
+    }
+  ]
+}

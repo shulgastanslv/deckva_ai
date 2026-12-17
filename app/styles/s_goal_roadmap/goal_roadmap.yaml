@@ -78,6 +78,7 @@ content_rules:
   - "Последний слайд: about — «начни с шага 1» или CTA."
 
 visual_rules:
+  - "Pinterest magazine_meta (F5): full-bleed, CSS vars meta.*, mode A/B."
   - "Линия timeline 3px #10B981 слева; точки 14px, активная — заливка accent."
   - "Фон #ECFDF5; текст #064E3B."
   - "Шаги выровнены по правой колонке, отступ от линии 48px."
@@ -85,6 +86,8 @@ visual_rules:
   - "Figtree для всех уровней."
 
 layout:
+  family: magazine_meta
+  template: F5
   safe_top: 64
   safe_bottom: 64
   safe_x: 72

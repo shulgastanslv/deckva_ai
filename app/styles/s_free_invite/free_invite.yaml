@@ -20,16 +20,16 @@ when:
   priority: 1
 
 palette:
-  bg: "#2B2D42"
-  text: "#EDF2F4"
-  secondary: "#8D99AE"
-  accent: "#EF233C"
-  surface: "#3D405B"
+  bg: "#1C1814"
+  text: "#F2E6C8"
+  secondary: "#E4D7B8"
+  accent: "#F2E6C8"
+  surface: "#2A2420"
   cta: "#EF233C"
 
 fonts:
   display:
-    family: "Yeseva One"
+    family: lifestyle_overlay
     weight: 400
   body:
     family: "Jost"
@@ -59,3 +59,9 @@ layout:
   safe_top: 40
   safe_bottom: 40
   safe_x: 44
+
+pinterest_family: lifestyle_overlay
+visual_pack: Pinterest human lifestyle (lifestyle_overlay)
+
+content_rules:
+  - "У каждого заголовка — параграф 1–2 предложения (about / leftAbout / rightAbout)."

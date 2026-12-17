@@ -2,59 +2,95 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap">
 <style>
 :root{
-  --bg:#EAF4F7;--text:#2C3E50;--secondary:#6B8A9A;--accent:#7EB8DA;--surface:#D6E8EF;
-  --font-display:"Quicksand",sans-serif;--font-body:"Karla",sans-serif;
-  --size-heading:52px;--size-about:28px;--size-meta:17px;--size-breath:40px;
+  --bg:#f5f0e8;--text:#1f1a17;--secondary:#6b5f55;--accent:#c4a882;--surface:#e8dfd3;
+  --font-display:"Playfair Display",serif;--font-body:"DM Sans",sans-serif;
+  --size-heading:46px;--size-about:22px;--size-meta:15px;--size-arrow:26px;--size-seam:38px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:1080px;height:1350px;background:var(--bg);overflow:hidden}
-.slide{position:relative;width:1080px;height:1350px;background:var(--bg);color:var(--text);font-family:var(--font-body)}
-.foot-img{position:absolute;left:0;right:0;bottom:0;height:42%;background:var(--surface) center/cover no-repeat;opacity:.55;display:none}
-.mode-a .foot-img{display:block}
-.wrap{position:absolute;left:120px;right:120px;top:100px;bottom:100px;display:flex;flex-direction:column;justify-content:center}
-.mode-a .wrap{bottom:46%}
-.breath{font-family:var(--font-display);font-size:var(--size-breath);color:var(--accent);margin-bottom:32px;letter-spacing:.2em;text-transform:uppercase}
-.phrase{font-family:var(--font-display);font-size:var(--size-heading);font-weight:600;line-height:1.65;white-space:pre-line;max-width:720px}
-.soft{margin-top:36px;font-size:var(--size-about);line-height:1.5;color:var(--secondary);max-width:640px}
-.meta{position:absolute;top:48px;left:120px;right:120px;display:flex;justify-content:space-between;font-size:var(--size-meta);color:var(--secondary)}
-.bot{position:absolute;bottom:48px;left:120px;right:120px;display:flex;justify-content:space-between;font-size:var(--size-meta);color:var(--secondary)}
-.mode-a .bot{bottom:44%}
+html,body{width:1080px;height:1350px;overflow:hidden;background:var(--bg)}
+.slide{position:relative;width:1080px;height:1350px;font-family:var(--font-body);color:var(--text)}
+.pane{position:absolute;left:0;right:0;height:50%;overflow:hidden}
+.pane-top{top:0}.pane-bot{bottom:0}
+.pane-bg{position:absolute;inset:0;background:var(--surface) center/cover no-repeat}
+.pane-top .pane-bg{filter:brightness(1.02) saturate(1.05)}
+.pane-bot .pane-bg{filter:brightness(.98)}
+.mode-b .pane-bg{background:var(--surface)!important;filter:none!important}
+.mode-b .pane-top .pane-bg{background:linear-gradient(180deg,#faf6f0,#e8dfd3)!important}
+.mode-b .pane-bot .pane-bg{background:linear-gradient(0deg,#efe8dc,#d9cfc2)!important}
+.seam-line{position:absolute;left:0;right:0;top:50%;height:3px;background:rgba(255,255,255,.75);transform:translateY(-50%);z-index:5}
+.seam-title{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;text-align:center;max-width:88%;pointer-events:none}
+.seam-title h1{font-family:var(--font-display);font-size:var(--size-seam);line-height:1.12;font-weight:700;text-transform:lowercase;letter-spacing:-.01em;color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.5)}
+.mode-b .seam-title h1{color:var(--text);text-shadow:0 2px 12px rgba(255,255,255,.8)}
+.corner{position:absolute;z-index:7;font-size:var(--size-meta);color:#fff;text-transform:lowercase;opacity:.92;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.corner.tl{top:36px;left:40px}.corner.br{bottom:36px;right:40px}
+.mode-b .corner{color:var(--secondary);text-shadow:none}
+.v4 .seam-title h1{font-size:calc(var(--size-seam) + 8px)}
+.v4 .pane-top .pane-bg{transform:scale(1.06)}
+.foot{position:absolute;bottom:28px;left:40px;right:40px;display:flex;justify-content:space-between;font-size:var(--size-meta);z-index:8;color:#fff}
+.mode-b .foot{color:var(--secondary)}
+.arr{font-size:var(--size-arrow)}
 </style>
 </head>
 <body>
-<div class="slide mode-b" id="slide">
-  <div class="foot-img"></div>
-  <div class="meta"><span class="brand"></span><span class="counter"></span></div>
-  <div class="wrap">
-    <div class="breath"></div>
-    <div class="phrase heading"></div>
-    <p class="soft about"></p>
-  </div>
-  <div class="bot"><span class="theme"></span><span class="arr">→</span></div>
+<div class="slide mode-a v4" id="slide">
+  <div class="pane pane-top"><div class="pane-bg" id="bgTop"></div></div>
+  <div class="pane pane-bot"><div class="pane-bg" id="bgBot"></div></div>
+  <div class="seam-line"></div>
+  <div class="seam-title"><h1 id="seamH"></h1></div>
+  <div class="corner tl" id="cTL"></div>
+  <div class="corner br" id="cBR"></div>
+  <div class="foot"><span id="brand"></span><span class="arr" id="arrow">→</span></div>
 </div>
 <script>
-window.renderSlide=function(meta,slide,index,total){
-  const s=document.getElementById('slide');if(!s)return;
-  s.className='slide mode-'+String(slide.mode||'B').toLowerCase();
+
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function applyMeta(meta){
   const r=document.documentElement.style;
   if(meta.palette)Object.entries(meta.palette).forEach(([k,v])=>r.setProperty('--'+k,v));
   if(meta.fontUrls)Object.values(meta.fontUrls).forEach(u=>{if(!u)return;const l=document.createElement('link');l.rel='stylesheet';l.href=u;document.head.appendChild(l);});
   const fn=f=>typeof f==='string'?f:f?.family;
-  if(meta.fonts?.display)r.setProperty('--font-display',`"${fn(meta.fonts.display)}",sans-serif`);
-  if(meta.fonts?.body)r.setProperty('--font-body',`"${fn(meta.fonts.body)}",sans-serif`);
+  if(meta.fonts?.display)r.setProperty('--font-display','"'+fn(meta.fonts.display)+'",sans-serif');
+  if(meta.fonts?.body)r.setProperty('--font-body','"'+fn(meta.fonts.body)+'",sans-serif');
   if(meta.sizes)Object.entries(meta.sizes).forEach(([k,v])=>r.setProperty('--size-'+k,v+'px'));
-  s.querySelector('.brand').textContent=meta.brand||'';
-  s.querySelector('.counter').textContent=String(index+1)+' / '+total;
-  s.querySelector('.theme').textContent=meta.theme||'';
-  s.querySelector('.arr').textContent=meta.arrow||'→';
-  s.querySelector('.breath').textContent=slide.breath||'';
-  s.querySelector('.breath').style.display=slide.breath?'':'none';
-  s.querySelector('.heading').textContent=slide.heading||'';
-  s.querySelector('.about').textContent=slide.about||'';
-  const fi=s.querySelector('.foot-img');
-  if(fi)fi.style.backgroundImage=slide.mode==='A'&&slide.imageUrl?`url("${slide.imageUrl}")`:'';
+}
+function lower(s){return String(s??'').toLowerCase();}
+
+function paren(s){if(!s)return '';const t=String(s).trim();return t.startsWith('(')?lower(t):'('+lower(t)+')';}
+window.renderSlide=function(meta,slide,index,total){
+  applyMeta(meta);
+  const s=document.getElementById('slide');
+  s.className='slide mode-'+String(slide.mode||'A').toLowerCase()+' v4';
+  document.getElementById('brand').textContent=meta.brand||'';
+  document.getElementById('arrow').textContent=meta.arrow||'→';
+  let title=slide.heading||'';
+  
+  document.getElementById('seamH').textContent=lower(title);
+  let tl='', br='';
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  tl=slide.breath||'вдох';br=meta.theme||'care';
+  document.getElementById('cTL').textContent=paren(tl);
+  document.getElementById('cBR').textContent=paren(br);
+  const top=document.getElementById('bgTop');
+  const bot=document.getElementById('bgBot');
+  const modeA=String(slide.mode||'A').toUpperCase()==='A';
+  const img1=slide.imageUrl;
+  const img2Key='imageUrl2';
+  const img2=slide[img2Key]||slide.imageUrl2||slide.imageUrlNow||slide.imageUrlReality||slide.imageAfter||'';
+  top.style.backgroundImage=modeA&&img1?'url("'+img1+'")':'';
+  bot.style.backgroundImage=modeA&&img2?'url("'+img2+'")':(modeA&&img1?'':'');
+  
+  
 };
 </script>
 </body>

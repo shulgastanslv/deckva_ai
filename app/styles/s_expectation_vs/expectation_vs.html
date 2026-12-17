@@ -1,88 +1,101 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rubik:wght@400;500;600&display=swap">
-  <style>
-    :root {
-      --bg: #F5F0FF; --text: #2D1B4E; --accent: #FF6B9D; --surface: #B8C4CE;
-      --font-display: "Bebas Neue", sans-serif; --font-body: "Rubik", sans-serif;
-      --size-heading: 56px; --size-about: 30px; --size-meta: 22px;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { width: 1080px; height: 1350px; overflow: hidden; background: var(--bg); }
-    .slide { width: 1080px; height: 1350px; position: relative; overflow: hidden; }
-    .half { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; }
-    .half.top { top: 0; } .half.bot { bottom: 0; }
-    .half .bg { position: absolute; inset: 0; background: var(--surface) center/cover; }
-    .half.top .bg { filter: saturate(1.2) brightness(1.05); }
-    .half.bot .bg { filter: grayscale(.6) contrast(.95); }
-    .half .scrim { position: absolute; inset: 0; background: rgba(45,27,78,.45); }
-    .label {
-      position: absolute; left: 48px; z-index: 3;
-      font-family: var(--font-display); font-size: 42px; letter-spacing: .08em; color: #fff;
-      background: var(--accent); padding: 6px 16px; transform: skewX(-6deg);
-    }
-    .half.top .label { top: 56px; }
-    .half.bot .label { bottom: 56px; background: #5A5A72; }
-    .txt {
-      position: absolute; left: 48px; right: 48px; z-index: 3; color: #fff;
-      font-family: var(--font-body); font-weight: 600; line-height: 1.25; white-space: pre-line;
-      text-shadow: 0 2px 12px rgba(0,0,0,.5);
-    }
-    .half.top .txt { bottom: 48px; font-size: var(--size-heading); }
-    .half.bot .txt { top: 48px; font-size: var(--size-about); }
-    .vs-badge {
-      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-4deg);
-      z-index: 10; font-family: var(--font-display); font-size: 72px; color: var(--text);
-      background: #fff; border: 4px solid var(--text); padding: 8px 28px; border-radius: 50%;
-      width: 120px; height: 120px; display: flex; align-items: center; justify-content: center;
-    }
-    .meta-top { position: absolute; top: 36px; left: 48px; right: 48px; display: flex; justify-content: space-between;
-      font-size: var(--size-meta); font-weight: 600; color: var(--text); z-index: 11; }
-    .mode-b .half .bg { background: var(--bg) !important; filter: none; }
-    .mode-b .half.top { background: linear-gradient(135deg, #FFD6E8, #F5F0FF); }
-    .mode-b .half.bot { background: linear-gradient(135deg, #DDE2E8, #9AA5B1); }
-    .mode-b .txt { color: var(--text); text-shadow: none; }
-  </style>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap">
+<style>
+:root{
+  --bg:#f5f0e8;--text:#1f1a17;--secondary:#6b5f55;--accent:#c4a882;--surface:#e8dfd3;
+  --font-display:"Playfair Display",serif;--font-body:"DM Sans",sans-serif;
+  --size-heading:46px;--size-about:22px;--size-meta:15px;--size-arrow:26px;--size-seam:38px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1350px;overflow:hidden;background:var(--bg)}
+.slide{position:relative;width:1080px;height:1350px;font-family:var(--font-body);color:var(--text)}
+.pane{position:absolute;left:0;right:0;height:50%;overflow:hidden}
+.pane-top{top:0}.pane-bot{bottom:0}
+.pane-bg{position:absolute;inset:0;background:var(--surface) center/cover no-repeat}
+.pane-top .pane-bg{filter:brightness(1.02) saturate(1.05)}
+.pane-bot .pane-bg{filter:brightness(.98)}
+.mode-b .pane-bg{background:var(--surface)!important;filter:none!important}
+.mode-b .pane-top .pane-bg{background:linear-gradient(180deg,#faf6f0,#e8dfd3)!important}
+.mode-b .pane-bot .pane-bg{background:linear-gradient(0deg,#efe8dc,#d9cfc2)!important}
+.seam-line{position:absolute;left:0;right:0;top:50%;height:3px;background:rgba(255,255,255,.75);transform:translateY(-50%);z-index:5}
+.seam-title{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;text-align:center;max-width:88%;pointer-events:none}
+.seam-title h1{font-family:var(--font-display);font-size:var(--size-seam);line-height:1.12;font-weight:700;text-transform:lowercase;letter-spacing:-.01em;color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.5)}
+.mode-b .seam-title h1{color:var(--text);text-shadow:0 2px 12px rgba(255,255,255,.8)}
+.corner{position:absolute;z-index:7;font-size:var(--size-meta);color:#fff;text-transform:lowercase;opacity:.92;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.corner.tl{top:36px;left:40px}.corner.br{bottom:36px;right:40px}
+.mode-b .corner{color:var(--secondary);text-shadow:none}
+.v1 .seam-title h1{font-size:calc(var(--size-seam) + 2px)}
+.v1 .pane-top .pane-bg{transform:scale(1.03)}
+.foot{position:absolute;bottom:28px;left:40px;right:40px;display:flex;justify-content:space-between;font-size:var(--size-meta);z-index:8;color:#fff}
+.mode-b .foot{color:var(--secondary)}
+.arr{font-size:var(--size-arrow)}
+</style>
 </head>
 <body>
-  <div class="slide" id="slide">
-    <div class="meta-top"><span id="brand"></span><span id="counter"></span></div>
-    <div class="half top"><div class="bg" id="bg-top"></div><div class="scrim"></div><div class="label">ОЖИДАНИЕ</div><div class="txt" id="expect"></div></div>
-    <div class="half bot"><div class="bg" id="bg-bot"></div><div class="scrim"></div><div class="label">РЕАЛЬНОСТЬ</div><div class="txt" id="reality"></div></div>
-    <div class="vs-badge" id="arrow">VS</div>
-  </div>
-  <script>
-    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-    function applyMeta(meta) {
-      const r = document.documentElement.style;
-      if (meta.palette) Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
-      const fam = f => typeof f === 'string' ? f : f?.family;
-      if (meta.fonts?.display) r.setProperty('--font-display', `"${fam(meta.fonts.display)}", sans-serif`);
-      if (meta.fonts?.body) r.setProperty('--font-body', `"${fam(meta.fonts.body)}", sans-serif`);
-      if (meta.sizes) Object.entries(meta.sizes).forEach(([k, v]) => r.setProperty('--size-' + k, v + 'px'));
-    }
-    window.renderSlide = function (meta, slide, index, total) {
-      applyMeta(meta);
-      const s = document.getElementById('slide');
-      s.className = 'slide' + (slide.mode === 'B' ? ' mode-b' : '');
-      document.getElementById('brand').textContent = meta.brand || '';
-      document.getElementById('counter').textContent = `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
-      document.getElementById('arrow').textContent = meta.arrow || 'VS';
-      document.getElementById('expect').innerHTML = esc(slide.heading);
-      document.getElementById('reality').innerHTML = esc(slide.about);
-      const top = document.getElementById('bg-top');
-      const bot = document.getElementById('bg-bot');
-      if (slide.mode === 'A') {
-        top.style.backgroundImage = slide.imageUrl ? `url("${slide.imageUrl}")` : 'none';
-        const real = slide.imageUrlReality || slide.realityImage || '';
-        bot.style.backgroundImage = real ? `url("${real}")` : 'none';
-      } else {
-        top.style.backgroundImage = 'none';
-        bot.style.backgroundImage = 'none';
-      }
-    };
-  </script>
+<div class="slide mode-a v1" id="slide">
+  <div class="pane pane-top"><div class="pane-bg" id="bgTop"></div></div>
+  <div class="pane pane-bot"><div class="pane-bg" id="bgBot"></div></div>
+  <div class="seam-line"></div>
+  <div class="seam-title"><h1 id="seamH"></h1></div>
+  <div class="corner tl" id="cTL"></div>
+  <div class="corner br" id="cBR"></div>
+  <div class="foot"><span id="brand"></span><span class="arr" id="arrow">→</span></div>
+</div>
+<script>
+
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function applyMeta(meta){
+  const r=document.documentElement.style;
+  if(meta.palette)Object.entries(meta.palette).forEach(([k,v])=>r.setProperty('--'+k,v));
+  if(meta.fontUrls)Object.values(meta.fontUrls).forEach(u=>{if(!u)return;const l=document.createElement('link');l.rel='stylesheet';l.href=u;document.head.appendChild(l);});
+  const fn=f=>typeof f==='string'?f:f?.family;
+  if(meta.fonts?.display)r.setProperty('--font-display','"'+fn(meta.fonts.display)+'",sans-serif');
+  if(meta.fonts?.body)r.setProperty('--font-body','"'+fn(meta.fonts.body)+'",sans-serif');
+  if(meta.sizes)Object.entries(meta.sizes).forEach(([k,v])=>r.setProperty('--size-'+k,v+'px'));
+}
+function lower(s){return String(s??'').toLowerCase();}
+
+function paren(s){if(!s)return '';const t=String(s).trim();return t.startsWith('(')?lower(t):'('+lower(t)+')';}
+window.renderSlide=function(meta,slide,index,total){
+  applyMeta(meta);
+  const s=document.getElementById('slide');
+  s.className='slide mode-'+String(slide.mode||'A').toLowerCase()+' v1';
+  document.getElementById('brand').textContent=meta.brand||'';
+  document.getElementById('arrow').textContent=meta.arrow||'→';
+  let title=slide.heading||'';
+  
+  document.getElementById('seamH').textContent=lower(title);
+  let tl='', br='';
+  
+  
+  
+  
+  
+  
+  tl=meta.theme||'';br=String(index+1).padStart(2,'0')+'/'+total;document.getElementById('seamH').textContent=lower(slide.heading||'');
+  
+  
+  
+  document.getElementById('cTL').textContent=paren(tl);
+  document.getElementById('cBR').textContent=paren(br);
+  const top=document.getElementById('bgTop');
+  const bot=document.getElementById('bgBot');
+  const modeA=String(slide.mode||'A').toUpperCase()==='A';
+  const img1=slide.imageUrl;
+  const img2Key='imageUrlReality';
+  const img2=slide[img2Key]||slide.imageUrl2||slide.imageUrlNow||slide.imageUrlReality||slide.imageAfter||'';
+  top.style.backgroundImage=modeA&&img1?'url("'+img1+'")':'';
+  bot.style.backgroundImage=modeA&&img2?'url("'+img2+'")':(modeA&&img1?'':'');
+  
+  if(modeA){
+    top.style.backgroundImage=slide.imageUrl?'url("'+slide.imageUrl+'")':'';
+    const r=slide.imageUrlReality||'';bot.style.backgroundImage=r?'url("'+r+'")':'';
+  }
+  
+};
+</script>
 </body>
 </html>

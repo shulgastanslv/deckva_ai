@@ -1,0 +1,65 @@
+{
+  "meta": {
+    "title": "Preview · s_terms",
+    "brand": "@deckva",
+    "theme": "terms",
+    "footer_left": "блог про интеллектуальный блогинг & посты-карусели",
+    "arrow": "→",
+    "palette": {
+      "bg": "#EDE6DA",
+      "text": "#3A2F28",
+      "secondary": "#6B5E54",
+      "accent": "#3A2F28",
+      "surface": "#D9D0C3"
+    },
+    "fonts": {
+      "display": "Cormorant Garamond",
+      "body": "Manrope"
+    },
+    "sizes": {
+      "heading": 64,
+      "about": 28,
+      "meta": 16,
+      "arrow": 36
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&display=swap"
+    }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "heading": "Аутфиты недели",
+      "about": "В карусели — живые кадры и короткие заметки. Отличная рубрика для лайфстайл-блога.",
+      "imageUrls": [
+        "https://picsum.photos/seed/termsg0/1080/1350",
+        "https://picsum.photos/seed/termsg1/1080/1350",
+        "https://picsum.photos/seed/termsg2/1080/1350",
+        "https://picsum.photos/seed/termsg3/1080/1350",
+        "https://picsum.photos/seed/termsg4/1080/1350",
+        "https://picsum.photos/seed/termsg5/1080/1350"
+      ],
+      "sourcePlatform": "TIKTOK",
+      "sourceHandle": "@deckva"
+    },
+    {
+      "mode": "A",
+      "heading": "Термин недели",
+      "about": "Короткое определение без академичности — как объясняешь подруге.",
+      "imageUrls": [
+        "https://picsum.photos/seed/termsh0/1080/1350",
+        "https://picsum.photos/seed/termsh1/1080/1350",
+        "https://picsum.photos/seed/termsh2/1080/1350",
+        "https://picsum.photos/seed/termsh3/1080/1350",
+        "https://picsum.photos/seed/termsh4/1080/1350",
+        "https://picsum.photos/seed/termsh5/1080/1350"
+      ]
+    },
+    {
+      "mode": "B",
+      "heading": "Листай дальше",
+      "about": "ещё кадры и пояснения внутри. Термин простыми словами и пример, где он встречается в реальной работе."
+    }
+  ]
+}

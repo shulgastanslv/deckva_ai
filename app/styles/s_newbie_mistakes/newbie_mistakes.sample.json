@@ -1,0 +1,55 @@
+{
+  "meta": {
+    "title": "Preview · s_newbie_mistakes",
+    "brand": "@deckva",
+    "theme": "newbie mistakes",
+    "footer_left": "блог про интеллектуальный блогинг & посты-карусели",
+    "arrow": "→",
+    "palette": {
+      "bg": "#1A1612",
+      "text": "#FFFFFF",
+      "secondary": "#E8E0D6",
+      "accent": "#FFFFFF",
+      "surface": "#2A2420"
+    },
+    "fonts": {
+      "display": "Cormorant Garamond",
+      "body": "Manrope"
+    },
+    "sizes": {
+      "heading": 64,
+      "about": 28,
+      "meta": 16,
+      "arrow": 36
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600;1,700&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap"
+    }
+  },
+  "slides": [
+    {
+      "mode": "B",
+      "heading": "я думала — / а оказалось",
+      "about": "короткие пары мыслей про рост и контент"
+    },
+    {
+      "mode": "A",
+      "leftHook": "я думала —",
+      "rightHook": "а оказалось",
+      "leftAbout": "чтобы расти, нужно повторять то, что работает у других",
+      "rightAbout": "самый сильный рост приходит когда ты находишь свой собственный голос!",
+      "imageUrl": "https://picsum.photos/seed/newbie_mistakessp1/1080/1350",
+      "imageUrlRight": "https://picsum.photos/seed/newbie_mistakessp2/1080/1350"
+    },
+    {
+      "mode": "A",
+      "leftHook": "я думала —",
+      "rightHook": "а оказалось",
+      "leftAbout": "мне нужно постоянно придумывать контент",
+      "rightAbout": "у меня уже есть контент — моя жизнь. нужно только научиться ВИДЕТЬ!",
+      "imageUrl": "https://picsum.photos/seed/newbie_mistakessp3/1080/1350",
+      "imageUrlRight": "https://picsum.photos/seed/newbie_mistakessp4/1080/1350"
+    }
+  ]
+}

@@ -19,16 +19,16 @@ when:
   priority: 1
 
 palette:
-  bg: "#1C1C1C"
-  text: "#FFFFFF"
-  secondary: "#BDBDBD"
-  accent: "#FF004D"
-  surface: "#2A2A2A"
+  bg: "#111111"
+  text: "#F4EEE4"
+  secondary: "#D8D0C4"
+  accent: "#F4EEE4"
+  surface: "#222222"
   timer: "#FF004D"
 
 fonts:
   display:
-    family: "Black Ops One"
+    family: bw_serif
     weight: 400
   body:
     family: "Rubik"
@@ -58,3 +58,9 @@ layout:
   safe_top: 40
   safe_bottom: 40
   safe_x: 44
+
+pinterest_family: bw_serif
+visual_pack: Pinterest human lifestyle (bw_serif)
+
+content_rules:
+  - "У каждого заголовка — параграф 1–2 предложения (about / leftAbout / rightAbout)."

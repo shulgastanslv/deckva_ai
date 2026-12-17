@@ -20,16 +20,16 @@ when:
   priority: 1
 
 palette:
-  bg: "#050505"
-  text: "#FAFAFA"
-  secondary: "#737373"
-  accent: "#39FF14"
-  surface: "#141414"
+  bg: "#111111"
+  text: "#F4EEE4"
+  secondary: "#D8D0C4"
+  accent: "#F4EEE4"
+  surface: "#222222"
   grid: "#262626"
 
 fonts:
   display:
-    family: "Syncopate"
+    family: bw_serif
     weight: 700
   body:
     family: "Sora"
@@ -55,6 +55,7 @@ modes:
   B: "обложка LAUNCH / финал CTA"
 
 content_rules:
+  - "У каждого заголовка — параграф 1–2 предложения (about / leftAbout / rightAbout)."
   - "Обложка: heading — LAUNCH или имя продукта CAPS."
   - "Акцентные слова через |неон| в тексте (рендер)."
 
@@ -62,3 +63,6 @@ layout:
   safe_top: 40
   safe_bottom: 40
   safe_x: 44
+
+pinterest_family: bw_serif
+visual_pack: Pinterest human lifestyle (bw_serif)

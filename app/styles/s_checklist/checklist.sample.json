@@ -1,0 +1,62 @@
+{
+  "meta": {
+    "title": "Preview · s_checklist",
+    "brand": "@deckva",
+    "theme": "checklist",
+    "footer_left": "блог про интеллектуальный блогинг & посты-карусели",
+    "arrow": "→",
+    "palette": {
+      "bg": "#1A1612",
+      "text": "#F5EBD8",
+      "secondary": "#D9CFBE",
+      "accent": "#F5EBD8",
+      "surface": "#2A2420"
+    },
+    "fonts": {
+      "display": "Manrope",
+      "body": "Manrope"
+    },
+    "sizes": {
+      "heading": 72,
+      "about": 28,
+      "meta": 16,
+      "arrow": 36
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
+    }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "slideKind": "cover",
+      "heading": "[ чеклист ]",
+      "about": "перед публикацией\nв 2027\nТВОЯ\nКАРУСЕЛЬ...",
+      "imageUrls": [
+        "https://picsum.photos/seed/chk0/1080/1350",
+        "https://picsum.photos/seed/chk1/1080/1350",
+        "https://picsum.photos/seed/chk2/1080/1350",
+        "https://picsum.photos/seed/chk3/1080/1350"
+      ]
+    },
+    {
+      "mode": "A",
+      "slideKind": "list",
+      "heading": "перед постом",
+      "about": "Хук на первом слайде\nЖивое фото, не сток\nОдин тезис на слайд\nCTA без давления\nСохранить в черновик и перечитать утром",
+      "imageUrls": [
+        "https://picsum.photos/seed/chk4/1080/1350",
+        "https://picsum.photos/seed/chk5/1080/1350",
+        "https://picsum.photos/seed/chk6/1080/1350",
+        "https://picsum.photos/seed/chk7/1080/1350"
+      ]
+    },
+    {
+      "mode": "B",
+      "slideKind": "cta",
+      "heading": "[ сохрани ]",
+      "about": "и отмечай по мере готовности. Собери список без спешки: отмечай пункты по мере готовности и возвращайся к нему перед публикацией."
+    }
+  ]
+}

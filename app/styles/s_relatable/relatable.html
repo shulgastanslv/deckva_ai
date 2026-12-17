@@ -2,61 +2,120 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Rubik:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Archivo+Black&display=swap">
 <style>
-  :root{--bg:#FFFF00;--text:#000;--secondary:#333;--accent:#FF00AA;--surface:#FFF;
-    --font-display:"Oswald",sans-serif;--font-body:"Rubik",sans-serif;
-    --size-heading:72px;--size-about:32px;--size-meta:22px;--size-arrow:44px;}
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{width:1080px;height:1350px;background:var(--bg);overflow:hidden}
-  .slide{position:relative;width:1080px;height:1350px;color:var(--text);font-family:var(--font-body);border:6px solid var(--text)}
-  .tag{position:absolute;top:40px;left:44px;background:var(--text);color:var(--bg);font-family:var(--font-display);font-size:var(--size-meta);padding:10px 20px;letter-spacing:.08em}
-  .counter{position:absolute;top:40px;right:44px;font-weight:800;font-size:var(--size-meta)}
-  .main{position:absolute;top:160px;left:44px;right:44px;bottom:200px;display:flex;flex-direction:column;justify-content:center}
-  .situation{font-family:var(--font-display);font-size:var(--size-heading);line-height:1.05;text-transform:uppercase;font-weight:700}
-  .punch{margin-top:32px;font-size:var(--size-about);font-weight:800;color:var(--accent);max-width:900px;line-height:1.25}
-  .photo{width:100%;height:340px;margin-bottom:28px;background:var(--surface) center/cover no-repeat;border:4px solid var(--text)}
-  .mode-b .photo{display:none}
-  .intensity{position:absolute;bottom:120px;left:44px;display:flex;gap:8px}
-  .dot{width:28px;height:28px;border:4px solid var(--text);background:transparent}
-  .dot.on{background:var(--accent)}
-  .foot{position:absolute;bottom:40px;left:44px;right:44px;display:flex;justify-content:space-between;align-items:center;font-weight:800}
-  .arrow{font-size:var(--size-arrow)}
-  .lvl-3 .situation{font-size:84px}
+:root{
+  --bg:#1a1614;--text:#ffffff;--secondary:#e8e4df;--accent:#3B82F6;--surface:#2c2420;
+  --font-display:"Archivo Black",sans-serif;--font-body:"Inter",sans-serif;
+  --size-heading:52px;--size-about:22px;--size-meta:16px;--size-arrow:28px;--size-scatter:19px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1350px;overflow:hidden;background:var(--bg)}
+.slide{position:relative;width:1080px;height:1350px;color:var(--text);font-family:var(--font-body)}
+.bg-photo{position:absolute;inset:0;background:var(--surface) center/cover no-repeat}
+.veil{position:absolute;inset:0;pointer-events:none}
+.mode-b .bg-photo{display:none}
+.mode-b{background:linear-gradient(165deg,var(--surface) 0%,var(--bg) 100%)}
+.mode-b .veil{background:radial-gradient(ellipse at 50% 40%,rgba(255,255,255,.06),transparent 60%)}
+.center-wrap{position:absolute;left:48px;right:48px;top:50%;transform:translateY(-50%);z-index:3;text-align:center;pointer-events:none}
+.center-title{font-family:var(--font-display);font-size:var(--size-heading);line-height:1.08;font-weight:400;text-transform:lowercase;letter-spacing:-.02em;margin:0 auto}
+.sel-word{display:inline-block;position:relative;padding:0 .12em}
+.sel-box{position:absolute;inset:-4px -6px;background:var(--accent);opacity:.92;z-index:-1}
+.sel-handle{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--accent);border:2px solid #fff}
+.sel-handle.tl{top:-14px;left:-14px}.sel-handle.br{bottom:-14px;right:-14px}
+.scatter-layer{position:absolute;inset:0;z-index:2;pointer-events:none}
+.scatter-phrase{position:absolute;max-width:240px;font-size:var(--size-scatter);line-height:1.25;font-weight:500;text-transform:lowercase;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+.foot{position:absolute;bottom:40px;left:48px;right:48px;display:flex;justify-content:space-between;align-items:center;font-size:var(--size-meta);z-index:4;opacity:.9}
+.arr{font-size:var(--size-arrow)}
+.chip-meta{position:absolute;top:44px;left:48px;font-size:var(--size-meta);z-index:4;text-transform:lowercase}
+.counter-meta{position:absolute;top:44px;right:48px;font-size:var(--size-meta);z-index:4}
+.intensity-dots{position:absolute;bottom:48px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:4}
+.intensity-dots span{width:14px;height:14px;border-radius:50%;border:2px solid #fff;opacity:.35}
+.intensity-dots span.on{background:#fff;opacity:1}
+.preset-v0 .center-title{max-width:82%}
+.preset-v0 .veil{background:linear-gradient(180deg,rgba(0,0,0,0.15) 0%,rgba(0,0,0,.45) 45%,rgba(0,0,0,.55) 100%)}
+
+.preset-v0{}
 </style>
 </head>
 <body>
-<div class="slide mode-b" id="slide">
-  <span class="tag" id="tag">УЗНАЛИ СЕБЯ?</span>
-  <span class="counter" id="ctr"></span>
-  <div class="main">
-    <div class="photo" id="photo"></div>
-    <div class="situation" id="sit"></div>
-    <div class="punch" id="punch"></div>
-  </div>
-  <div class="intensity" id="dots"></div>
-  <div class="foot"><span class="brand"></span><span class="arrow">😭</span></div>
+<div class="slide mode-a preset-v0" id="slide">
+  <div class="bg-photo" id="photo"></div>
+  <div class="veil"></div>
+  <div class="chip-meta" id="chip"></div>
+  <span class="counter-meta" id="ctr"></span>
+  <div class="intensity-dots" id="dots"></div>
+  <div class="scatter-layer" id="scatter"></div>
+  <div class="center-wrap"><h1 class="center-title" id="title"></h1></div>
+  <div class="foot"><span id="brand"></span><span class="arr" id="arrow">→</span></div>
 </div>
 <script>
-window.renderSlide=function(meta,slide,index,total){
-  const s=document.getElementById('slide');if(!s)return;
-  const lvl=Math.min(3,Math.max(1,Number(slide.intensity)||2));
-  s.className='slide mode-'+String(slide.mode||'B').toLowerCase()+' lvl-'+lvl;
+
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function applyMeta(meta){
   const r=document.documentElement.style;
   if(meta.palette)Object.entries(meta.palette).forEach(([k,v])=>r.setProperty('--'+k,v));
   if(meta.fontUrls)Object.values(meta.fontUrls).forEach(u=>{if(!u)return;const l=document.createElement('link');l.rel='stylesheet';l.href=u;document.head.appendChild(l);});
-  if(meta.fonts){const f=x=>typeof x==='string'?x:x?.family;
-    if(f(meta.fonts.display))r.setProperty('--font-display',`"${f(meta.fonts.display)}",sans-serif`);
-    if(f(meta.fonts.body))r.setProperty('--font-body',`"${f(meta.fonts.body)}",sans-serif`);}
+  const fn=f=>typeof f==='string'?f:f?.family;
+  if(meta.fonts?.display)r.setProperty('--font-display','"'+fn(meta.fonts.display)+'",sans-serif');
+  if(meta.fonts?.body)r.setProperty('--font-body','"'+fn(meta.fonts.body)+'",sans-serif');
   if(meta.sizes)Object.entries(meta.sizes).forEach(([k,v])=>r.setProperty('--size-'+k,v+'px'));
-  document.getElementById('tag').textContent=slide.tag||'УЗНАЛИ СЕБЯ?';
-  document.getElementById('ctr').textContent=String(index+1).padStart(2,'0')+'/'+total;
-  document.querySelector('.brand').textContent=meta.brand||'';
-  document.querySelector('.arrow').textContent=meta.arrow||'😭';
-  document.getElementById('sit').textContent=(slide.heading||'').toUpperCase();
-  document.getElementById('punch').textContent=slide.about||'это я';
-  document.getElementById('dots').innerHTML=[1,2,3].map(i=>`<div class="dot${i<=lvl?' on':''}"></div>`).join('');
-  document.getElementById('photo').style.backgroundImage=(slide.mode==='A'&&slide.imageUrl)?`url("${slide.imageUrl}")`:'';
+}
+function lower(s){return String(s??'').toLowerCase();}
+
+const PRESET=[{"t":8,"l":6},{"t":14,"r":8},{"t":28,"l":4},{"t":32,"r":6},{"t":62,"l":7},{"t":68,"r":5},{"t":78,"l":12},{"t":82,"r":10}];
+function buildTitle(heading,highlightWord){
+  const h=lower(heading||'');
+  const w=highlightWord?lower(highlightWord):'';
+  if(!w||!h.includes(w)){document.getElementById('title').textContent=h;return;}
+  const i=h.indexOf(w);
+  const before=h.slice(0,i),after=h.slice(i+w.length);
+  document.getElementById('title').innerHTML=esc(before)+'<span class="sel-word">'+esc(w)+'<span class="sel-box"></span><span class="sel-handle tl"></span><span class="sel-handle br"></span></span>'+esc(after);
+}
+function scatterFromSlide(slide){
+  let lines=[];
+  if(Array.isArray(slide.tags)&&slide.tags.length)lines=slide.tags;
+  else if(slide.about)lines=String(slide.about).split(/\n/).map(s=>s.trim()).filter(Boolean);
+  const layer=document.getElementById('scatter');
+  layer.innerHTML='';
+  lines.slice(0,8).forEach((text,i)=>{
+    const p=PRESET[i%PRESET.length];
+    const el=document.createElement('div');
+    el.className='scatter-phrase';
+    if(p.l!=null){el.style.left=p.l+'%';}
+    if(p.r!=null){el.style.right=p.r+'%';el.style.left='auto';}
+    el.style.top=p.t+'%';
+    el.textContent=lower(text);
+    layer.appendChild(el);
+  });
+}
+window.renderSlide=function(meta,slide,index,total){
+  applyMeta(meta);
+  const s=document.getElementById('slide');
+  s.className='slide mode-'+String(slide.mode||'A').toLowerCase()+' preset-v0';
+  document.getElementById('brand').textContent=meta.brand||'';
+  document.getElementById('arrow').textContent=meta.arrow||'→';
+  document.getElementById('ctr').textContent=String(index+1).padStart(2,'0')+' / '+total;
+  let chip=slide.tag||slide.counter||meta.theme||'';
+  if('relatable'==='bad_advice')chip=slide.counter||meta.brand||chip;
+  if('relatable'==='absurd_qa')chip=slide.counter||('q'+(index+1));
+  if('relatable'==='advice_parody')chip=slide.counter?('('+lower(slide.counter)+')'):(meta.brand?lower(meta.brand):'');
+  if(chip)document.getElementById('chip').textContent=typeof chip==='string'&&chip.startsWith('(')?chip:'('+lower(chip)+')';
+  else document.getElementById('chip').textContent='';
+  const hw=slide.highlightWord||slide.highlight||(true?((slide.heading||'').trim().split(/\s+/).find((_,i,a)=>i===Math.floor(a.length/2))):null);
+  buildTitle(slide.heading,hw);
+  scatterFromSlide(slide);
+  const ph=document.getElementById('photo');
+  ph.style.backgroundImage=(slide.mode==='A'&&slide.imageUrl)?'url("'+slide.imageUrl+'")':'';
+  const lvl=Math.min(3,Math.max(1,Number(slide.intensity)||2));
+    document.getElementById('dots').innerHTML=[1,2,3].map(i=>'<span class="'+(i<=lvl?'on':'')+'"></span>').join('');
+  if('relatable'==='comment_roulette'){
+    const cards=Array.isArray(slide.cards)?slide.cards:[];
+    const draw=slide.draw||'';
+    if(cards.length){
+      scatterFromSlide({tags:cards.map(c=>c+(c===draw?' ★':''))});
+    }
+  }
 };
 </script>
 </body>

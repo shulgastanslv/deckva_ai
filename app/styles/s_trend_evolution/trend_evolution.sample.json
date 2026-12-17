@@ -1,0 +1,50 @@
+{
+  "meta": {
+    "title": "Preview · s_trend_evolution",
+    "category": "TREND EVOLUTION",
+    "brand": "@deckva",
+    "theme": "TREND EVOLUTION",
+    "arrow": "→",
+    "palette": {
+      "bg": "#0D0221",
+      "text": "#F0E6FF",
+      "secondary": "#9B8AB8",
+      "accent": "#00F5D4",
+      "surface": "#2A1B4E"
+    },
+    "fonts": {
+      "display": "Orbitron",
+      "body": "IBM Plex Sans"
+    },
+    "sizes": {
+      "heading": 52,
+      "about": 26,
+      "meta": 16,
+      "arrow": 32
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+    },
+    "layout": {
+      "family": "selection_frame",
+      "template": "F4"
+    }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "year": "2019",
+      "heading": "минимал янтарный",
+      "about": "flat lay и одна подпись",
+      "imageUrl": "https://picsum.photos/seed/te19/1080/1350"
+    },
+    {
+      "mode": "A",
+      "year": "2024",
+      "heading": "lo-fi коллаж",
+      "about": "гранж, зерно, рукописный текст",
+      "imageUrl": "https://picsum.photos/seed/te24/1080/1350"
+    }
+  ]
+}

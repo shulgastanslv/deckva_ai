@@ -63,6 +63,9 @@ content_rules:
   - "value может быть пустым — тогда маркер скрыт."
   - "minLabel/maxLabel — антонимы («никогда» / «всегда»)."
 
+
+pinterest_family: F9_memories_bleed
+visual_pack: Pinterest editorial carousel (F9_memories_bleed)
 visual_rules:
   - "Деления через border, без теней."
 

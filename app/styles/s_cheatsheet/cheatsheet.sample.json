@@ -1,0 +1,67 @@
+{
+  "meta": {
+    "title": "Preview · s_cheatsheet",
+    "category": "NEOBRUTALIST",
+    "brand": "@deckva",
+    "theme": "NEOBRUTALIST",
+    "arrow": "→",
+    "palette": {
+      "bg": "#0B0B0C",
+      "text": "#FFFFFF",
+      "secondary": "#B9B9B9",
+      "accent": "#D4FF3F",
+      "surface": "#F2F2F2",
+      "blue": "#1B4BFF",
+      "blueText": "#D4FF3F",
+      "gray": "#D9D9D9"
+    },
+    "fonts": {
+      "display": "Unbounded",
+      "body": "Inter"
+    },
+    "sizes": {
+      "heading": 84,
+      "about": 34,
+      "meta": 20,
+      "arrow": 34
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "heading": "Обложка карусели",
+      "about": "Тестовый слайд с изображением",
+      "imageUrl": "https://picsum.photos/seed/deckva/920/520",
+      "variant": "milk"
+    },
+    {
+      "mode": "B",
+      "heading": "Главная мысль",
+      "about": "Короткое пояснение без фото",
+      "variant": "dark"
+    },
+    {
+      "mode": "B",
+      "heading": "Ещё один тезис",
+      "about": "Проверка типографики и отступов",
+      "variant": "red"
+    },
+    {
+      "mode": "A",
+      "heading": "Кадр с фото",
+      "about": "Mode A + imageUrl",
+      "imageUrl": "https://picsum.photos/seed/deckva/920/520",
+      "variant": "photo"
+    },
+    {
+      "mode": "B",
+      "heading": "Сохрани и подпишись",
+      "about": "CTA · тестовые данные",
+      "variant": "cream"
+    }
+  ]
+}

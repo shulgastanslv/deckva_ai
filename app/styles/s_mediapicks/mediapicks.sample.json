@@ -1,0 +1,47 @@
+{
+  "meta": {
+    "title": "Preview · s_mediapicks",
+    "category": "MEDIAPICKS",
+    "brand": "@deckva",
+    "theme": "MEDIAPICKS",
+    "arrow": "→",
+    "palette": {
+      "bg": "#1C1410",
+      "text": "#FFF6E8",
+      "secondary": "#D4C4B0",
+      "accent": "#FF8A5B",
+      "surface": "#2A211C"
+    },
+    "fonts": {
+      "display": "Fraunces",
+      "body": "Outfit"
+    },
+    "sizes": {
+      "heading": 52,
+      "about": 26,
+      "meta": 16,
+      "arrow": 32
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,600&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap"
+    },
+    "layout": {
+      "family": "magazine_meta",
+      "template": "F5"
+    }
+  },
+  "slides": [
+    {
+      "mode": "B",
+      "heading": "[5 медиа] на выходные",
+      "about": "editorial picks"
+    },
+    {
+      "mode": "A",
+      "heading": "01 / slow cinema",
+      "about": "под плед и чай",
+      "imageUrl": "https://picsum.photos/seed/mp/1080/1350"
+    }
+  ]
+}

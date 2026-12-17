@@ -49,5 +49,6 @@ modes:
 content_rules:
   - "Интрига в heading, payoff в about."
 visual_rules:
+  - "Pinterest sparkle_overlay (F6): full-bleed, CSS vars meta.*, mode A/B."
   - "Вопрос в чёрной полосе снизу с accent."
 layout: {}

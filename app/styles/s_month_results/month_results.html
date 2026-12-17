@@ -1,39 +1,139 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-  <style>
-    :root{--bg:#111827;--accent:#10B981;--down:#EF4444;--surface:#1F2937;--font-d:"IBM Plex Mono",monospace;--font-b:"IBM Plex Sans",sans-serif;--safe:44px}
-    *{box-sizing:border-box;margin:0;padding:0}
-    html,body{width:1080px;height:1350px;background:var(--bg);overflow:hidden;color:#F9FAFB;font-family:var(--font-b)}
-    .slide{width:1080px;height:1350px;padding:120px var(--safe)}
-    .period{font-family:var(--font-d);font-size:20px;color:#9CA3AF;text-transform:uppercase;letter-spacing:.12em}
-    h1{font-size:48px;font-weight:600;margin:12px 0 40px}
-    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
-    .tile{background:var(--surface);padding:28px;border-radius:8px;border:1px solid #374151}
-    .tile .val{font-family:var(--font-d);font-size:56px;font-weight:600}
-    .tile .lbl{font-size:20px;color:#9CA3AF;margin-top:8px}
-    .delta{font-family:var(--font-d);font-size:18px;margin-top:12px;color:var(--accent)}
-    .delta.neg{color:var(--down)}
-  </style>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap">
+<style>
+
+  :root {
+    --bg:#161311;--text:#fff;--secondary:#e6dfd5;--accent:#f2e9a0;--surface:#2a2420;
+    --font-display:"Anton",sans-serif;--font-body:"Manrope",sans-serif;--font-meta:"Manrope",sans-serif;--font-script:"Cormorant Garamond",serif;
+    --size-heading:118px;--size-about:30px;--size-meta:15px;--size-kicker:36px;
+    --safe-top:44px;--safe-x:48px;--safe-bottom:44px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1350px;overflow:hidden;background:var(--bg)}
+  .slide{position:relative;width:1080px;height:1350px;color:var(--text);font-family:var(--font-body);overflow:hidden}
+  .photo{position:absolute;inset:0;background:var(--surface) center/cover no-repeat}
+  .photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,.1) 35%,rgba(0,0,0,.65) 100%)}
+  .top-meta{position:absolute;top:var(--safe-top);left:var(--safe-x);right:var(--safe-x);z-index:3;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;font-size:var(--size-meta);letter-spacing:.18em;text-transform:uppercase;color:var(--secondary)}
+  .top-meta .c{text-align:center;color:var(--text)}
+  .top-meta .r{text-align:right}
+  .lower{position:absolute;left:var(--safe-x);right:var(--safe-x);bottom:120px;z-index:3;text-align:center}
+  .hero-title{font-family:var(--font-display);font-size:var(--size-heading);line-height:.88;font-weight:400;letter-spacing:-.03em;text-transform:lowercase;color:var(--text);text-wrap:balance}
+  .hero-title .acc{color:var(--accent)}
+  .kicker{margin-top:18px;font-family:var(--font-script);font-size:var(--size-kicker);font-style:italic;font-weight:500;color:var(--accent)}
+  .bottom-tags{position:absolute;left:var(--safe-x);right:var(--safe-x);bottom:var(--safe-bottom);z-index:3;display:flex;justify-content:space-between;gap:16px;font-size:var(--size-meta);letter-spacing:.2em;text-transform:lowercase;color:var(--secondary)}
+  .bottom-tags span{flex:1;text-align:center}
+  .mode-b .photo{filter:brightness(.35)}
+  .mode-b .inset{position:absolute;left:64px;right:64px;bottom:64px;height:420px;border-radius:28px;background:var(--surface) center/cover no-repeat;z-index:2;box-shadow:0 24px 80px rgba(0,0,0,.45)}
+  .mode-b.no-inset .inset{display:none}
+  .variant-notes .hero-title{font-size:calc(var(--size-heading) * .72)}
+  .variant-wall .hero-title{font-size:calc(var(--size-heading) * .85)}
+
+</style>
 </head>
 <body>
-  <div class="slide" id="slide"></div>
-  <script>
-    function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-    window.renderSlide=function(meta,slide,index,total){
-      const s=document.getElementById('slide');
-      const m=(slide.metrics||[]).slice(0,6);
-      if(index===0){s.innerHTML=`<div class="period">${esc(slide.period||'итоги')}</div><h1>${esc(slide.heading||'Месяц в цифрах')}</h1><p style="font-size:26px;color:#9CA3AF">${esc(slide.about||'')}</p>`;return}
-      if(index===total-1&&total>1){s.innerHTML=`<h1>${esc(slide.heading||'Дальше — больше')}</h1><p style="margin-top:20px;font-size:26px;color:#9CA3AF">${esc(slide.about||'')}</p>`;return}
-      s.innerHTML=`<div class="period">${esc(slide.period||meta.period||'')}</div><h1 style="font-size:40px">${esc(slide.heading||'Dashboard')}</h1>
-      <div class="grid">${m.map(x=>{
-        const d=x.delta||'';
-        const neg=String(d).trim().startsWith('-');
-        return `<div class="tile"><div class="val">${esc(x.value||'')}</div><div class="lbl">${esc(x.label||'')}</div>${d?`<div class="delta ${neg?'neg':''}">${esc(d)}</div>`:''}</div>`;
-      }).join('')}</div>`;
-    };
-  </script>
+<div class="slide mode-a" id="slide">
+  <div class="photo" id="photo"></div>
+  <div class="top-meta">
+    <span id="meta-l"></span>
+    <span class="c" id="meta-c"></span>
+    <span class="r" id="meta-r"></span>
+  </div>
+  <div class="lower">
+    <h1 class="hero-title" id="hero-title"></h1>
+    <p class="kicker" id="kicker"></p>
+  </div>
+  <div class="bottom-tags" id="bottom-tags"></div>
+  <div class="inset" id="inset"></div>
+</div>
+<script>
+(function () {
+
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+  function fam(f) { return typeof f === 'string' ? f : f?.family; }
+  function applyMeta(meta) {
+    const r = document.documentElement.style;
+    if (meta.palette) Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
+    if (meta.layout) Object.entries(meta.layout).forEach(([k, v]) => {
+      const key = k.replace(/_/g, '-');
+      r.setProperty('--' + key, typeof v === 'number' ? v + 'px' : v);
+    });
+    if (meta.fontUrls) Object.values(meta.fontUrls).forEach(url => {
+      if (!url) return;
+      const link = document.createElement('link');
+      link.rel = 'stylesheet'; link.href = url;
+      document.head.appendChild(link);
+    });
+    if (meta.fonts) {
+      if (meta.fonts.display) r.setProperty('--font-display', '"' + fam(meta.fonts.display) + '", sans-serif');
+      if (meta.fonts.body) r.setProperty('--font-body', '"' + fam(meta.fonts.body) + '", sans-serif');
+      if (meta.fonts.meta) r.setProperty('--font-meta', '"' + fam(meta.fonts.meta) + '", sans-serif');
+      if (meta.fonts.script) r.setProperty('--font-script', '"' + fam(meta.fonts.script) + '", cursive');
+    }
+    if (meta.sizes) Object.entries(meta.sizes).forEach(([k, v]) => {
+      const key = k.replace(/([A-Z])/g, m => '-' + m.toLowerCase());
+      r.setProperty('--size-' + key, v + 'px');
+    });
+  }
+  function setPhoto(slide) {
+    const ph = document.getElementById('photo');
+    if (!ph) return;
+    const mode = String(slide.mode || 'A').toUpperCase();
+    ph.style.backgroundImage = mode === 'A' && slide.imageUrl ? 'url("' + slide.imageUrl + '")' : 'none';
+  }
+  function setProgress(index, total) {
+    const pill = document.getElementById('progress');
+    if (pill) pill.style.setProperty('--progress', ((index + 1) / total * 100) + '%');
+  }
+  function frameHtml(innerTitle) {
+    return '<div class="sel-frame"><span class="sel-handle tl"></span><span class="sel-handle tr"></span>' +
+      '<span class="sel-handle bl"></span><span class="sel-handle br"></span>' +
+      '<div class="sel-title">' + innerTitle + '</div></div>';
+  }
+  function linesHtml(lines) {
+    return (lines || []).filter(Boolean).map(l => '<p class="sec-line">' + esc(l) + '</p>').join('');
+  }
+  function richBrackets(text) {
+    const safe = esc(text || '');
+    return safe.replace(/\[([^\]]+)\]/g, '<span class="brk">[ $1 ]</span>');
+  }
+  function lowerHeading(t) { return String(t || '').toLowerCase(); }
+
+  function setBottomTags(arr) {
+    const el = document.getElementById('bottom-tags');
+    if (!el) return;
+    const tags = (arr || []).slice(0, 3);
+    while (tags.length < 3) tags.push('—');
+    el.innerHTML = tags.map(t => '<span>' + esc(t) + '</span>').join('');
+  }
+  window.renderSlide = function (meta, slide, index, total) {
+    const root = document.getElementById('slide');
+    if (!root) return;
+    applyMeta(meta);
+    setPhoto(slide);
+
+    const mode = String(slide.mode || 'A').toUpperCase() === 'B' ? 'B' : 'A';
+    const metrics = (slide.metrics || []).slice(0, 3);
+    const tags = metrics.length ? metrics.map(m => m.label || m.value) : ['итоги', 'цифры', 'рост'];
+    root.className = 'slide mode-' + mode.toLowerCase() + (mode === 'B' && slide.imageUrl ? '' : ' no-inset');
+    document.getElementById('meta-l').textContent = slide.period || meta.period || 'декабрь';
+    document.getElementById('meta-c').textContent = '(' + (meta.brand || 'deckva').replace('@', '') + ')';
+    document.getElementById('meta-r').textContent = 'vol. ' + String(index + 1).padStart(2, '0');
+    document.getElementById('hero-title').innerHTML = '<span class="acc">' + esc(lowerHeading(slide.heading || 'месяц в цифрах')) + '</span>';
+    document.getElementById('kicker').textContent = slide.about || '';
+    setBottomTags(tags);
+    const inset = document.getElementById('inset');
+    if (inset) inset.style.backgroundImage = mode === 'B' && slide.imageUrl ? 'url("' + slide.imageUrl + '")' : 'none';
+
+  };
+})();
+</script>
 </body>
 </html>

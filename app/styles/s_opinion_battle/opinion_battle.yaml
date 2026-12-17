@@ -14,22 +14,22 @@ when:
     - "спор"
     - "интерактив"
     - "дискуссия"
-  mood: ["versus", "energetic", "poster"]
+  mood: ["pinterest", "highlight-box", "editorial"]
   avoid: ["мягкая пастель"]
   priority: 1
 
 palette:
-  bg: "#0A0A0A"
-  text: "#FFFFFF"
-  secondary: "#A3A3A3"
-  accent: "#FACC15"
-  surface: "#171717"
+  bg: "#1C1814"
+  text: "#F2E6C8"
+  secondary: "#E4D7B8"
+  accent: "#F2E6C8"
+  surface: "#2A2420"
   teamX: "#2563EB"
   teamY: "#DC2626"
 
 fonts:
   display:
-    family: "Anton"
+    family: lifestyle_overlay
     weight: 400
   body:
     family: "Barlow"
@@ -64,13 +64,18 @@ modes:
   B: "типографический VS"
 
 content_rules:
+  - "У каждого заголовка — параграф 1–2 предложения (about / leftAbout / rightAbout)."
   - "teamX / teamY — 4–8 слов CAPS."
   - "about — X или Y в комментарии."
 
 visual_rules:
+  - "Без soft_card / цветков / неона / AI-слопа — только lifestyle Pinterest."
   - "Центральный VS жёлтый."
 
 layout:
   safe_top: 36
   safe_bottom: 36
   safe_x: 40
+
+pinterest_family: lifestyle_overlay
+visual_pack: Pinterest human lifestyle (lifestyle_overlay)

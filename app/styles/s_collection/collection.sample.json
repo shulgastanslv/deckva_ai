@@ -1,0 +1,47 @@
+{
+  "meta": {
+    "title": "Preview · s_collection",
+    "category": "COLLECTION",
+    "brand": "@deckva",
+    "theme": "COLLECTION",
+    "arrow": "→",
+    "palette": {
+      "bg": "#161311",
+      "text": "#FFFFFF",
+      "secondary": "#E6DFD5",
+      "accent": "#F2E9A0",
+      "surface": "#2A2420"
+    },
+    "fonts": {
+      "display": "Playfair Display",
+      "body": "Manrope"
+    },
+    "sizes": {
+      "heading": 52,
+      "about": 26,
+      "meta": 16,
+      "arrow": 32
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap"
+    },
+    "layout": {
+      "family": "magazine_meta",
+      "template": "F5"
+    }
+  },
+  "slides": [
+    {
+      "mode": "B",
+      "heading": "[7 хобби] без экрана",
+      "about": "this season"
+    },
+    {
+      "mode": "A",
+      "heading": "3 / керамика",
+      "about": "руки в глине — лучший digital detox",
+      "imageUrl": "https://picsum.photos/seed/col/1080/1350"
+    }
+  ]
+}

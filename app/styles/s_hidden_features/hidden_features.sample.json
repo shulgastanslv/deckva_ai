@@ -1,0 +1,68 @@
+{
+  "meta": {
+    "title": "Preview · s_hidden_features",
+    "category": "HIDDEN FEATURES",
+    "brand": "@deckva",
+    "theme": "HIDDEN FEATURES",
+    "arrow": "→",
+    "palette": {
+      "bg": "#0F0F23",
+      "text": "#E8E8FF",
+      "secondary": "#8888AA",
+      "accent": "#FFD60A",
+      "surface": "#1A1A3E"
+    },
+    "fonts": {
+      "display": "Orbitron",
+      "body": "Mulish"
+    },
+    "sizes": {
+      "heading": 52,
+      "about": 26,
+      "meta": 16,
+      "arrow": 32
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Mulish:wght@400;500;600&display=swap"
+    },
+    "layout": {
+      "family": "selection_frame",
+      "template": "F4"
+    }
+  },
+  "slides": [
+    {
+      "mode": "B",
+      "heading": "7 скрытых функций",
+      "about": "которые не показывают в онбординге"
+    },
+    {
+      "mode": "A",
+      "heading": "слой 3",
+      "features": [
+        {
+          "title": "snap to grid",
+          "about": "выровнять за 1 клик",
+          "unlocked": true
+        },
+        {
+          "title": "auto layout",
+          "about": "живые отступы",
+          "unlocked": true
+        },
+        {
+          "title": "dev mode",
+          "about": "код из макета",
+          "unlocked": false
+        }
+      ],
+      "imageUrl": "https://picsum.photos/seed/hf/1080/1350"
+    },
+    {
+      "mode": "B",
+      "heading": "открой все уровни",
+      "about": "сохрани — пригодится в работе"
+    }
+  ]
+}

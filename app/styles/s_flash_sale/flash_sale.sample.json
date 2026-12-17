@@ -1,0 +1,53 @@
+{
+  "meta": {
+    "title": "Preview · s_flash_sale",
+    "brand": "@deckva",
+    "theme": "flash sale",
+    "footer_left": "блог про интеллектуальный блогинг & посты-карусели",
+    "arrow": "→",
+    "palette": {
+      "bg": "#111111",
+      "text": "#F4EEE4",
+      "secondary": "#D8D0C4",
+      "accent": "#F4EEE4",
+      "surface": "#222222"
+    },
+    "fonts": {
+      "display": "Cormorant Garamond",
+      "body": "Montserrat"
+    },
+    "sizes": {
+      "heading": 64,
+      "about": 28,
+      "meta": 16,
+      "arrow": 36
+    },
+    "fontUrls": {
+      "display": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600;1,700&display=swap",
+      "body": "https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap"
+    }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "heading": "30 идей",
+      "subheading": "для твоих каруселей",
+      "about": "Короткое окно предложения и живой кадр вместо кричащих баннеров — так оффер выглядит честнее.",
+      "tag": "о контенте",
+      "imageUrl": "https://picsum.photos/seed/flash_salebw1/1080/1350"
+    },
+    {
+      "mode": "A",
+      "heading": "тихий рост",
+      "subheading": "без гонки за охватами",
+      "about": "одна привычка сильнее десяти лайфхаков. Короткое окно предложения и живой кадр вместо кричащих баннеров — так оффер выглядит честнее.",
+      "imageUrl": "https://picsum.photos/seed/flash_salebw2/1080/1350"
+    },
+    {
+      "mode": "B",
+      "heading": "сохрани",
+      "subheading": "на потом",
+      "about": "вернись, когда соберёшь настроение. Короткое окно предложения и живой кадр вместо кричащих баннеров — так оффер выглядит честнее."
+    }
+  ]
+}

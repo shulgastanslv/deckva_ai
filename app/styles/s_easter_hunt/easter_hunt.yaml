@@ -64,9 +64,12 @@ content_rules:
   - "answer: heading=secret, about=где было."
 
 visual_rules:
+  - "Pinterest sparkle_overlay (F6): full-bleed, CSS vars meta.*, mode A/B."
   - "Лупа-иконка accent в углу."
 
 layout:
+  family: sparkle_overlay
+  template: F6
   safe_top: 40
   safe_bottom: 40
   safe_x: 48

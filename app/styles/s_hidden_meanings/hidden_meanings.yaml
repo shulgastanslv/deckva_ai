@@ -52,5 +52,6 @@ content_rules:
   - "heading — обманчивое описание."
   - "about — «на самом деле…»."
 visual_rules:
+  - "Pinterest selection_frame (F4): full-bleed, CSS vars meta.*, mode A/B."
   - "Круг-лупа 280px с белой обводкой и accent стрелкой."
 layout: {}
