@@ -1,6 +1,7 @@
 import requests
 from concurrent.futures import ThreadPoolExecutor
 from requests.adapters import HTTPAdapter
+import journal
 
 ARENA_SEARCH_URL = "https://api.are.na/v3/search"
 
@@ -44,6 +45,13 @@ def search_arena_for_images(
                 resp.raise_for_status()
                 data = resp.json()
             except Exception as e:
+                journal.warning(
+                    "arena_page_failed",
+                    stage="search.arena",
+                    query=q,
+                    page=page,
+                    cause=f"{type(e).__name__}: {e}",
+                )
                 if debug:
                     print(f"search error q={q!r} page={page}: {e}")
                 return []

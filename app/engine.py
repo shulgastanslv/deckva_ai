@@ -7,6 +7,8 @@ import yaml
 from search import search_arena_for_images
 from fabric import build_fabric_doc
 from dotenv import load_dotenv, find_dotenv
+from errors import AppError, bad_request, from_http_error, internal, not_found, upstream
+import journal
 
 ROOT = Path(__file__).parent.parent
 env_path = find_dotenv(usecwd=False)   # usecwd=False — искать от __file__, не от cwd
@@ -15,9 +17,13 @@ load_dotenv(env_path)
 def _require_env(name: str) -> str:
     value = os.getenv(name)
     if not value:
-        raise RuntimeError(
-            f"Переменная окружения {name!r} не задана. "
-            f"Добавьте её в {ROOT / '.env'} или экспортируйте в окружение."
+        raise AppError(
+            "ENV_MISSING",
+            f"Переменная окружения {name!r} не задана.",
+            stage="boot.env",
+            status_code=500,
+            hint=f"Добавьте {name} в {ROOT / '.env'} или экспортируйте в окружение.",
+            details={"env": name},
         )
     return value
 
@@ -113,15 +119,26 @@ def discover_styles() -> dict[str, dict[str, Path]]:
             styles[style_name] = {"yaml": yaml_path, "html": html_path}
         else:
             missing = [p.name for p in (yaml_path, html_path) if not p.exists()]
-            print(f"[discover_styles] пропущено '{style_name}': нет {missing}")
+            journal.warning(
+                "style_skipped",
+                style=style_name,
+                missing=",".join(missing),
+                stage="styles.discover",
+            )
 
     return styles
 
 def resolve_style(style_name: str) -> dict[str, Path]:
     styles = discover_styles()
     if style_name not in styles:
-        raise ValueError(
-            f"Стиль '{style_name}' не найден. Доступны: {sorted(styles)}"
+        raise not_found(
+            "STYLE_NOT_FOUND",
+            f"Стиль '{style_name}' не найден.",
+            stage="styles.resolve",
+            hint="Вызовите GET /styles и передайте существующее имя, либо не указывайте style_name.",
+            style=style_name,
+            available=sorted(styles)[:40],
+            available_count=len(styles),
         )
     return styles[style_name]
 
@@ -196,7 +213,12 @@ def pick_style(
     slides_count: int = 6,
 ) -> str:
     if not styles:
-        raise ValueError("Нет доступных стилей")
+        raise not_found(
+            "STYLES_EMPTY",
+            "Нет доступных стилей для авто-выбора.",
+            stage="styles.pick",
+            hint="Проверьте папку app/styles: нужны пары *.yaml + *.html.",
+        )
 
     # Собираем краткие описания
     catalog = {}
@@ -207,47 +229,75 @@ def pick_style(
             "when": y.get("when", {}),
         }
 
-    response = requests.post(
-        OPENROUTER_URL,
-        headers={
-            "Authorization": f"Bearer {API_KEY}",
-            "Content-Type": "application/json",
-            "HTTP-Referer": "https://localhost",
-            "X-Title": "style-picker",
-        },
-        json={
-            "model": MODEL,
-            "messages": [
-                {
-                    "role": "system",
-                    "content": STYLE_PICK_PROMPT.format(
-                        styles=json.dumps(catalog, ensure_ascii=False, indent=2),
-                        topic=topic,
-                        brand=brand or "-",
-                        language=language,
-                        slides_count=slides_count,
-                    ),
-                },
-                {"role": "user", "content": topic},
-            ],
-            "temperature": 0.2,
-            "response_format": {"type": "json_object"},
-        },
-        timeout=60,
-    )
-    response.raise_for_status()
-    content = response.json()["choices"][0]["message"]["content"]
-    picked = json.loads(content).get("style")
+    try:
+        response = requests.post(
+            OPENROUTER_URL,
+            headers={
+                "Authorization": f"Bearer {API_KEY}",
+                "Content-Type": "application/json",
+                "HTTP-Referer": "https://localhost",
+                "X-Title": "style-picker",
+            },
+            json={
+                "model": MODEL,
+                "messages": [
+                    {
+                        "role": "system",
+                        "content": STYLE_PICK_PROMPT.format(
+                            styles=json.dumps(catalog, ensure_ascii=False, indent=2),
+                            topic=topic,
+                            brand=brand or "-",
+                            language=language,
+                            slides_count=slides_count,
+                        ),
+                    },
+                    {"role": "user", "content": topic},
+                ],
+                "temperature": 0.2,
+                "response_format": {"type": "json_object"},
+            },
+            timeout=60,
+        )
+        response.raise_for_status()
+        content = response.json()["choices"][0]["message"]["content"]
+        picked = json.loads(content).get("style")
+    except AppError:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        raise from_http_error(exc, stage="styles.pick.openrouter", service="openrouter") from exc
 
     if picked not in styles:
-        # fallback: первый доступный
-        print(f"[pick_style] модель вернула неизвестный стиль {picked!r}, fallback")
-        return next(iter(styles))
+        fallback = next(iter(styles))
+        journal.warning(
+            "style_pick_fallback",
+            stage="styles.pick",
+            picked=picked,
+            fallback=fallback,
+        )
+        return fallback
     return picked
 
 def load_style_yaml(yaml_path: Path) -> dict:
-    with open(yaml_path, "r", encoding="utf-8") as f:
-        return yaml.safe_load(f)
+    try:
+        with open(yaml_path, "r", encoding="utf-8") as f:
+            data = yaml.safe_load(f)
+    except Exception as exc:  # noqa: BLE001
+        raise internal(
+            "STYLE_YAML_READ",
+            f"Не удалось прочитать yaml стиля: {yaml_path.name}",
+            stage="styles.yaml",
+            hint="Проверьте кодировку UTF-8 и синтаксис YAML.",
+            cause=exc,
+            path=str(yaml_path),
+        ) from exc
+    if not isinstance(data, dict):
+        raise bad_request(
+            "STYLE_YAML_INVALID",
+            f"Yaml стиля пустой или не объект: {yaml_path.name}",
+            stage="styles.yaml",
+            path=str(yaml_path),
+        )
+    return data
 
 
 def _format_questions(questions: list[str] | None) -> str:
@@ -283,28 +333,49 @@ def generate(
         f"{json.dumps(style, ensure_ascii=False, indent=2)}"
     )
 
-    response = requests.post(
-        OPENROUTER_URL,
-        headers={
-            "Authorization": f"Bearer {API_KEY}",
-            "Content-Type": "application/json",
-            "HTTP-Referer": "https://localhost",
-            "X-Title": "editorial-carousel",
-        },
-        json={
-            "model": MODEL,
-            "messages": [
-                {"role": "system", "content": PROMPT},
-                {"role": "user", "content": user_message},
-            ],
-            "temperature": 0.8,
-            "response_format": {"type": "json_object"},
-        },
-        timeout=120,
+    try:
+        response = requests.post(
+            OPENROUTER_URL,
+            headers={
+                "Authorization": f"Bearer {API_KEY}",
+                "Content-Type": "application/json",
+                "HTTP-Referer": "https://localhost",
+                "X-Title": "editorial-carousel",
+            },
+            json={
+                "model": MODEL,
+                "messages": [
+                    {"role": "system", "content": PROMPT},
+                    {"role": "user", "content": user_message},
+                ],
+                "temperature": 0.8,
+                "response_format": {"type": "json_object"},
+            },
+            timeout=120,
+        )
+        response.raise_for_status()
+        payload = response.json()
+        content = payload["choices"][0]["message"]["content"]
+        return json.loads(content)
+    except AppError:
+        raise
+    except (KeyError, IndexError, TypeError) as exc:
+        raise upstream_llm_shape(exc) from exc
+    except Exception as exc:  # noqa: BLE001
+        if isinstance(exc, json.JSONDecodeError):
+            raise from_http_error(exc, stage="generate.llm.parse", service="openrouter") from exc
+        raise from_http_error(exc, stage="generate.llm", service="openrouter") from exc
+
+
+def upstream_llm_shape(exc: BaseException) -> AppError:
+    return upstream(
+        "OPENROUTER_BAD_SHAPE",
+        "OpenRouter вернул ответ без ожидаемого content/choices.",
+        stage="generate.llm.parse",
+        hint="Проверьте модель OPENROUTER_MODEL и ключ API.",
+        cause=exc,
+        service="openrouter",
     )
-    response.raise_for_status()
-    content = response.json()["choices"][0]["message"]["content"]
-    return json.loads(content)
 
 
 
@@ -322,7 +393,12 @@ def attach_images(data: dict) -> dict:
         if urls:
             slide["imageUrl"] = urls[0]
         else:
-            print(f"no image for: {slide.get('imagePrompt')!r}")
+            journal.warning(
+                "image_not_found",
+                stage="generate.images",
+                prompt=slide.get("imagePrompt"),
+                heading=slide.get("heading"),
+            )
 
     return data
 
@@ -371,28 +447,33 @@ def analyze_topic(
         "Сформулируй следующий шаг для карусели."
     )
 
-    response = requests.post(
-        OPENROUTER_URL,
-        headers={
-            "Authorization": f"Bearer {API_KEY}",
-            "Content-Type": "application/json",
-            "HTTP-Referer": "https://localhost",
-            "X-Title": "editorial-analyze",
-        },
-        json={
-            "model": MODEL,
-            "messages": [
-                {"role": "system", "content": ANALYZE_PROMPT},
-                {"role": "user", "content": user_message},
-            ],
-            "temperature": 0.5,
-            "response_format": {"type": "json_object"},
-        },
-        timeout=60,
-    )
-    response.raise_for_status()
-    content = response.json()["choices"][0]["message"]["content"]
-    data = json.loads(content)
+    try:
+        response = requests.post(
+            OPENROUTER_URL,
+            headers={
+                "Authorization": f"Bearer {API_KEY}",
+                "Content-Type": "application/json",
+                "HTTP-Referer": "https://localhost",
+                "X-Title": "editorial-analyze",
+            },
+            json={
+                "model": MODEL,
+                "messages": [
+                    {"role": "system", "content": ANALYZE_PROMPT},
+                    {"role": "user", "content": user_message},
+                ],
+                "temperature": 0.5,
+                "response_format": {"type": "json_object"},
+            },
+            timeout=60,
+        )
+        response.raise_for_status()
+        content = response.json()["choices"][0]["message"]["content"]
+        data = json.loads(content)
+    except AppError:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        raise from_http_error(exc, stage="analyze.llm", service="openrouter") from exc
     taken = {a.casefold() for a in cleaned}
     suggestions = [
         str(s).strip()
@@ -423,18 +504,37 @@ def run(
     out_root: Path | None = None,
 ) -> dict:
     if not topic or not topic.strip():
-        raise ValueError("topic не задан")
+        raise bad_request(
+            "TOPIC_EMPTY",
+            "topic не задан.",
+            stage="generate.validate",
+            hint="Передайте непустой topic в теле запроса.",
+        )
 
     styles = discover_styles()
     if not styles:
-        raise ValueError("Нет доступных стилей в styles/")
+        raise not_found(
+            "STYLES_EMPTY",
+            "Нет доступных стилей в styles/.",
+            stage="generate.styles",
+            hint="В каждой папке s_<name> должны быть <name>.yaml и <name>.html.",
+        )
 
     if style_name is None:
         style_name = pick_style(topic, styles, brand, language, slides_count)
-        print(f"[run] авто-выбор стиля: {style_name}")
+        journal.info("style_auto_picked", stage="generate.styles", style=style_name)
 
     style_paths = resolve_style(style_name)
     style = load_style_yaml(style_paths["yaml"])
+
+    journal.info(
+        "generate_start",
+        stage="generate.llm",
+        style=style_name,
+        slides=slides_count,
+        language=language,
+        brand=brand or "-",
+    )
 
     data = generate(
         topic.strip(),
@@ -448,22 +548,47 @@ def run(
 
     # Если brand задан — жёстко фиксируем в meta
     if brand:
-        data["meta"]["brand"] = brand
+        data.setdefault("meta", {})
+        if isinstance(data["meta"], dict):
+            data["meta"]["brand"] = brand
 
     errors = validate(data)
     if errors:
-        raise ValueError("Ошибки валидации:\n" + "\n".join(f"- {e}" for e in errors))
+        raise bad_request(
+            "CONTENT_VALIDATION",
+            "Модель вернула карусель, которая не проходит схему.",
+            stage="generate.validate",
+            hint="Повторите генерацию или упростыте topic/questions.",
+            issues=errors,
+        )
 
     data = attach_images(data)
     data["meta"]["style"] = style_name
     data["meta"]["language"] = language
 
-    run_dir = make_run_dir(style_name, out_root)
-    fabric_doc = build_fabric_doc(data)
-    fabric_path = run_dir / "fabric.json"
-    fabric_path.write_text(
-        json.dumps(fabric_doc, ensure_ascii=False, indent=2),
-        encoding="utf-8",
+    try:
+        run_dir = make_run_dir(style_name, out_root)
+        fabric_doc = build_fabric_doc(data)
+        fabric_path = run_dir / "fabric.json"
+        fabric_path.write_text(
+            json.dumps(fabric_doc, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+    except Exception as exc:  # noqa: BLE001
+        raise internal(
+            "FABRIC_WRITE",
+            "Не удалось сохранить fabric.json.",
+            stage="generate.persist",
+            hint="Проверьте права на запись в app/out.",
+            cause=exc,
+        ) from exc
+
+    journal.info(
+        "generate_ok",
+        stage="generate.done",
+        style=style_name,
+        out_dir=str(run_dir),
+        slides=len(data.get("slides") or []),
     )
 
     return {
