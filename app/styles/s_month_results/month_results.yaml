@@ -1,4 +1,4 @@
-name: month_results
+name: s_month_results
 description: >
   Итоги месяца в цифрах: dashboard-сетка метрик 2×2 или 3×2,
   IBM Plex Mono для чисел, тёмно-серый фон, зелёные дельты.

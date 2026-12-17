@@ -1,4 +1,4 @@
-name: people_types
+name: s_people_types
 description: >
   Карточка типажа: название персонажа + 3 признака в бейджах.
   Иллюстрация-аватар mode A, mode B — силуэт на цветном круге.

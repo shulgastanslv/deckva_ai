@@ -115,6 +115,80 @@ def internal(
     )
 
 
+def _as_dict(value: Any) -> dict[str, Any] | None:
+    return value if isinstance(value, dict) else None
+
+
+def _first_str(*values: Any) -> str | None:
+    for value in values:
+        if isinstance(value, str) and value.strip():
+            return value.strip()
+    return None
+
+
+def _parse_jsonish(raw: str) -> Any | None:
+    """Parse JSON, including provider blobs that use single quotes."""
+    import json
+
+    text = (raw or "").strip()
+    if not text:
+        return None
+    try:
+        return json.loads(text)
+    except Exception:  # noqa: BLE001
+        pass
+    # Google / OpenRouter sometimes embed Python-ish dicts with single quotes.
+    try:
+        return json.loads(text.replace("'", '"'))
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _message_from_payload(payload: Any, *, depth: int = 0) -> str | None:
+    """Pull the most specific human message from OpenRouter / provider JSON."""
+    if depth > 4:
+        return None
+    if isinstance(payload, str):
+        nested = _parse_jsonish(payload)
+        if nested is not None:
+            return _message_from_payload(nested, depth=depth + 1)
+        return payload.strip() or None
+
+    root = _as_dict(payload)
+    if root is None:
+        return None
+
+    err = _as_dict(root.get("error")) or root
+    meta = _as_dict(err.get("metadata")) or {}
+
+    nested = _message_from_payload(meta.get("raw"), depth=depth + 1)
+    if nested:
+        return nested
+
+    return _first_str(
+        err.get("message"),
+        root.get("message"),
+        err.get("detail"),
+        root.get("detail"),
+    )
+
+
+def _hint_for_upstream(message: str | None, *, status: int, service: str) -> str | None:
+    text = (message or "").lower()
+    if "location is not supported" in text or "failed_precondition" in text:
+        return (
+            "Провайдер блокирует запросы из текущего региона. "
+            "Смените модель/провайдера в OPENROUTER_MODEL или используйте VPN/другой endpoint."
+        )
+    if status in (401, 403):
+        return f"Проверьте токен/ключ для {service} в .env."
+    if status == 429:
+        return f"{service} ограничил частоту запросов — подождите и повторите."
+    if status == 400 and message:
+        return f"Исправьте запрос или смените модель для {service}."
+    return None
+
+
 def from_http_error(
     exc: BaseException,
     *,
@@ -122,6 +196,7 @@ def from_http_error(
     service: str,
 ) -> AppError:
     """Превращает requests/HTTP сбой во внешнюю ошибку с понятным текстом."""
+    import json
     import requests
 
     if isinstance(exc, requests.Timeout):
@@ -147,32 +222,48 @@ def from_http_error(
         resp = exc.response
         status = int(resp.status_code) if resp is not None else 502
         body_preview = ""
+        parsed: Any | None = None
         if resp is not None:
             try:
-                body_preview = (resp.text or "")[:400]
+                body_preview = (resp.text or "")[:800]
             except Exception:  # noqa: BLE001
                 body_preview = ""
+            try:
+                parsed = resp.json()
+            except Exception:  # noqa: BLE001
+                parsed = _parse_jsonish(body_preview)
+
+        provider_message = _message_from_payload(parsed) or _message_from_payload(body_preview)
+        message = provider_message or f"{service} вернул HTTP {status}."
         mapped = 502 if status >= 500 else (401 if status in (401, 403) else 502)
-        code = f"{service.upper()}_HTTP_{status}"
-        hint = None
-        if status in (401, 403):
-            hint = f"Проверьте токен/ключ для {service} в .env."
-            mapped = 502
-        elif status == 429:
-            hint = f"{service} ограничил частоту запросов — подождите и повторите."
+        if status == 429:
             mapped = 429
+        elif status == 400:
+            mapped = 502
+        code = f"{service.upper()}_HTTP_{status}"
+        hint = _hint_for_upstream(provider_message, status=status, service=service)
+        details: dict[str, Any] = {
+            "service": service,
+            "upstream_status": status,
+            "upstream_body": body_preview or None,
+        }
+        meta = None
+        root = _as_dict(parsed)
+        if root:
+            err = _as_dict(root.get("error"))
+            if err:
+                meta = _as_dict(err.get("metadata"))
+        if meta and meta.get("provider_name"):
+            details["provider"] = meta.get("provider_name")
         return upstream(
             code,
-            f"{service} вернул HTTP {status}.",
+            message,
             stage=stage,
             status_code=mapped,
             hint=hint,
             cause=exc,
-            service=service,
-            upstream_status=status,
-            upstream_body=body_preview or None,
+            **details,
         )
-    import json
 
     if isinstance(exc, json.JSONDecodeError):
         return upstream(

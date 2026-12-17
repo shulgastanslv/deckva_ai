@@ -1,4 +1,4 @@
-name: news_reaction
+name: s_news_reaction
 description: >
   Реакция на новости: плашка headline как СМИ + крупная реакция-мем текст.
 when:

@@ -40,11 +40,40 @@ class AppErrorTests(unittest.TestCase):
         resp = MagicMock()
         resp.status_code = 401
         resp.text = "invalid key"
+        resp.json.side_effect = ValueError("not json")
         exc = requests.HTTPError("401", response=resp)
         err = from_http_error(exc, stage="generate.llm", service="openrouter")
         self.assertEqual(err.code, "OPENROUTER_HTTP_401")
         self.assertIn("токен", (err.hint or "").lower())
         self.assertEqual(err.details.get("upstream_body"), "invalid key")
+
+    def test_from_http_openrouter_provider_location(self) -> None:
+        import requests
+
+        body = {
+            "error": {
+                "message": "Provider returned error",
+                "code": 400,
+                "metadata": {
+                    "raw": (
+                        "{\n  'error': {\n    'code': 400,\n"
+                        "    'message': 'User location is not supported for the API use.',\n"
+                        "    'status': 'FAILED_PRECONDITION'\n  }\n}\n"
+                    ),
+                    "provider_name": "Google AI Studio",
+                },
+            }
+        }
+        resp = MagicMock()
+        resp.status_code = 400
+        resp.text = json.dumps(body)
+        resp.json.return_value = body
+        exc = requests.HTTPError("400", response=resp)
+        err = from_http_error(exc, stage="llm.chat", service="openrouter")
+        self.assertEqual(err.code, "OPENROUTER_HTTP_400")
+        self.assertIn("location is not supported", err.message.lower())
+        self.assertIn("регион", (err.hint or "").lower())
+        self.assertEqual(err.details.get("provider"), "Google AI Studio")
 
     def test_log_fields_json_serializable(self) -> None:
         err = AppError(

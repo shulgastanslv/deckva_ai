@@ -1,4 +1,4 @@
-name: price_breakdown
+name: s_price_breakdown
 description: >
   Из чего складывается цена: горизонтальные stacked bars с долями в %,
   Unbounded для цифр, Manrope для подписей. Тёмно-синий + янтарный.
