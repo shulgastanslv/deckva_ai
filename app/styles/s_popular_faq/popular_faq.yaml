@@ -29,7 +29,7 @@ palette:
 
 fonts:
   display:
-    family: "Archivo Black"
+    family: "Unbounded"
     weight: 400
   body:
     family: "Inter"
@@ -42,16 +42,15 @@ fonts:
     weight: 600
 
 fontUrls:
-  display: "https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap"
+  display: "https://fonts.googleapis.com/css2?family=Unbounded&display=swap"
   body: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
   italic: "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&display=swap"
 
 sizes:
   heading: 118
-  about: 30
-  meta: 18
-  arrow: 64
-
+  about: 36
+  meta: 26
+  arrow: 68
 arrow: "→"
 
 allowedArrows:
@@ -72,6 +71,9 @@ modes:
   B: "variant milk"
 
 content_rules:
+  - "heading — 1–2 предложения."
+  - "about — 2–3 предложения."
+  - "Без декоративных квадратов, звёзд, линий и AI-штампов."
   - "variant: milk | ink | brick — чередовать на контентных слайдах."
   - "Вопрос заканчивается «?»."
   - "Обложка milk, финал brick с CTA."

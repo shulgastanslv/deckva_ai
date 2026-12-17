@@ -1,53 +1,65 @@
 {
   "meta": {
     "title": "Preview · s_tutorial",
+    "category": "TUTORIAL",
     "brand": "@deckva",
     "theme": "tutorial",
-    "footer_left": "блог про интеллектуальный блогинг & посты-карусели",
-    "arrow": "→",
+    "arrow": "↗",
     "palette": {
       "bg": "#141210",
       "text": "#FAF7F2",
       "secondary": "#D8D0C4",
       "accent": "#FAF7F2",
-      "surface": "#2A2420"
+      "surface": "#2A2420",
+      "ice": "#D6EBFA"
     },
     "fonts": {
-      "display": "Outfit",
-      "body": "Outfit"
+      "display": "bleed_meta",
+      "body": "DM Sans"
     },
     "sizes": {
-      "heading": 64,
-      "about": 28,
-      "meta": 16,
-      "arrow": 36
+      "heading": 72,
+      "about": 32,
+      "meta": 28,
+      "arrow": 48,
+      "step": 56,
+      "watermark": 220
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap"
-    }
+      "display": "https://fonts.googleapis.com/css2?family=bleed_meta:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
+    },
+    "layout": {
+      "safe_top": 56,
+      "safe_bottom": 56,
+      "safe_x": 64,
+      "ladder_width": 200,
+      "content_gap": 48,
+      "image_height": 340
+    },
+    "footer_left": "идеи для Pinterest и Threads · 2026"
   },
   "slides": [
     {
       "mode": "A",
-      "eyebrow": "6 идей от блогеров // part 1",
-      "heading": "посты-карусели, которые сохраняют",
-      "about": "короткий формат с человеческим вайбом. Шаг за шагом: что сделать сейчас, чтобы получить понятный результат.",
+      "eyebrow": "workflow 2026 · часть 1",
+      "heading": "Карусель, которую дочитывают до последнего слайда.",
+      "about": "Шесть приёмов из живых лент: обложка, ритм, фото и мягкий финал. Без шаблонных «подпишись» на каждом кадре.",
       "imageUrl": "https://picsum.photos/seed/tutorial1/1080/1350"
     },
     {
       "mode": "A",
-      "eyebrow": "вопрос",
-      "heading": "С чего начать?",
-      "question": "С чего начать карусель?",
-      "answer": "С одного сильного кадра и короткого хука в первой строке.",
+      "eyebrow": "шаг 1",
+      "heading": "С чего начать черновик?",
+      "question": "С чего начать карусель в воскресный вечер?",
+      "answer": "С одной фразы, которую не стыдно скриншотнуть, и кадра, где видно ваше лицо или руки.",
       "imageUrl": "https://picsum.photos/seed/tutorial2/1080/1350",
-      "about": "Шаг за шагом: что сделать сейчас, чтобы получить понятный результат."
+      "about": "Дальше накидываем три тезиса, не больше. Если не влезает — значит, это уже два поста."
     },
     {
       "mode": "B",
-      "heading": "сохрани и вернись",
-      "about": "когда будешь собирать следующий пост. Шаг за шагом: что сделать сейчас, чтобы получить понятный результат."
+      "heading": "Сохрани и вернись при сборке следующего поста.",
+      "about": "Пригодится, когда будешь собирать следующий пост для Pinterest или Threads. Отправь другу, если формат зашёл. И напиши в комментариях, какой слайд оставить в серии."
     }
   ]
 }

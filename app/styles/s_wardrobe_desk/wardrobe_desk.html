@@ -2,14 +2,14 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap">
 <style>
 
   :root {
     --bg:#161311;--text:#fff;--secondary:#e6dfd5;--accent:#f2e9a0;--surface:#2a2420;
-    --font-display:"Anton",sans-serif;--font-body:"Manrope",sans-serif;--font-meta:"Manrope",sans-serif;--font-script:"Cormorant Garamond",serif;
-    --size-heading:118px;--size-about:30px;--size-meta:15px;--size-kicker:36px;
+    --font-display:"Anton", system-ui, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;--font-body:"Manrope", system-ui, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;--font-meta:"Manrope",sans-serif;--font-script:"Cormorant Garamond",serif;
+    --size-heading:118px;--size-about:36px;--size-meta:24px;--size-kicker:36px;
     --safe-top:44px;--safe-x:48px;--safe-bottom:44px;
   }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -24,7 +24,7 @@
   .hero-title{font-family:var(--font-display);font-size:var(--size-heading);line-height:.88;font-weight:400;letter-spacing:-.03em;text-transform:lowercase;color:var(--text);text-wrap:balance}
   .hero-title .acc{color:var(--accent)}
   .kicker{margin-top:18px;font-family:var(--font-script);font-size:var(--size-kicker);font-style:italic;font-weight:500;color:var(--accent)}
-  .bottom-tags{position:absolute;left:var(--safe-x);right:var(--safe-x);bottom:var(--safe-bottom);z-index:3;display:flex;justify-content:space-between;gap:16px;font-size:var(--size-meta);letter-spacing:.2em;text-transform:lowercase;color:var(--secondary)}
+  .bottom-tags{position:absolute;left:var(--safe-x);right:var(--safe-x);bottom:var(--safe-bottom);z-index:3;display:flex;justify-content:space-between;gap:16px;font-size:var(--size-meta);letter-spacing:.04em;text-transform:lowercase;color:var(--secondary)}
   .bottom-tags span{flex:1;text-align:center}
   .mode-b .photo{filter:brightness(.35)}
   .mode-b .inset{position:absolute;left:64px;right:64px;bottom:64px;height:420px;border-radius:28px;background:var(--surface) center/cover no-repeat;z-index:2;box-shadow:0 24px 80px rgba(0,0,0,.45)}
@@ -102,7 +102,7 @@
   }
   function richBrackets(text) {
     const safe = esc(text || '');
-    return safe.replace(/\[([^\]]+)\]/g, '<span class="brk">[ $1 ]</span>');
+    return safe.replace(/\[([^\]]+)\]/g, '<strong>$1</strong>');
   }
   function lowerHeading(t) { return String(t || '').toLowerCase(); }
 

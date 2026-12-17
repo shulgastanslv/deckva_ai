@@ -24,19 +24,19 @@ palette:
   surface: "#E8DDD4"
 fonts:
   display:
-    family: "Italiana"
+    family: "Literata"
     weight: 400
   body:
-    family: "Outfit"
+    family: "Onest"
     weight: 300
 fontUrls:
-  display: "https://fonts.googleapis.com/css2?family=Italiana&display=swap"
-  body: "https://fonts.googleapis.com/css2?family=Outfit:wght@300;400&display=swap"
+  display: "https://fonts.googleapis.com/css2?family=Literata&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Onest:wght@300;400&display=swap"
 sizes:
   heading: 96
-  about: 22
-  meta: 16
-  arrow: 24
+  about: 32
+  meta: 24
+  arrow: 36
 arrow: "✦"
 roles:
   brand: "mood"
@@ -50,6 +50,9 @@ modes:
   A: "4 фото в сетке (gridImages или imageUrl на все ячейки)"
   B: "пастельные плейсхолдеры без фото"
 content_rules:
+  - "heading — 1–2 предложения."
+  - "about — 2–3 предложения."
+  - "Без декоративных квадратов, звёзд, линий и AI-штампов."
   - "heading — одно слово: «тихо», «золото», «дождь»."
 visual_rules:
   - "Pinterest magazine_meta (F5): full-bleed, CSS vars meta.*, mode A/B."

@@ -2,53 +2,58 @@
   "meta": {
     "title": "Preview · s_popular_faq",
     "brand": "@deckva",
-    "theme": "FAQ",
+    "theme": "popular faq",
     "arrow": "→",
     "palette": {
-      "bg": "#1C1917",
-      "text": "#FFF8F0",
-      "secondary": "rgba(255,248,240,.82)",
-      "accent": "#E7C9A9",
-      "surface": "rgba(12,10,9,.58)"
+      "bg": "#F4EFE6",
+      "text": "#2B0A08",
+      "secondary": "#6B534F",
+      "accent": "#A12B1A",
+      "surface": "#1A0605",
+      "ink": "#2B0A08",
+      "brick": "#A12B1A"
     },
     "fonts": {
-      "display": "Inter",
+      "display": "Unbounded",
       "body": "Inter"
     },
     "sizes": {
-      "heading": 68,
-      "about": 28,
-      "meta": 16,
-      "glyph": 20
+      "heading": 118,
+      "about": 36,
+      "meta": 26,
+      "glyph": 20,
+      "arrow": 68
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Inter:wght@700;800&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
-    }
+      "display": "https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
+    },
+    "category": "POPULAR FAQ",
+    "footer_left": "идеи для Pinterest и Threads · 2026"
   },
   "slides": [
     {
       "mode": "B",
-      "heading": "how I fill up my cup",
-      "subtitle": "as a self-employed creative",
-      "about": "Короткий вводный текст обложки в caption box."
+      "heading": "Частые вопросы про карусели в 2026",
+      "subtitle": "без воды и волшебных обещаний",
+      "about": "Собрала ответы, которые чаще всего прилетают в директ и в ветках Threads после Idea Pin."
     },
     {
       "mode": "A",
-      "heading": "Главный вопрос слайда",
-      "about": "Ответ в полупрозрачной подписи внизу.",
+      "heading": "Нужен ли дорогой дизайн, чтобы сохраняли?",
+      "about": "Нет. Важнее контраст, читаемый текст и одна мысль на слайд. Визуал поддерживает смысл, а не заменяет его.",
       "imageUrl": "https://picsum.photos/seed/deckva-f7/1080/1350"
     },
     {
       "mode": "A",
-      "heading": "Ещё один тезис",
-      "about": "Проверка типографики и прогресса.",
+      "heading": "Сколько слайдов оптимально?",
+      "about": "Обычно хватает пяти–семи, если каждый отвечает на микровопрос. Длиннее — только когда история правда тянет листать.",
       "imageUrl": "https://picsum.photos/seed/deckva-f7b/1080/1350"
     },
     {
       "mode": "B",
-      "heading": "Сохрани карусель",
-      "about": "CTA · подпишись"
+      "heading": "Сохрани FAQ и задай свой вопрос.",
+      "about": "Пригодится, когда будешь собирать следующий пост для Pinterest или Threads. Отправь другу, если формат зашёл. И напиши в комментариях, какой слайд оставить в серии."
     }
   ]
 }

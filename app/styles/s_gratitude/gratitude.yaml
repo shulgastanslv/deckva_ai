@@ -27,7 +27,7 @@ palette:
 
 fonts:
   display:
-    family: bw_serif
+    family: Literata
     weight: 600
   body:
     family: "Nunito"
@@ -38,10 +38,10 @@ fontUrls:
   body: "https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600&display=swap"
 
 sizes:
-  heading: 44
-  about: 28
-  meta: 18
-  arrow: 26
+  heading: 56
+  about: 34
+  meta: 26
+  arrow: 36
   name: 32
 
 arrow: "♥"
@@ -73,5 +73,5 @@ layout:
   safe_bottom: 56
   safe_x: 72
 
-pinterest_family: bw_serif
+pinterest_family: Literata
 visual_pack: Pinterest human lifestyle (bw_serif)

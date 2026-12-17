@@ -34,8 +34,8 @@ fontUrls:
 sizes:
   heading: 72
   about: 34
-  meta: 18
-  arrow: 28
+  meta: 26
+  arrow: 36
 arrow: "✦"
 roles:
   brand: "ГОРОСКОП (но шуточный)"

@@ -1,7 +1,7 @@
 name: product_origin
 description: >
   История создания с нуля: вертикальный timeline с главами и точками,
-  Fraunces + Epilogue, палитра морской зелёный и коралл (не терракот+крем).
+  Fraunces + Manrope, палитра морской зелёный и коралл (не терракот+крем).
 canvas:
   width: 1080
   height: 1350
@@ -31,16 +31,16 @@ fonts:
     family: "Fraunces"
     weight: 700
   body:
-    family: "Epilogue"
+    family: "Manrope"
     weight: 500
 
 fontUrls:
   display: "https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&display=swap"
-  body: "https://fonts.googleapis.com/css2?family=Epilogue:wght@400;500;600&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&display=swap"
 
 sizes:
-  heading: 48
-  about: 26
+  heading: 60
+  about: 32
   year: 32
 
 roles:

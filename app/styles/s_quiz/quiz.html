@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@700;800&family=Nunito:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext">
   <style>
 
   :root {
@@ -11,8 +11,8 @@
     --secondary: #A8A8A3;
     --accent: #F5F5F2;
     --surface: #2A2A28;
-    --font-display: "Inter", system-ui, sans-serif;
-    --font-body: "Inter", system-ui, sans-serif;
+    --font-display: "Inter", system-ui, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
+    --font-body: "Inter", system-ui, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
     --size-heading: 38px;
     --size-about: 24px;
     --size-meta: 14px;
@@ -33,7 +33,6 @@
     font-family: var(--font-body);
     overflow: hidden;
   }
-  .slide.theme-light { --bg: #F4F4F1; --text: #0A0A0A; --secondary: #5C5C5C; --surface: #E8E8E4; }
   .top {
     position: absolute;
     top: var(--safe-top);
@@ -68,14 +67,12 @@
     flex-direction: column;
     box-shadow: 0 24px 60px rgba(0,0,0,.22);
   }
-  .theme-light .stack-card { box-shadow: 0 16px 40px rgba(0,0,0,.08); }
   .stack-photo {
     height: 54%;
     min-height: 200px;
     background: #1a1a1a center/cover no-repeat;
     flex-shrink: 0;
   }
-  .theme-light .stack-photo { background-color: #ddd; }
   .stack-photo.placeholder { background: linear-gradient(135deg, rgba(255,255,255,.08), transparent); }
   .stack-body { padding: 22px 28px 26px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
   .stack-cap {
@@ -138,7 +135,7 @@
 </head>
 <body>
 
-<div class="slide theme-light" id="slide">
+<div class="slide" id="slide">
   <div class="top"><span class="brand"></span><span class="theme"></span></div>
   <div class="stacks" id="stacks"></div>
   <div class="annotations" id="anno"></div>
@@ -214,7 +211,7 @@
     if (!root) return;
     applyMeta(meta);
     const mode = modeOf(slide);
-    root.className = 'slide theme-light mode-' + mode.toLowerCase();
+    root.className = 'slide mode-' + mode.toLowerCase();
     bindChrome(meta, index, total);
     const kind = slide.slideKind || (index === 0 ? 'cover' : (index === total - 1 && total > 2 ? 'answers' : 'question'));
     const stacks = document.getElementById('stacks');

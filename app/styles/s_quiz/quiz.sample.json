@@ -3,57 +3,70 @@
     "title": "Preview · s_quiz",
     "category": "QUIZ",
     "brand": "@deckva",
-    "theme": "QUIZ",
-    "arrow": "→",
+    "theme": "quiz",
+    "arrow": "»",
     "palette": {
-      "bg": "#F4F4F1",
-      "text": "#0A0A0A",
-      "secondary": "#5C5C5C",
+      "bg": "#1A0F2E",
+      "text": "#F5F0FF",
+      "secondary": "#B8A9D4",
       "accent": "#FF3D9A",
-      "surface": "#E8E8E4"
+      "surface": "#2D1B4E",
+      "option": "#3A2560",
+      "correct": "#4ADE80"
     },
     "fonts": {
       "display": "Rubik",
       "body": "Nunito"
     },
     "sizes": {
-      "heading": 40,
-      "about": 24,
-      "meta": 14,
-      "arrow": 22
+      "heading": 64,
+      "about": 34,
+      "meta": 28,
+      "arrow": 44
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Rubik:wght@700;800&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700&display=swap"
-    }
+      "display": "https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
+    },
+    "layout": {
+      "safe_top": 56,
+      "safe_bottom": 56,
+      "safe_x": 56
+    },
+    "footer_left": "идеи для Pinterest и Threads · 2026"
   },
   "slides": [
     {
       "mode": "A",
       "slideKind": "cover",
-      "heading": "Квиз: угадаешь?",
-      "about": "5 вопросов · без спойлеров",
+      "heading": "Мини-квиз: угадаешь, что реально работает в ленте 2026?",
+      "about": "Два вопроса про обложку и CTA. Ответы — на последнем слайде, без длинных лекций.",
       "imageUrl": "https://picsum.photos/seed/quiz-cover/920/520"
     },
     {
       "mode": "B",
       "slideKind": "question",
-      "heading": "Что важнее в первом экране?",
+      "heading": "Что сильнее цепляет на первом кадре Idea Pin?",
       "about": "Вопрос 1",
-      "hint": "Думай как новый пользователь",
+      "hint": "Думай как человек, который листает ленту за завтраком",
       "options": [
-        "Крупный заголовок",
-        "Мелкий текст",
-        "Скрытое меню",
-        "Всё сразу"
+        "Одна фраза крупно",
+        "Абзац мелким шрифтом",
+        "Пять кнопок сразу",
+        "Логотип на весь кадр"
       ]
     },
     {
       "mode": "A",
       "slideKind": "question",
-      "heading": "Сколько CTA на обложке?",
+      "heading": "Сколько призывов к действию на финальном слайде?",
       "about": "Вопрос 2",
-      "options": ["Один", "Два", "Три", "Сколько влезет"],
+      "options": [
+        "Один мягкий",
+        "Два разных",
+        "Три и больше",
+        "Без CTA"
+      ],
       "imageUrl": "https://picsum.photos/seed/quiz-q2/920/520"
     },
     {
@@ -61,8 +74,8 @@
       "slideKind": "answers",
       "heading": "Ключ",
       "answers": [
-        "1 → Крупный заголовок",
-        "2 → Один"
+        "1 → Одна фраза крупно",
+        "2 → Один мягкий"
       ]
     }
   ]

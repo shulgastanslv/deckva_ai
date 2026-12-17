@@ -3,7 +3,7 @@
     "title": "Preview · s_faq",
     "brand": "@deckva",
     "theme": "faq",
-    "footer_left": "блог про интеллектуальный блогинг & посты-карусели",
+    "footer_left": "идеи для Pinterest и Threads · 2026",
     "arrow": "→",
     "palette": {
       "bg": "#141210",
@@ -13,41 +13,41 @@
       "surface": "#2A2420"
     },
     "fonts": {
-      "display": "Outfit",
-      "body": "Outfit"
+      "display": "Onest",
+      "body": "Onest"
     },
     "sizes": {
       "heading": 64,
-      "about": 28,
-      "meta": 16,
+      "about": 32,
+      "meta": 24,
       "arrow": 36
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap"
+      "display": "https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
     }
   },
   "slides": [
     {
       "mode": "A",
-      "eyebrow": "6 идей от блогеров // part 1",
-      "heading": "посты-карусели, которые сохраняют",
-      "about": "короткий формат с человеческим вайбом. Один вопрос — один ясный ответ. Без воды, чтобы карусель реально сохраняли.",
+      "eyebrow": "вопросы из комментариев // 2026",
+      "heading": "Карусели, которые реально сохраняют",
+      "about": "Короткий формат, человеческий тон, без обещаний заработка. Один вопрос на слайд — один честный ответ. Так проще попасть и в Pinterest, и в доверие в Threads.",
       "imageUrl": "https://picsum.photos/seed/faq1/1080/1350"
     },
     {
       "mode": "A",
       "eyebrow": "вопрос",
-      "heading": "С чего начать?",
-      "question": "С чего начать карусель?",
-      "answer": "С одного сильного кадра и короткого хука в первой строке.",
+      "heading": "С чего начать новичку?",
+      "question": "С чего начать, если нет аудитории?",
+      "answer": "С одной темы на неделю и пяти кадров из телефона — не с идеального бренда.",
       "imageUrl": "https://picsum.photos/seed/faq2/1080/1350",
-      "about": "Один вопрос — один ясный ответ. Без воды, чтобы карусель реально сохраняли."
+      "about": "Подпись короче слайдов: туда — контекст и вопрос для комментариев. Алгоритм не заменяет живой разговор."
     },
     {
       "mode": "B",
-      "heading": "сохрани и вернись",
-      "about": "когда будешь собирать следующий пост. Один вопрос — один ясный ответ. Без воды, чтобы карусель реально сохраняли."
+      "heading": "Сохрани FAQ",
+      "about": "Вернёшься перед следующим постом. Если остался вопрос — оставь в комментарии, соберём вторую часть."
     }
   ]
 }

@@ -39,11 +39,10 @@ fontUrls:
   body: "https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap"
 
 sizes:
-  heading: 44
-  about: 26
-  meta: 18
-  arrow: 36
-
+  heading: 56
+  about: 32
+  meta: 26
+  arrow: 40
 arrow: "↺"
 
 allowedArrows:

@@ -38,10 +38,10 @@ fontUrls:
   body: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&display=swap"
 
 sizes:
-  heading: 40
-  about: 26
-  meta: 18
-  arrow: 28
+  heading: 56
+  about: 32
+  meta: 26
+  arrow: 36
   caption: 22
 
 arrow: "↗"
@@ -50,7 +50,7 @@ roles:
   brand: "куратор / автор"
   theme: "energy sources"
   heading: "название источника вдохновения"
-  about: "подпись ко всему moodboard, 1–2 строки"
+  about: "2–3 предложения пояснения"
   tileLabels: "три коротких подписи к плиткам через |"
   imagePrompt: "mode A: одна деталь для большой плитки (остальные surface)"
 
@@ -59,6 +59,9 @@ modes:
   B: "текстовый список без фото"
 
 content_rules:
+  - "heading — 1–2 предложения."
+  - "about — 2–3 предложения."
+  - "Без декоративных квадратов, звёзд, линий и AI-штампов."
   - "tileLabels: 'море|книги|джаз' — опционально."
   - "imageUrl — главная большая плитка."
   - "heading — что вдохновляет на этом слайде."

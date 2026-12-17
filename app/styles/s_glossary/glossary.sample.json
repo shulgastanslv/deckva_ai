@@ -3,7 +3,7 @@
     "title": "Preview · s_glossary",
     "brand": "@deckva",
     "theme": "glossary",
-    "footer_left": "блог про интеллектуальный блогинг & посты-карусели",
+    "footer_left": "идеи для Pinterest и Threads · 2026",
     "arrow": "→",
     "palette": {
       "bg": "#EDE6DA",
@@ -13,19 +13,20 @@
       "surface": "#D9D0C3"
     },
     "fonts": {
-      "display": "Cormorant Garamond",
+      "display": "Unbounded",
       "body": "Manrope"
     },
     "sizes": {
       "heading": 64,
-      "about": 28,
-      "meta": 16,
-      "arrow": 36
+      "about": 32,
+      "meta": 25,
+      "arrow": 42
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&display=swap"
-    }
+      "display": "https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
+    },
+    "category": "GLOSSARY"
   },
   "slides": [
     {
@@ -59,7 +60,7 @@
     {
       "mode": "B",
       "heading": "Листай дальше",
-      "about": "ещё кадры и пояснения внутри. Объясни термин так, будто рассказываешь подруге — просто, с примером из жизни."
+      "about": "Пригодится, когда будешь собирать следующий пост для Pinterest или Threads. Отправь другу, если формат зашёл. И напиши в комментариях, какой слайд оставить в серии."
     }
   ]
 }

@@ -1,31 +1,39 @@
 from __future__ import annotations
 
-import os
 import time
 import uuid
-from pathlib import Path
-from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
 
+import config
 import engine
 import journal
+import media
 from errors import AppError, bad_request, from_http_error, internal, not_found
+from schemas import (
+    AnalyzeRequest,
+    AnalyzeResponse,
+    GenerateRequest,
+    GenerateResponse,
+    MediaGenerateRequest,
+    MediaGenerateResponse,
+    MediaModelsResponse,
+    MediaVideoStatusResponse,
+    SearchRequest,
+    SearchResponse,
+    StyleInfo,
+    StylesResponse,
+)
 from search import search_arena_for_images
 
-APP_DIR = Path(__file__).resolve().parent
-PREVIEW_DIR = APP_DIR / "preview"
-STYLES_DIR = APP_DIR / "styles"
+APP_DIR = config.APP_DIR
+PREVIEW_DIR = config.PREVIEW_DIR
+STYLES_DIR = config.STYLES_DIR
 
-app = FastAPI(
-    version="1.0.0",
-)
-
-# HTML/sample файлы стилей (не путать с API GET /styles)
+app = FastAPI(title="deckva", version="1.1.0")
 app.mount("/style-files", StaticFiles(directory=STYLES_DIR), name="style_files")
 
 
@@ -43,7 +51,6 @@ async def request_journal(request: Request, call_next):  # type: ignore[no-untyp
     try:
         response = await call_next(request)
     except Exception as exc:  # noqa: BLE001
-        # до глобальных handlers не дойдёт, если middleware глотает — пробрасываем
         journal.error(
             "request_crash",
             request_id=request_id,
@@ -93,7 +100,7 @@ async def validation_handler(request: Request, exc: RequestValidationError) -> J
         "REQUEST_VALIDATION",
         "Тело запроса не прошло проверку схемы.",
         stage="http.validate",
-        hint="Сверьте поля с OpenAPI /docs: обязательные типы и min/max.",
+        hint="Сверьте поля с OpenAPI /docs.",
         issues=issues,
     )
     journal.error(
@@ -135,7 +142,7 @@ async def unhandled_handler(request: Request, exc: Exception) -> JSONResponse:
         "UNHANDLED",
         "Непредвиденная ошибка сервера.",
         stage="http.unhandled",
-        hint="Смотрите cause в журнале и stacktrace выше/ниже этой строки.",
+        hint="Смотрите cause в журнале.",
         cause=exc,
     )
     journal.error(
@@ -169,59 +176,7 @@ def preview_viewer() -> FileResponse:
 
 @app.get("/health")
 def health() -> dict[str, str]:
-    """Liveness for deploy/ubuntu.sh curl checks."""
     return {"status": "ok"}
-
-
-class StyleInfo(BaseModel):
-    name: str
-    description: str | None = None
-    when: dict[str, Any] | None = None
-
-
-class StylesResponse(BaseModel):
-    styles: list[StyleInfo]
-    count: int
-
-
-class GenerateRequest(BaseModel):
-    topic: str = Field(..., min_length=1, description="Тема карусели")
-    style_name: str | None = Field(
-        None, description="Имя стиля из /styles. Если не задано — авто-выбор."
-    )
-    slides_count: int = Field(6, ge=1, le=20, description="Количество слайдов")
-    brand: str | None = Field(None, description="Бренд/ник, например @username")
-    language: str = Field("ru", description="Язык текстов (ru/en/...)")
-    questions: list[str] = Field(
-        default_factory=list,
-        description="Уточнения / правила — миксуются в промпт генерации",
-    )
-
-
-class AnalyzeRequest(BaseModel):
-    topic: str = Field(..., min_length=1)
-    language: str = Field("ru")
-    answers: list[str] = Field(
-        default_factory=list,
-        description="Уже выбранные чипы / ответы пользователя",
-    )
-
-
-class AnalyzeResponse(BaseModel):
-    message: str
-    suggestions: list[str]
-    questions: list[str]
-    ready_to_generate: bool
-
-
-class GenerateResponse(BaseModel):
-    style: str
-    brand: str | None
-    language: str
-    out_dir: str
-    fabric: dict[str, Any]
-    fabric_path: str | None = None
-    content: dict[str, Any]
 
 
 @app.get("/styles", response_model=StylesResponse)
@@ -250,38 +205,14 @@ def get_styles() -> StylesResponse:
                 style=name,
             ) from e
         items.append(
-            StyleInfo(
-                name=name,
-                description=y.get("description"),
-                when=y.get("when"),
-            )
+            StyleInfo(name=name, description=y.get("description"), when=y.get("when"))
         )
-
     return StylesResponse(styles=items, count=len(items))
-
-
-class SearchRequest(BaseModel):
-    topic: str = Field(..., min_length=1)
-    count: int = Field(1, ge=1, le=30)
-
-
-class SearchResponse(BaseModel):
-    images: list[str]
-    count: int
 
 
 @app.post("/search", response_model=SearchResponse)
 def search(req: SearchRequest) -> SearchResponse:
-    token = os.getenv("ARENA_TOKEN")
-    if not token:
-        raise AppError(
-            "ENV_MISSING",
-            "Переменная окружения 'ARENA_TOKEN' не задана.",
-            stage="search.env",
-            status_code=500,
-            hint="Добавьте ARENA_TOKEN в .env.",
-            details={"env": "ARENA_TOKEN"},
-        )
+    token = config.require_env("ARENA_TOKEN")
     try:
         images = search_arena_for_images(req.topic, req.count, bearer_token=token)
     except Exception as exc:  # noqa: BLE001
@@ -309,7 +240,6 @@ def generate_carousel(req: GenerateRequest) -> GenerateResponse:
             stage="generate.styles",
             hint="Проверьте app/styles: пары yaml+html.",
         )
-
     if req.style_name is not None and req.style_name not in styles:
         raise not_found(
             "STYLE_NOT_FOUND",
@@ -328,8 +258,44 @@ def generate_carousel(req: GenerateRequest) -> GenerateResponse:
         brand=req.brand,
         language=req.language,
         questions=req.questions or None,
+        answers=req.answers or None,
     )
     return GenerateResponse(**result)
+
+
+@app.get("/media/models", response_model=MediaModelsResponse)
+def media_models() -> MediaModelsResponse:
+    return MediaModelsResponse(**media.cheap_catalog())
+
+
+@app.post("/media", response_model=MediaGenerateResponse)
+def media_generate(req: MediaGenerateRequest) -> MediaGenerateResponse:
+    result = media.generate_media(
+        req.prompt,
+        kind=req.kind,
+        model=req.model,
+        aspect_ratio=req.aspect_ratio,
+        resolution=req.resolution,
+        duration=req.duration,
+        n=req.n,
+    )
+    return MediaGenerateResponse(
+        kind=result["kind"],
+        model=result["model"],
+        prompt=result["prompt"],
+        images=result.get("images"),
+        job_id=result.get("job_id"),
+        status=result.get("status"),
+        polling_url=result.get("polling_url"),
+        usage=result.get("usage"),
+        id=result.get("id"),
+        raw=result.get("raw") if req.kind == "video" else None,
+    )
+
+
+@app.get("/media/video/{job_id}", response_model=MediaVideoStatusResponse)
+def media_video_status(job_id: str) -> MediaVideoStatusResponse:
+    return MediaVideoStatusResponse(**media.poll_video(job_id))
 
 
 @app.post("/analyze", response_model=AnalyzeResponse)
@@ -351,6 +317,8 @@ def analyze_topic(req: AnalyzeRequest) -> AnalyzeResponse:
         "analyze_ok",
         stage="analyze.done",
         ready=result.get("ready_to_generate"),
+        field=result.get("field"),
+        remaining=len(result.get("questions") or []),
         suggestions=len(result.get("suggestions") or []),
     )
     return AnalyzeResponse(**result)

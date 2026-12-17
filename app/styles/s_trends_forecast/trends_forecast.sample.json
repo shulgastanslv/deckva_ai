@@ -3,8 +3,8 @@
     "title": "Preview · s_trends_forecast",
     "category": "TRENDS FORECAST",
     "brand": "@deckva",
-    "theme": "TRENDS FORECAST",
-    "arrow": "→",
+    "theme": "trends forecast",
+    "arrow": "↗",
     "palette": {
       "bg": "#111827",
       "text": "#F9FAFB",
@@ -13,37 +13,56 @@
       "surface": "#1F2937"
     },
     "fonts": {
-      "display": "Syne",
+      "display": "Unbounded",
       "body": "DM Sans"
     },
     "sizes": {
-      "heading": 52,
-      "about": 26,
-      "meta": 16,
-      "arrow": 32
+      "heading": 64,
+      "about": 36,
+      "meta": 28,
+      "arrow": 52,
+      "coverTitle": 120
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap"
+      "display": "https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
     },
     "layout": {
       "family": "selection_frame",
-      "template": "F4"
-    }
+      "template": "F4",
+      "safe_top": 56,
+      "safe_bottom": 56,
+      "safe_x": 56,
+      "rail_width": 200,
+      "content_left": 280
+    },
+    "footer_left": "идеи для Pinterest и Threads · 2026"
   },
   "slides": [
     {
       "mode": "B",
       "coverLabel": "TRENDS 2026",
-      "heading": "прогноз на год",
-      "about": "что зайдёт в ленте"
+      "heading": "Пять трендов ленты, которые я беру в работу.",
+      "about": "Не гадание на кофе, а то, что уже видно в сохранениях и ветках Threads. Карусель для Pinterest и короткого треда."
     },
     {
       "mode": "A",
-      "trendTag": "ai fatigue",
-      "forecastLine": "сырой контент побеждает polish",
-      "about": "аудитория устала от одинакового «нейро-визуала»",
-      "imageUrl": "https://picsum.photos/seed/tf/1080/1350"
+      "trendTag": "сырой кадр",
+      "forecastLine": "Polish уступает место нормальному свету из окна",
+      "about": "Люди устали от одинакового «нейро-визуала» и ценят текстуру, шум и честные подписи. В 2026 это сильнее, чем идеальный ретуш.",
+      "imageUrl": "https://picsum.photos/seed/tf1/1080/1350"
+    },
+    {
+      "mode": "A",
+      "trendTag": "мягкий CTA",
+      "forecastLine": "Один призыв в конце бьёт три кнопки на обложке",
+      "about": "Сохранить, поделиться, ответить в комментарии — выбираем одно. Остальное режет дочитывание карусели.",
+      "imageUrl": "https://picsum.photos/seed/tf2/1080/1350"
+    },
+    {
+      "mode": "B",
+      "heading": "Забери прогноз в закладки.",
+      "about": "Пригодится, когда будешь собирать следующий пост для Pinterest или Threads. Отправь другу, если формат зашёл. И напиши в комментариях, какой слайд оставить в серии."
     }
   ]
 }

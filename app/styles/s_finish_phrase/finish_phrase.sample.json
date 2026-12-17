@@ -1,60 +1,62 @@
 {
   "meta": {
     "title": "Preview · s_finish_phrase",
-    "category": "FINISH_PHRASE",
+    "category": "FINISH PHRASE",
     "brand": "@deckva",
     "theme": "finish phrase",
     "arrow": "→",
     "palette": {
-      "bg": "#1a1614",
-      "text": "#ffffff",
-      "secondary": "#e8e4df",
+      "bg": "#1A1614",
+      "text": "#FFFFFF",
+      "secondary": "#E8E4DF",
       "accent": "#3B82F6",
-      "surface": "#2c2420"
+      "surface": "#2C2420"
     },
     "fonts": {
-      "display": "Archivo Black",
-      "body": "Inter"
+      "display": "Unbounded",
+      "body": "Kalam"
     },
     "sizes": {
-      "heading": 52,
-      "about": 22,
-      "meta": 16,
-      "arrow": 28,
+      "heading": 64,
+      "about": 32,
+      "meta": 28,
+      "arrow": 40,
       "scatter": 19
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
-    }
+      "display": "https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=Kalam:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
+    },
+    "footer_left": "идеи для Pinterest и Threads · 2026"
   },
   "slides": [
     {
       "mode": "A",
-      "heading": "reasons to follow me",
-      "highlightWord": "follow",
+      "heading": "фраза, которой я закрываю карусели",
+      "highlightWord": "закрываю",
       "tags": [
-        "i document my life",
-        "curious about everything",
-        "soft chaos",
-        "no drama please"
+        "мягко, без продажи",
+        "приглашение сохранить",
+        "без «подпишись или умрёшь»",
+        "на русском, как в голосовом"
       ],
       "imageUrl": "https://picsum.photos/seed/finish_phrasea/1080/675",
-      "topic": "december dump"
+      "topic": "декабрьский свет"
     },
     {
       "mode": "A",
-      "heading": "when monday feels personal",
-      "about": "coffee first\nmeetings second\ncrying optional",
+      "heading": "когда неделя вышла тяжёлой",
+      "about": "сначала пауза\nпотом один честный слайд\nпотом можно молчать",
       "imageUrl": "https://picsum.photos/seed/finish_phrasea/1080/675"
     },
     {
       "mode": "B",
-      "heading": "save this for later",
+      "heading": "сохрани фразу",
       "tags": [
-        "comment if same",
-        "share with a friend"
-      ]
+        "напиши свою версию",
+        "скинь подруге-автору"
+      ],
+      "about": "Забери одну финальную формулировку в заметки и вставь в конец следующей карусели. Напиши в Threads свою версию — соберём подборку из комментариев."
     }
   ]
 }

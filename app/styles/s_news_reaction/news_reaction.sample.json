@@ -3,7 +3,7 @@
     "title": "Preview · s_news_reaction",
     "brand": "@deckva",
     "theme": "news reaction",
-    "footer_left": "блог про интеллектуальный блогинг & посты-карусели",
+    "footer_left": "идеи для Pinterest и Threads · 2026",
     "arrow": "→",
     "palette": {
       "bg": "#1A1816",
@@ -13,42 +13,43 @@
       "surface": "#2A2624"
     },
     "fonts": {
-      "display": "Manrope",
-      "body": "Manrope"
+      "display": "soft_accent",
+      "body": "Inter"
     },
     "sizes": {
-      "heading": 64,
-      "about": 28,
-      "meta": 16,
-      "arrow": 36
+      "heading": 56,
+      "about": 48,
+      "meta": 24,
+      "arrow": 40
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
-    }
+      "display": "https://fonts.googleapis.com/css2?family=soft_accent:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
+    },
+    "category": "NEWS REACTION"
   },
   "slides": [
     {
       "mode": "A",
-      "heading": "я бы могла,",
-      "subheading": "(но не буду)",
-      "about": "иногда лучший контент — честный отказ от тренда",
-      "tag": "life",
+      "heading": "Новость шумная,",
+      "subheading": "(а я выдыхаю)",
+      "about": "Не каждый тренд обязан попасть в твою ленту. Иногда честный пропуск — тоже позиция, которую ценят в Threads.",
+      "tag": "pause",
       "imageUrl": "https://picsum.photos/seed/news_reactions1/1080/1350"
     },
     {
       "mode": "A",
-      "heading": "горячее мнение",
-      "subheading": "(и я права)",
-      "about": "карусель без жизни внутри не спасает ни шаблон",
+      "heading": "Моё «да, но»",
+      "subheading": "(без паники)",
+      "about": "Разбираю заголовок спокойно: что меняется для креаторов и что можно сделать на своём уровне без суеты.",
       "tag": "take",
       "imageUrl": "https://picsum.photos/seed/news_reactions2/1080/1350"
     },
     {
       "mode": "B",
-      "heading": "твоя очередь",
-      "subheading": "(напиши в комментах)",
-      "about": "Короткая реакция на новость: что важно лично тебе и что с этим делать.",
+      "heading": "Как ты отреагировала?",
+      "subheading": "(в комментариях)",
+      "about": "Пригодится, когда будешь собирать следующий пост для Pinterest или Threads. Отправь другу, если формат зашёл. И напиши в комментариях, какой слайд оставить в серии.",
       "tag": "chat"
     }
   ]

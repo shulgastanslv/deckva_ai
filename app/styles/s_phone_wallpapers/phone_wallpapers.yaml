@@ -23,19 +23,19 @@ palette:
   surface: "#1A1A1A"
 fonts:
   display:
-    family: "Tenor Sans"
+    family: "Manrope"
     weight: 400
   body:
-    family: "Tenor Sans"
+    family: "Manrope"
     weight: 400
 fontUrls:
-  display: "https://fonts.googleapis.com/css2?family=Tenor+Sans&display=swap"
-  body: "https://fonts.googleapis.com/css2?family=Tenor+Sans&display=swap"
+  display: "https://fonts.googleapis.com/css2?family=Manrope&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Manrope&display=swap"
 sizes:
-  heading: 28
-  about: 22
-  meta: 14
-  arrow: 0
+  heading: 56
+  about: 32
+  meta: 24
+  arrow: 36
 arrow: ""
 roles:
   brand: "минимальная подпись"
@@ -47,6 +47,9 @@ modes:
   A: "полноэкранное фото — основной режим"
   B: "градиент-плейсхолдер без фото"
 content_rules:
+  - "heading — 1–2 предложения."
+  - "about — 2–3 предложения."
+  - "Без декоративных квадратов, звёзд, линий и AI-штампов."
   - "Минимум текста на промежуточных слайдах."
   - "Последний слайд: heading или theme = «сохрани как обои»."
 visual_rules:

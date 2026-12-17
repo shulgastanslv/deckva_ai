@@ -3,36 +3,38 @@
     "title": "Preview · s_checklist",
     "brand": "@deckva",
     "theme": "checklist",
-    "footer_left": "блог про интеллектуальный блогинг & посты-карусели",
+    "footer_left": "идеи для Pinterest и Threads · 2026",
     "arrow": "→",
     "palette": {
       "bg": "#1A1612",
       "text": "#F5EBD8",
       "secondary": "#D9CFBE",
       "accent": "#F5EBD8",
-      "surface": "#2A2420"
+      "surface": "#2A2420",
+      "line": "#C9BFA8"
     },
     "fonts": {
       "display": "Manrope",
-      "body": "Manrope"
+      "body": "IBM Plex Sans"
     },
     "sizes": {
-      "heading": 72,
-      "about": 28,
-      "meta": 16,
-      "arrow": 36
+      "heading": 88,
+      "about": 36,
+      "meta": 27,
+      "arrow": 44
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
-    }
+      "display": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
+    },
+    "category": "CHECKLIST"
   },
   "slides": [
     {
       "mode": "A",
       "slideKind": "cover",
       "heading": "[ чеклист ]",
-      "about": "перед публикацией\nв 2027\nТВОЯ\nКАРУСЕЛЬ...",
+      "about": "перед публикацией\nкарусели в 2026\nСВОЯ\nЛЕНТА...",
       "imageUrls": [
         "https://picsum.photos/seed/chk0/1080/1350",
         "https://picsum.photos/seed/chk1/1080/1350",
@@ -43,8 +45,8 @@
     {
       "mode": "A",
       "slideKind": "list",
-      "heading": "перед постом",
-      "about": "Хук на первом слайде\nЖивое фото, не сток\nОдин тезис на слайд\nCTA без давления\nСохранить в черновик и перечитать утром",
+      "heading": "перед тем как нажать «опубликовать»",
+      "about": "Хук виден без увеличения\nЖивое фото, не сток\nОдин тезис на слайд\nМягкий CTA в конце\nПеречитала подпись на свежую голову",
       "imageUrls": [
         "https://picsum.photos/seed/chk4/1080/1350",
         "https://picsum.photos/seed/chk5/1080/1350",
@@ -56,7 +58,7 @@
       "mode": "B",
       "slideKind": "cta",
       "heading": "[ сохрани ]",
-      "about": "и отмечай по мере готовности. Собери список без спешки: отмечай пункты по мере готовности и возвращайся к нему перед публикацией."
+      "about": "и отмечай пункты по мере готовности. Такой список в Pinterest держат на доске «контент». В Threads отметь, какой пункт чаще всего пропускаешь."
     }
   ]
 }

@@ -47,10 +47,10 @@ fontUrls:
   meta: ""
 
 sizes:
-  heading: 44
+  heading: 56
   about: 32
-  meta: 20
-  arrow: 40
+  meta: 28
+  arrow: 44
   bigNumber: 220
 
 arrow: "→"
@@ -75,6 +75,9 @@ modes:
   B: "обложка: eyebrow + заголовок темы без giant number; финал — CTA"
 
 content_rules:
+  - "heading — 1–2 предложения."
+  - "about — 2–3 предложения."
+  - "Без декоративных квадратов, звёзд, линий и AI-штампов."
   - "Один слайд — одна метрика: bigNumber обязателен на mode A."
   - "bigNumber — коротко: «73%», «4.2×», «12 млн»; unit можно вынести отдельно."
   - "heading — человеческий вывод, не повторяет цифру дословно."

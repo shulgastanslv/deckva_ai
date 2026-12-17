@@ -37,11 +37,10 @@ fontUrls:
   body: "https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap"
 
 sizes:
-  heading: 48
-  about: 30
-  meta: 18
-  arrow: 36
-
+  heading: 60
+  about: 36
+  meta: 26
+  arrow: 40
 arrow: "⌕"
 
 allowedArrows:
@@ -60,6 +59,9 @@ modes:
   B: "анонс без фото"
 
 content_rules:
+  - "heading — 1–2 предложения."
+  - "about — 2–3 предложения."
+  - "Без декоративных квадратов, звёзд, линий и AI-штампов."
   - "Первый hunt с mode A."
   - "answer: heading=secret, about=где было."
 

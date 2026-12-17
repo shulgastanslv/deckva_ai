@@ -1,196 +1,71 @@
-import os
+"""Генерация каруселей: стили, LLM, нормализация, persist."""
+from __future__ import annotations
+
 import json
-from pathlib import Path
 from datetime import datetime
-import requests
+from pathlib import Path
+from typing import Any
+
 import yaml
-from search import search_arena_for_images
-from fabric import build_fabric_doc
-from dotenv import load_dotenv, find_dotenv
-from errors import AppError, bad_request, from_http_error, internal, not_found, upstream
+
+import brief as brief_mod
+import config
 import journal
+import llm
+from errors import AppError, bad_request, from_http_error, internal, not_found
+from fabric import build_fabric_doc
+from search import search_arena_for_images
 
-ROOT = Path(__file__).parent.parent
-env_path = find_dotenv(usecwd=False)   # usecwd=False — искать от __file__, не от cwd
-load_dotenv(env_path)
+STYLES_DIR = config.STYLES_DIR
+OUT_DIR = config.OUT_DIR
 
-def _require_env(name: str) -> str:
-    value = os.getenv(name)
-    if not value:
-        raise AppError(
-            "ENV_MISSING",
-            f"Переменная окружения {name!r} не задана.",
-            stage="boot.env",
-            status_code=500,
-            hint=f"Добавьте {name} в {ROOT / '.env'} или экспортируйте в окружение.",
-            details={"env": name},
-        )
-    return value
-
-OPENROUTER_URL = os.getenv(
-    "OPENROUTER_URL", "https://openrouter.ai/api/v1/chat/completions"
-)
-
-
-API_KEY = _require_env("OPENROUTER_API_KEY")
-MODEL = os.getenv("OPENROUTER_MODEL", "google/gemini-2.5-flash-lite")
-ROOT = Path(__file__).parent
-STYLES_DIR = ROOT / "styles"
-CONTENT_PATH = ROOT / "content.json"
-OUT_DIR = ROOT / "out"
-ARENA_TOKEN = _require_env("ARENA_TOKEN")
-PROMPT = """Ты — арт-директор Pinterest-каруселей. Верни только JSON.
+PROMPT = f"""Ты — арт-директор Pinterest/Threads-каруселей. Верни только JSON.
 
 Схема:
-{
-  "meta": {
+{{
+  "meta": {{
     "title": string,
     "category": string,
     "brand": string,
     "theme": string,
-    "palette": { "bg": "#RRGGBB", "text": "#RRGGBB", "secondary": "#RRGGBB", "accent": "#RRGGBB", "surface": "#RRGGBB" },
-    "fonts": { "display": string, "body": string },
-    "sizes": { "heading": number, "about": number, "meta": number, "arrow": number },
-    "fontUrls": { "display": string, "body": string },
+    "palette": {{ "bg": "#RRGGBB", "text": "#RRGGBB", "secondary": "#RRGGBB", "accent": "#RRGGBB", "surface": "#RRGGBB" }},
+    "fonts": {{ "display": string, "body": string }},
+    "sizes": {{ "heading": number, "about": number, "meta": number, "arrow": number }},
+    "fontUrls": {{ "display": string, "body": string }},
     "arrow": string
-  },
+  }},
   "slides": [
-    {
+    {{
       "mode": "A" | "B",
       "heading": string,
       "about": string,
       "imagePrompt"?: string,
       "arenaQueries"?: string[]
-    }
+    }}
   ]
-}
+}}
 
 ЖЁСТКИЕ ПРАВИЛА ПО imagePrompt:
-- Если mode == "A" — поле imagePrompt ОБЯЗАТЕЛЬНО и непустое.
-- Если mode == "B" — поле imagePrompt ЗАПРЕЩЕНО. Ключа imagePrompt в объекте быть не должно.
+- mode A — imagePrompt обязателен и непустой.
+- mode B — ключа imagePrompt быть не должно.
 - Чередуй A и B.
 
 Остальные правила:
-- brand из пользовательского запроса ОБЯЗАТЕЛЕН: используй его как meta.brand
-  и в подписях (например, @username или название).
-- Язык текстов: пиши heading, about, theme, title, category на указанном языке.
-- imagePrompt и arenaQueries — ВСЕГДА на английском, независимо от языка.
-- arrow — один символ из набора: "→", "↗", "»", "⟶", "➜".
-- fonts.display и fonts.body — названия шрифтов. Если шрифт не Inter,
-  верни в fontUrls ссылку на Google Fonts.
-- Палитра соответствует теме; акцент — точечно.
-- heading — 2–3 строки, about — 1–2 строки.
+- Язык текстов: heading, about, theme, title, category на указанном языке.
+- imagePrompt и arenaQueries — всегда на английском.
+- arrow — один из: "→", "↗", "»", "⟶", "➜", либо "" если show_arrow=нет.
+- fonts.display/body — только с кириллицей и латиницей: {", ".join(config.SAFE_FONTS)}.
+- fontUrls: Google Fonts с subset=cyrillic,latin (если не Inter — ссылка обязательна).
+- КАЖДЫЙ раз заново выбирай palette и fonts ПОД ТЕМУ. Не копируй дефолты стиля.
+- sizes: heading ≥ {config.SIZE_FLOOR["heading"]}, about ≥ {config.SIZE_FLOOR["about"]},
+  meta ≥ {config.SIZE_FLOOR["meta"]}, arrow ≥ {config.SIZE_FLOOR["arrow"]}.
+- heading — 1–2 предложения; about — 2–3 предложения; без AI-слопа.
 - Последний слайд — CTA.
-- brand, theme, palette, fonts, sizes — одинаковы для всей карусели.
-- Без градиентов, теней, свечений, буллетов, декоративных рамок.
-- imagePrompt описывает конкретную сцену.
+- Если show_brand=нет — meta.brand = "".
+- Если show_brand=да — используй переданный brand.
+- Без градиентов, теней, буллетов, квадратиков, звёзд и декоративного шума в текстах.
 - arenaQueries: 2–3 коротких английских запроса для Are.na.
 """
-
-REQUIRED_META = {"title", "category", "brand", "theme", "palette", "fonts", "sizes", "arrow"}
-REQUIRED_PALETTE = {"bg", "text", "secondary", "accent", "surface"}
-REQUIRED_FONTS = {"display", "body"}
-REQUIRED_SIZES = {"heading", "about", "meta", "arrow"}
-REQUIRED_SLIDE = {"mode", "heading", "about"}
-
-
-def discover_styles() -> dict[str, dict[str, Path]]:
-    """
-    Ожидает:
-        styles/s_<name>/<name>.yaml
-        styles/s_<name>/<name>.html
-    Имя стиля в API = имя папки (например "s_base").
-    """
-    styles: dict[str, dict[str, Path]] = {}
-    if not STYLES_DIR.exists():
-        return styles
-
-    for entry in STYLES_DIR.iterdir():
-        if not entry.is_dir():
-            continue
-
-        style_name = entry.name              # "s_base"
-        file_stem = style_name.removeprefix("s_")  # "base"
-
-        yaml_path = entry / f"{file_stem}.yaml"
-        html_path = entry / f"{file_stem}.html"
-
-        if yaml_path.exists() and html_path.exists():
-            styles[style_name] = {"yaml": yaml_path, "html": html_path}
-        else:
-            missing = [p.name for p in (yaml_path, html_path) if not p.exists()]
-            journal.warning(
-                "style_skipped",
-                style=style_name,
-                missing=",".join(missing),
-                stage="styles.discover",
-            )
-
-    return styles
-
-def resolve_style(style_name: str) -> dict[str, Path]:
-    styles = discover_styles()
-    if style_name not in styles:
-        raise not_found(
-            "STYLE_NOT_FOUND",
-            f"Стиль '{style_name}' не найден.",
-            stage="styles.resolve",
-            hint="Вызовите GET /styles и передайте существующее имя, либо не указывайте style_name.",
-            style=style_name,
-            available=sorted(styles)[:40],
-            available_count=len(styles),
-        )
-    return styles[style_name]
-
-
-def normalize(data: dict) -> dict:
-    for slide in data.get("slides", []):
-        mode = slide.get("mode")
-        if mode == "B":
-            slide.pop("imagePrompt", None)
-        elif mode == "A":
-            if not slide.get("imagePrompt"):
-                slide["imagePrompt"] = "editorial photo, neutral composition"
-    return data
-
-
-def validate(data: dict) -> list[str]:
-    errors = []
-
-    meta = data.get("meta")
-    if not isinstance(meta, dict):
-        return ["meta отсутствует или не объект"]
-
-    missing = REQUIRED_META - meta.keys()
-    if missing:
-        errors.append(f"meta: нет полей {sorted(missing)}")
-
-    if not REQUIRED_PALETTE.issubset(meta.get("palette", {}).keys()):
-        errors.append(f"meta.palette: нужны {sorted(REQUIRED_PALETTE)}")
-    if not REQUIRED_FONTS.issubset(meta.get("fonts", {}).keys()):
-        errors.append(f"meta.fonts: нужны {sorted(REQUIRED_FONTS)}")
-    if not REQUIRED_SIZES.issubset(meta.get("sizes", {}).keys()):
-        errors.append(f"meta.sizes: нужны {sorted(REQUIRED_SIZES)}")
-
-    slides = data.get("slides")
-    if not isinstance(slides, list) or not slides:
-        errors.append("slides: пустой или не список")
-        return errors
-
-    for i, slide in enumerate(slides):
-        missing = REQUIRED_SLIDE - slide.keys()
-        if missing:
-            errors.append(f"slides[{i}]: нет полей {sorted(missing)}")
-            continue
-        if slide["mode"] not in ("A", "B"):
-            errors.append(f"slides[{i}]: mode должен быть A или B")
-            continue
-        if slide["mode"] == "B":
-            slide.pop("imagePrompt", None)
-        if slide["mode"] == "A" and not slide.get("imagePrompt"):
-            errors.append(f"slides[{i}]: mode A требует imagePrompt")
-
-    return errors
 
 STYLE_PICK_PROMPT = """Ты выбираешь визуальный стиль для Pinterest-карусели.
 Верни ТОЛЬКО JSON: {{"style": "<имя стиля>", "reason": "<кратко>"}}.
@@ -205,6 +80,151 @@ STYLE_PICK_PROMPT = """Ты выбираешь визуальный стиль �
 
 Выбери наиболее подходящий стиль из списка. Используй только имена из списка."""
 
+REQUIRED_META = {"title", "category", "brand", "theme", "palette", "fonts", "sizes", "arrow"}
+REQUIRED_PALETTE = {"bg", "text", "secondary", "accent", "surface"}
+REQUIRED_FONTS = {"display", "body"}
+REQUIRED_SIZES = {"heading", "about", "meta", "arrow"}
+REQUIRED_SLIDE = {"mode", "heading", "about"}
+
+
+def discover_styles() -> dict[str, dict[str, Path]]:
+    styles: dict[str, dict[str, Path]] = {}
+    if not STYLES_DIR.exists():
+        return styles
+
+    for entry in STYLES_DIR.iterdir():
+        if not entry.is_dir() or not entry.name.startswith("s_"):
+            continue
+        stem = entry.name.removeprefix("s_")
+        yaml_path = entry / f"{stem}.yaml"
+        html_path = entry / f"{stem}.html"
+        if yaml_path.exists() and html_path.exists():
+            styles[entry.name] = {"yaml": yaml_path, "html": html_path}
+        else:
+            missing = [p.name for p in (yaml_path, html_path) if not p.exists()]
+            journal.warning(
+                "style_skipped",
+                style=entry.name,
+                missing=",".join(missing),
+                stage="styles.discover",
+            )
+    return styles
+
+
+def resolve_style(style_name: str) -> dict[str, Path]:
+    styles = discover_styles()
+    if style_name not in styles:
+        raise not_found(
+            "STYLE_NOT_FOUND",
+            f"Стиль '{style_name}' не найден.",
+            stage="styles.resolve",
+            hint="Вызовите GET /styles или не указывайте style_name.",
+            style=style_name,
+            available=sorted(styles)[:40],
+            available_count=len(styles),
+        )
+    return styles[style_name]
+
+
+def load_style_yaml(yaml_path: Path) -> dict:
+    try:
+        data = yaml.safe_load(yaml_path.read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        raise internal(
+            "STYLE_YAML_READ",
+            f"Не удалось прочитать yaml стиля: {yaml_path.name}",
+            stage="styles.yaml",
+            hint="Проверьте UTF-8 и синтаксис YAML.",
+            cause=exc,
+            path=str(yaml_path),
+        ) from exc
+    if not isinstance(data, dict):
+        raise bad_request(
+            "STYLE_YAML_INVALID",
+            f"Yaml стиля пустой или не объект: {yaml_path.name}",
+            stage="styles.yaml",
+            path=str(yaml_path),
+        )
+    return data
+
+
+def normalize(data: dict) -> dict:
+    meta = data.get("meta")
+    if isinstance(meta, dict):
+        sizes = meta.get("sizes")
+        if isinstance(sizes, dict):
+            for key, floor in config.SIZE_FLOOR.items():
+                try:
+                    sizes[key] = max(floor, int(sizes.get(key, floor)))
+                except (TypeError, ValueError):
+                    sizes[key] = floor
+
+        fonts_in = meta.get("fonts") if isinstance(meta.get("fonts"), dict) else {}
+        cleaned_fonts: dict[str, str] = {}
+        for role, value in fonts_in.items():
+            cleaned_fonts[str(role)] = config.font_family_name(value)
+        if "display" in cleaned_fonts and "body" in cleaned_fonts:
+            meta["fonts"] = cleaned_fonts
+            meta["fontUrls"] = {
+                "display": config.google_font_url(cleaned_fonts["display"]),
+                "body": config.google_font_url(cleaned_fonts["body"]),
+            }
+
+        meta.setdefault("brand", "")
+        meta.setdefault("arrow", "→")
+
+    for slide in data.get("slides") or []:
+        if not isinstance(slide, dict):
+            continue
+        mode = str(slide.get("mode") or "").upper()
+        slide["mode"] = mode if mode in {"A", "B"} else "B"
+        if slide["mode"] == "B":
+            slide.pop("imagePrompt", None)
+        elif not slide.get("imagePrompt"):
+            slide["imagePrompt"] = "editorial photo, neutral composition"
+    return data
+
+
+def validate(data: dict) -> list[str]:
+    errors: list[str] = []
+    meta = data.get("meta")
+    if not isinstance(meta, dict):
+        return ["meta отсутствует или не объект"]
+
+    missing = REQUIRED_META - meta.keys()
+    if missing:
+        errors.append(f"meta: нет полей {sorted(missing)}")
+
+    if not REQUIRED_PALETTE.issubset((meta.get("palette") or {}).keys()):
+        errors.append(f"meta.palette: нужны {sorted(REQUIRED_PALETTE)}")
+    if not REQUIRED_FONTS.issubset((meta.get("fonts") or {}).keys()):
+        errors.append(f"meta.fonts: нужны {sorted(REQUIRED_FONTS)}")
+    if not REQUIRED_SIZES.issubset((meta.get("sizes") or {}).keys()):
+        errors.append(f"meta.sizes: нужны {sorted(REQUIRED_SIZES)}")
+
+    slides = data.get("slides")
+    if not isinstance(slides, list) or not slides:
+        errors.append("slides: пустой или не список")
+        return errors
+
+    for i, slide in enumerate(slides):
+        if not isinstance(slide, dict):
+            errors.append(f"slides[{i}]: не объект")
+            continue
+        miss = REQUIRED_SLIDE - slide.keys()
+        if miss:
+            errors.append(f"slides[{i}]: нет полей {sorted(miss)}")
+            continue
+        if slide["mode"] not in ("A", "B"):
+            errors.append(f"slides[{i}]: mode должен быть A или B")
+            continue
+        if slide["mode"] == "B":
+            slide.pop("imagePrompt", None)
+        elif not slide.get("imagePrompt"):
+            errors.append(f"slides[{i}]: mode A требует imagePrompt")
+    return errors
+
+
 def pick_style(
     topic: str,
     styles: dict[str, dict[str, Path]],
@@ -217,10 +237,9 @@ def pick_style(
             "STYLES_EMPTY",
             "Нет доступных стилей для авто-выбора.",
             stage="styles.pick",
-            hint="Проверьте папку app/styles: нужны пары *.yaml + *.html.",
+            hint="Проверьте app/styles: пары *.yaml + *.html.",
         )
 
-    # Собираем краткие описания
     catalog = {}
     for name, paths in styles.items():
         y = load_style_yaml(paths["yaml"])
@@ -230,37 +249,20 @@ def pick_style(
         }
 
     try:
-        response = requests.post(
-            OPENROUTER_URL,
-            headers={
-                "Authorization": f"Bearer {API_KEY}",
-                "Content-Type": "application/json",
-                "HTTP-Referer": "https://localhost",
-                "X-Title": "style-picker",
-            },
-            json={
-                "model": MODEL,
-                "messages": [
-                    {
-                        "role": "system",
-                        "content": STYLE_PICK_PROMPT.format(
-                            styles=json.dumps(catalog, ensure_ascii=False, indent=2),
-                            topic=topic,
-                            brand=brand or "-",
-                            language=language,
-                            slides_count=slides_count,
-                        ),
-                    },
-                    {"role": "user", "content": topic},
-                ],
-                "temperature": 0.2,
-                "response_format": {"type": "json_object"},
-            },
+        data = llm.chat_json(
+            system=STYLE_PICK_PROMPT.format(
+                styles=json.dumps(catalog, ensure_ascii=False, indent=2),
+                topic=topic,
+                brand=brand or "-",
+                language=language,
+                slides_count=slides_count,
+            ),
+            user=topic,
+            temperature=0.2,
             timeout=60,
+            title="style-picker",
         )
-        response.raise_for_status()
-        content = response.json()["choices"][0]["message"]["content"]
-        picked = json.loads(content).get("style")
+        picked = data.get("style")
     except AppError:
         raise
     except Exception as exc:  # noqa: BLE001
@@ -275,29 +277,7 @@ def pick_style(
             fallback=fallback,
         )
         return fallback
-    return picked
-
-def load_style_yaml(yaml_path: Path) -> dict:
-    try:
-        with open(yaml_path, "r", encoding="utf-8") as f:
-            data = yaml.safe_load(f)
-    except Exception as exc:  # noqa: BLE001
-        raise internal(
-            "STYLE_YAML_READ",
-            f"Не удалось прочитать yaml стиля: {yaml_path.name}",
-            stage="styles.yaml",
-            hint="Проверьте кодировку UTF-8 и синтаксис YAML.",
-            cause=exc,
-            path=str(yaml_path),
-        ) from exc
-    if not isinstance(data, dict):
-        raise bad_request(
-            "STYLE_YAML_INVALID",
-            f"Yaml стиля пустой или не объект: {yaml_path.name}",
-            stage="styles.yaml",
-            path=str(yaml_path),
-        )
-    return data
+    return str(picked)
 
 
 def _format_questions(questions: list[str] | None) -> str:
@@ -305,10 +285,29 @@ def _format_questions(questions: list[str] | None) -> str:
     if not cleaned:
         return ""
     lines = "\n".join(f"- {q}" for q in cleaned)
-    return (
-        "Правила / ответы на уточняющие вопросы (обязательно соблюдай):\n"
-        f"{lines}\n\n"
+    return f"Правила брифа (обязательно соблюдай):\n{lines}\n\n"
+
+
+def _style_for_prompt(style: dict) -> dict:
+    out = {
+        k: v
+        for k, v in (style or {}).items()
+        if k not in {"palette", "fonts", "fontUrls", "sizes"}
+    }
+    out["note"] = (
+        "palette, fonts, fontUrls и sizes НЕ копируй из yaml — придумай под тему."
     )
+    return out
+
+
+def _uniq(lines: list[str]) -> list[str]:
+    seen: set[str] = set()
+    out: list[str] = []
+    for line in lines:
+        if line and line not in seen:
+            seen.add(line)
+            out.append(line)
+    return out
 
 
 def generate(
@@ -319,75 +318,34 @@ def generate(
     language: str = "ru",
     questions: list[str] | None = None,
 ) -> dict:
-    brand_line = f"Бренд/ник: {brand}\n" if brand else ""
-    lang_line = f"Язык текстов: {language}\n"
-    rules_block = _format_questions(questions)
-
+    brand_line = f"Бренд/ник: {brand}\n" if brand else "Бренд: не показывать (brand=\"\").\n"
     user_message = (
         f"Тема карусели: {topic}\n"
         f"{brand_line}"
-        f"{lang_line}"
+        f"Язык текстов: {language}\n"
         f"Количество слайдов: {slides_count}\n\n"
-        f"{rules_block}"
-        f"Ориентиры по стилю:\n"
-        f"{json.dumps(style, ensure_ascii=False, indent=2)}"
+        f"{_format_questions(questions)}"
+        f"Ориентиры по стилю (композиция/роли):\n"
+        f"{json.dumps(_style_for_prompt(style), ensure_ascii=False, indent=2)}"
     )
-
-    try:
-        response = requests.post(
-            OPENROUTER_URL,
-            headers={
-                "Authorization": f"Bearer {API_KEY}",
-                "Content-Type": "application/json",
-                "HTTP-Referer": "https://localhost",
-                "X-Title": "editorial-carousel",
-            },
-            json={
-                "model": MODEL,
-                "messages": [
-                    {"role": "system", "content": PROMPT},
-                    {"role": "user", "content": user_message},
-                ],
-                "temperature": 0.8,
-                "response_format": {"type": "json_object"},
-            },
-            timeout=120,
-        )
-        response.raise_for_status()
-        payload = response.json()
-        content = payload["choices"][0]["message"]["content"]
-        return json.loads(content)
-    except AppError:
-        raise
-    except (KeyError, IndexError, TypeError) as exc:
-        raise upstream_llm_shape(exc) from exc
-    except Exception as exc:  # noqa: BLE001
-        if isinstance(exc, json.JSONDecodeError):
-            raise from_http_error(exc, stage="generate.llm.parse", service="openrouter") from exc
-        raise from_http_error(exc, stage="generate.llm", service="openrouter") from exc
-
-
-def upstream_llm_shape(exc: BaseException) -> AppError:
-    return upstream(
-        "OPENROUTER_BAD_SHAPE",
-        "OpenRouter вернул ответ без ожидаемого content/choices.",
-        stage="generate.llm.parse",
-        hint="Проверьте модель OPENROUTER_MODEL и ключ API.",
-        cause=exc,
-        service="openrouter",
+    return llm.chat_json(
+        system=PROMPT,
+        user=user_message,
+        temperature=0.8,
+        timeout=120,
+        title="editorial-carousel",
     )
-
 
 
 def attach_images(data: dict) -> dict:
-    for slide in data.get("slides", []):
+    token = config.require_env("ARENA_TOKEN")
+    for slide in data.get("slides") or []:
         if slide.get("mode") != "A":
             continue
-
         urls = search_arena_for_images(
             topic=slide.get("imagePrompt", ""),
             count=1,
-            bearer_token=ARENA_TOKEN,
+            bearer_token=token,
             queries=(slide.get("arenaQueries") or [])[:1] or None,
         )
         if urls:
@@ -399,35 +357,15 @@ def attach_images(data: dict) -> dict:
                 prompt=slide.get("imagePrompt"),
                 heading=slide.get("heading"),
             )
-
     return data
 
 
 def make_run_dir(style_name: str, out_root: Path | None = None) -> Path:
-    base = (out_root or OUT_DIR)
     stamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-    safe_style = "".join(c if c.isalnum() or c in "-_" else "_" for c in style_name)
-    run_dir = base / f"{safe_style}_{stamp}"
+    safe = "".join(c if c.isalnum() or c in "-_" else "_" for c in style_name)
+    run_dir = (out_root or OUT_DIR) / f"{safe}_{stamp}"
     run_dir.mkdir(parents=True, exist_ok=True)
     return run_dir
-
-
-ANALYZE_PROMPT = """Ты помогаешь уточнить бриф карусели. Верни только JSON:
-
-{
-  "message": string,              // один короткий вопрос ИЛИ фраза «можно генерировать»
-  "suggestions": string[],        // ровно 3 коротких чипа-ответа (2–5 слов), либо []
-  "questions": string[],          // всегда []
-  "ready_to_generate": boolean
-}
-
-Правила (строго):
-- Максимум один уточняющий вопрос за раз.
-- Если в answers уже есть 2+ ответа — всегда ready_to_generate=true и suggestions=[].
-- Не повторяй варианты, которые уже есть в answers.
-- Если темы достаточно — ready_to_generate=true, suggestions=[].
-- Язык = language.
-"""
 
 
 def analyze_topic(
@@ -435,63 +373,38 @@ def analyze_topic(
     language: str = "ru",
     answers: list[str] | None = None,
 ) -> dict:
-    answers_block = ""
-    cleaned = [a.strip() for a in (answers or []) if isinstance(a, str) and a.strip()]
-    if cleaned:
-        answers_block = "Уже известные ответы:\n" + "\n".join(f"- {a}" for a in cleaned) + "\n\n"
-
-    user_message = (
-        f"Тема: {topic}\n"
-        f"Язык: {language}\n\n"
-        f"{answers_block}"
-        "Сформулируй следующий шаг для карусели."
-    )
-
-    try:
-        response = requests.post(
-            OPENROUTER_URL,
-            headers={
-                "Authorization": f"Bearer {API_KEY}",
-                "Content-Type": "application/json",
-                "HTTP-Referer": "https://localhost",
-                "X-Title": "editorial-analyze",
-            },
-            json={
-                "model": MODEL,
-                "messages": [
-                    {"role": "system", "content": ANALYZE_PROMPT},
-                    {"role": "user", "content": user_message},
-                ],
-                "temperature": 0.5,
-                "response_format": {"type": "json_object"},
-            },
-            timeout=60,
+    if not topic or not str(topic).strip():
+        raise bad_request(
+            "TOPIC_EMPTY",
+            "topic не задан.",
+            stage="analyze.validate",
+            hint="Передайте непустой topic.",
         )
-        response.raise_for_status()
-        content = response.json()["choices"][0]["message"]["content"]
-        data = json.loads(content)
-    except AppError:
-        raise
-    except Exception as exc:  # noqa: BLE001
-        raise from_http_error(exc, stage="analyze.llm", service="openrouter") from exc
-    taken = {a.casefold() for a in cleaned}
-    suggestions = [
-        str(s).strip()
-        for s in (data.get("suggestions") or [])
-        if str(s).strip() and str(s).strip().casefold() not in taken
-    ][:3]
-    ready = bool(data.get("ready_to_generate")) or len(cleaned) >= 2 or not suggestions
-    return {
-        "message": str(data.get("message") or "").strip()
-        or (
-            "Можно собирать карусель."
-            if ready
-            else "Уточните пару деталей — и соберу карусель."
-        ),
-        "suggestions": [] if ready else suggestions,
-        "questions": [],
-        "ready_to_generate": ready,
-    }
+    return brief_mod.analyze(topic.strip(), language=language, answers=answers)
+
+
+def _resolve_brief(
+    *,
+    slides_count: int,
+    brand: str | None,
+    answers: list[str] | None,
+) -> tuple[dict[str, Any], int, str | None]:
+    raw = brief_mod.build_brief(answers)
+    if brand:
+        raw["show_brand"] = True
+        raw["brand"] = brand
+    if answers:
+        brief = brief_mod.finalize_brief(raw)
+        slides = int(brief["slides_count"])
+    else:
+        raw["slides_count"] = slides_count
+        brief = brief_mod.finalize_brief(raw)
+        slides = slides_count
+
+    brand_final = brief.get("brand") if brief.get("show_brand") else None
+    if brand:
+        brand_final = brand
+    return brief, slides, brand_final
 
 
 def run(
@@ -501,6 +414,7 @@ def run(
     brand: str | None = None,
     language: str = "ru",
     questions: list[str] | None = None,
+    answers: list[str] | None = None,
     out_root: Path | None = None,
 ) -> dict:
     if not topic or not topic.strip():
@@ -510,6 +424,13 @@ def run(
             stage="generate.validate",
             hint="Передайте непустой topic в теле запроса.",
         )
+
+    brief, slides_count, brand_final = _resolve_brief(
+        slides_count=slides_count,
+        brand=brand,
+        answers=answers,
+    )
+    merged_q = _uniq(list(questions or []) + brief_mod.brief_to_questions(brief))
 
     styles = discover_styles()
     if not styles:
@@ -521,11 +442,10 @@ def run(
         )
 
     if style_name is None:
-        style_name = pick_style(topic, styles, brand, language, slides_count)
+        style_name = pick_style(topic, styles, brand_final, language, slides_count)
         journal.info("style_auto_picked", stage="generate.styles", style=style_name)
 
-    style_paths = resolve_style(style_name)
-    style = load_style_yaml(style_paths["yaml"])
+    style = load_style_yaml(resolve_style(style_name)["yaml"])
 
     journal.info(
         "generate_start",
@@ -533,24 +453,25 @@ def run(
         style=style_name,
         slides=slides_count,
         language=language,
-        brand=brand or "-",
+        brand=brand_final or "-",
     )
 
     data = generate(
         topic.strip(),
         style,
         slides_count=slides_count,
-        brand=brand,
+        brand=brand_final,
         language=language,
-        questions=questions,
+        questions=merged_q,
     )
     data = normalize(data)
-
-    # Если brand задан — жёстко фиксируем в meta
-    if brand:
-        data.setdefault("meta", {})
-        if isinstance(data["meta"], dict):
-            data["meta"]["brand"] = brand
+    data.setdefault("meta", {})
+    if isinstance(data["meta"], dict):
+        data["meta"] = brief_mod.apply_brief_to_meta(data["meta"], brief)
+        if brand_final:
+            data["meta"]["brand"] = brand_final
+        # повторная нормализация шрифтов после brief
+        data = normalize(data)
 
     errors = validate(data)
     if errors:
@@ -565,6 +486,7 @@ def run(
     data = attach_images(data)
     data["meta"]["style"] = style_name
     data["meta"]["language"] = language
+    data["meta"]["brief"] = brief
 
     try:
         run_dir = make_run_dir(style_name, out_root)
@@ -593,11 +515,11 @@ def run(
 
     return {
         "style": style_name,
-        "brand": data["meta"].get("brand"),
+        "brand": data["meta"].get("brand") or None,
         "language": language,
         "content": data,
         "out_dir": str(run_dir),
         "fabric": fabric_doc,
         "fabric_path": str(fabric_path),
+        "brief": brief,
     }
-

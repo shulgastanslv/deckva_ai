@@ -3,51 +3,53 @@
     "title": "Preview · s_flash_sale",
     "brand": "@deckva",
     "theme": "flash sale",
-    "footer_left": "блог про интеллектуальный блогинг & посты-карусели",
+    "footer_left": "идеи для Pinterest и Threads · 2026",
     "arrow": "→",
     "palette": {
       "bg": "#111111",
       "text": "#F4EEE4",
       "secondary": "#D8D0C4",
       "accent": "#F4EEE4",
-      "surface": "#222222"
+      "surface": "#222222",
+      "timer": "#FF004D"
     },
     "fonts": {
-      "display": "Cormorant Garamond",
-      "body": "Montserrat"
+      "display": "Literata",
+      "body": "Rubik"
     },
     "sizes": {
-      "heading": 64,
-      "about": 28,
-      "meta": 16,
+      "heading": 72,
+      "about": 34,
+      "meta": 24,
       "arrow": 36
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600;1,700&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap"
-    }
+      "display": "https://fonts.googleapis.com/css2?family=Literata:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
+    },
+    "category": "FLASH SALE"
   },
   "slides": [
     {
       "mode": "A",
-      "heading": "30 идей",
-      "subheading": "для твоих каруселей",
-      "about": "Короткое окно предложения и живой кадр вместо кричащих баннеров — так оффер выглядит честнее.",
-      "tag": "о контенте",
+      "heading": "тридцать идей",
+      "subheading": "для тихих каруселей",
+      "about": "Короткое окно — до воскресенья, без кричащих скидок в кадре. Живой стол и честный текст вместо баннера. Так оффер не стыдно сохранить в Pinterest.",
+      "tag": "набор подсказок",
       "imageUrl": "https://picsum.photos/seed/flash_salebw1/1080/1350"
     },
     {
       "mode": "A",
-      "heading": "тихий рост",
-      "subheading": "без гонки за охватами",
-      "about": "одна привычка сильнее десяти лайфхаков. Короткое окно предложения и живой кадр вместо кричащих баннеров — так оффер выглядит честнее.",
+      "heading": "мягкий рост",
+      "subheading": "без гонки за виральностью",
+      "about": "Одна привычка в неделю сильнее десяти чеклистов, которые не открываешь. Я собрала идеи под ритм «мало, но метко».",
       "imageUrl": "https://picsum.photos/seed/flash_salebw2/1080/1350"
     },
     {
       "mode": "B",
-      "heading": "сохрани",
-      "subheading": "на потом",
-      "about": "вернись, когда соберёшь настроение. Короткое окно предложения и живой кадр вместо кричащих баннеров — так оффер выглядит честнее."
+      "heading": "сохрани на потом",
+      "subheading": "если сейчас не время покупать",
+      "about": "Вернёшься, когда созреешь. В комментариях можно спросить, что внутри — отвечу без давления."
     }
   ]
 }

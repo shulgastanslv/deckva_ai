@@ -30,7 +30,7 @@ palette:
 
 fonts:
   display:
-    family: collage_brackets
+    family: Manrope
     weight: 400
   body:
     family: "Source Sans 3"
@@ -43,9 +43,8 @@ fontUrls:
 sizes:
   heading: 120
   about: 32
-  meta: 22
-  arrow: 44
-
+  meta: 30
+  arrow: 48
 arrow: "↓"
 
 allowedArrows:
@@ -70,8 +69,8 @@ content_rules:
   - "Первый слайд — heading с вопросом «что выбираешь?»."
 
 
-pinterest_family: collage_brackets
-visual_pack: Pinterest human lifestyle (collage_brackets)
+pinterest_family: Manrope
+visual_pack: Pinterest human lifestyle (Manrope)
 visual_rules:
   - "Без soft_card / цветков / неона / AI-слопа — только lifestyle Pinterest."
   - "Диагональ делит экран; A светлый, B тёмный."

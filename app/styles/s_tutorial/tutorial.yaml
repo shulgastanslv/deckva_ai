@@ -42,14 +42,14 @@ fonts:
     weight: 600
 
 fontUrls:
-  display: "https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&display=swap"
+  display: "https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&display=swap"
   body: "https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap"
 
 sizes:
   heading: 72
   about: 32
-  meta: 20
-  arrow: 44
+  meta: 28
+  arrow: 48
   step: 56
   watermark: 220
 
@@ -75,7 +75,7 @@ modes:
 
 content_rules:
   - "У каждого заголовка — параграф 1–2 предложения (about / leftAbout / rightAbout)."
-  - "Слайд 1 (mode B): heading — тема туториала, about — 1–2 строки обещания."
+  - "Слайд 1 (mode B): heading — тема туториала, about — 2–3 предложения, читаемый абзац."
   - "Слайды 2…N-1: heading — действие шага («Открой…», «Собери…»), about — 2–3 строки деталей."
   - "Последний слайд: CTA — сохрани / повтори позже."
   - "На контентных слайдах stepTotal в meta или total слайдов задаёт длину лестницы."

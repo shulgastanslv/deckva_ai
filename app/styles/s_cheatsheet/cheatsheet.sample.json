@@ -3,7 +3,7 @@
     "title": "Preview · s_cheatsheet",
     "category": "NEOBRUTALIST",
     "brand": "@deckva",
-    "theme": "NEOBRUTALIST",
+    "theme": "neobrutalist",
     "arrow": "→",
     "palette": {
       "bg": "#0B0B0C",
@@ -22,45 +22,46 @@
     "sizes": {
       "heading": 84,
       "about": 34,
-      "meta": 20,
-      "arrow": 34
+      "meta": 28,
+      "arrow": 38
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-    }
+      "display": "https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
+    },
+    "footer_left": "идеи для Pinterest и Threads · 2026"
   },
   "slides": [
     {
       "mode": "A",
-      "heading": "Обложка карусели",
-      "about": "Тестовый слайд с изображением",
+      "heading": "Шпаргалка: карусель за 40 минут",
+      "about": "Хук в первой строке\nТри кадра из телефона\nОдин спорный тезис для комментов\nПоисковые слова в подписи Pinterest\nПубликация без пересъёма",
       "imageUrl": "https://picsum.photos/seed/deckva/920/520",
       "variant": "milk"
     },
     {
       "mode": "B",
-      "heading": "Главная мысль",
-      "about": "Короткое пояснение без фото",
+      "heading": "Threads: где начать дискуссию",
+      "about": "Закончи слайд вопросом, не лозунгом\nОтветь первой на свой комментарий\nНе удаляй пост, если тихо — это не провал\nСохрани черновик и перечитай утром",
       "variant": "dark"
     },
     {
       "mode": "B",
-      "heading": "Ещё один тезис",
-      "about": "Проверка типографики и отступов",
+      "heading": "Pinterest SEO без спама",
+      "about": "Один главный ключ в заголовке слайда\nВ description — синонимы и контекст\nЛицо или руки в кадре — выше доверие\nНе пиши одно и то же на всех слайдах",
       "variant": "red"
     },
     {
       "mode": "A",
-      "heading": "Кадр с фото",
-      "about": "Mode A + imageUrl",
+      "heading": "Анти-хастл: что вычеркнуть",
+      "about": "Постинг в выходной «чтобы не потерять алгоритм»\nДесять форматов за неделю\nСравнение с чужой лентой в 2 ночи\nВместо этого — один ритуал съёмки в неделю",
       "imageUrl": "https://picsum.photos/seed/deckva/920/520",
       "variant": "photo"
     },
     {
       "mode": "B",
-      "heading": "Сохрани и подпишись",
-      "about": "CTA · тестовые данные",
+      "heading": "Сохрани шпаргалку на доску",
+      "about": "Откроешь перед следующей каруселью. Перешли тому, кто застрял в перфекционизме. Напиши, какой пункт у тебя самый сложный — разберём в комментариях.",
       "variant": "cream"
     }
   ]

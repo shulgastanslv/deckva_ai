@@ -54,9 +54,8 @@ fontUrls:
 sizes:
   heading: 128
   about: 34
-  meta: 19
-  arrow: 56
-
+  meta: 27
+  arrow: 60
 arrow: "→"
 
 allowedArrows:

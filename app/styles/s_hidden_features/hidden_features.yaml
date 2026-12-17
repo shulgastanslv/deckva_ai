@@ -1,7 +1,7 @@
 name: hidden_features
 description: >
   Скрытые функции: карточки «feature unlock» с замком/галочкой,
-  тёмный космический фон, Orbitron + Mulish.
+  тёмный космический фон, Unbounded + Mulish.
 canvas:
   width: 1080
   height: 1350
@@ -29,19 +29,19 @@ palette:
 
 fonts:
   display:
-    family: "Orbitron"
+    family: "Unbounded"
     weight: 700
   body:
     family: "Mulish"
     weight: 500
 
 fontUrls:
-  display: "https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700&display=swap"
+  display: "https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&display=swap"
   body: "https://fonts.googleapis.com/css2?family=Mulish:wght@400;500;600&display=swap"
 
 sizes:
-  heading: 44
-  about: 24
+  heading: 56
+  about: 32
   badge: 18
 
 roles:

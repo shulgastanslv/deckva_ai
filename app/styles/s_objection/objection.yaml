@@ -48,9 +48,9 @@ fontUrls:
   label: "https://fonts.googleapis.com/css2?family=Rubik:wght@500;600&display=swap"
 
 sizes:
-  heading: 52
-  about: 30
-  meta: 18
+  heading: 64
+  about: 36
+  meta: 26
   tag: 24
 
 arrow: "→"

@@ -1,22 +1,39 @@
-# fabric_render.py — per-slide Fabric JSON with named, role-tagged layers.
-import json, uuid
+"""Fabric.js JSON per slide — именованные слои с ролями."""
+from __future__ import annotations
+
+import uuid
+from typing import Any
+
+import config
 
 W, H = 1080, 1350
 
 
+def _font(value: object) -> str:
+    return config.font_family_name(value)
+
+
+def _flag(meta: dict[str, Any], camel: str, snake: str, default: bool = True) -> bool:
+    if camel in meta:
+        return bool(meta[camel])
+    if snake in meta:
+        return bool(meta[snake])
+    return default
+
+
 def _text_obj(
-    text,
-    x,
-    y,
-    size,
-    color,
-    font,
+    text: str,
+    x: float,
+    y: float,
+    size: float,
+    color: str,
+    font: str,
     *,
-    name,
-    role,
-    weight="normal",
-    width=None,
-):
+    name: str,
+    role: str,
+    weight: str = "normal",
+    width: float | None = None,
+) -> dict[str, Any]:
     return {
         "type": "textbox",
         "version": "6.0.0",
@@ -39,18 +56,18 @@ def _text_obj(
     }
 
 
-def slide_to_fabric(meta, slide, index, total):
+def slide_to_fabric(meta: dict[str, Any], slide: dict[str, Any], index: int, total: int) -> dict[str, Any]:
     pal = meta["palette"]
     fonts = meta["fonts"]
     sizes = meta["sizes"]
     slide_no = index + 1
-    # Stable ids so the web client can group + label layers.
     slide_key = f"slide-{slide_no}"
+    display = _font(fonts.get("display"))
+    body = _font(fonts.get("body"))
+    show_brand = _flag(meta, "showBrand", "show_brand", True)
+    show_counter = _flag(meta, "showCounter", "show_counter", True)
 
-    objects = []
-
-    # Background (client folds fill into the Frame; not shown as a layer).
-    objects.append(
+    objects: list[dict[str, Any]] = [
         {
             "type": "rect",
             "version": "6.0.0",
@@ -64,9 +81,8 @@ def slide_to_fabric(meta, slide, index, total):
             "infinityLayerRole": "bg",
             "id": f"{slide_key}-bg",
         }
-    )
+    ]
 
-    # Photo (mode A)
     if slide.get("imageUrl"):
         objects.append(
             {
@@ -85,66 +101,64 @@ def slide_to_fabric(meta, slide, index, total):
             }
         )
 
-    objects.append(
-        _text_obj(
-            slide["heading"],
-            80,
-            120,
-            sizes["heading"],
-            pal["text"],
-            fonts["display"],
-            name="Heading",
-            role="heading",
-            weight="bold",
-            width=920,
-        )
+    heading = _text_obj(
+        str(slide.get("heading") or ""),
+        80,
+        120,
+        sizes["heading"],
+        pal["text"],
+        display,
+        name="Heading",
+        role="heading",
+        weight="bold",
+        width=920,
     )
-    objects[-1]["id"] = f"{slide_key}-heading"
+    heading["id"] = f"{slide_key}-heading"
+    objects.append(heading)
 
-    objects.append(
-        _text_obj(
-            slide["about"],
-            80,
-            900,
-            sizes["about"],
-            pal["secondary"],
-            fonts["body"],
-            name="Body",
-            role="about",
-            width=920,
-        )
+    about = _text_obj(
+        str(slide.get("about") or ""),
+        80,
+        900,
+        sizes["about"],
+        pal["secondary"],
+        body,
+        name="Body",
+        role="about",
+        width=920,
     )
-    objects[-1]["id"] = f"{slide_key}-about"
+    about["id"] = f"{slide_key}-about"
+    objects.append(about)
 
-    objects.append(
-        _text_obj(
-            meta["brand"],
+    if show_brand:
+        brand = _text_obj(
+            str(meta.get("brand") or ""),
             80,
             1250,
             sizes["meta"],
             pal["text"],
-            fonts["body"],
+            body,
             name="Brand",
             role="brand",
             width=500,
         )
-    )
-    objects[-1]["id"] = f"{slide_key}-brand"
+        brand["id"] = f"{slide_key}-brand"
+        objects.append(brand)
 
-    objects.append(
-        _text_obj(
+    if show_counter:
+        page = _text_obj(
             f"{slide_no}/{total}",
             900,
             1250,
             sizes["meta"],
             pal["text"],
-            fonts["body"],
+            body,
             name="Page",
             role="page",
             width=100,
         )
-    )
-    objects[-1]["id"] = f"{slide_key}-page"
+        page["id"] = f"{slide_key}-page"
+        objects.append(page)
 
     return {
         "version": "6.0.0",
@@ -152,18 +166,16 @@ def slide_to_fabric(meta, slide, index, total):
         "background": pal["bg"],
         "width": W,
         "height": H,
-        # Hints for the web client / layer panel.
         "slideIndex": index,
         "slideLabel": f"Frame {slide_no}",
     }
 
 
-def build_fabric_doc(data):
-    total = len(data["slides"])
+def build_fabric_doc(data: dict[str, Any]) -> dict[str, Any]:
+    slides = data.get("slides") or []
+    total = len(slides)
+    meta = data["meta"]
     return {
-        "meta": data["meta"],
-        "slides": [
-            slide_to_fabric(data["meta"], s, i, total)
-            for i, s in enumerate(data["slides"])
-        ],
+        "meta": meta,
+        "slides": [slide_to_fabric(meta, s, i, total) for i, s in enumerate(slides)],
     }

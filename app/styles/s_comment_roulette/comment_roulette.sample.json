@@ -1,65 +1,68 @@
 {
   "meta": {
     "title": "Preview · s_comment_roulette",
-    "category": "COMMENT_ROULETTE",
+    "category": "COMMENT ROULETTE",
     "brand": "@deckva",
     "theme": "comment roulette",
     "arrow": "→",
     "palette": {
-      "bg": "#1a1614",
-      "text": "#ffffff",
-      "secondary": "#e8e4df",
+      "bg": "#1A1614",
+      "text": "#FFFFFF",
+      "secondary": "#E8E4DF",
       "accent": "#3B82F6",
-      "surface": "#2c2420"
+      "surface": "#2C2420",
+      "chip": "#FBBF24"
     },
     "fonts": {
-      "display": "Archivo Black",
-      "body": "Inter"
+      "display": "Unbounded",
+      "body": "Mulish"
     },
     "sizes": {
-      "heading": 52,
-      "about": 22,
-      "meta": 16,
-      "arrow": 28,
+      "heading": 56,
+      "about": 32,
+      "meta": 26,
+      "arrow": 44,
       "scatter": 19
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
-    }
+      "display": "https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=Mulish:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
+    },
+    "footer_left": "идеи для Pinterest и Threads · 2026"
   },
   "slides": [
     {
       "mode": "A",
-      "heading": "reasons to follow me",
-      "highlightWord": "follow",
+      "heading": "темы для комментариев в Threads",
+      "highlightWord": "комментариев",
       "tags": [
-        "i document my life",
-        "curious about everything",
-        "soft chaos",
-        "no drama please"
+        "чем занят сейчас",
+        "один совет новичку",
+        "что сохранило в Pinterest",
+        "без спама и ссылок"
       ],
       "imageUrl": "https://picsum.photos/seed/comment_roulettea/1080/675",
       "cards": [
         "представься",
-        "кинь эмодзи",
-        "дай совет"
+        "спорный тезис",
+        "маленькая победа недели"
       ],
-      "draw": "представься"
+      "draw": "маленькая победа недели"
     },
     {
       "mode": "A",
-      "heading": "when monday feels personal",
-      "about": "coffee first\nmeetings second\ncrying optional",
+      "heading": "когда понедельник слишком личный",
+      "about": "сначала кофе\nпотом письма\nпотом можно жаловаться",
       "imageUrl": "https://picsum.photos/seed/comment_roulettea/1080/675"
     },
     {
       "mode": "B",
-      "heading": "save this for later",
+      "heading": "сохрани для вечернего скролла",
       "tags": [
-        "comment if same",
-        "share with a friend"
-      ]
+        "напиши, если тоже",
+        "отправь тому, кто выгорел"
+      ],
+      "about": "Сними скрин карточки и вернись, когда захочется поговорить в комментариях. Выбери одну тему из колоды и напиши ответ без ссылок."
     }
   ]
 }

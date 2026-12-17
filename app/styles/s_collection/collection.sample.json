@@ -3,7 +3,7 @@
     "title": "Preview · s_collection",
     "category": "COLLECTION",
     "brand": "@deckva",
-    "theme": "COLLECTION",
+    "theme": "collection",
     "arrow": "→",
     "palette": {
       "bg": "#161311",
@@ -17,30 +17,31 @@
       "body": "Manrope"
     },
     "sizes": {
-      "heading": 52,
-      "about": 26,
-      "meta": 16,
-      "arrow": 32
+      "heading": 96,
+      "about": 34,
+      "meta": 30,
+      "arrow": 52
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap"
+      "display": "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
     },
     "layout": {
       "family": "magazine_meta",
       "template": "F5"
-    }
+    },
+    "footer_left": "идеи для Pinterest и Threads · 2026"
   },
   "slides": [
     {
       "mode": "B",
-      "heading": "[7 хобби] без экрана",
-      "about": "this season"
+      "heading": "[ семь ритуалов ] без ленты",
+      "about": "подборка на зимние вечера 2026"
     },
     {
       "mode": "A",
       "heading": "3 / керамика",
-      "about": "руки в глине — лучший digital detox",
+      "about": "Руки в глине — самый честный digital detox. Снимаю процесс на один кадр, не на сторис-марафон. Сохрани подборку в доску и допиши в комментарии свой ритуал без экрана.",
       "imageUrl": "https://picsum.photos/seed/col/1080/1350"
     }
   ]

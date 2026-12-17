@@ -46,8 +46,8 @@ fontUrls:
 sizes:
   heading: 72
   about: 32
-  meta: 20
-  arrow: 44
+  meta: 28
+  arrow: 48
   label: 52
 
 arrow: "↗"
@@ -70,6 +70,9 @@ modes:
   B: "сплит без фото"
 
 content_rules:
+  - "heading — 1–2 предложения."
+  - "about — 2–3 предложения."
+  - "Без декоративных квадратов, звёзд, линий и AI-штампов."
   - "heading — формулировка мифа."
   - "about — короткий факт-опровержение."
   - "Обложка: heading «МИФЫ» + тема."

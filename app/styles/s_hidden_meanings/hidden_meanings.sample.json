@@ -3,7 +3,7 @@
     "title": "Preview · s_hidden_meanings",
     "category": "HIDDEN MEANINGS",
     "brand": "@deckva",
-    "theme": "HIDDEN MEANINGS",
+    "theme": "hidden meanings",
     "arrow": "→",
     "palette": {
       "bg": "#161616",
@@ -17,37 +17,38 @@
       "body": "Roboto Slab"
     },
     "sizes": {
-      "heading": 52,
-      "about": 26,
-      "meta": 16,
-      "arrow": 32
+      "heading": 56,
+      "about": 34,
+      "meta": 24,
+      "arrow": 36
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;500&display=swap"
+      "display": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
     },
     "layout": {
       "family": "selection_frame",
       "template": "F4"
-    }
+    },
+    "footer_left": "идеи для Pinterest и Threads · 2026"
   },
   "slides": [
     {
       "mode": "A",
-      "heading": "логотип присмотрись",
-      "about": "стрелка между E и x — скрытая улыбка бренда",
+      "heading": "Пустое поле на слайде",
+      "about": "Это не лень верстальщика: воздух удерживает взгляд на одной мысли, а Pinterest как раз любит кадры, где текст дышит.",
       "imageUrl": "https://picsum.photos/seed/hm/1080/1350"
     },
     {
       "mode": "A",
-      "heading": "цвет фона",
-      "about": "не серый — оттенок упаковки 1997 года",
+      "heading": "Один и тот же шрифт",
+      "about": "Повтор не скучность — узнаваемость. Зритель узнаёт серию в ленте Threads ещё до того, как дочитает заголовок.",
       "imageUrl": "https://picsum.photos/seed/hm2/1080/1350"
     },
     {
       "mode": "B",
-      "heading": "ещё примеры?",
-      "about": "пиши в комментах свою находку"
+      "heading": "Напиши свою находку",
+      "about": "Пригодится, когда будешь собирать следующий пост для Pinterest или Threads. Отправь другу, если формат зашёл. И напиши в комментариях, какой слайд оставить в серии."
     }
   ]
 }

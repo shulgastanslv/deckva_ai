@@ -23,19 +23,19 @@ palette:
   surface: "#222222"
 fonts:
   display:
-    family: "Syne"
+    family: "Unbounded"
     weight: 800
   body:
-    family: "Figtree"
+    family: "Manrope"
     weight: 500
 fontUrls:
-  display: "https://fonts.googleapis.com/css2?family=Syne:wght@700;800&display=swap"
-  body: "https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap"
+  display: "https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&display=swap"
 sizes:
-  heading: 40
+  heading: 56
   about: 32
-  meta: 18
-  arrow: 32
+  meta: 26
+  arrow: 36
 arrow: "👁"
 roles:
   brand: "ILLUSION"
@@ -47,6 +47,9 @@ modes:
   A: "обязательно imageUrl иллюзии на весь кадр"
   B: "геометрическая иллюзия CSS (без фото) — heading задаёт паттерн"
 content_rules:
+  - "heading — 1–2 предложения."
+  - "about — 2–3 предложения."
+  - "Без декоративных квадратов, звёзд, линий и AI-штампов."
   - "Интрига в heading, payoff в about."
 visual_rules:
   - "Pinterest sparkle_overlay (F6): full-bleed, CSS vars meta.*, mode A/B."

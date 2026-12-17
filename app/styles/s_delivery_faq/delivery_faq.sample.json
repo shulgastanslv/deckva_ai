@@ -3,51 +3,53 @@
     "title": "Preview · s_delivery_faq",
     "brand": "@deckva",
     "theme": "delivery faq",
-    "footer_left": "блог про интеллектуальный блогинг & посты-карусели",
+    "footer_left": "идеи для Pinterest и Threads · 2026",
     "arrow": "→",
     "palette": {
       "bg": "#141210",
       "text": "#FAF7F2",
       "secondary": "#D8D0C4",
       "accent": "#FAF7F2",
-      "surface": "#2A2420"
+      "surface": "#2A2420",
+      "icon": "#F77F00"
     },
     "fonts": {
-      "display": "Outfit",
-      "body": "Outfit"
+      "display": "Onest",
+      "body": "Onest"
     },
     "sizes": {
-      "heading": 64,
-      "about": 28,
-      "meta": 16,
+      "heading": 72,
+      "about": 32,
+      "meta": 24,
       "arrow": 36
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap"
-    }
+      "display": "https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
+    },
+    "category": "DELIVERY FAQ"
   },
   "slides": [
     {
       "mode": "A",
-      "eyebrow": "6 идей от блогеров // part 1",
-      "heading": "посты-карусели, которые сохраняют",
-      "about": "короткий формат с человеческим вайбом. Короткий ответ без канцелярита: что происходит с заказом и когда ждать следующий шаг.",
+      "eyebrow": "логистика для авторов // часть 1",
+      "heading": "как устроена доставка цифрового гайда",
+      "about": "После оплаты письмо приходит за пару минут — проверь спам. Ссылка живёт в личном кабинете, не в чате. Если что-то застряло, пиши в поддержку с почтой заказа.",
       "imageUrl": "https://picsum.photos/seed/delivery_faq1/1080/1350"
     },
     {
       "mode": "A",
       "eyebrow": "вопрос",
-      "heading": "С чего начать?",
-      "question": "С чего начать карусель?",
-      "answer": "С одного сильного кадра и короткого хука в первой строке.",
+      "heading": "Сколько ждать файл?",
+      "question": "Сколько ждать файл после оплаты?",
+      "answer": "Обычно до пяти минут; ночью — до утра, если платёж в обработке.",
       "imageUrl": "https://picsum.photos/seed/delivery_faq2/1080/1350",
-      "about": "Короткий ответ без канцелярита: что происходит с заказом и когда ждать следующий шаг."
+      "about": "Мы не шлём файлы в директ — только на почту и в кабинет. Так проще не потерять доступ при смене аккаунта."
     },
     {
       "mode": "B",
-      "heading": "сохрани и вернись",
-      "about": "когда будешь собирать следующий пост. Короткий ответ без канцелярита: что происходит с заказом и когда ждать следующий шаг."
+      "heading": "сохрани ответы",
+      "about": "Чтобы не искать переписку перед следующей покупкой. Скинь подруге, если она тоже берёт шаблоны. Вопросы в комментариях — отвечаем по будням."
     }
   ]
 }

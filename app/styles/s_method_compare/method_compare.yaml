@@ -41,15 +41,15 @@ fonts:
     weight: 500
 
 fontUrls:
-  display: "https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&display=swap"
+  display: "https://fonts.googleapis.com/css2?family=Onest:wght@600;700;800&display=swap"
   body: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
   meta: ""
 
 sizes:
-  heading: 52
-  about: 28
-  meta: 18
-  arrow: 36
+  heading: 64
+  about: 34
+  meta: 26
+  arrow: 40
   colTitle: 36
 
 arrow: "⟶"
@@ -89,7 +89,7 @@ visual_rules:
   - "Вертикальный divider 2px #334155 по центру."
   - "Пункты — маркер-квадрат 6px, не буллет-круг."
   - "Без скруглений карточек; плоские колонки."
-  - "Шрифт заголовков колонок — Outfit 700."
+  - "Шрифт заголовков колонок — Onest 700."
 
 layout:
   family: selection_frame

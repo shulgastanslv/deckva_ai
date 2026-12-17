@@ -30,7 +30,7 @@ palette:
 
 fonts:
   display:
-    family: collage_brackets
+    family: Manrope
     weight: 700
   body:
     family: "IBM Plex Sans"
@@ -45,9 +45,9 @@ fontUrls:
 
 sizes:
   heading: 88
-  about: 30
-  meta: 19
-  arrow: 40
+  about: 36
+  meta: 27
+  arrow: 44
   row: 28
 
 arrow: "»"
@@ -62,7 +62,7 @@ roles:
   counter: "верх справа NN / NN"
   theme: "низ слева рубрика"
   heading: "заголовок блока или CHECKLIST на обложке"
-  about: "пункты чек-листа через перенос строки или 1–2 строки вводного текста"
+  about: "2–3 предложения пояснения"
   arrow: "низ справа"
 
 modes:
@@ -77,8 +77,8 @@ content_rules:
   - "Чекбоксы всегда пустые (UI, не галочки)."
 
 
-pinterest_family: collage_brackets
-visual_pack: Pinterest human lifestyle (collage_brackets)
+pinterest_family: Manrope
+visual_pack: Pinterest human lifestyle (Manrope)
 visual_rules:
   - "Без soft_card / цветков / неона / AI-слопа — только lifestyle Pinterest."
   - "Текстура бумаги — едва заметный grain, не плоский лист."

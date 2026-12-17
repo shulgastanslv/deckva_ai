@@ -6,38 +6,43 @@
     "theme": "relatable",
     "arrow": "→",
     "palette": {
-      "bg": "#1a1614",
-      "text": "#ffffff",
-      "secondary": "#e8e4df",
+      "bg": "#1A1614",
+      "text": "#FFFFFF",
+      "secondary": "#E8E4DF",
       "accent": "#3B82F6",
-      "surface": "#2c2420"
+      "surface": "#2C2420"
     },
     "fonts": {
-      "display": "Archivo Black",
-      "body": "Inter"
+      "display": "Oswald",
+      "body": "Rubik"
     },
     "sizes": {
-      "heading": 52,
-      "about": 22,
-      "meta": 16,
-      "arrow": 28,
-      "scatter": 19
+      "heading": 72,
+      "about": 32,
+      "meta": 30,
+      "arrow": 48
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
-    }
+      "display": "https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
+    },
+    "layout": {
+      "safe_top": 40,
+      "safe_bottom": 40,
+      "safe_x": 44
+    },
+    "footer_left": "идеи для Pinterest и Threads · 2026"
   },
   "slides": [
     {
       "mode": "A",
-      "heading": "reasons to follow me",
-      "highlightWord": "follow",
+      "heading": "Почему имеет смысл остаться в ленте",
+      "highlightWord": "остаться",
       "tags": [
-        "i document my life",
-        "curious about everything",
-        "soft chaos",
-        "no drama please"
+        "снимаю будни без глянца",
+        "рассказываю про контент честно",
+        "мягкий хаос вместо идеала",
+        "без драм и нотаций"
       ],
       "imageUrl": "https://picsum.photos/seed/relatablea/1080/675",
       "tag": "узнали себя?",
@@ -45,17 +50,18 @@
     },
     {
       "mode": "A",
-      "heading": "when monday feels personal",
-      "about": "coffee first\nmeetings second\ncrying optional",
-      "imageUrl": "https://picsum.photos/seed/relatablea/1080/675"
+      "heading": "Когда понедельник ощущается лично",
+      "about": "Сначала кофе\nпотом черновик карусели\nплакать необязательно",
+      "imageUrl": "https://picsum.photos/seed/relatableb/1080/675"
     },
     {
       "mode": "B",
-      "heading": "save this for later",
+      "heading": "Сохрани для серого утра.",
       "tags": [
-        "comment if same",
-        "share with a friend"
-      ]
+        "напиши «то же» в комментариях",
+        "отправь подруге-креатору"
+      ],
+      "about": "Пригодится, когда будешь собирать следующий пост для Pinterest или Threads. Отправь другу, если формат зашёл. И напиши в комментариях, какой слайд оставить в серии."
     }
   ]
 }

@@ -3,7 +3,7 @@
     "title": "Preview · s_lifehacks",
     "brand": "@deckva",
     "theme": "lifehacks",
-    "footer_left": "блог про интеллектуальный блогинг & посты-карусели",
+    "footer_left": "идеи для Pinterest и Threads · 2026",
     "arrow": "→",
     "palette": {
       "bg": "#141210",
@@ -13,41 +13,42 @@
       "surface": "#2A2420"
     },
     "fonts": {
-      "display": "Outfit",
-      "body": "Outfit"
+      "display": "bleed_meta",
+      "body": "Nunito"
     },
     "sizes": {
       "heading": 64,
-      "about": 28,
-      "meta": 16,
-      "arrow": 36
+      "about": 32,
+      "meta": 28,
+      "arrow": 44
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap"
-    }
+      "display": "https://fonts.googleapis.com/css2?family=bleed_meta:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
+    },
+    "category": "LIFEHACKS"
   },
   "slides": [
     {
       "mode": "A",
-      "eyebrow": "6 идей от блогеров // part 1",
-      "heading": "посты-карусели, которые сохраняют",
-      "about": "короткий формат с человеческим вайбом. Один приём, который экономит время или нервы — и сразу можно применить.",
+      "eyebrow": "рабочий стол автора · часть 1",
+      "heading": "Пять привычек, которые экономят вечер",
+      "about": "Не магия продуктивности — мелочи в телефоне и заметках, которые убирают хаос до верстки. Каждый пункт можно внедрить за один день.",
       "imageUrl": "https://picsum.photos/seed/lifehacks1/1080/1350"
     },
     {
       "mode": "A",
       "eyebrow": "вопрос",
-      "heading": "С чего начать?",
-      "question": "С чего начать карусель?",
-      "answer": "С одного сильного кадра и короткого хука в первой строке.",
+      "heading": "С чего начать в понедельник",
+      "question": "Какой первый шаг, если времени мало?",
+      "answer": "Открыть заметку, выписать одну мысль недели и под неё найти уже снятый кадр.",
       "imageUrl": "https://picsum.photos/seed/lifehacks2/1080/1350",
-      "about": "Один приём, который экономит время или нервы — и сразу можно применить."
+      "about": "Так карусель перестаёт зависеть от «идеальной съёмки» и опирается на то, что у тебя уже есть в галерее."
     },
     {
       "mode": "B",
-      "heading": "сохрани и вернись",
-      "about": "когда будешь собирать следующий пост. Один приём, который экономит время или нервы — и сразу можно применить."
+      "heading": "Сохрани список",
+      "about": "Пригодится, когда будешь собирать следующий пост для Pinterest или Threads. Отправь другу, если формат зашёл. И напиши в комментариях, какой слайд оставить в серии."
     }
   ]
 }

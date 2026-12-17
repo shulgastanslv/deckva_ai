@@ -1,7 +1,7 @@
 name: delivery_faq
 description: >
   Доставка, оплата, гарантии: вертикальный список строк с CSS-иконками-линиями
-  (грузовик, карта, щит) и коротким ответом справа. Navy + оранжевые иконки, Outfit.
+  (грузовик, карта, щит) и коротким ответом справа. Navy + оранжевые иконки, Onest.
 canvas:
   width: 1080
   height: 1350
@@ -30,19 +30,19 @@ palette:
 
 fonts:
   display:
-    family: bleed_meta
+    family: Onest
     weight: 700
   body:
     family: "Public Sans"
     weight: 500
 
 fontUrls:
-  display: "https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&display=swap"
+  display: "https://fonts.googleapis.com/css2?family=Onest:wght@600;700&display=swap"
   body: "https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&display=swap"
 
 sizes:
-  heading: 64
-  about: 26
+  heading: 72
+  about: 32
   row: 30
 
 roles:
@@ -61,13 +61,13 @@ content_rules:
   - "Последний слайд (mode B): CTA на заказ / ссылка в шапку профиля."
 
 
-pinterest_family: bleed_meta
-visual_pack: Pinterest human lifestyle (bleed_meta)
+pinterest_family: Onest
+visual_pack: Pinterest human lifestyle (Onest)
 visual_rules:
   - "Без soft_card / цветков / неона / AI-слопа — только lifestyle Pinterest."
   - "Фон #F0F4F8; строки разделены линией 2px rgba(0,48,73,.1)."
   - "Иконки — только CSS-контуры, цвет #F77F00, без SVG-файлов."
-  - "Заголовок Outfit 64px; вопрос 28px, ответ #669BBC."
+  - "Заголовок Onest 64px; вопрос 28px, ответ #669BBC."
 
 arrow: "→"
 

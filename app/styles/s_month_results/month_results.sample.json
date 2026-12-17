@@ -3,54 +3,56 @@
     "title": "Preview · s_month_results",
     "category": "MONTH RESULTS",
     "brand": "@deckva",
-    "theme": "MONTH RESULTS",
+    "theme": "month results",
     "arrow": "→",
     "palette": {
       "bg": "#111827",
       "text": "#F9FAFB",
       "secondary": "#9CA3AF",
       "accent": "#10B981",
-      "surface": "#1F2937"
+      "surface": "#1F2937",
+      "down": "#EF4444"
     },
     "fonts": {
       "display": "IBM Plex Mono",
       "body": "IBM Plex Sans"
     },
     "sizes": {
-      "heading": 52,
-      "about": 26,
-      "meta": 16,
-      "arrow": 32
+      "heading": 60,
+      "about": 32,
+      "meta": 24,
+      "arrow": 36
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+      "display": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
     },
     "layout": {
       "family": "magazine_meta",
       "template": "F5"
-    }
+    },
+    "footer_left": "идеи для Pinterest и Threads · 2026"
   },
   "slides": [
     {
       "mode": "B",
-      "period": "декабрь",
-      "heading": "итоги месяца",
-      "about": "this month in numbers"
+      "period": "январь 2026",
+      "heading": "Итоги месяца без самообмана: что реально сдвинулось.",
+      "about": "Короткая карусель для Pinterest и Threads — цифры плюс одна честная мысль. Сохрани шаблон, когда будешь подводить черту за период."
     },
     {
       "mode": "A",
-      "period": "декабрь",
-      "heading": "охват +38%",
-      "about": "лучший ролик — серия про бриф",
+      "period": "январь 2026",
+      "heading": "Охват вырос, но я смотрю на сохранения и ответы в комментариях.",
+      "about": "Пригодится, когда будешь собирать следующий пост для Pinterest или Threads. Отправь другу, если формат зашёл. И напиши в комментариях, какой слайд оставить в серии.",
       "metrics": [
         {
           "label": "охват",
-          "value": "1.2M"
+          "value": "1,2 млн"
         },
         {
           "label": "сохранения",
-          "value": "12k"
+          "value": "14 тыс."
         }
       ],
       "imageUrl": "https://picsum.photos/seed/mr/1080/1350"

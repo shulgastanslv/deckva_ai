@@ -3,7 +3,7 @@
     "title": "Preview · s_meme_pack",
     "brand": "@deckva",
     "theme": "meme pack",
-    "footer_left": "блог про интеллектуальный блогинг & посты-карусели",
+    "footer_left": "идеи для Pinterest и Threads · 2026",
     "arrow": "→",
     "palette": {
       "bg": "#1A1612",
@@ -13,26 +13,27 @@
       "surface": "#2A2420"
     },
     "fonts": {
-      "display": "Manrope",
-      "body": "Manrope"
+      "display": "collage_brackets",
+      "body": "Roboto"
     },
     "sizes": {
-      "heading": 64,
-      "about": 28,
-      "meta": 16,
-      "arrow": 36
+      "heading": 72,
+      "about": 36,
+      "meta": 28,
+      "arrow": 44
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
-    }
+      "display": "https://fonts.googleapis.com/css2?family=collage_brackets:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
+    },
+    "category": "MEME PACK"
   },
   "slides": [
     {
       "mode": "A",
       "slideKind": "cover",
-      "heading": "[ мелочи ]",
-      "about": "которые сделают\nв 2027\nТВОЮ\nЖИЗНЬ...",
+      "heading": "маленькие радости",
+      "about": "которые спасают\nнеделю\nкреатора\nв 2026",
       "imageUrls": [
         "https://picsum.photos/seed/meme_packa0/1080/1350",
         "https://picsum.photos/seed/meme_packa1/1080/1350",
@@ -43,8 +44,8 @@
     {
       "mode": "A",
       "slideKind": "list",
-      "heading": "чек-лист на неделю",
-      "about": "Собрать референсы\nНаписать хук\nСнять 3 кадра\nСобрать карусель\nОпубликовать до 12:00",
+      "heading": "чек-лист перед публикацией",
+      "about": "Прочитать вслух первый слайд\nУбрать слово «уникальный»\nПроверить контраст текста\nОставить воздух на кадре\nНажать опубликовать до сомнений",
       "imageUrls": [
         "https://picsum.photos/seed/meme_packb0/1080/1350",
         "https://picsum.photos/seed/meme_packb1/1080/1350",
@@ -55,8 +56,8 @@
     {
       "mode": "B",
       "slideKind": "cta",
-      "heading": "[ сохрани ]",
-      "about": "чтобы вернуться завтра. Подборка кадров с подписью, которую хочется отправить в чат без объяснений."
+      "heading": "сохрани в доску",
+      "about": "Пригодится, когда будешь собирать следующий пост для Pinterest или Threads. Отправь другу, если формат зашёл. И напиши в комментариях, какой слайд оставить в серии."
     }
   ]
 }

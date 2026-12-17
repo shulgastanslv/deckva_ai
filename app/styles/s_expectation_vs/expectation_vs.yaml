@@ -36,10 +36,10 @@ fontUrls:
   display: "https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap"
   body: "https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&display=swap"
 sizes:
-  heading: 56
-  about: 30
-  meta: 22
-  arrow: 32
+  heading: 64
+  about: 36
+  meta: 30
+  arrow: 36
 arrow: "VS"
 roles:
   brand: "рубрика"
@@ -54,6 +54,9 @@ modes:
   A: "две половины с фото: imageUrl (ожидание), imageUrlReality или surface (реальность)"
   B: "текст на цветных плашках без фото"
 content_rules:
+  - "heading — 1–2 предложения."
+  - "about — 2–3 предложения."
+  - "Без декоративных квадратов, звёзд, линий и AI-штампов."
   - "heading — идеальная картинка в голове, 2 строки."
   - "about — жёсткая правда, 2 строки, с юмором."
   - "Первый слайд — общая тема в theme."

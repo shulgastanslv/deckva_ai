@@ -30,25 +30,25 @@ palette:
 
 fonts:
   display:
-    family: "Figtree"
+    family: "Manrope"
     weight: 700
   body:
-    family: "Figtree"
+    family: "Manrope"
     weight: 500
   meta:
-    family: "Figtree"
+    family: "Manrope"
     weight: 600
 
 fontUrls:
-  display: "https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&display=swap"
-  body: "https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap"
+  display: "https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&display=swap"
   meta: ""
 
 sizes:
-  heading: 40
-  about: 28
-  meta: 18
-  arrow: 36
+  heading: 56
+  about: 34
+  meta: 26
+  arrow: 40
   stepTitle: 34
 
 arrow: "→"
@@ -72,6 +72,9 @@ modes:
   B: "обложка цели; финал — первый шаг / CTA"
 
 content_rules:
+  - "heading — 1–2 предложения."
+  - "about — 2–3 предложения."
+  - "Без декоративных квадратов, звёзд, линий и AI-штампов."
   - "steps — 2–4 элемента; title короткий, text — 1 строка."
   - "На разных слайдах можно раскрывать один шаг (activeStep)."
   - "goalTitle одинаковый на серии слайдов одной цели."
@@ -83,7 +86,7 @@ visual_rules:
   - "Фон #ECFDF5; текст #064E3B."
   - "Шаги выровнены по правой колонке, отступ от линии 48px."
   - "Без горизонтальных карточек — только линия и текст."
-  - "Figtree для всех уровней."
+  - "Manrope для всех уровней."
 
 layout:
   family: magazine_meta

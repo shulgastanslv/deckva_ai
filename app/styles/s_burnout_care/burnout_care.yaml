@@ -38,10 +38,10 @@ fontUrls:
   body: "https://fonts.googleapis.com/css2?family=Karla:wght@400;500&display=swap"
 
 sizes:
-  heading: 52
-  about: 28
-  meta: 17
-  arrow: 24
+  heading: 64
+  about: 34
+  meta: 25
+  arrow: 36
   breath: 40
 
 arrow: "→"
@@ -59,6 +59,9 @@ modes:
   B: "только текст по центру"
 
 content_rules:
+  - "heading — 1–2 предложения."
+  - "about — 2–3 предложения."
+  - "Без декоративных квадратов, звёзд, линий и AI-штампов."
   - "heading — не больше 12 слов."
   - "Без токсичного позитива."
   - "Финал — разрешение отдохнуть."

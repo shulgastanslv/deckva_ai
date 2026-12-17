@@ -2,15 +2,14 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext">
 <style>
 
   :root{
     --bg:#141210;--text:#FAF7F2;--secondary:rgba(250,247,242,.82);--accent:#FAF7F2;--surface:#2a2420;
-    --font-display:"Outfit",sans-serif;--font-body:"Outfit",sans-serif;
-    --size-heading:64px;--size-about:28px;--size-meta:18px;
-    --safe-top:48px;--safe-x:52px;--safe-bottom:52px;
-  }
+    --font-display:"Onest", system-ui, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;--font-body:"Onest", system-ui, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
+    --size-heading:72px;--size-about:34px;--size-meta:26px;
+    --safe-top:48px;--safe-x:52px;--safe-bottom:52px}
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{width:1080px;height:1350px;overflow:hidden;background:var(--bg)}
   .slide{position:relative;width:1080px;height:1350px;color:var(--text);font-family:var(--font-body);overflow:hidden}
@@ -19,7 +18,7 @@
   .grain{position:absolute;inset:0;z-index:2;opacity:.09;pointer-events:none;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
   .top{position:absolute;top:var(--safe-top);left:var(--safe-x);right:var(--safe-x);z-index:4;display:flex;justify-content:space-between;align-items:flex-start;gap:24px;font-size:var(--size-meta);letter-spacing:.04em}
   .top .left{max-width:70%;line-height:1.35;font-weight:500}
-  .top .right{text-transform:uppercase;letter-spacing:.14em;opacity:.92}
+  .top .right{text-transform:uppercase;letter-spacing:.05em;opacity:.92}
   .lower{position:absolute;left:var(--safe-x);right:var(--safe-x);bottom:calc(var(--safe-bottom) + 56px);z-index:4}
   .heading{font-family:var(--font-display);font-size:var(--size-heading);font-weight:800;line-height:1.02;letter-spacing:-.03em;max-width:920px;text-wrap:balance}
   .about{margin-top:18px;font-size:var(--size-about);line-height:1.4;color:var(--secondary);max-width:860px}
@@ -33,22 +32,6 @@
 
 
 
-  /* auto contrast + paragraph */
-  .slide.theme-light{
-    --text:#161210;--secondary:rgba(22,18,16,.78);--accent:#161210;color:var(--text)}
-  .slide.theme-dark{
-    --text:#FAF7F2;--secondary:rgba(250,247,242,.84);--accent:#FAF7F2;color:var(--text)}
-  .slide.theme-light .foot,
-  .slide.theme-light .tl,.slide.theme-light .tr,
-  .slide.theme-light .bl,.slide.theme-light .bc,.slide.theme-light .br,
-  .slide.theme-light .top,.slide.theme-light .label,
-  .slide.theme-light .meta-tr{color:rgba(22,18,16,.88)}
-  .slide.theme-light .title,.slide.theme-light .heading,.slide.theme-light .hook,
-  .slide.theme-light .sub,.slide.theme-light .about,.slide.theme-light .body,
-  .slide.theme-light .line,.slide.theme-light .copy{text-shadow:0 1px 0 rgba(255,255,255,.25)}
-  .slide.theme-dark .title,.slide.theme-dark .heading,.slide.theme-dark .hook,
-  .slide.theme-dark .sub,.slide.theme-dark .about,.slide.theme-dark .body,
-  .slide.theme-dark .line,.slide.theme-dark .copy{text-shadow:0 4px 24px rgba(0,0,0,.45)}
   .about,.para{margin-top:16px;font-size:var(--size-about);line-height:1.4;color:var(--secondary);max-width:860px}
 
 </style>
@@ -69,100 +52,42 @@
   function esc(s) {
     return String(s ?? '').replace(/[&<>"']/g, c => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[c]));
-  }
-  function fam(f) { return typeof f === 'string' ? f : f?.family; }
+    }[c]))}
+  function fam(f) { return typeof f === 'string' ? f : f?.family}
   function applyMeta(meta) {
     const r = document.documentElement.style;
     if (meta.palette) Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
     if (meta.layout) Object.entries(meta.layout).forEach(([k, v]) => {
       const key = k.replace(/_/g, '-');
-      r.setProperty('--' + key, typeof v === 'number' ? v + 'px' : v);
-    });
+      r.setProperty('--' + key, typeof v === 'number' ? v + 'px' : v)});
     if (meta.fontUrls) Object.values(meta.fontUrls).forEach(url => {
       if (!url) return;
       const link = document.createElement('link');
       link.rel = 'stylesheet'; link.href = url;
-      document.head.appendChild(link);
-    });
+      document.head.appendChild(link)});
     if (meta.fonts) {
       if (meta.fonts.display) r.setProperty('--font-display', '"' + fam(meta.fonts.display) + '", sans-serif');
       if (meta.fonts.body) r.setProperty('--font-body', '"' + fam(meta.fonts.body) + '", sans-serif');
       if (meta.fonts.meta) r.setProperty('--font-meta', '"' + fam(meta.fonts.meta) + '", sans-serif');
       if (meta.fonts.script) r.setProperty('--font-script', '"' + fam(meta.fonts.script) + '", serif');
-      if (meta.fonts.hand) r.setProperty('--font-hand', '"' + fam(meta.fonts.hand) + '", cursive');
-    }
+      if (meta.fonts.hand) r.setProperty('--font-hand', '"' + fam(meta.fonts.hand) + '", cursive')}
     if (meta.sizes) Object.entries(meta.sizes).forEach(([k, v]) => {
       const key = k.replace(/([A-Z])/g, m => '-' + m.toLowerCase());
-      r.setProperty('--size-' + key, v + 'px');
-    });
-  }
+      r.setProperty('--size-' + key, v + 'px')})}
   function brandOf(meta) {
     const b = meta.brand || '@deckva';
-    return b.startsWith('@') ? b : '@' + b;
-  }
+    return b.startsWith('@') ? b : '@' + b}
   function richBrackets(text) {
-    return esc(text || '').replace(/\[([^\]]+)\]/g, '<span class="brk">[ $1 ]</span>');
-  }
+    return esc(text || '').replace(/\[([^\]]+)\]/g, '<strong>$1</strong>')}
   function linesFrom(about) {
-    return String(about || '').split(/\n+/).map(s => s.trim()).filter(Boolean);
-  }
+    return String(about || '').split(/\n+/).map(s => s.trim()).filter(Boolean)}
 
 
 
   function ensureParagraph(about, fallback) {
     const raw = String(about || '').trim();
     if (raw) return raw;
-    return fallback || 'Короткий абзац к заголовку: одна-две фразы, чтобы мысль читалась целиком и звучала по-человечески.';
-  }
-  function setTheme(root, tone) {
-    if (!root) return;
-    root.classList.toggle('theme-light', tone === 'light');
-    root.classList.toggle('theme-dark', tone !== 'light');
-  }
-  function contrastFromUrls(urls, root, forced) {
-    if (forced === 'light' || forced === 'dark') {
-      setTheme(root, forced);
-      return;
-    }
-    const list = (urls || []).filter(Boolean);
-    if (!list.length) {
-      setTheme(root, 'dark');
-      return;
-    }
-    let pending = list.length;
-    let sum = 0;
-    let ok = 0;
-    const done = () => {
-      pending -= 1;
-      if (pending > 0) return;
-      if (!ok) { setTheme(root, 'dark'); return; }
-      setTheme(root, (sum / ok) > 145 ? 'light' : 'dark');
-    };
-    list.forEach((url) => {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => {
-        try {
-          const c = document.createElement('canvas');
-          c.width = 24; c.height = 24;
-          const ctx = c.getContext('2d', { willReadFrequently: true });
-          ctx.drawImage(img, 0, 0, 24, 24);
-          const data = ctx.getImageData(0, 0, 24, 24).data;
-          let local = 0; let n = 0;
-          for (let i = 0; i < data.length; i += 4) {
-            local += 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
-            n += 1;
-          }
-          sum += local / n;
-          ok += 1;
-        } catch (e) { /* tainted canvas → ignore */ }
-        done();
-      };
-      img.onerror = done;
-      img.src = url + (url.includes('?') ? '&' : '?') + 'deckva_cb=1';
-    });
-  }
+    return fallback || 'Краткое пояснение к заголовку — две-три фразы по сути.'}
 
   window.renderSlide = function (meta, slide, index, total) {
     applyMeta(meta);
@@ -172,7 +97,6 @@
     const ph = document.getElementById('photo');
     const imgUrl = (mode === 'A' && slide.imageUrl) ? slide.imageUrl : '';
     ph.style.backgroundImage = imgUrl ? 'url("' + imgUrl + '")' : '';
-    contrastFromUrls(imgUrl ? [imgUrl] : [], root, slide.textTone || meta.textTone);
     const eye = slide.eyebrow || meta.theme || '';
     document.getElementById('top-l').textContent = eye ? (eye + (slide.part ? ' // ' + slide.part : '')) : (meta.theme || '');
     document.getElementById('top-r').textContent = brandOf(meta).replace('@','').toUpperCase();
@@ -181,13 +105,10 @@
     let body = '<h1 class="heading">' + richBrackets(slide.heading || '') + '</h1>';
     if (slide.question || slide.answer) {
       body += '<div class="qa"><div class="q">' + esc(slide.question || slide.heading || '') + '</div>' +
-        '<div class="a">' + esc(slide.answer || slide.about || '') + '</div></div>';
-    } else {
-      body += '<p class="about">' + esc(ensureParagraph(slide.about || slide.answer, "Один приём, который экономит время или нервы — и сразу можно применить.")) + '</p>';
-    }
+        '<div class="a">' + esc(slide.answer || slide.about || '') + '</div></div>'} else {
+      body += '<p class="about">' + esc(ensureParagraph(slide.about || slide.answer, "Один приём, который экономит время или нервы — и сразу можно применить.")) + '</p>'}
     document.getElementById('lower').innerHTML = body;
   };
-
 })();
 </script>
 </body>

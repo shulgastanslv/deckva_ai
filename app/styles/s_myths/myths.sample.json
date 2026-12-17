@@ -6,44 +6,47 @@
     "theme": "myths",
     "arrow": "→",
     "palette": {
-      "bg": "#121212",
-      "text": "#ffffff",
-      "secondary": "#f5f5f5",
+      "bg": "#141414",
+      "text": "#FFFFFF",
+      "secondary": "#F5F5F5",
       "accent": "#E8FF47",
-      "surface": "#2a2a2a"
+      "surface": "#2A2A2A",
+      "fact_text": "#E8F5E9",
+      "myth_bg": "#FFF8F0"
     },
     "fonts": {
-      "display": "Archivo Black",
-      "body": "Inter"
+      "display": "Anton",
+      "body": "Source Sans 3"
     },
     "sizes": {
-      "heading": 64,
-      "about": 26,
-      "meta": 14,
-      "arrow": 28
+      "heading": 72,
+      "about": 32,
+      "meta": 28,
+      "arrow": 48
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
-    }
+      "display": "https://fonts.googleapis.com/css2?family=Anton:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
+    },
+    "footer_left": "идеи для Pinterest и Threads · 2026"
   },
   "slides": [
     {
       "mode": "A",
-      "heading": "hot take",
-      "about": "но вот почему это не работает\nпиши в комментах",
+      "heading": "Миф: без ежедневных постов алгоритм тебя забудет.",
+      "about": "На деле люди цепляются за ясность и узнаваемый тон.\nРегулярность помогает, но выгорание режет охват сильнее паузы.",
       "imageUrl": "https://picsum.photos/seed/mythsa/1080/675"
     },
     {
       "mode": "A",
-      "heading": "нужно постить каждый день",
-      "about": "качество важнее частоты",
+      "heading": "Миф: карусель должна быть длинной, чтобы «зайти».",
+      "about": "Сохраняют посты, где на каждом слайде одна мысль.\nСемь коротких кадров часто работают лучше пятнадцати общих фраз.",
       "imageUrl": "https://picsum.photos/seed/mythsa/1080/675"
     },
     {
       "mode": "B",
-      "heading": "save & share",
-      "about": "если откликается"
+      "heading": "Сохрани и перешли другу-креатору.",
+      "about": "Пригодится, когда будешь собирать следующий пост для Pinterest или Threads. Отправь другу, если формат зашёл. И напиши в комментариях, какой слайд оставить в серии."
     }
   ]
 }

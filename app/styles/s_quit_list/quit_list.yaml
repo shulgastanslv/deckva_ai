@@ -39,9 +39,9 @@ fontUrls:
 
 sizes:
   heading: 72
-  about: 30
-  meta: 18
-  arrow: 28
+  about: 36
+  meta: 26
+  arrow: 36
   rank: 48
 
 arrow: "»"
@@ -59,6 +59,9 @@ modes:
   B: "обложка: 'ТОП N' в rank"
 
 content_rules:
+  - "heading — 1–2 предложения."
+  - "about — 2–3 предложения."
+  - "Без декоративных квадратов, звёзд, линий и AI-штампов."
   - "heading пиши в прошедшем или настоящем ('бесконечный скролл')."
   - "rank на слайдах 2+."
 

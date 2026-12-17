@@ -40,11 +40,10 @@ fontUrls:
   body: "https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&display=swap"
 
 sizes:
-  heading: 52
-  about: 28
-  meta: 20
-  arrow: 48
-
+  heading: 64
+  about: 34
+  meta: 28
+  arrow: 52
 arrow: "VS"
 
 allowedArrows:

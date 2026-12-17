@@ -1,10 +1,10 @@
 {
   "meta": {
     "title": "Preview · s_vibe",
-    "category": "VIBE",
+    "category": "VIBE2",
     "brand": "@deckva",
-    "theme": "VIBE",
-    "arrow": "→",
+    "theme": "vibe2",
+    "arrow": ">>>",
     "palette": {
       "bg": "#141414",
       "text": "#FFFFFF",
@@ -17,26 +17,43 @@
       "body": "Manrope"
     },
     "sizes": {
-      "heading": 52,
-      "about": 26,
-      "meta": 16,
-      "arrow": 32
+      "heading": 132,
+      "about": 40,
+      "meta": 24,
+      "arrow": 36
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap"
+      "display": "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
     },
     "layout": {
       "family": "sparkle_overlay",
-      "template": "F6"
-    }
+      "template": "F6",
+      "safe_top": 36,
+      "safe_bottom": 40,
+      "safe_x": 48,
+      "bg_blur": 12,
+      "bg_scrim": 0.4
+    },
+    "footer_left": "идеи для Pinterest и Threads · 2026"
   },
   "slides": [
     {
       "mode": "A",
-      "heading": "REASONS TO [ follow ] me",
-      "about": "честно и без глянца",
-      "imageUrl": "https://picsum.photos/seed/vibe/1080/1350"
+      "heading": ":охваты",
+      "about": "В 2026 перестала гоняться за каждым пиком.\nСмотрю на сохранения и ветки в Threads, а не на один вирусный день.\nТак спокойнее и честнее перед подписчиками.",
+      "imageUrl": "https://picsum.photos/seed/vibe1/1080/1350"
+    },
+    {
+      "mode": "A",
+      "heading": ":реклама",
+      "about": "Беру только то, что реально пользуюсь.\nИначе карусель превращается в витрину, а не в разговор.\nМягкий отказ тоже часть личного бренда.",
+      "imageUrl": "https://picsum.photos/seed/vibe2/1080/1350"
+    },
+    {
+      "mode": "B",
+      "heading": ":сохраняй",
+      "about": "Пригодится, когда будешь собирать следующий пост для Pinterest или Threads. Отправь другу, если формат зашёл. И напиши в комментариях, какой слайд оставить в серии."
     }
   ]
 }

@@ -37,11 +37,10 @@ fontUrls:
   body: "https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap"
 
 sizes:
-  heading: 56
+  heading: 64
   about: 32
-  meta: 20
-  arrow: 36
-
+  meta: 28
+  arrow: 40
 arrow: "💬"
 
 allowedArrows:
@@ -58,6 +57,9 @@ modes:
   B: "только облако фразы"
 
 content_rules:
+  - "heading — 1–2 предложения."
+  - "about — 2–3 предложения."
+  - "Без декоративных квадратов, звёзд, линий и AI-штампов."
   - "heading обязательно заканчивается на …"
   - "about — короткий CTA."
 

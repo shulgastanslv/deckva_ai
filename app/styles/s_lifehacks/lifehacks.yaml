@@ -44,10 +44,10 @@ fontUrls:
   meta: ""
 
 sizes:
-  heading: 56
+  heading: 64
   about: 32
-  meta: 20
-  arrow: 40
+  meta: 28
+  arrow: 44
   watermark: 280
 
 arrow: "↗"

@@ -179,8 +179,10 @@
     index = 0;
     data = null;
     const stem = stemOf(styleName);
-    const htmlUrl = `/style-files/${styleName}/${stem}.html`;
-    const sampleUrl = `/style-files/${styleName}/${stem}.sample.json`;
+    // cache-bust: иначе браузер отдаёт 304 и старый sample.json / html
+    const bust = `v=${Date.now()}`;
+    const htmlUrl = `/style-files/${styleName}/${stem}.html?${bust}`;
+    const sampleUrl = `/style-files/${styleName}/${stem}.sample.json?${bust}`;
     setStatus(`загрузка ${styleName}…`);
 
     const url = new URL(location.href);
@@ -188,7 +190,7 @@
     history.replaceState(null, "", url);
 
     Promise.all([
-      fetch(sampleUrl).then(async (r) => {
+      fetch(sampleUrl, { cache: "no-store" }).then(async (r) => {
         if (!r.ok) throw new Error(`sample ${r.status}: ${sampleUrl}`);
         return r.json();
       }),

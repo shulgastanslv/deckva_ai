@@ -1,57 +1,60 @@
 {
   "meta": {
     "title": "Preview · s_people_types",
-    "brand": "Your Name",
-    "theme": "MEMORIES 2025",
+    "brand": "@deckva",
+    "theme": "people types",
     "arrow": "→",
     "palette": {
-      "bg": "#0F0F0F",
-      "text": "#FFFFFF",
-      "secondary": "rgba(255,255,255,.72)",
-      "accent": "#FFFFFF",
-      "surface": "#F4F4F5"
+      "bg": "#E8F4F8",
+      "text": "#0F2942",
+      "secondary": "#5B7C99",
+      "accent": "#FF8C42",
+      "surface": "#FFFFFF"
     },
     "fonts": {
-      "display": "Inter",
-      "body": "Inter"
+      "display": "Fredoka",
+      "body": "DM Sans"
     },
     "sizes": {
-      "heading": 62,
-      "about": 26,
-      "meta": 14,
-      "foot": 18
+      "heading": 72,
+      "about": 32,
+      "meta": 28,
+      "foot": 18,
+      "arrow": 36
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Inter:wght@700;800&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
-    }
+      "display": "https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
+    },
+    "category": "PEOPLE TYPES",
+    "footer_left": "идеи для Pinterest и Threads · 2026"
   },
   "slides": [
     {
       "mode": "A",
-      "heading": "Дни, которые\nхочется запомнить",
-      "about": "Год в снимках",
-      "year": "2025",
+      "heading": "«Сохраню на потом»\nв каждом чате",
+      "about": "Коллекционирует идеи, редко доходит до публикации.\nВ переписке поддерживает, в дедлайнах пропадает.",
+      "year": "2026",
       "imageUrl": "https://picsum.photos/seed/deckva-f9/1080/1350"
     },
     {
       "mode": "B",
       "tone": "light",
-      "heading": "Поймала себя на том, что перестала стыдиться пауз.",
-      "about": "Короткая editorial подпись.",
+      "heading": "Редактор в шапке, перфекционист внутри.",
+      "about": "Делает красиво, но откладывает выкладку, пока «не идеально». Узнаёшь себя или коллегу?",
       "imageUrl": "https://picsum.photos/seed/deckva-f9b/960/540"
     },
     {
       "mode": "B",
       "tone": "dark",
-      "heading": "Иногда самые ценные моменты — без событий.",
-      "about": "",
+      "heading": "Тот, кто пишет длинные комментарии в Threads.",
+      "about": "В карусели любит короткие тезисы, в обсуждении — развёрнутый разбор. Ценит живой диалог.",
       "imageUrl": "https://picsum.photos/seed/deckva-f9c/960/540"
     },
     {
       "mode": "A",
-      "heading": "Листай дальше",
-      "about": "Финальный кадр",
+      "heading": "Кого разобрать в следующей серии?",
+      "about": "Пригодится, когда будешь собирать следующий пост для Pinterest или Threads. Отправь другу, если формат зашёл. И напиши в комментариях, какой слайд оставить в серии.",
       "imageUrl": "https://picsum.photos/seed/deckva-f9d/1080/1350"
     }
   ]

@@ -37,10 +37,10 @@ fontUrls:
   body: "https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:wght@400;500&display=swap"
 
 sizes:
-  heading: 48
-  about: 24
-  meta: 18
-  arrow: 32
+  heading: 60
+  about: 32
+  meta: 26
+  arrow: 36
   stamp: 56
 
 arrow: "↗"
@@ -59,6 +59,9 @@ modes:
   B: "только типографика"
 
 content_rules:
+  - "heading — 1–2 предложения."
+  - "about — 2–3 предложения."
+  - "Без декоративных квадратов, звёзд, линий и AI-штампов."
   - "factId с ведущим нулём."
   - "Чередуй variant."
 

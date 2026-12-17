@@ -38,10 +38,10 @@ fontUrls:
   body: "https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&display=swap"
 
 sizes:
-  heading: 42
-  about: 26
-  meta: 18
-  arrow: 26
+  heading: 56
+  about: 32
+  meta: 26
+  arrow: 36
   num: 120
 
 arrow: "→"
@@ -51,7 +51,7 @@ roles:
   theme: "morning rituals"
   ritualNum: "номер ('01')"
   heading: "название ритуала"
-  about: "как именно делаю, 1–2 строки"
+  about: "2–3 предложения пояснения"
   duration: "длительность ('10 мин')"
   imagePrompt: "mode A: деталь ритуала — чай, йога, журнал"
 
@@ -60,6 +60,9 @@ modes:
   B: "стопка из 3 карточек-ghost на обложке"
 
 content_rules:
+  - "heading — 1–2 предложения."
+  - "about — 2–3 предложения."
+  - "Без декоративных квадратов, звёзд, линий и AI-штампов."
   - "ritualNum обязателен на mode A."
   - "3–7 ритуалов в серии."
 

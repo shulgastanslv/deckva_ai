@@ -2,15 +2,14 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext">
 <style>
 
   :root{
     --bg:#1a1612;--text:#F5EBD8;--secondary:rgba(245,235,216,.78);--accent:#F5EBD8;--surface:#2a2420;
-    --font-display:"Manrope",sans-serif;--font-body:"Manrope",sans-serif;
-    --size-heading:92px;--size-about:28px;--size-meta:16px;
-    --safe-top:44px;--safe-x:48px;--safe-bottom:44px;
-  }
+    --font-display:"Manrope", system-ui, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;--font-body:"Manrope", system-ui, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
+    --size-heading:92px;--size-about:34px;--size-meta:24px;
+    --safe-top:44px;--safe-x:48px;--safe-bottom:44px}
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{width:1080px;height:1350px;overflow:hidden;background:var(--bg)}
   .slide{position:relative;width:1080px;height:1350px;color:var(--text);font-family:var(--font-body);overflow:hidden}
@@ -19,7 +18,7 @@
   .veil{position:absolute;inset:0;background:rgba(12,8,6,.28);z-index:1;pointer-events:none}
   .grain{position:absolute;inset:0;z-index:2;opacity:.1;pointer-events:none;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
   .center{position:absolute;left:var(--safe-x);right:var(--safe-x);top:50%;transform:translateY(-50%);z-index:4;text-align:center}
-  .title{font-family:var(--font-display);font-size:var(--size-heading);font-weight:800;line-height:.95;letter-spacing:-.03em;text-shadow:0 4px 28px rgba(0,0,0,.45)}
+  .title{font-family:var(--font-display);font-size:var(--size-heading);font-weight:800;line-height:.95;letter-spacing:-.03em}
   .title .brk{font-weight:800}
   .line{display:block;margin-top:10px;font-size:calc(var(--size-heading)*0.42);font-weight:500;line-height:1.15;color:var(--secondary)}
   .line.big{font-size:calc(var(--size-heading)*0.72);font-weight:800;color:var(--text);text-transform:uppercase;letter-spacing:-.02em}
@@ -30,27 +29,11 @@
   .mode-b{background:var(--bg)}
   .list{position:absolute;left:var(--safe-x);right:var(--safe-x);top:22%;z-index:4}
   .list h1{font-size:calc(var(--size-heading)*0.55);font-weight:800;line-height:1.05;margin-bottom:28px}
-  .row{display:grid;grid-template-columns:34px 1fr;gap:16px;align-items:start;margin-bottom:18px;font-size:var(--size-about);line-height:1.35}
-  .box{width:28px;height:28px;border:2px solid var(--accent);border-radius:6px;margin-top:4px}
+  .num{font-weight:700;font-size:var(--size-about);line-height:1.2;opacity:.85}.row{display:grid;grid-template-columns:34px 1fr;gap:16px;align-items:start;margin-bottom:18px;font-size:var(--size-about);line-height:1.35}
+  
 
 
 
-  /* auto contrast + paragraph */
-  .slide.theme-light{
-    --text:#161210;--secondary:rgba(22,18,16,.78);--accent:#161210;color:var(--text)}
-  .slide.theme-dark{
-    --text:#FAF7F2;--secondary:rgba(250,247,242,.84);--accent:#FAF7F2;color:var(--text)}
-  .slide.theme-light .foot,
-  .slide.theme-light .tl,.slide.theme-light .tr,
-  .slide.theme-light .bl,.slide.theme-light .bc,.slide.theme-light .br,
-  .slide.theme-light .top,.slide.theme-light .label,
-  .slide.theme-light .meta-tr{color:rgba(22,18,16,.88)}
-  .slide.theme-light .title,.slide.theme-light .heading,.slide.theme-light .hook,
-  .slide.theme-light .sub,.slide.theme-light .about,.slide.theme-light .body,
-  .slide.theme-light .line,.slide.theme-light .copy{text-shadow:0 1px 0 rgba(255,255,255,.25)}
-  .slide.theme-dark .title,.slide.theme-dark .heading,.slide.theme-dark .hook,
-  .slide.theme-dark .sub,.slide.theme-dark .about,.slide.theme-dark .body,
-  .slide.theme-dark .line,.slide.theme-dark .copy{text-shadow:0 4px 24px rgba(0,0,0,.45)}
   .about,.para{margin-top:16px;font-size:var(--size-about);line-height:1.4;color:var(--secondary);max-width:860px}
 
 </style>
@@ -74,44 +57,35 @@
   function esc(s) {
     return String(s ?? '').replace(/[&<>"']/g, c => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[c]));
-  }
-  function fam(f) { return typeof f === 'string' ? f : f?.family; }
+    }[c]))}
+  function fam(f) { return typeof f === 'string' ? f : f?.family}
   function applyMeta(meta) {
     const r = document.documentElement.style;
     if (meta.palette) Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
     if (meta.layout) Object.entries(meta.layout).forEach(([k, v]) => {
       const key = k.replace(/_/g, '-');
-      r.setProperty('--' + key, typeof v === 'number' ? v + 'px' : v);
-    });
+      r.setProperty('--' + key, typeof v === 'number' ? v + 'px' : v)});
     if (meta.fontUrls) Object.values(meta.fontUrls).forEach(url => {
       if (!url) return;
       const link = document.createElement('link');
       link.rel = 'stylesheet'; link.href = url;
-      document.head.appendChild(link);
-    });
+      document.head.appendChild(link)});
     if (meta.fonts) {
       if (meta.fonts.display) r.setProperty('--font-display', '"' + fam(meta.fonts.display) + '", sans-serif');
       if (meta.fonts.body) r.setProperty('--font-body', '"' + fam(meta.fonts.body) + '", sans-serif');
       if (meta.fonts.meta) r.setProperty('--font-meta', '"' + fam(meta.fonts.meta) + '", sans-serif');
       if (meta.fonts.script) r.setProperty('--font-script', '"' + fam(meta.fonts.script) + '", serif');
-      if (meta.fonts.hand) r.setProperty('--font-hand', '"' + fam(meta.fonts.hand) + '", cursive');
-    }
+      if (meta.fonts.hand) r.setProperty('--font-hand', '"' + fam(meta.fonts.hand) + '", cursive')}
     if (meta.sizes) Object.entries(meta.sizes).forEach(([k, v]) => {
       const key = k.replace(/([A-Z])/g, m => '-' + m.toLowerCase());
-      r.setProperty('--size-' + key, v + 'px');
-    });
-  }
+      r.setProperty('--size-' + key, v + 'px')})}
   function brandOf(meta) {
     const b = meta.brand || '@deckva';
-    return b.startsWith('@') ? b : '@' + b;
-  }
+    return b.startsWith('@') ? b : '@' + b}
   function richBrackets(text) {
-    return esc(text || '').replace(/\[([^\]]+)\]/g, '<span class="brk">[ $1 ]</span>');
-  }
+    return esc(text || '').replace(/\[([^\]]+)\]/g, '<strong>$1</strong>')}
   function linesFrom(about) {
-    return String(about || '').split(/\n+/).map(s => s.trim()).filter(Boolean);
-  }
+    return String(about || '').split(/\n+/).map(s => s.trim()).filter(Boolean)}
 
 
   function setCells(slide) {
@@ -121,63 +95,13 @@
     for (let i = 0; i < 4; i++) {
       const el = document.getElementById('c' + i);
       const u = urls[i] || urls[0];
-      el.style.backgroundImage = u ? 'url("' + u + '")' : '';
-    }
+      el.style.backgroundImage = u ? 'url("' + u + '")' : ''}
   }
 
   function ensureParagraph(about, fallback) {
     const raw = String(about || '').trim();
     if (raw) return raw;
-    return fallback || 'Короткий абзац к заголовку: одна-две фразы, чтобы мысль читалась целиком и звучала по-человечески.';
-  }
-  function setTheme(root, tone) {
-    if (!root) return;
-    root.classList.toggle('theme-light', tone === 'light');
-    root.classList.toggle('theme-dark', tone !== 'light');
-  }
-  function contrastFromUrls(urls, root, forced) {
-    if (forced === 'light' || forced === 'dark') {
-      setTheme(root, forced);
-      return;
-    }
-    const list = (urls || []).filter(Boolean);
-    if (!list.length) {
-      setTheme(root, 'dark');
-      return;
-    }
-    let pending = list.length;
-    let sum = 0;
-    let ok = 0;
-    const done = () => {
-      pending -= 1;
-      if (pending > 0) return;
-      if (!ok) { setTheme(root, 'dark'); return; }
-      setTheme(root, (sum / ok) > 145 ? 'light' : 'dark');
-    };
-    list.forEach((url) => {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => {
-        try {
-          const c = document.createElement('canvas');
-          c.width = 24; c.height = 24;
-          const ctx = c.getContext('2d', { willReadFrequently: true });
-          ctx.drawImage(img, 0, 0, 24, 24);
-          const data = ctx.getImageData(0, 0, 24, 24).data;
-          let local = 0; let n = 0;
-          for (let i = 0; i < data.length; i += 4) {
-            local += 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
-            n += 1;
-          }
-          sum += local / n;
-          ok += 1;
-        } catch (e) { /* tainted canvas → ignore */ }
-        done();
-      };
-      img.onerror = done;
-      img.src = url + (url.includes('?') ? '&' : '?') + 'deckva_cb=1';
-    });
-  }
+    return fallback || 'Краткое пояснение к заголовку — две-три фразы по сути.'}
 
   window.renderSlide = function (meta, slide, index, total) {
     applyMeta(meta);
@@ -189,7 +113,6 @@
     const urls = [];
     if (Array.isArray(slide.imageUrls)) urls.push(...slide.imageUrls);
     if (slide.imageUrl) urls.unshift(slide.imageUrl);
-    contrastFromUrls(urls, root, slide.textTone || meta.textTone);
     document.getElementById('blog').textContent = meta.footer_left || meta.theme || 'блог про осознанный лайфстайл & блогинг';
     document.getElementById('handle').textContent = brandOf(meta);
     const center = document.getElementById('center');
@@ -197,24 +120,21 @@
     if (kind === 'list' && linesFrom(slide.about).length > 1) {
       center.style.display = 'none';
       list.style.display = 'block';
-      const rows = linesFrom(slide.about).slice(0, 7).map(l =>
-        '<div class="row"><span class="box"></span><span>' + esc(l) + '</span></div>'
+      const rows = linesFrom(slide.about).slice(0, 7).map((l, i) =>
+        '<div class="row"><span class="num">' + String(i + 1).padStart(2, '0') + '</span><span>' + esc(l) + '</span></div>'
       ).join('');
-      list.innerHTML = '<h1>' + richBrackets(slide.heading || '') + '</h1>' + '<p class="about para">' + esc(ensureParagraph(slide.paragraph, "Подборка кадров с подписью, которую хочется отправить в чат без объяснений.")) + '</p>' + rows;
-    } else {
+      list.innerHTML = '<h1>' + richBrackets(slide.heading || '') + '</h1>' + '<p class="about para">' + esc(ensureParagraph(slide.paragraph, "Подборка кадров с подписью, которую хочется отправить в чат без объяснений.")) + '</p>' + rows} else {
       list.style.display = 'none';
       center.style.display = 'block';
       const h = slide.heading || '';
       const parts = linesFrom(slide.about);
       let html = '<div class="title">' + richBrackets(h) + '</div>';
       parts.slice(0, 3).forEach((p, i) => {
-        html += '<span class="line' + (i >= 2 ? ' big' : '') + '">' + esc(p) + '</span>';
-      });
+        html += '<span class="line' + (i >= 2 ? ' big' : '') + '">' + esc(p) + '</span>'});
       html += '<p class="about para">' + esc(ensureParagraph(slide.paragraph || (parts.length <= 1 ? slide.about : ''), "Подборка кадров с подписью, которую хочется отправить в чат без объяснений.")) + '</p>';
       center.innerHTML = html;
     }
   };
-
 })();
 </script>
 </body>

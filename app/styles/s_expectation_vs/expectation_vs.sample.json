@@ -6,47 +6,49 @@
     "theme": "expectation vs",
     "arrow": "→",
     "palette": {
-      "bg": "#f5f0e8",
-      "text": "#1f1a17",
-      "secondary": "#6b5f55",
-      "accent": "#c4a882",
-      "surface": "#e8dfd3"
+      "bg": "#F5F0E8",
+      "text": "#1F1A17",
+      "secondary": "#6B5F55",
+      "accent": "#C4A882",
+      "surface": "#E8DFD3"
     },
     "fonts": {
-      "display": "Playfair Display",
-      "body": "DM Sans"
+      "display": "Bebas Neue",
+      "body": "Rubik"
     },
     "sizes": {
-      "heading": 46,
-      "about": 22,
-      "meta": 15,
-      "arrow": 26,
+      "heading": 64,
+      "about": 36,
+      "meta": 30,
+      "arrow": 36,
       "seam": 38
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap"
-    }
+      "display": "https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
+    },
+    "footer_left": "идеи для Pinterest и Threads · 2026"
   },
   "slides": [
     {
       "mode": "A",
-      "heading": "what i did for my business this month",
+      "heading": "Контент-план в голове",
+      "about": "Красивые блоки, идеальный свет, всё по расписанию. Так мы рисуем себе январь, а потом удивляемся усталости.",
       "imageUrl": "https://picsum.photos/seed/expectation_vsa/1080/675",
       "imageUrl2": "https://picsum.photos/seed/expectation_vsb/1080/675"
     },
     {
       "mode": "A",
-      "heading": "aesthetic desk setup",
-      "about": "cables and crumbs",
+      "heading": "Рабочий стол для съёмки",
+      "about": "Провода, чашка и открытый черновик\nСлева — картинка из мудборда, справа — кадр через десять минут\nИ это не повод стыдиться, а повод быть честнее в ленте",
       "imageUrl": "https://picsum.photos/seed/expectation_vsa/1080/675",
       "imageUrl2": "https://picsum.photos/seed/expectation_vsb/1080/675",
       "imageUrlReality": "https://picsum.photos/seed/expectation_vsb/1080/675"
     },
     {
       "mode": "B",
-      "heading": "warm days, soft edges",
-      "about": "(collection)"
+      "heading": "И это нормально",
+      "about": "Сохрани, если узнала разрыв между картинкой и жизнью. Напиши в комментариях, что у тебя «ожидание», а что «реальность»."
     }
   ]
 }

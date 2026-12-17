@@ -49,8 +49,8 @@ fontUrls:
 sizes:
   heading: 108
   about: 32
-  meta: 20
-  arrow: 52
+  meta: 28
+  arrow: 56
   sticker: 26
 
 arrow: "➜"

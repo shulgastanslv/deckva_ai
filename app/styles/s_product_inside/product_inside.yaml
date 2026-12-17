@@ -43,9 +43,9 @@ fontUrls:
   body: "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap"
 
 sizes:
-  heading: 64
-  about: 26
-  meta: 17
+  heading: 72
+  about: 32
+  meta: 25
   index: 140
 
 arrow: "→"
@@ -63,6 +63,9 @@ modes:
   B: "обложка «Что внутри» или финал с CTA"
 
 content_rules:
+  - "heading — 1–2 предложения."
+  - "about — 2–3 предложения."
+  - "Без декоративных квадратов, звёзд, линий и AI-штампов."
   - "Обложка: heading — «Что внутри [продукт]»; about — обещание честного разбора."
   - "Слайды 2…N-1: index двузначный; heading — компонент; about — зачем это важно покупателю."
   - "Финал: heading — вывод; about — где купить / ссылка."

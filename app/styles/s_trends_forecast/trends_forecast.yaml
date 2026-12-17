@@ -30,7 +30,7 @@ palette:
 
 fonts:
   display:
-    family: "Syne"
+    family: "Unbounded"
     weight: 700
   body:
     family: "DM Sans"
@@ -40,15 +40,15 @@ fonts:
     weight: 500
 
 fontUrls:
-  display: "https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&display=swap"
+  display: "https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&display=swap"
   body: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap"
   meta: ""
 
 sizes:
-  heading: 52
-  about: 30
-  meta: 20
-  arrow: 48
+  heading: 64
+  about: 36
+  meta: 28
+  arrow: 52
   coverTitle: 120
 
 arrow: "↗"
@@ -63,7 +63,7 @@ roles:
   counter: "NN / NN"
   trendYear: "год или квартал слева: 2026, Q3"
   trendTag: "короткий тег: AI, retail, Gen Z"
-  heading: "тезис тренда, 2–3 строки"
+  heading: "1–2 предложения, главная мысль"
   about: "пояснение или пример"
   forecastLine: "на финале: одна строка прогноза"
   coverLabel: "на обложке: TRENDS + год"
@@ -84,7 +84,7 @@ visual_rules:
   - "Pinterest selection_frame (F4): full-bleed, CSS vars meta.*, mode A/B."
   - "Фон #111827; левая колонка 200px с вертикальной accent-линией."
   - "trendTag — uppercase, accent #F472B6."
-  - "Обложка: giant TRENDS Syne, год accent смещён вниз."
+  - "Обложка: giant TRENDS Unbounded, год accent смещён вниз."
   - "Тонкая сетка 1px #1F2937 на фоне (CSS repeating)."
   - "Без градиентного текста."
 

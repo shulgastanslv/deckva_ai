@@ -33,22 +33,21 @@ fonts:
     family: "Fraunces"
     weight: 700
   body:
-    family: "Outfit"
+    family: "Onest"
     weight: 500
   meta:
-    family: "Outfit"
+    family: "Onest"
     weight: 500
 
 fontUrls:
   display: "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,600&display=swap"
-  body: "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap"
 
 sizes:
-  heading: 64
-  about: 30
-  meta: 20
-  arrow: 48
-
+  heading: 72
+  about: 36
+  meta: 28
+  arrow: 52
 arrow: "→"
 
 allowedArrows:
@@ -69,6 +68,9 @@ modes:
   B: "обложка или финал без фото"
 
 content_rules:
+  - "heading — 1–2 предложения."
+  - "about — 2–3 предложения."
+  - "Без декоративных квадратов, звёзд, линий и AI-штампов."
   - "Обложка: heading '[N …]' в квадратных скобках."
   - "Mode A: два imagePrompt на коллаж (обложка + кадр/атмосфера)."
   - "Последний слайд — CTA сохранить список."

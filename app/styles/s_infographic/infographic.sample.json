@@ -3,10 +3,10 @@
     "title": "Preview · s_infographic",
     "category": "INFOGRAPHIC",
     "brand": "@deckva",
-    "theme": "INFOGRAPHIC",
+    "theme": "infographic",
     "arrow": "→",
     "palette": {
-      "bg": "#F4F4F1",
+      "bg": "#F7F7F5",
       "text": "#0A0A0A",
       "secondary": "#525252",
       "accent": "#2563EB",
@@ -17,46 +17,47 @@
       "body": "Inter"
     },
     "sizes": {
-      "heading": 44,
-      "about": 28,
-      "meta": 14,
-      "arrow": 22,
+      "heading": 56,
+      "about": 32,
+      "meta": 28,
+      "arrow": 44,
       "bigNumber": 120
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
-    }
+      "display": "https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
+    },
+    "footer_left": "идеи для Pinterest и Threads · 2026"
   },
   "slides": [
     {
       "mode": "B",
       "eyebrow": "обложка",
-      "heading": "Цифры, которые стоит знать",
-      "about": "Короткая карусель в Pinterest-формате"
+      "heading": "Цифры про карусели в 2026",
+      "about": "Коротко и по делу: что влияет на сохранения в Pinterest и дочитывания в Threads."
     },
     {
       "mode": "A",
-      "eyebrow": "конверсия",
-      "bigNumber": "73",
+      "eyebrow": "дочитывание",
+      "bigNumber": "68",
       "unit": "%",
-      "heading": "Люди дочитывают до 3-го слайда",
-      "about": "Опрос подписчиков · n=840",
+      "heading": "Листают дальше третьего слайда",
+      "about": "Мини-опрос подписчиков · n=920 · весна 2026",
       "imageUrl": "https://picsum.photos/seed/deckva-chart/920/520"
     },
     {
       "mode": "A",
-      "eyebrow": "скорость",
-      "bigNumber": "4.2",
+      "eyebrow": "сборка",
+      "bigNumber": "3.5",
       "unit": "×",
-      "heading": "Быстрее готовится карусель с шаблоном",
-      "about": "Среднее по команде за ноябрь",
+      "heading": "Быстрее выходит серия с заготовкой",
+      "about": "Среднее по команде из трёх авторов за квартал",
       "imageUrl": "https://picsum.photos/seed/deckva2/920/520"
     },
     {
       "mode": "B",
-      "heading": "Сохрани — пригодится в планировании",
-      "about": "листай и забери в закладки"
+      "heading": "Сохрани в закладки",
+      "about": "Пригодится, когда будешь собирать следующий пост для Pinterest или Threads. Отправь другу, если формат зашёл. И напиши в комментариях, какой слайд оставить в серии."
     }
   ]
 }

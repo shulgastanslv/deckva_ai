@@ -3,66 +3,69 @@
     "title": "Preview · s_hidden_features",
     "category": "HIDDEN FEATURES",
     "brand": "@deckva",
-    "theme": "HIDDEN FEATURES",
+    "theme": "hidden features",
     "arrow": "→",
     "palette": {
       "bg": "#0F0F23",
       "text": "#E8E8FF",
       "secondary": "#8888AA",
       "accent": "#FFD60A",
-      "surface": "#1A1A3E"
+      "surface": "#1A1A3E",
+      "unlock": "#FFD60A"
     },
     "fonts": {
-      "display": "Orbitron",
+      "display": "Unbounded",
       "body": "Mulish"
     },
     "sizes": {
-      "heading": 52,
-      "about": 26,
-      "meta": 16,
-      "arrow": 32
+      "heading": 56,
+      "about": 32,
+      "meta": 24,
+      "arrow": 36
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=Mulish:wght@400;500;600&display=swap"
+      "display": "https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=Mulish:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
     },
     "layout": {
       "family": "selection_frame",
       "template": "F4"
-    }
+    },
+    "footer_left": "идеи для Pinterest и Threads · 2026"
   },
   "slides": [
     {
       "mode": "B",
-      "heading": "7 скрытых функций",
-      "about": "которые не показывают в онбординге"
+      "heading": "Пять фишек платформы",
+      "about": "о которых не говорят в обучалках по контенту"
     },
     {
       "mode": "A",
-      "heading": "слой 3",
+      "heading": "слой внимания",
       "features": [
         {
-          "title": "snap to grid",
-          "about": "выровнять за 1 клик",
+          "title": "черновик треда",
+          "about": "написать текст до верстки слайдов",
           "unlocked": true
         },
         {
-          "title": "auto layout",
-          "about": "живые отступы",
+          "title": "доска-референс",
+          "about": "один URL на всю серию кадров",
           "unlocked": true
         },
         {
-          "title": "dev mode",
-          "about": "код из макета",
+          "title": "режим тишины",
+          "about": "публикация без пуша в ленту",
           "unlocked": false
         }
       ],
-      "imageUrl": "https://picsum.photos/seed/hf/1080/1350"
+      "imageUrl": "https://picsum.photos/seed/hf/1080/1350",
+      "about": "Поставь галочки на том, что уже используешь — остальное попробуй на одной карусели."
     },
     {
       "mode": "B",
-      "heading": "открой все уровни",
-      "about": "сохрани — пригодится в работе"
+      "heading": "Сохрани подборку",
+      "about": "Пригодится, когда будешь собирать следующий пост для Pinterest или Threads. Отправь другу, если формат зашёл. И напиши в комментариях, какой слайд оставить в серии."
     }
   ]
 }

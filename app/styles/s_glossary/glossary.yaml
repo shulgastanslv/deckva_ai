@@ -28,7 +28,7 @@ palette:
 
 fonts:
   display:
-    family: grid_footer
+    family: Unbounded
     weight: 700
   body:
     family: "Karla"
@@ -38,14 +38,14 @@ fonts:
     weight: 600
 
 fontUrls:
-  display: "https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap"
+  display: "https://fonts.googleapis.com/css2?family=Literata:ital,wght@0,400;0,700;1,400&display=swap"
   body: "https://fonts.googleapis.com/css2?family=Karla:wght@400;500;600;700&display=swap"
 
 sizes:
-  heading: 52
+  heading: 64
   about: 32
-  meta: 17
-  arrow: 38
+  meta: 25
+  arrow: 42
   vertical: 120
 
 arrow: "»"
@@ -75,7 +75,7 @@ content_rules:
   - "Финал: сохрани / поделись."
 
 
-pinterest_family: grid_footer
+pinterest_family: Unbounded
 visual_pack: Pinterest human lifestyle (grid_footer)
 visual_rules:
   - "Без soft_card / цветков / неона / AI-слопа — только lifestyle Pinterest."

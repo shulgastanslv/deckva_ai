@@ -39,11 +39,10 @@ fontUrls:
   body: "https://fonts.googleapis.com/css2?family=Mulish:wght@500;600;700&display=swap"
 
 sizes:
-  heading: 44
-  about: 26
-  meta: 18
-  arrow: 40
-
+  heading: 56
+  about: 32
+  meta: 26
+  arrow: 44
 arrow: "◎"
 
 allowedArrows:
@@ -61,6 +60,9 @@ modes:
   B: "карточки на тёмном"
 
 content_rules:
+  - "heading — 1–2 предложения."
+  - "about — 2–3 предложения."
+  - "Без декоративных квадратов, звёзд, линий и AI-штампов."
   - "cards — короткие задания для комментария."
   - "draw совпадает с одной из cards."
 

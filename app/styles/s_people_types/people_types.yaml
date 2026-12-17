@@ -35,10 +35,10 @@ fontUrls:
   display: "https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap"
   body: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap"
 sizes:
-  heading: 64
-  about: 26
-  meta: 20
-  arrow: 28
+  heading: 72
+  about: 32
+  meta: 28
+  arrow: 36
 arrow: "→"
 roles:
   brand: "серия, напр. 'ТИПАЖИ'"
@@ -51,6 +51,9 @@ modes:
   A: "портрет/иллюстрация типа в круге + карточка"
   B: "эмодзи-заглушка emoji в slide.emoji вместо фото"
 content_rules:
+  - "heading — 1–2 предложения."
+  - "about — 2–3 предложения."
+  - "Без декоративных квадратов, звёзд, линий и AI-штампов."
   - "heading — яркое имя типа, без реальных ФИО."
   - "Ровно 3 признака — короткие фразы."
   - "Юмор дружелюбный, без токсичности."

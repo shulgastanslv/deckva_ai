@@ -1,60 +1,67 @@
 {
   "meta": {
     "title": "Preview · s_product_origin",
-    "category": "PRODUCT_ORIGIN",
+    "category": "PRODUCT ORIGIN",
     "brand": "@deckva",
-    "theme": "ORIGIN",
+    "theme": "product origin",
     "arrow": "→",
     "palette": {
-      "bg": "#F4F4F1",
-      "text": "#1A1A1A",
-      "secondary": "#5C5C5C",
+      "bg": "#264653",
+      "text": "#F1FAF5",
+      "secondary": "#A8DADC",
       "accent": "#E76F51",
-      "surface": "#E8E8E4",
+      "surface": "#2A9D8F",
       "line": "#E9C46A"
     },
     "fonts": {
       "display": "Fraunces",
-      "body": "Epilogue"
+      "body": "Manrope"
     },
     "sizes": {
-      "heading": 44,
-      "about": 26,
-      "meta": 14,
-      "arrow": 22
+      "heading": 60,
+      "about": 32,
+      "meta": 24,
+      "arrow": 36,
+      "year": 32
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=Epilogue:wght@400;500;600&display=swap"
-    }
+      "display": "https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
+    },
+    "layout": {
+      "safe_top": 40,
+      "safe_bottom": 40,
+      "safe_x": 44
+    },
+    "footer_left": "идеи для Pinterest и Threads · 2026"
   },
   "slides": [
     {
       "mode": "B",
-      "heading": "Как появился продукт",
-      "about": "От идеи в заметках до первых клиентов"
+      "heading": "От заметки в телефоне до первой сохранённой карусели.",
+      "about": "Короткая история Deckva без пафоса про «миссию». Просто как мы перестали тратить вечера на отступы в Figma. Формат для Pinterest Idea Pin и длинной карусели в Threads."
     },
     {
       "mode": "A",
       "chapter": {
-        "year": "2023",
-        "title": "Первая таблица в Notion",
-        "about": "Считали сроки каруселей вручную и устали копировать отступы"
+        "year": "2024",
+        "title": "Таблица в Notion вместо хаоса",
+        "about": "Считали слайды вручную и каждый раз теряли единый ритм текста. Решили собрать библиотеку кадров под одну сетку."
       },
       "imageUrl": "https://picsum.photos/seed/origin1/920/520"
     },
     {
       "mode": "B",
       "chapter": {
-        "year": "2024",
-        "title": "Шаблоны под бренды",
-        "about": "Собрали библиотеку frame-семейств и палитр"
+        "year": "2025",
+        "title": "Шаблоны под живой тон",
+        "about": "Добавили стили под честные подписи и мягкий productivity. Меньше «продающих» плашек, больше воздуха для фото."
       }
     },
     {
       "mode": "A",
-      "heading": "Сегодня",
-      "about": "Deckva помогает собирать карусели за минуты, а не часы",
+      "heading": "Сейчас это ваш черновик за пять минут.",
+      "about": "Пригодится, когда будешь собирать следующий пост для Pinterest или Threads. Отправь другу, если формат зашёл. И напиши в комментариях, какой слайд оставить в серии.",
       "imageUrl": "https://picsum.photos/seed/origin2/920/520"
     }
   ]

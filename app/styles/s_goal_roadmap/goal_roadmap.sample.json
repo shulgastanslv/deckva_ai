@@ -3,7 +3,7 @@
     "title": "Preview · s_goal_roadmap",
     "category": "GOAL ROADMAP",
     "brand": "@deckva",
-    "theme": "GOAL ROADMAP",
+    "theme": "goal roadmap",
     "arrow": "→",
     "palette": {
       "bg": "#ECFDF5",
@@ -13,47 +13,48 @@
       "surface": "#D1FAE5"
     },
     "fonts": {
-      "display": "Figtree",
-      "body": "Figtree"
+      "display": "Manrope",
+      "body": "Manrope"
     },
     "sizes": {
-      "heading": 52,
-      "about": 26,
-      "meta": 16,
-      "arrow": 32
+      "heading": 56,
+      "about": 34,
+      "meta": 26,
+      "arrow": 40
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap"
+      "display": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
     },
     "layout": {
       "family": "magazine_meta",
       "template": "F5"
-    }
+    },
+    "footer_left": "идеи для Pinterest и Threads · 2026"
   },
   "slides": [
     {
       "mode": "B",
-      "goalTitle": "запуск",
+      "goalTitle": "контент",
       "heading": "дорожная карта",
-      "about": "this quarter"
+      "about": "на ближайшие двенадцать недель без выгорания"
     },
     {
       "mode": "A",
-      "heading": "mvp за 14 дней",
+      "heading": "Ритм вместо рывков",
       "steps": [
         {
-          "title": "бриф"
+          "title": "темы"
         },
         {
-          "title": "дизайн"
+          "title": "кадры"
         },
         {
-          "title": "релиз"
+          "title": "публикация"
         }
       ],
       "activeStep": 1,
-      "about": "середина пути",
+      "about": "Пригодится, когда будешь собирать следующий пост для Pinterest или Threads. Отправь другу, если формат зашёл. И напиши в комментариях, какой слайд оставить в серии.",
       "imageUrl": "https://picsum.photos/seed/gr/1080/1350"
     }
   ]

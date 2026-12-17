@@ -3,36 +3,39 @@
     "title": "Preview · s_design_vote",
     "brand": "@deckva",
     "theme": "design vote",
-    "footer_left": "блог про интеллектуальный блогинг & посты-карусели",
+    "footer_left": "идеи для Pinterest и Threads · 2026",
     "arrow": "→",
     "palette": {
       "bg": "#1A1612",
       "text": "#F5EBD8",
       "secondary": "#D9CFBE",
       "accent": "#F5EBD8",
-      "surface": "#2A2420"
+      "surface": "#2A2420",
+      "optionA": "#F4EFE6",
+      "optionB": "#1C1C1C"
     },
     "fonts": {
       "display": "Manrope",
-      "body": "Manrope"
+      "body": "Source Sans 3"
     },
     "sizes": {
-      "heading": 64,
-      "about": 28,
-      "meta": 16,
-      "arrow": 36
+      "heading": 120,
+      "about": 32,
+      "meta": 30,
+      "arrow": 48
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
-    }
+      "display": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
+    },
+    "category": "DESIGN VOTE"
   },
   "slides": [
     {
       "mode": "A",
       "slideKind": "cover",
-      "heading": "[ мелочи ]",
-      "about": "которые сделают\nв 2027\nТВОЮ\nЖИЗНЬ...",
+      "heading": "[ два варианта ]",
+      "about": "обложки\nдля одной\nкарусели...",
       "imageUrls": [
         "https://picsum.photos/seed/design_votea0/1080/1350",
         "https://picsum.photos/seed/design_votea1/1080/1350",
@@ -43,8 +46,8 @@
     {
       "mode": "A",
       "slideKind": "list",
-      "heading": "чек-лист на неделю",
-      "about": "Собрать референсы\nНаписать хук\nСнять 3 кадра\nСобрать карусель\nОпубликовать до 12:00",
+      "heading": "какой вайб ближе",
+      "about": "Светлый фон и много воздуха\nТёмный кадр и крупный заголовок\nМягкий серый и рукописный акцент\nФото крупным планом без текста на первом слайде",
       "imageUrls": [
         "https://picsum.photos/seed/design_voteb0/1080/1350",
         "https://picsum.photos/seed/design_voteb1/1080/1350",
@@ -55,8 +58,8 @@
     {
       "mode": "B",
       "slideKind": "cta",
-      "heading": "[ сохрани ]",
-      "about": "чтобы вернуться завтра. Выбери вариант, который ближе по вайбу — не идеальный, а тот, с которым хочется жить в ленте."
+      "heading": "[ голосуй ]",
+      "about": "в комментарии: А или Б. Не нужен идеальный вариант — нужен тот, с которым не стыдно опубликовать сегодня. Сохрани, если хочешь показать дизайнеру позже."
     }
   ]
 }

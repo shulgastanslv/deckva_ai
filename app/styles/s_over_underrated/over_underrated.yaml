@@ -32,10 +32,10 @@ fontUrls:
   display: "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&display=swap"
   body: "https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&display=swap"
 sizes:
-  heading: 36
+  heading: 56
   about: 36
-  meta: 20
-  arrow: 28
+  meta: 28
+  arrow: 36
 arrow: "⇅"
 roles:
   brand: "HOT TAKE"
@@ -49,6 +49,9 @@ modes:
   A: "мини-иконка mode A imageUrl в шапке колонки"
   B: "только цвета колонок"
 content_rules:
+  - "heading — 1–2 предложения."
+  - "about — 2–3 предложения."
+  - "Без декоративных квадратов, звёзд, линий и AI-штампов."
   - "3–5 пунктов в каждой колонке, коротко."
 visual_rules:
   - "Левая колонка красная OVER, правая зелёная UNDER."

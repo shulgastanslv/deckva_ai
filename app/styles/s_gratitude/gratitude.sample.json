@@ -3,7 +3,7 @@
     "title": "Preview · s_gratitude",
     "brand": "@deckva",
     "theme": "gratitude",
-    "footer_left": "блог про интеллектуальный блогинг & посты-карусели",
+    "footer_left": "идеи для Pinterest и Threads · 2026",
     "arrow": "→",
     "palette": {
       "bg": "#111111",
@@ -13,41 +13,42 @@
       "surface": "#222222"
     },
     "fonts": {
-      "display": "Cormorant Garamond",
-      "body": "Montserrat"
+      "display": "Literata",
+      "body": "Manrope"
     },
     "sizes": {
-      "heading": 64,
-      "about": 28,
-      "meta": 16,
+      "heading": 56,
+      "about": 34,
+      "meta": 26,
       "arrow": 36
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600;1,700&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap"
-    }
+      "display": "https://fonts.googleapis.com/css2?family=Literata:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
+    },
+    "category": "GRATITUDE"
   },
   "slides": [
     {
       "mode": "A",
-      "heading": "30 идей",
-      "subheading": "для твоих каруселей",
-      "about": "Одна конкретная благодарность звучит сильнее общего «спасибо всем».",
-      "tag": "о контенте",
+      "heading": "Спасибо за честные комментарии",
+      "subheading": "они сильнее любой статистики",
+      "about": "Вы делитесь опытом, спорите мягко и присылаете свои карусели — из этого и растёт нормальный диалог, а не охваты ради охватов.",
+      "tag": "комьюнити",
       "imageUrl": "https://picsum.photos/seed/gratitudebw1/1080/1350"
     },
     {
       "mode": "A",
-      "heading": "тихий рост",
-      "subheading": "без гонки за охватами",
-      "about": "одна привычка сильнее десяти лайфхаков. Одна конкретная благодарность звучит сильнее общего «спасибо всем».",
+      "heading": "Спасибо тем, кто сохраняет",
+      "subheading": "и возвращается через неделю",
+      "about": "Для меня это знак, что формат живой: не обязаловка листать, а заметка, к которой реально прислушиваются.",
       "imageUrl": "https://picsum.photos/seed/gratitudebw2/1080/1350"
     },
     {
       "mode": "B",
-      "heading": "сохрани",
-      "subheading": "на потом",
-      "about": "вернись, когда соберёшь настроение. Одна конкретная благодарность звучит сильнее общего «спасибо всем»."
+      "heading": "Сохрани настроение",
+      "subheading": "и передай дальше",
+      "about": "Пригодится, когда будешь собирать следующий пост для Pinterest или Threads. Отправь другу, если формат зашёл. И напиши в комментариях, какой слайд оставить в серии."
     }
   ]
 }

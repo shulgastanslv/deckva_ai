@@ -3,7 +3,7 @@
     "title": "Preview · s_mini_quest",
     "brand": "@deckva",
     "theme": "mini quest",
-    "footer_left": "блог про интеллектуальный блогинг & посты-карусели",
+    "footer_left": "идеи для Pinterest и Threads · 2026",
     "arrow": "→",
     "palette": {
       "bg": "#1A1612",
@@ -13,26 +13,27 @@
       "surface": "#2A2420"
     },
     "fonts": {
-      "display": "Manrope",
-      "body": "Manrope"
+      "display": "collage_brackets",
+      "body": "Fira Sans"
     },
     "sizes": {
-      "heading": 64,
-      "about": 28,
-      "meta": 16,
+      "heading": 56,
+      "about": 34,
+      "meta": 26,
       "arrow": 36
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
-    }
+      "display": "https://fonts.googleapis.com/css2?family=collage_brackets:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
+    },
+    "category": "MINI QUEST"
   },
   "slides": [
     {
       "mode": "A",
       "slideKind": "cover",
-      "heading": "[ мелочи ]",
-      "about": "которые сделают\nв 2027\nТВОЮ\nЖИЗНЬ...",
+      "heading": "квест на сегодня",
+      "about": "пятнадцать минут\nбез идеального\nсвета\nи стресса",
       "imageUrls": [
         "https://picsum.photos/seed/mini_questa0/1080/1350",
         "https://picsum.photos/seed/mini_questa1/1080/1350",
@@ -43,8 +44,8 @@
     {
       "mode": "A",
       "slideKind": "list",
-      "heading": "чек-лист на неделю",
-      "about": "Собрать референсы\nНаписать хук\nСнять 3 кадра\nСобрать карусель\nОпубликовать до 12:00",
+      "heading": "твои шаги",
+      "about": "Найти один кадр из прошлой недели\nВыписать мысль в три строки\nСверстать черновик из пяти слайдов\nПрочитать вслух финальный слайд\nОпубликовать или отложить в черновик",
       "imageUrls": [
         "https://picsum.photos/seed/mini_questb0/1080/1350",
         "https://picsum.photos/seed/mini_questb1/1080/1350",
@@ -55,8 +56,8 @@
     {
       "mode": "B",
       "slideKind": "cta",
-      "heading": "[ сохрани ]",
-      "about": "чтобы вернуться завтра. Маленькое задание на день — выполнимое и с ощущением прогресса."
+      "heading": "отметься в комментарии",
+      "about": "Пригодится, когда будешь собирать следующий пост для Pinterest или Threads. Отправь другу, если формат зашёл. И напиши в комментариях, какой слайд оставить в серии."
     }
   ]
 }

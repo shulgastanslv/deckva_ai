@@ -3,52 +3,57 @@
     "title": "Preview · s_objection",
     "brand": "@deckva",
     "theme": "objection",
-    "footer_left": "блог про интеллектуальный блогинг & посты-карусели",
+    "footer_left": "идеи для Pinterest и Threads · 2026",
     "arrow": "→",
     "palette": {
       "bg": "#1A1816",
       "text": "#F3D5D0",
       "secondary": "#FFFFFF",
       "accent": "#F3D5D0",
-      "surface": "#2A2624"
+      "surface": "#2A2624",
+      "objectionBg": "#E63946",
+      "answerBg": "#457B9D",
+      "objectionText": "#FFFFFF",
+      "answerText": "#F1FAEE"
     },
     "fonts": {
-      "display": "Manrope",
-      "body": "Manrope"
+      "display": "soft_accent",
+      "body": "Lora"
     },
     "sizes": {
       "heading": 64,
-      "about": 28,
-      "meta": 16,
+      "about": 36,
+      "meta": 26,
       "arrow": 36
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
-    }
+      "display": "https://fonts.googleapis.com/css2?family=soft_accent:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
+    },
+    "category": "OBJECTION"
   },
   "slides": [
     {
       "mode": "A",
-      "heading": "я бы могла,",
-      "subheading": "(но не буду)",
-      "about": "иногда лучший контент — честный отказ от тренда",
-      "tag": "life",
+      "heading": "«У меня нет времени на карусели»",
+      "subheading": "(слышу часто)",
+      "about": "В этом есть правда: сборка занимает часы. Но один шаблон и пакет кадров раз в неделю снимают половину сопротивления.",
+      "tag": "time",
       "imageUrl": "https://picsum.photos/seed/objections1/1080/1350"
     },
     {
       "mode": "A",
-      "heading": "горячее мнение",
-      "subheading": "(и я права)",
-      "about": "карусель без жизни внутри не спасает ни шаблон",
-      "tag": "take",
+      "heading": "«Это уже все делают»",
+      "subheading": "(и всё равно)",
+      "about": "Формат повторяется, а опыт и формулировки — нет. Люди подписываются на человека, который говорит просто и по делу.",
+      "tag": "niche",
       "imageUrl": "https://picsum.photos/seed/objections2/1080/1350"
     },
     {
       "mode": "B",
-      "heading": "твоя очередь",
-      "subheading": "(напиши в комментах)",
-      "about": "Разбери сомнение честно — признай зерно правды и покажи другой угол.",
+      "heading": "Какое сомнение мешает тебе сейчас?",
+      "subheading": "(напиши в комментариях)",
+      "about": "Пригодится, когда будешь собирать следующий пост для Pinterest или Threads. Отправь другу, если формат зашёл. И напиши в комментариях, какой слайд оставить в серии.",
       "tag": "chat"
     }
   ]

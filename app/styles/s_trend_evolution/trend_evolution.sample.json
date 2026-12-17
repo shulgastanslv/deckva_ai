@@ -3,8 +3,8 @@
     "title": "Preview · s_trend_evolution",
     "category": "TREND EVOLUTION",
     "brand": "@deckva",
-    "theme": "TREND EVOLUTION",
-    "arrow": "→",
+    "theme": "trend evolution",
+    "arrow": "⟶",
     "palette": {
       "bg": "#0D0221",
       "text": "#F0E6FF",
@@ -13,38 +13,57 @@
       "surface": "#2A1B4E"
     },
     "fonts": {
-      "display": "Orbitron",
+      "display": "Unbounded",
       "body": "IBM Plex Sans"
     },
     "sizes": {
-      "heading": 52,
-      "about": 26,
-      "meta": 16,
-      "arrow": 32
+      "heading": 120,
+      "about": 32,
+      "meta": 28,
+      "arrow": 44
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+      "display": "https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
     },
     "layout": {
       "family": "selection_frame",
-      "template": "F4"
-    }
+      "template": "F4",
+      "timeline_y": 1180
+    },
+    "footer_left": "идеи для Pinterest и Threads · 2026"
   },
   "slides": [
     {
+      "mode": "B",
+      "heading": "Как менялся формат «честной карусели»",
+      "about": "От глянцевых коллажей к спокойному UGC в 2026. Листай по годам и сравни со своей лентой."
+    },
+    {
       "mode": "A",
       "year": "2019",
-      "heading": "минимал янтарный",
-      "about": "flat lay и одна подпись",
+      "heading": "2019",
+      "about": "Ровные flat lay, одна подпись снизу и идеальная симметрия. Работало, пока лента не переполнилась одинаковыми кадрами.",
       "imageUrl": "https://picsum.photos/seed/te19/1080/1350"
     },
     {
       "mode": "A",
       "year": "2024",
-      "heading": "lo-fi коллаж",
-      "about": "гранж, зерно, рукописный текст",
+      "heading": "2024",
+      "about": "Зерно, коллаж и рукописные вставки. Аудитория искала живость, но без хаоса в типографике.",
       "imageUrl": "https://picsum.photos/seed/te24/1080/1350"
+    },
+    {
+      "mode": "A",
+      "year": "2026",
+      "heading": "2026",
+      "about": "Мягкий productivity: крупный текст, тихие фото и один понятный CTA в конце. Idea Pin и Threads любят такую ясность.",
+      "imageUrl": "https://picsum.photos/seed/te26/1080/1350"
+    },
+    {
+      "mode": "B",
+      "heading": "Сохрани таймлайн.",
+      "about": "Пригодится, когда будешь собирать следующий пост для Pinterest или Threads. Отправь другу, если формат зашёл. И напиши в комментариях, какой слайд оставить в серии."
     }
   ]
 }

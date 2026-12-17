@@ -43,11 +43,10 @@ fontUrls:
   body: "https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700&display=swap"
 
 sizes:
-  heading: 52
-  about: 28
-  meta: 20
-  arrow: 40
-
+  heading: 64
+  about: 34
+  meta: 28
+  arrow: 44
 arrow: "»"
 
 allowedArrows:
@@ -73,6 +72,9 @@ modes:
   B: "вопросы и ответы без картинки: сетка вариантов или ключ"
 
 content_rules:
+  - "heading — 1–2 предложения."
+  - "about — 2–3 предложения."
+  - "Без декоративных квадратов, звёзд, линий и AI-штампов."
   - "Слайды 2…N-1: slideKind=question, options из 4 коротких фраз."
   - "Последний слайд: slideKind=answers, heading «Ответы», answers — список правильных букв."
   - "Первый слайд: cover, heading — название квиза, about — правила."

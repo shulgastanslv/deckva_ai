@@ -38,10 +38,10 @@ fontUrls:
   body: "https://fonts.googleapis.com/css2?family=Overpass:wght@400;500;600&display=swap"
 
 sizes:
-  heading: 56
-  about: 26
-  meta: 16
-  arrow: 24
+  heading: 64
+  about: 32
+  meta: 24
+  arrow: 36
   stamp: 28
 
 arrow: "✈"
@@ -60,6 +60,9 @@ modes:
   B: "открытка без фото"
 
 content_rules:
+  - "heading — 1–2 предложения."
+  - "about — 2–3 предложения."
+  - "Без декоративных квадратов, звёзд, линий и AI-штампов."
   - "city — 1–2 слова."
   - "note — до 20 слов."
   - "stampLabel опционален."

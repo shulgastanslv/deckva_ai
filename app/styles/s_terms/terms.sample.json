@@ -1,9 +1,9 @@
 {
   "meta": {
     "title": "Preview · s_terms",
+    "category": "TERMS",
     "brand": "@deckva",
     "theme": "terms",
-    "footer_left": "блог про интеллектуальный блогинг & посты-карусели",
     "arrow": "→",
     "palette": {
       "bg": "#EDE6DA",
@@ -13,25 +13,32 @@
       "surface": "#D9D0C3"
     },
     "fonts": {
-      "display": "Cormorant Garamond",
+      "display": "grid_footer",
       "body": "Manrope"
     },
     "sizes": {
-      "heading": 64,
-      "about": 28,
-      "meta": 16,
-      "arrow": 36
+      "heading": 72,
+      "about": 34,
+      "meta": 24,
+      "arrow": 40
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&display=swap"
-    }
+      "display": "https://fonts.googleapis.com/css2?family=grid_footer:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
+    },
+    "layout": {
+      "family": "grid_footer",
+      "safe_top": 48,
+      "safe_bottom": 48,
+      "safe_x": 52
+    },
+    "footer_left": "идеи для Pinterest и Threads · 2026"
   },
   "slides": [
     {
       "mode": "A",
-      "heading": "Аутфиты недели",
-      "about": "В карусели — живые кадры и короткие заметки. Отличная рубрика для лайфстайл-блога.",
+      "heading": "Словарь креатора на 2026: без академии, по-человечески.",
+      "about": "В карусели — термин и пример из реальной ленты. Удобно сохранять в Pinterest и кидать ссылку в Threads, когда спрашивают «а что это значит».",
       "imageUrls": [
         "https://picsum.photos/seed/termsg0/1080/1350",
         "https://picsum.photos/seed/termsg1/1080/1350",
@@ -40,13 +47,13 @@
         "https://picsum.photos/seed/termsg4/1080/1350",
         "https://picsum.photos/seed/termsg5/1080/1350"
       ],
-      "sourcePlatform": "TIKTOK",
+      "sourcePlatform": "THREADS",
       "sourceHandle": "@deckva"
     },
     {
       "mode": "A",
-      "heading": "Термин недели",
-      "about": "Короткое определение без академичности — как объясняешь подруге.",
+      "heading": "Idea Pin",
+      "about": "Многостраничный пин с вертикальными кадрами: сюда же ложатся наши карусели с текстом поверх фото. Главное — читаемая обложка и польза на каждом слайде.",
       "imageUrls": [
         "https://picsum.photos/seed/termsh0/1080/1350",
         "https://picsum.photos/seed/termsh1/1080/1350",
@@ -58,8 +65,8 @@
     },
     {
       "mode": "B",
-      "heading": "Листай дальше",
-      "about": "ещё кадры и пояснения внутри. Термин простыми словами и пример, где он встречается в реальной работе."
+      "heading": "Листай дальше в серии.",
+      "about": "Пригодится, когда будешь собирать следующий пост для Pinterest или Threads. Отправь другу, если формат зашёл. И напиши в комментариях, какой слайд оставить в серии."
     }
   ]
 }

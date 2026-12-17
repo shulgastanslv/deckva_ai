@@ -46,10 +46,10 @@ fontUrls:
   meta: ""
 
 sizes:
-  heading: 54
-  about: 28
-  meta: 18
-  arrow: 36
+  heading: 66
+  about: 34
+  meta: 26
+  arrow: 40
   badge: 26
   exercise: 30
 
@@ -63,7 +63,7 @@ roles:
   brand: "бренд / название курса"
   counter: "NN / NN"
   lessonNum: "номер урока: 1, 2… для бейджа"
-  heading: "принцип урока, 2–3 строки"
+  heading: "1–2 предложения, главная мысль"
   exercise: "мини-задание в рамке, 2–4 строки"
   about: "подсказка или критерий успеха"
   skillName: "название навыка на обложке"

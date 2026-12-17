@@ -3,47 +3,50 @@
     "title": "Preview · s_opinion_battle",
     "brand": "@deckva",
     "theme": "opinion battle",
-    "footer_left": "блог про интеллектуальный блогинг & посты-карусели",
+    "footer_left": "идеи для Pinterest и Threads · 2026",
     "arrow": "→",
     "palette": {
       "bg": "#1C1814",
       "text": "#F2E6C8",
       "secondary": "#E4D7B8",
       "accent": "#F2E6C8",
-      "surface": "#2A2420"
+      "surface": "#2A2420",
+      "teamX": "#2563EB",
+      "teamY": "#DC2626"
     },
     "fonts": {
-      "display": "Manrope",
-      "body": "Manrope"
+      "display": "lifestyle_overlay",
+      "body": "Barlow"
     },
     "sizes": {
       "heading": 64,
-      "about": 28,
-      "meta": 16,
-      "arrow": 36
+      "about": 34,
+      "meta": 28,
+      "arrow": 52
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
-    }
+      "display": "https://fonts.googleapis.com/css2?family=lifestyle_overlay:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
+    },
+    "category": "OPINION BATTLE"
   },
   "slides": [
     {
       "mode": "A",
-      "heading": "* быть женщиной —",
-      "about": "это строить что-то своё. Две позиции без токсичности: аргумент слева и аргумент справа.",
+      "heading": "Контент-план на месяц вперёд",
+      "about": "Плюс: спокойная голова и меньше хаоса.\nМинус: сложнее встроить живую мысль из Threads в тот же день.",
       "imageUrl": "https://picsum.photos/seed/opinion_battlel1/1080/1350"
     },
     {
       "mode": "A",
-      "heading": "* быть женщиной —",
-      "about": "это выглядеть идеально и оставить после себя бардак в комнате",
+      "heading": "Постим по настроению и новостям",
+      "about": "Плюс: ощущение настоящего разговора.\nМинус: выгорание, если нет нижней границы отдыха.",
       "imageUrl": "https://picsum.photos/seed/opinion_battlel2/1080/1350"
     },
     {
       "mode": "B",
-      "heading": "подписывайся",
-      "about": "если откликается этот вайб. Две позиции без токсичности: аргумент слева и аргумент справа."
+      "heading": "Ты за план или за импровизацию?",
+      "about": "Пригодится, когда будешь собирать следующий пост для Pinterest или Threads. Отправь другу, если формат зашёл. И напиши в комментариях, какой слайд оставить в серии."
     }
   ]
 }

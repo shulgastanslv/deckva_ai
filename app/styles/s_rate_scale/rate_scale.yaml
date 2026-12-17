@@ -37,11 +37,10 @@ fontUrls:
   body: "https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;600&display=swap"
 
 sizes:
-  heading: 42
-  about: 26
-  meta: 16
-  arrow: 28
-
+  heading: 56
+  about: 32
+  meta: 24
+  arrow: 36
 arrow: "—"
 
 allowedArrows:
@@ -60,6 +59,9 @@ modes:
   B: "шкала на чистом фоне"
 
 content_rules:
+  - "heading — 1–2 предложения."
+  - "about — 2–3 предложения."
+  - "Без декоративных квадратов, звёзд, линий и AI-штампов."
   - "value может быть пустым — тогда маркер скрыт."
   - "minLabel/maxLabel — антонимы («никогда» / «всегда»)."
 

@@ -1,7 +1,7 @@
 name: price_breakdown
 description: >
   Из чего складывается цена: горизонтальные stacked bars с долями в %,
-  Teko для цифр, Hind для подписей. Тёмно-синий + янтарный.
+  Unbounded для цифр, Manrope для подписей. Тёмно-синий + янтарный.
 canvas:
   width: 1080
   height: 1350
@@ -29,19 +29,19 @@ palette:
 
 fonts:
   display:
-    family: "Teko"
+    family: "Unbounded"
     weight: 600
   body:
-    family: "Hind"
+    family: "Manrope"
     weight: 500
 
 fontUrls:
-  display: "https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&display=swap"
-  body: "https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600&display=swap"
+  display: "https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&display=swap"
+  body: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&display=swap"
 
 sizes:
   heading: 72
-  about: 26
+  about: 32
   pct: 64
 
 roles:

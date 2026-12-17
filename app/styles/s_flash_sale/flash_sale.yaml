@@ -28,7 +28,7 @@ palette:
 
 fonts:
   display:
-    family: bw_serif
+    family: Literata
     weight: 400
   body:
     family: "Rubik"
@@ -39,8 +39,8 @@ fontUrls:
   body: "https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&display=swap"
 
 sizes:
-  heading: 64
-  about: 28
+  heading: 72
+  about: 34
   timer: 88
   percent: 160
 
@@ -59,8 +59,8 @@ layout:
   safe_bottom: 40
   safe_x: 44
 
-pinterest_family: bw_serif
-visual_pack: Pinterest human lifestyle (bw_serif)
+pinterest_family: Literata
+visual_pack: Pinterest human lifestyle (Literata)
 
 content_rules:
   - "У каждого заголовка — параграф 1–2 предложения (about / leftAbout / rightAbout)."

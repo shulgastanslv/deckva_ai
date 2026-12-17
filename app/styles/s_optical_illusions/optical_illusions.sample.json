@@ -3,7 +3,7 @@
     "title": "Preview · s_optical_illusions",
     "category": "OPTICAL ILLUSIONS",
     "brand": "@deckva",
-    "theme": "OPTICAL ILLUSIONS",
+    "theme": "optical illusions",
     "arrow": "→",
     "palette": {
       "bg": "#111111",
@@ -13,29 +13,30 @@
       "surface": "#222222"
     },
     "fonts": {
-      "display": "Syne",
-      "body": "Figtree"
+      "display": "Unbounded",
+      "body": "Manrope"
     },
     "sizes": {
-      "heading": 52,
-      "about": 26,
-      "meta": 16,
-      "arrow": 32
+      "heading": 56,
+      "about": 32,
+      "meta": 26,
+      "arrow": 36
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Syne:wght@700;800&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap"
+      "display": "https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
     },
     "layout": {
       "family": "sparkle_overlay",
       "template": "F6"
-    }
+    },
+    "footer_left": "идеи для Pinterest и Threads · 2026"
   },
   "slides": [
     {
       "mode": "A",
-      "heading": "ЛИЦО [ или ] ваза?",
-      "about": "первое, что увидел — не случайно",
+      "heading": "Сначала видишь лицо — или сразу вазу?",
+      "about": "Пригодится, когда будешь собирать следующий пост для Pinterest или Threads. Отправь другу, если формат зашёл. И напиши в комментариях, какой слайд оставить в серии.",
       "imageUrl": "https://picsum.photos/seed/oi/1080/1350"
     }
   ]

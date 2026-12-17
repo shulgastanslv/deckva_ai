@@ -2,53 +2,58 @@
   "meta": {
     "title": "Preview · s_product_inside",
     "brand": "@deckva",
-    "theme": "FAQ",
+    "theme": "product inside",
     "arrow": "→",
     "palette": {
-      "bg": "#1C1917",
-      "text": "#FFF8F0",
-      "secondary": "rgba(255,248,240,.82)",
-      "accent": "#E7C9A9",
-      "surface": "rgba(12,10,9,.58)"
+      "bg": "#0D0D0D",
+      "text": "#F5F5F5",
+      "secondary": "#9A9A9A",
+      "accent": "#FF6B35",
+      "surface": "#1A1A1A",
+      "inset": "#E0FBFC",
+      "line": "#FF6B35"
     },
     "fonts": {
-      "display": "Inter",
-      "body": "Inter"
+      "display": "Space Grotesk",
+      "body": "IBM Plex Sans"
     },
     "sizes": {
-      "heading": 68,
-      "about": 28,
-      "meta": 16,
-      "glyph": 20
+      "heading": 72,
+      "about": 32,
+      "meta": 25,
+      "glyph": 20,
+      "arrow": 36
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Inter:wght@700;800&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
-    }
+      "display": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
+    },
+    "category": "PRODUCT INSIDE",
+    "footer_left": "идеи для Pinterest и Threads · 2026"
   },
   "slides": [
     {
       "mode": "B",
-      "heading": "how I fill up my cup",
-      "subtitle": "as a self-employed creative",
-      "about": "Короткий вводный текст обложки в caption box."
+      "heading": "Что внутри набора для каруселей",
+      "subtitle": "честный разбор без глянцевых обещаний",
+      "about": "Показываю состав и смысл каждой части — чтобы решать по делу, а не по обложке Pinterest."
     },
     {
       "mode": "A",
-      "heading": "Главный вопрос слайда",
-      "about": "Ответ в полупрозрачной подписи внизу.",
+      "heading": "Шаблоны под вертикаль и обрезку в Idea Pin",
+      "about": "Сетка и отступы уже выверены: не тратишь вечер на подгонку текста под безопасные зоны.",
       "imageUrl": "https://picsum.photos/seed/deckva-f7/1080/1350"
     },
     {
       "mode": "A",
-      "heading": "Ещё один тезис",
-      "about": "Проверка типографики и прогресса.",
+      "heading": "Текстовые блоки под короткий тон Threads",
+      "about": "Заголовок и подпись разведены по иерархии — читается на телефоне без увеличения.",
       "imageUrl": "https://picsum.photos/seed/deckva-f7b/1080/1350"
     },
     {
       "mode": "B",
-      "heading": "Сохрани карусель",
-      "about": "CTA · подпишись"
+      "heading": "Сохрани разбор и напиши, что вскрыть дальше.",
+      "about": "Пригодится, когда будешь собирать следующий пост для Pinterest или Threads. Отправь другу, если формат зашёл. И напиши в комментариях, какой слайд оставить в серии."
     }
   ]
 }

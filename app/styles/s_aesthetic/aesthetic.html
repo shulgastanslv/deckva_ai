@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Manrope:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext">
 <style>
   :root{
     --bg:#2B2118;
@@ -11,12 +11,12 @@
     --accent:#F2E6C9;
     --surface:#3A2C20;
 
-    --font-display: "Unbounded", system-ui, sans-serif;
-    --font-body: "Manrope", system-ui, sans-serif;
+    --font-display: "Unbounded", system-ui, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
+    --font-body: "Manrope", system-ui, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
 
     --size-heading:96px;
-    --size-about:28px;
-    --size-meta:20px;
+    --size-about:34px;
+    --size-meta:28px;
 
     --safe-top:36px;
     --safe-bottom:36px;
@@ -75,7 +75,6 @@
     font-weight:500;
     line-height:1.15;
     color:var(--secondary);
-    text-shadow:0 1px 12px rgba(0,0,0,.35);
     z-index:2;
   }
 
@@ -107,7 +106,6 @@
     letter-spacing:-0.02em;
     color:var(--text);
     text-transform:lowercase;
-    text-shadow:0 2px 24px rgba(0,0,0,.35);
     max-width:92%;
   }
 
@@ -118,7 +116,6 @@
     font-weight:500;
     line-height:1.25;
     color:var(--secondary);
-    text-shadow:0 1px 12px rgba(0,0,0,.35);
   }
 
   /* Нижняя подпись */
@@ -135,7 +132,6 @@
     font-weight:500;
     line-height:1.2;
     color:var(--secondary);
-    text-shadow:0 1px 12px rgba(0,0,0,.35);
     z-index:2;
   }
 
@@ -158,10 +154,8 @@
     padding:120px var(--safe-x);
   }
   .mode-b .heading{
-    text-shadow:none;
   }
   .mode-b .about{
-    text-shadow:none;
   }
 </style>
 </head>

@@ -32,16 +32,16 @@ fontUrls:
   display: "https://fonts.googleapis.com/css2?family=Merriweather:wght@900&display=swap"
   body: "https://fonts.googleapis.com/css2?family=Inter:wght@700;800;900&display=swap"
 sizes:
-  heading: 32
+  heading: 56
   about: 48
-  meta: 14
-  arrow: 36
+  meta: 24
+  arrow: 40
 arrow: "💀"
 roles:
   brand: "название «издания»-пародии"
   counter: "LIVE"
   theme: "рубрика"
-  heading: "заголовок новости 2–3 строки"
+  heading: "1–2 предложения, главная мысль"
   about: "реакция / мем-текст / «я когда»"
 modes:
   A: "фото к новости в блоке headline"

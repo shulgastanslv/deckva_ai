@@ -1,50 +1,57 @@
 {
   "meta": {
     "title": "Preview · s_quit_list",
-    "category": "QUIT_LIST",
+    "category": "QUIT LIST",
     "brand": "@deckva",
     "theme": "quit list",
-    "arrow": "→",
+    "arrow": "»",
     "palette": {
-      "bg": "#121212",
-      "text": "#ffffff",
-      "secondary": "#f5f5f5",
+      "bg": "#141414",
+      "text": "#FFFFFF",
+      "secondary": "#F5F5F5",
       "accent": "#E8FF47",
-      "surface": "#2a2a2a"
+      "surface": "#2A2A2A"
     },
     "fonts": {
-      "display": "Archivo Black",
-      "body": "Inter"
+      "display": "Anton",
+      "body": "Roboto"
     },
     "sizes": {
-      "heading": 64,
-      "about": 26,
-      "meta": 14,
-      "arrow": 28
+      "heading": 72,
+      "about": 36,
+      "meta": 26,
+      "arrow": 36,
+      "rank": 48
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
-    }
+      "display": "https://fonts.googleapis.com/css2?family=Anton:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
+    },
+    "layout": {
+      "safe_top": 48,
+      "safe_bottom": 48,
+      "safe_x": 64
+    },
+    "footer_left": "идеи для Pinterest и Threads · 2026"
   },
   "slides": [
     {
       "mode": "A",
-      "heading": "hot take",
-      "about": "но вот почему это не работает\nпиши в комментах",
+      "heading": "Пять привычек, от которых я отказалась в 2026.",
+      "about": "Не ради тренда на «digital detox», а чтобы вернуть время на съёмку и тексты.\nНапиши в комментариях, что у тебя в списке.",
       "imageUrl": "https://picsum.photos/seed/quit_lista/1080/675"
     },
     {
       "mode": "A",
-      "heading": "бесконечный скролл",
-      "about": "заменила на прогулки",
-      "imageUrl": "https://picsum.photos/seed/quit_lista/1080/675",
+      "heading": "Лента вместо сна",
+      "about": "Заменила вечерний скролл на десять минут заметок для завтрашней карусели. Сон стал ровнее, идеи — конкретнее.",
+      "imageUrl": "https://picsum.photos/seed/quit_listb/1080/675",
       "rank": "#3"
     },
     {
       "mode": "B",
-      "heading": "save & share",
-      "about": "если откликается"
+      "heading": "Сохрани, если хочешь свой список.",
+      "about": "Пригодится, когда будешь собирать следующий пост для Pinterest или Threads. Отправь другу, если формат зашёл. И напиши в комментариях, какой слайд оставить в серии."
     }
   ]
 }

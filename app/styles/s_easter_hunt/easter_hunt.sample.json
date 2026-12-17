@@ -3,7 +3,7 @@
     "title": "Preview · s_easter_hunt",
     "category": "EASTER HUNT",
     "brand": "@deckva",
-    "theme": "EASTER HUNT",
+    "theme": "easter hunt",
     "arrow": "→",
     "palette": {
       "bg": "#0F2922",
@@ -17,33 +17,34 @@
       "body": "Jost"
     },
     "sizes": {
-      "heading": 52,
-      "about": 26,
-      "meta": 16,
-      "arrow": 32
+      "heading": 60,
+      "about": 36,
+      "meta": 26,
+      "arrow": 40
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Russo+One&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap"
+      "display": "https://fonts.googleapis.com/css2?family=Russo+One&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
     },
     "layout": {
       "family": "sparkle_overlay",
       "template": "F6"
-    }
+    },
+    "footer_left": "идеи для Pinterest и Threads · 2026"
   },
   "slides": [
     {
       "mode": "A",
       "slideKind": "hunt",
       "heading": "ГДЕ [ спрятано ]",
-      "zone": "угол кадра",
+      "zone": "между линиями на кружке",
       "imageUrl": "https://picsum.photos/seed/eh/1080/1350"
     },
     {
       "mode": "B",
       "slideKind": "answer",
-      "secret": "deckva",
-      "about": "именно это слово"
+      "secret": "тишина",
+      "about": "Именно это слово — ключ к спокойному контенту. Сохрани игру в доску и предложи друзьям найти слово быстрее. Напиши в Threads, за сколько секунд нашла."
     }
   ]
 }

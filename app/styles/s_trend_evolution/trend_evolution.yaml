@@ -26,19 +26,19 @@ palette:
   surface: "#2A1B4E"
 fonts:
   display:
-    family: "Orbitron"
+    family: "Unbounded"
     weight: 700
   body:
     family: "IBM Plex Sans"
     weight: 500
 fontUrls:
-  display: "https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&display=swap"
+  display: "https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&display=swap"
   body: "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap"
 sizes:
   heading: 120
   about: 32
-  meta: 20
-  arrow: 40
+  meta: 28
+  arrow: 44
 arrow: "⟶"
 roles:
   brand: "рубрика"
@@ -51,6 +51,9 @@ modes:
   A: "референс-картинка эпохи справа в рамке «ретро-телевизор»"
   B: "только timeline и текст на неоновом фоне"
 content_rules:
+  - "heading — 1–2 предложения."
+  - "about — 2–3 предложения."
+  - "Без декоративных квадратов, звёзд, линий и AI-штампов."
   - "Слайды идут хронологически или выборочно по ключевым годам."
   - "heading — только год или год + короткий лейбл."
 visual_rules:

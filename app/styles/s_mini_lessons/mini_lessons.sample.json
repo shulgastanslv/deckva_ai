@@ -3,7 +3,7 @@
     "title": "Preview · s_mini_lessons",
     "brand": "@deckva",
     "theme": "mini lessons",
-    "footer_left": "блог про интеллектуальный блогинг & посты-карусели",
+    "footer_left": "идеи для Pinterest и Threads · 2026",
     "arrow": "→",
     "palette": {
       "bg": "#141210",
@@ -13,41 +13,42 @@
       "surface": "#2A2420"
     },
     "fonts": {
-      "display": "Outfit",
-      "body": "Outfit"
+      "display": "bleed_meta",
+      "body": "Lexend"
     },
     "sizes": {
-      "heading": 64,
-      "about": 28,
-      "meta": 16,
-      "arrow": 36
+      "heading": 66,
+      "about": 34,
+      "meta": 26,
+      "arrow": 40
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap"
-    }
+      "display": "https://fonts.googleapis.com/css2?family=bleed_meta:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
+    },
+    "category": "MINI LESSONS"
   },
   "slides": [
     {
       "mode": "A",
-      "eyebrow": "6 идей от блогеров // part 1",
-      "heading": "посты-карусели, которые сохраняют",
-      "about": "короткий формат с человеческим вайбом. Мини-урок в двух предложениях: что сделать сегодня, чтобы стало лучше.",
+      "eyebrow": "урок на три минуты · часть 1",
+      "heading": "Как удержать внимание на втором слайде",
+      "about": "Первый кадр обещает, второй доказывает. Дай конкретику: цифру, деталь комнаты или фразу из переписки — и человек не свайпнет дальше механически.",
       "imageUrl": "https://picsum.photos/seed/mini_lessons1/1080/1350"
     },
     {
       "mode": "A",
       "eyebrow": "вопрос",
-      "heading": "С чего начать?",
-      "question": "С чего начать карусель?",
-      "answer": "С одного сильного кадра и короткого хука в первой строке.",
+      "heading": "Что режем в первую очередь",
+      "question": "Если текст не влезает?",
+      "answer": "Повторы и вводные «сегодня я расскажу» — оставь суть и один пример из жизни.",
       "imageUrl": "https://picsum.photos/seed/mini_lessons2/1080/1350",
-      "about": "Мини-урок в двух предложениях: что сделать сегодня, чтобы стало лучше."
+      "about": "Так слайд читается с расстояния вытянутой руки, как любят сохранять в Pinterest."
     },
     {
       "mode": "B",
-      "heading": "сохрани и вернись",
-      "about": "когда будешь собирать следующий пост. Мини-урок в двух предложениях: что сделать сегодня, чтобы стало лучше."
+      "heading": "Сохрани урок",
+      "about": "Пригодится, когда будешь собирать следующий пост для Pinterest или Threads. Отправь другу, если формат зашёл. И напиши в комментариях, какой слайд оставить в серии."
     }
   ]
 }

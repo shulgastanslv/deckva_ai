@@ -1,54 +1,61 @@
 {
   "meta": {
     "title": "Preview · s_travel_notes",
-    "category": "TRAVEL_NOTES",
+    "category": "TRAVEL NOTES",
     "brand": "@deckva",
     "theme": "travel notes",
-    "arrow": "→",
+    "arrow": "✈",
     "palette": {
-      "bg": "#f5f0e8",
-      "text": "#1f1a17",
-      "secondary": "#6b5f55",
-      "accent": "#c4a882",
-      "surface": "#e8dfd3"
+      "bg": "#F5F0E8",
+      "text": "#1F1A17",
+      "secondary": "#6B5F55",
+      "accent": "#C4A882",
+      "surface": "#E8DFD3"
     },
     "fonts": {
-      "display": "Playfair Display",
-      "body": "DM Sans"
+      "display": "Pacifico",
+      "body": "Overpass"
     },
     "sizes": {
-      "heading": 46,
-      "about": 22,
-      "meta": 15,
-      "arrow": 26,
-      "seam": 38
+      "heading": 64,
+      "about": 32,
+      "meta": 24,
+      "arrow": 36,
+      "stamp": 28
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap"
-    }
+      "display": "https://fonts.googleapis.com/css2?family=Pacifico:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=Overpass:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
+    },
+    "layout": {
+      "safe_top": 48,
+      "safe_bottom": 48,
+      "safe_x": 56
+    },
+    "footer_left": "идеи для Pinterest и Threads · 2026"
   },
   "slides": [
     {
       "mode": "A",
-      "heading": "what i did for my business this month",
+      "heading": "Что я вынесла из поездки в контент-план",
+      "about": "Не отпускной репортаж, а заметки для карусели: свет, ритм дня и кадры без постановки.",
       "imageUrl": "https://picsum.photos/seed/travel_notesa/1080/675",
       "imageUrl2": "https://picsum.photos/seed/travel_notesb/1080/675"
     },
     {
       "mode": "A",
-      "heading": "morning light, slow start",
-      "about": "evening wind-down",
-      "imageUrl": "https://picsum.photos/seed/travel_notesa/1080/675",
-      "imageUrl2": "https://picsum.photos/seed/travel_notesb/1080/675",
-      "city": "lisbon",
-      "note": "postcard from the trip",
-      "stampLabel": "air"
+      "heading": "Утро у окна, вечер без съёмки",
+      "about": "Днём — прогулка и десять фото «на потом».\nВечером — только текст в заметках, без давления публиковать сразу.",
+      "imageUrl": "https://picsum.photos/seed/travel_notesc/1080/675",
+      "imageUrl2": "https://picsum.photos/seed/travel_notesd/1080/675",
+      "city": "Тбилиси",
+      "note": "открытка недели",
+      "stampLabel": "дорога"
     },
     {
       "mode": "B",
-      "heading": "warm days, soft edges",
-      "about": "(collection)"
+      "heading": "Сохрани, если собираешь travel-карусель.",
+      "about": "Пригодится, когда будешь собирать следующий пост для Pinterest или Threads. Отправь другу, если формат зашёл. И напиши в комментариях, какой слайд оставить в серии."
     }
   ]
 }

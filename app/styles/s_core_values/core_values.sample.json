@@ -1,50 +1,51 @@
 {
   "meta": {
     "title": "Preview · s_core_values",
-    "category": "CORE_VALUES",
+    "category": "CORE VALUES",
     "brand": "@deckva",
     "theme": "core values",
     "arrow": "→",
     "palette": {
-      "bg": "#121212",
-      "text": "#ffffff",
-      "secondary": "#f5f5f5",
+      "bg": "#141414",
+      "text": "#FFFFFF",
+      "secondary": "#F5F5F5",
       "accent": "#E8FF47",
-      "surface": "#2a2a2a"
+      "surface": "#2A2A2A"
     },
     "fonts": {
-      "display": "Archivo Black",
-      "body": "Inter"
+      "display": "Unbounded",
+      "body": "Source Serif 4"
     },
     "sizes": {
-      "heading": 64,
-      "about": 26,
-      "meta": 14,
-      "arrow": 28
+      "heading": 60,
+      "about": 32,
+      "meta": 25,
+      "arrow": 40
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
-    }
+      "display": "https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
+    },
+    "footer_left": "идеи для Pinterest и Threads · 2026"
   },
   "slides": [
     {
       "mode": "A",
-      "heading": "hot take",
-      "about": "но вот почему это не работает\nпиши в комментах",
+      "heading": "спорная мысль",
+      "about": "частота постов не равна доверию\nнапиши, согласна ли",
       "imageUrl": "https://picsum.photos/seed/core_valuesa/1080/675"
     },
     {
       "mode": "A",
       "heading": "миф",
-      "about": "качество важнее частоты",
+      "about": "«нужно быть везде»\nлучше одна площадка, где ты настоящая",
       "imageUrl": "https://picsum.photos/seed/core_valuesa/1080/675",
       "valueNum": "03"
     },
     {
       "mode": "B",
-      "heading": "save & share",
-      "about": "если откликается"
+      "heading": "сохрани и перешли",
+      "about": "если ценности совпали — это хороший знак. В комментариях на Threads напиши свою третью строчку в этот список."
     }
   ]
 }

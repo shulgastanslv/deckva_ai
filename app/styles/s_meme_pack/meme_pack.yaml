@@ -43,8 +43,8 @@ fontUrls:
 sizes:
   heading: 72
   about: 36
-  meta: 20
-  arrow: 40
+  meta: 28
+  arrow: 44
 arrow: "😂"
 allowedArrows:
   - "😂"

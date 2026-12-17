@@ -38,11 +38,10 @@ fontUrls:
   body: "https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600&display=swap"
 
 sizes:
-  heading: 36
-  about: 28
-  meta: 18
-  arrow: 32
-
+  heading: 56
+  about: 34
+  meta: 26
+  arrow: 36
 arrow: "⚔"
 
 allowedArrows:

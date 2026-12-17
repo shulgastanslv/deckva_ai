@@ -3,51 +3,53 @@
     "title": "Preview · s_notes_digest",
     "brand": "@deckva",
     "theme": "notes digest",
-    "footer_left": "блог про интеллектуальный блогинг & посты-карусели",
+    "footer_left": "идеи для Pinterest и Threads · 2026",
     "arrow": "→",
     "palette": {
       "bg": "#141210",
       "text": "#FAF7F2",
       "secondary": "#D8D0C4",
       "accent": "#FAF7F2",
-      "surface": "#2A2420"
+      "surface": "#2A2420",
+      "margin": "#FCA5A5"
     },
     "fonts": {
-      "display": "Outfit",
-      "body": "Outfit"
+      "display": "bleed_meta",
+      "body": "Source Serif 4"
     },
     "sizes": {
-      "heading": 64,
-      "about": 28,
-      "meta": 16,
+      "heading": 58,
+      "about": 36,
+      "meta": 30,
       "arrow": 36
     },
     "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap",
-      "body": "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap"
-    }
+      "display": "https://fonts.googleapis.com/css2?family=bleed_meta:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
+      "body": "https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
+    },
+    "category": "NOTES DIGEST"
   },
   "slides": [
     {
       "mode": "A",
-      "eyebrow": "6 идей от блогеров // part 1",
-      "heading": "посты-карусели, которые сохраняют",
-      "about": "короткий формат с человеческим вайбом. Дайджест заметок: одна мысль и один вывод, без простыни.",
+      "eyebrow": "заметки недели · часть 1",
+      "heading": "Шесть мыслей, которые я бы сохранила в Pinterest.",
+      "about": "Короткий дайджест из телефонных заметок: одна идея на слайд, без лекции. Удобно перечитать перед планированием контента.",
       "imageUrl": "https://picsum.photos/seed/notes_digest1/1080/1350"
     },
     {
       "mode": "A",
-      "eyebrow": "вопрос",
-      "heading": "С чего начать?",
-      "question": "С чего начать карусель?",
-      "answer": "С одного сильного кадра и короткого хука в первой строке.",
+      "eyebrow": "вопрос из ленты",
+      "heading": "С чего начать карусель в 2026?",
+      "question": "С чего начать, если идей много, а времени мало?",
+      "answer": "С одного кадра и одной фразы, которую сама бы заскринила — остальное допишется по ходу.",
       "imageUrl": "https://picsum.photos/seed/notes_digest2/1080/1350",
-      "about": "Дайджест заметок: одна мысль и один вывод, без простыни."
+      "about": "Ответ короче трёх предложений: так проще удержать внимание между Pinterest и Threads."
     },
     {
       "mode": "B",
-      "heading": "сохрани и вернись",
-      "about": "когда будешь собирать следующий пост. Дайджест заметок: одна мысль и один вывод, без простыни."
+      "heading": "Сохрани дайджест и вернись в тихий вечер.",
+      "about": "Пригодится, когда будешь собирать следующий пост для Pinterest или Threads. Отправь другу, если формат зашёл. И напиши в комментариях, какой слайд оставить в серии."
     }
   ]
 }

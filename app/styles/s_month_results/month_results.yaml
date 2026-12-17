@@ -40,7 +40,7 @@ fontUrls:
   body: "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap"
 
 sizes:
-  heading: 48
+  heading: 60
   metric: 56
   label: 20
 
