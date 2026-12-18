@@ -14,7 +14,7 @@ import config
 import formats as formats_mod
 import llm
 from fabric import build_fabric_doc
-from search import search_arena_for_images
+from search import build_arena_queries, normalize_photo_kind, search_arena_for_images
 
 STYLES_DIR = config.STYLES_DIR
 PROMPTS_DIR = config.PROMPTS_DIR
@@ -191,11 +191,31 @@ def normalize(
         if slide["mode"] == "B":
             slide.pop("imagePrompt", None)
             slide.pop("arenaQueries", None)
+            slide.pop("photoKind", None)
             continue
+        kind = normalize_photo_kind(slide.get("photoKind"))
+        slide["photoKind"] = kind
         if not str(slide.get("imagePrompt") or "").strip():
-            slide["imagePrompt"] = "editorial photo, natural light, no text"
-        queries = _as_list(slide.get("arenaQueries"))
-        slide["arenaQueries"] = queries[:3] or [slide["imagePrompt"]]
+            slide["imagePrompt"] = f"{kind} photo related to the slide topic"
+        topic_hint = " ".join(
+            part
+            for part in (
+                str(meta.get("theme") or ""),
+                str(meta.get("title") or ""),
+                str(slide.get("heading") or ""),
+            )
+            if part
+        )
+        built = build_arena_queries(
+            topic_hint,
+            photo_kind=kind,
+            heading=str(slide.get("heading") or ""),
+            image_prompt=str(slide.get("imagePrompt") or ""),
+        )
+        incoming = _as_list(slide.get("arenaQueries"))
+        # Берём короткие входящие запросы, иначе строим сами — без AI-слопа.
+        short = [q for q in incoming if 3 <= len(q) <= 72 and " " in q][:2]
+        slide["arenaQueries"] = (short + built)[:3]
     return data
 
 
@@ -323,10 +343,14 @@ def attach_images(data: dict, assets: list[str] | None = None) -> dict:
         if slide.get("mode") != "A" or slide.get("imageUrl"):
             continue
         urls = search_arena_for_images(
-            topic=slide.get("imagePrompt", ""),
+            topic=str(slide.get("heading") or slide.get("imagePrompt") or ""),
             count=1,
             bearer_token=token,
-            queries=(slide.get("arenaQueries") or [])[:1] or None,
+            queries=list(slide.get("arenaQueries") or [])[:3] or None,
+            photo_kind=slide.get("photoKind"),
+            heading=str(slide.get("heading") or ""),
+            image_prompt=str(slide.get("imagePrompt") or ""),
+            max_pages_per_query=1,
         )
         if urls:
             slide["imageUrl"] = urls[0]
@@ -386,15 +410,23 @@ def run(
     if not topic or not topic.strip():
         raise HTTPException(status_code=400, detail="topic не задан.")
 
-    brand_final = _clean_brand_handle(brand)
-    merged_q = _uniq(list(questions or []) + analyze_mod.answers_to_rules(answers))
     answers_clean = [a.strip() for a in (answers or []) if isinstance(a, str) and a.strip()]
+    from_answers_count = analyze_mod.parse_slides_count(answers_clean)
+    slides_final = from_answers_count or slides_count
+    slides_final = max(1, min(20, int(slides_final)))
+
+    brand_from_answers = analyze_mod.parse_brand(answers_clean)
+    if brand_from_answers is not None:
+        brand_final = _clean_brand_handle(brand_from_answers or None)
+    else:
+        brand_final = _clean_brand_handle(brand)
+    merged_q = _uniq(list(questions or []) + analyze_mod.answers_to_rules(answers_clean))
 
     styles = discover_styles()
     if not styles:
         raise HTTPException(status_code=404, detail="Нет доступных стилей в styles/.")
     if style_name is None:
-        style_name = pick_style(topic, styles, brand_final, language, slides_count)
+        style_name = pick_style(topic, styles, brand_final, language, slides_final)
 
     paths = resolve_style(style_name)
     rules = load_style_rules(paths["md"])
@@ -407,7 +439,7 @@ def run(
         style_name=style_name,
         rules=rules,
         sample=sample,
-        slides_count=slides_count,
+        slides_count=slides_final,
         brand=brand_final,
         language=language,
         questions=merged_q,
@@ -421,14 +453,14 @@ def run(
         language=language,
         show_arrow=arrow_on,
     )
-    errors = validate(data, slides_count)
+    errors = validate(data, slides_final)
     if errors:
         data = generate(
             topic.strip(),
             style_name=style_name,
             rules=rules,
             sample=sample,
-            slides_count=slides_count,
+            slides_count=slides_final,
             brand=brand_final,
             language=language,
             questions=merged_q,
@@ -443,7 +475,7 @@ def run(
             language=language,
             show_arrow=arrow_on,
         )
-        errors = validate(data, slides_count)
+        errors = validate(data, slides_final)
     if errors:
         raise HTTPException(
             status_code=400,

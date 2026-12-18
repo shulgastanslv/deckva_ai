@@ -1,4 +1,4 @@
-finish phrase
+﻿finish phrase
 
 Интерактив: недописанная фраза, которую дописывают в комментариях.
 
@@ -11,6 +11,7 @@ highlightWord — слово в заголовке для акцента
 topic — тема в углу
 tag — короткая метка
 imagePrompt — английское описание кадра, только для mode A
+photoKind — people | animals | style | abstract | it | aesthetic
 arenaQueries — 2–3 английских запроса для Are.na
 
 Кадры:
@@ -20,6 +21,7 @@ arenaQueries — 2–3 английских запроса для Are.na
 - да
 
 Правила:
+- Компактность: heading и about рядом, без огромных пустых зон.
 - heading обязательно заканчивается на …
 - about — короткий CTA дописать в комментариях.
 - highlightWord должен встречаться в heading.

@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import uuid
 from typing import Any
 
 import config
@@ -45,6 +44,7 @@ def _text_obj(
     *,
     name: str,
     role: str,
+    object_id: str,
     weight: str = "normal",
     width: float | None = None,
 ) -> dict[str, Any]:
@@ -66,7 +66,7 @@ def _text_obj(
         "objectCaching": True,
         "name": name,
         "infinityLayerRole": role,
-        "id": str(uuid.uuid4()),
+        "id": object_id,
     }
 
 
@@ -95,17 +95,36 @@ def _slide_about(slide: dict[str, Any]) -> str:
     return str(slide.get("subheading") or "").strip()
 
 
+def _estimate_text_height(text: str, size: float, width: float, line_height: float = 1.12) -> float:
+    raw = (text or "").strip()
+    if not raw:
+        return size * line_height
+    chars_per_line = max(12, int(width / max(size * 0.55, 1)))
+    lines = 0
+    for paragraph in raw.splitlines() or [""]:
+        chunk = paragraph.strip() or " "
+        lines += max(1, (len(chunk) + chars_per_line - 1) // chars_per_line)
+    return max(size * line_height, lines * size * line_height)
+
+
 def slide_to_fabric(meta: dict[str, Any], slide: dict[str, Any], index: int, total: int) -> dict[str, Any]:
     pal = meta["palette"]
     fonts = meta["fonts"]
     sizes = meta["sizes"]
     slide_no = index + 1
-    slide_key = f"slide-{slide_no}"
     display = _font(fonts.get("display"))
     body = _font(fonts.get("body"))
     show_brand = _flag(meta, "showBrand", "show_brand", True)
     show_counter = _flag(meta, "showCounter", "show_counter", True)
     width, height = canvas_size(meta)
+
+    pad_x = 72
+    pad_top = 64
+    pad_bottom = 96
+    content_w = width - pad_x * 2
+    footer_y = height - pad_bottom
+    has_image = bool(slide.get("imageUrl"))
+    mode = str(slide.get("mode") or "").upper()
 
     objects: list[dict[str, Any]] = [
         {
@@ -117,88 +136,115 @@ def slide_to_fabric(meta: dict[str, Any], slide: dict[str, Any], index: int, tot
             "height": height,
             "fill": pal["bg"],
             "selectable": False,
-            "name": "Background",
+            "name": "bg",
             "infinityLayerRole": "bg",
-            "id": f"{slide_key}-bg",
+            "id": "bg",
         }
     ]
 
-    if slide.get("imageUrl"):
+    heading_text = _slide_heading(slide)
+    about_text = _slide_about(slide)
+    heading_h = _estimate_text_height(heading_text, sizes["heading"], content_w, 1.08)
+    about_h = _estimate_text_height(about_text, sizes["about"], content_w, 1.25)
+    gap = 20
+
+    if has_image and mode == "A":
+        # Компактный mode A: фото-блок сверху, текст сразу под ним (без огромной дыры).
+        image_h = int(height * 0.52)
         objects.append(
             {
                 "type": "image",
                 "version": "6.0.0",
-                "left": 0,
-                "top": 0,
-                "width": width,
-                "height": height,
+                "left": pad_x,
+                "top": pad_top,
+                "width": content_w,
+                "height": image_h,
                 "src": slide["imageUrl"],
                 "crossOrigin": "anonymous",
                 "selectable": True,
-                "name": "Image",
+                "name": "image",
                 "infinityLayerRole": "image",
-                "id": f"{slide_key}-image",
+                "id": "image",
             }
         )
+        heading_y = pad_top + image_h + 28
+        about_y = heading_y + heading_h + gap
+        # Если текст не влезает — чуть поджимаем about к футеру.
+        max_about_bottom = footer_y - 16
+        if about_y + about_h > max_about_bottom:
+            about_y = max(heading_y + gap, max_about_bottom - about_h)
+    else:
+        # Mode B / без фото: блок текста в верхней трети, about сразу под heading.
+        heading_y = int(height * 0.18)
+        about_y = heading_y + heading_h + gap
+        block_h = heading_h + gap + about_h
+        # Если блок короткий — чуть опускаем к визуальному центру, но без «воздуха на пол-кадра».
+        if block_h < height * 0.28:
+            shift = int((height * 0.42 - block_h) / 2)
+            heading_y = max(pad_top + 24, shift)
+            about_y = heading_y + heading_h + gap
 
-    heading = _text_obj(
-        _slide_heading(slide),
-        80,
-        120,
-        sizes["heading"],
-        pal["text"],
-        display,
-        name="Heading",
-        role="heading",
-        weight="bold",
-        width=920,
+    objects.append(
+        _text_obj(
+            heading_text,
+            pad_x,
+            heading_y,
+            sizes["heading"],
+            pal["text"],
+            display,
+            name="heading",
+            role="heading",
+            object_id="heading",
+            weight="bold",
+            width=content_w,
+        )
     )
-    heading["id"] = f"{slide_key}-heading"
-    objects.append(heading)
-
-    about = _text_obj(
-        _slide_about(slide),
-        80,
-        900,
-        sizes["about"],
-        pal["secondary"],
-        body,
-        name="Body",
-        role="about",
-        width=920,
+    objects.append(
+        _text_obj(
+            about_text,
+            pad_x,
+            about_y,
+            sizes["about"],
+            pal["secondary"],
+            body,
+            name="paragraph",
+            role="paragraph",
+            object_id="paragraph",
+            width=content_w,
+        )
     )
-    about["id"] = f"{slide_key}-about"
-    objects.append(about)
 
     if show_brand:
-        brand = _text_obj(
-            str(meta.get("brand") or ""),
-            80,
-            1250,
-            sizes["meta"],
-            pal["text"],
-            body,
-            name="Brand",
-            role="brand",
-            width=500,
+        objects.append(
+            _text_obj(
+                str(meta.get("brand") or ""),
+                pad_x,
+                footer_y,
+                sizes["meta"],
+                pal["text"],
+                body,
+                name="brand",
+                role="brand",
+                object_id="brand",
+                width=content_w * 0.55,
+            )
         )
-        brand["id"] = f"{slide_key}-brand"
-        objects.append(brand)
 
     if show_counter:
-        page = _text_obj(
-            f"{slide_no}/{total}",
-            900,
-            1250,
-            sizes["meta"],
-            pal["text"],
-            body,
-            name="Page",
-            role="page",
-            width=100,
+        objects.append(
+            _text_obj(
+                f"{slide_no}/{total}",
+                width - pad_x - 100,
+                footer_y,
+                sizes["meta"],
+                pal["text"],
+                body,
+                name="page",
+                role="page",
+                object_id="page",
+                width=100,
+            )
         )
-        page["id"] = f"{slide_key}-page"
-        objects.append(page)
 
     return {
         "version": "6.0.0",

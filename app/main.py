@@ -74,7 +74,14 @@ def get_styles() -> StylesResponse:
 def search(req: SearchRequest) -> SearchResponse:
     token = config.require_env("ARENA_TOKEN")
     try:
-        images = search_arena_for_images(req.topic, req.count, bearer_token=token)
+        images = search_arena_for_images(
+            req.topic,
+            req.count,
+            bearer_token=token,
+            photo_kind=req.photo_kind,
+            heading=req.heading,
+            image_prompt=req.image_prompt,
+        )
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=502, detail=f"Are.na: {exc}") from exc
     return SearchResponse(images=images, count=len(images))

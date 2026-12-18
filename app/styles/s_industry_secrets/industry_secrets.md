@@ -1,4 +1,4 @@
-industry secrets
+﻿industry secrets
 
 Инсайды профессии: что обычно не пишут в гайдах, без кликбейта.
 
@@ -9,6 +9,7 @@ about — расшифровка
 subheading — короткая рубрика
 tag — метка в углу
 imagePrompt — moody, низкий ключ, без крупных лиц
+photoKind — people | animals | style | abstract | it | aesthetic
 arenaQueries — 2–3 английских запроса для Are.na
 
 Кадры:
@@ -18,6 +19,7 @@ arenaQueries — 2–3 английских запроса для Are.na
 - да
 
 Правила:
+- Компактность: heading и about рядом, без огромных пустых зон.
 - heading — конкретный инсайд, лучше в формате «тема: суть».
 - about — расшифровка без выдуманных имён и кликбейта.
 - imagePrompt — moody, низкий ключ, без крупных лиц.

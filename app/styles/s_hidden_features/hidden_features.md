@@ -1,4 +1,4 @@
-hidden features
+﻿hidden features
 
 Малоизвестные фишки продукта: обложка и короткие unlock-пункты.
 
@@ -8,6 +8,7 @@ heading — название подборки или слайда
 about — короткое пояснение
 features — массив {title, about, unlocked}
 imagePrompt — английское описание кадра, только для mode A
+photoKind — people | animals | style | abstract | it | aesthetic
 arenaQueries — 2–3 английских запроса для Are.na
 
 Кадры:
@@ -17,6 +18,7 @@ arenaQueries — 2–3 английских запроса для Are.na
 - нет
 
 Правила:
+- Компактность: heading и about рядом, без огромных пустых зон.
 - Обложка называет подборку фишек, features на обложке не нужны.
 - Контентный слайд: 1–3 пункта в features, у каждого title и короткое about.
 - unlocked true, если фишку уже можно попробовать сразу.

@@ -1,4 +1,4 @@
-checklist
+﻿checklist
 
 Чек-листы: обложка, пункты списком, финал сохранить и отмечать.
 
@@ -10,6 +10,7 @@ slideKind — cover | list | cta
 paragraph — короткое пояснение к списку
 imageUrls — 4 кадра для фото-сетки, только для mode A
 imagePrompt — английское описание кадра, только для mode A
+photoKind — people | animals | style | abstract | it | aesthetic
 arenaQueries — 2–3 английских запроса для Are.na
 
 Кадры:
@@ -19,6 +20,7 @@ arenaQueries — 2–3 английских запроса для Are.na
 - нет
 
 Правила:
+- Компактность: heading и about рядом, без огромных пустых зон.
 - Первый слайд: slideKind cover, heading — название списка, about — зачем он нужен.
 - Контентный слайд: slideKind list, about — 4–7 строк, каждая строка отдельный пункт без маркеров.
 - Финал: slideKind cta, призыв сохранить и отмечать по мере выполнения.

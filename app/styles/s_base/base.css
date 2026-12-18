@@ -14,10 +14,10 @@
       --size-meta: 30px;
       --size-arrow: 36px;
 
-      --safe-top: 72px;
-      --safe-bottom: 72px;
-      --safe-x: 80px;
-      --content-w: 920px;
+      --safe-top: 48px;
+      --safe-bottom: 56px;
+      --safe-x: 72px;
+      --content-w: 936px;
     }
 
     * {
@@ -78,30 +78,31 @@
       position: absolute;
       left: var(--safe-x);
       right: var(--safe-x);
-      top: 160px;
-      bottom: 160px;
+      top: 96px;
+      bottom: 110px;
     }
 
     .mode-a .image {
       width: var(--content-w);
-      height: 520px;
+      height: 620px;
       border: none;
-      border-radius: 25px;
+      border-radius: 20px;
       background: var(--surface) center/cover no-repeat;
     }
 
     .mode-a .heading {
-      margin-top: 40px;
+      margin-top: 28px;
     }
 
     .mode-a .about {
-      margin-top: 8px;
+      margin-top: 10px;
     }
 
     .mode-b .content {
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: flex-start;
+      padding-top: 72px;
     }
 
     .mode-b .image {
@@ -109,21 +110,21 @@
     }
 
     .mode-b .about {
-      margin-top: 8px;
+      margin-top: 16px;
     }
 
     /* Тот же уникальный editorial, другая высота кадра */
     .format-story .mode-a .image {
-      height: 760px;
+      height: 820px;
     }
 
     .format-square .mode-a .image {
-      height: 340px;
+      height: 380px;
     }
 
     .format-square .content {
-      top: 120px;
-      bottom: 120px;
+      top: 72px;
+      bottom: 88px;
     }
 
     .heading {

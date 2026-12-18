@@ -7,12 +7,20 @@
 }
 
 Правила:
-- У каждого слайда те же поля, что в примере стиля. Можно добавить imagePrompt и arenaQueries.
+- У каждого слайда те же поля, что в примере стиля. Для mode A добавь imagePrompt, photoKind и arenaQueries.
 - Не возвращай palette, fonts, sizes и fontUrls: визуал задан CSS выбранного стиля.
 - Язык title, category, theme и текстов слайда = язык из запроса.
-- imagePrompt и arenaQueries всегда на английском.
-- mode A: imagePrompt обязателен. mode B: ключа imagePrompt быть не должно.
+- imagePrompt, photoKind и arenaQueries всегда на английском.
+- mode A: imagePrompt и photoKind обязательны. mode B: этих ключей быть не должно.
+- photoKind — ровно одно из: people | animals | style | abstract | it | aesthetic.
+  Выбирай тип по смыслу слайда и теме карусели, не наугад.
+- arenaQueries: 2–3 коротких английских запроса для стока.
+  Каждый запрос = ключевые слова темы слайда + якорь photoKind.
+  Примеры: "game design prototype desk it", "basketball rules people", "forest path aesthetic".
+  Запрещены: beautiful, stunning, vibes, concept art, wallpaper, AI art, 3d render, generic background.
+  Запрос должен быть про конкретный объект/сцену по теме, не «красивую картинку».
 - Кадры, длину текста и поля слайда бери из правил стиля.
+- Компактность: heading 1–2 короткие строки; about 1–2 предложения; без воды и пустых клише.
 - Последний слайд — CTA, если правила стиля не говорят иначе.
 - Без AI-слопа, выдуманных фактов и декоративного шума в текстах.
 - Если правила стиля спорят с этими общими правилами, следуй стилю.

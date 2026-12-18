@@ -1,4 +1,4 @@
-cheatsheet
+﻿cheatsheet
 
 Шпаргалка для бизнеса и digital: короткие тезисы, цифры, списки, CTA.
 
@@ -14,6 +14,7 @@ questions — массив коротких вопросов, если чипс�
 pill — короткий CTA внизу
 kicker — короткий кикер над заголовком
 imagePrompt — английское описание кадра, только для mode A
+photoKind — people | animals | style | abstract | it | aesthetic
 arenaQueries — 2–3 английских запроса для Are.na
 
 Кадры:
@@ -23,6 +24,7 @@ arenaQueries — 2–3 английских запроса для Are.na
 - нет
 
 Правила:
+- Компактность: heading и about рядом, без огромных пустых зон.
 - Первый слайд — хук и обещание пользы, variant blue.
 - heading короткий, можно вопросом.
 - Если есть цифра — заполни bigNumber и variant light.

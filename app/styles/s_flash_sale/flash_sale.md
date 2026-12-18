@@ -1,4 +1,4 @@
-flash sale
+﻿flash sale
 
 Короткий оффер со сроком: скидка, условия, призыв успеть.
 
@@ -9,6 +9,7 @@ about — условия коротко
 subheading — срок или подзаголовок оффера
 tag — короткая метка в углу
 imagePrompt — английское описание кадра, только для mode A
+photoKind — people | animals | style | abstract | it | aesthetic
 arenaQueries — 2–3 английских запроса для Are.na
 
 Кадры:
@@ -18,6 +19,7 @@ arenaQueries — 2–3 английских запроса для Are.na
 - да
 
 Правила:
+- Компактность: heading и about рядом, без огромных пустых зон.
 - heading — сам оффер.
 - about — условия коротко.
 - subheading — срок или ограничение.

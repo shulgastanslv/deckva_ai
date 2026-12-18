@@ -116,6 +116,12 @@ class GenerateResponse(BaseModel):
 class SearchRequest(BaseModel):
     topic: str = Field(..., min_length=1)
     count: int = Field(1, ge=1, le=30)
+    photo_kind: str | None = Field(
+        None,
+        description="people | animals | style | abstract | it | aesthetic",
+    )
+    heading: str | None = None
+    image_prompt: str | None = None
 
 
 class SearchResponse(BaseModel):
