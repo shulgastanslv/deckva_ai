@@ -86,6 +86,23 @@ REQUIRED_FONTS = {"display", "body"}
 REQUIRED_SIZES = {"heading", "about", "meta", "arrow"}
 REQUIRED_SLIDE = {"mode", "heading", "about"}
 
+_ACRONYMS = frozenset({"ai", "cta", "faq", "qa", "roi", "ui", "ux"})
+
+
+def style_label(name: str) -> str:
+    """s_absurd_qa → Absurd QA."""
+    raw = str(name or "").removeprefix("s_").replace("_", " ").strip()
+    if not raw:
+        return str(name or "")
+    parts: list[str] = []
+    for word in raw.split():
+        lower = word.lower()
+        if lower in _ACRONYMS:
+            parts.append(lower.upper())
+        else:
+            parts.append(lower[:1].upper() + lower[1:] if lower else word)
+    return " ".join(parts)
+
 
 def discover_styles() -> dict[str, dict[str, Path]]:
     styles: dict[str, dict[str, Path]] = {}
@@ -337,10 +354,33 @@ def generate(
     )
 
 
-def attach_images(data: dict) -> dict:
+def attach_images(data: dict, assets: list[str] | None = None) -> dict:
+    """Сначала пользовательские assets, затем Are.na для оставшихся mode A."""
+    pending = [
+        a.strip()
+        for a in (assets or [])
+        if isinstance(a, str) and a.strip()
+    ][:8]
+    asset_i = 0
+    need_arena = False
+
+    for slide in data.get("slides") or []:
+        if slide.get("mode") != "A":
+            continue
+        if asset_i < len(pending):
+            slide["imageUrl"] = pending[asset_i]
+            asset_i += 1
+            continue
+        need_arena = True
+
+    if not need_arena:
+        return data
+
     token = config.require_env("ARENA_TOKEN")
     for slide in data.get("slides") or []:
         if slide.get("mode") != "A":
+            continue
+        if slide.get("imageUrl"):
             continue
         urls = search_arena_for_images(
             topic=slide.get("imagePrompt", ""),
@@ -407,6 +447,21 @@ def _resolve_brief(
     return brief, slides, brand_final
 
 
+def _clean_brand_handle(brand: str | None) -> str | None:
+    """Отсекает dump brand kit (colors/fonts) — оставляем короткий handle."""
+    if not brand or not str(brand).strip():
+        return None
+    raw = str(brand).strip()
+    low = raw.casefold()
+    if "colors " in low or "fonts " in low or " — " in raw:
+        # Берём только имя до первого длинного разделителя.
+        head = raw.split(" — ")[0].strip()
+        if head and "colors" not in head.casefold():
+            return head[:80]
+        return None
+    return raw[:80]
+
+
 def run(
     topic: str,
     style_name: str | None = None,
@@ -415,6 +470,7 @@ def run(
     language: str = "ru",
     questions: list[str] | None = None,
     answers: list[str] | None = None,
+    assets: list[str] | None = None,
     out_root: Path | None = None,
 ) -> dict:
     if not topic or not topic.strip():
@@ -425,11 +481,13 @@ def run(
             hint="Передайте непустой topic в теле запроса.",
         )
 
+    brand_clean = _clean_brand_handle(brand)
     brief, slides_count, brand_final = _resolve_brief(
         slides_count=slides_count,
-        brand=brand,
+        brand=brand_clean,
         answers=answers,
     )
+    brand_final = _clean_brand_handle(brand_final)
     merged_q = _uniq(list(questions or []) + brief_mod.brief_to_questions(brief))
 
     styles = discover_styles()
@@ -454,6 +512,7 @@ def run(
         slides=slides_count,
         language=language,
         brand=brand_final or "-",
+        assets=len(assets or []),
     )
 
     data = generate(
@@ -483,7 +542,7 @@ def run(
             issues=errors,
         )
 
-    data = attach_images(data)
+    data = attach_images(data, assets=assets)
     data["meta"]["style"] = style_name
     data["meta"]["language"] = language
     data["meta"]["brief"] = brief

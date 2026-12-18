@@ -7,7 +7,8 @@ from pydantic import BaseModel, Field
 
 
 class StyleInfo(BaseModel):
-    name: str
+    name: str = Field(..., description="Канонический id для style_name, напр. s_faq")
+    label: str = Field(..., description="Человекочитаемое имя для UI")
     description: str | None = None
     when: dict[str, Any] | None = None
 
@@ -17,13 +18,45 @@ class StylesResponse(BaseModel):
     count: int
 
 
+class BrandKitColors(BaseModel):
+    bg: str
+    text: str
+    accent: str
+    surface: str
+
+
+class BrandKitFonts(BaseModel):
+    display: str
+    body: str
+
+
+class BrandKitPayload(BaseModel):
+    name: str = Field(..., min_length=1, max_length=80)
+    colors: BrandKitColors
+    fonts: BrandKitFonts
+
+
+class ApplyBrandRequest(BaseModel):
+    content: dict[str, Any] = Field(..., description="content из /generate")
+    brand_kit: BrandKitPayload
+
+
+class ApplyBrandResponse(BaseModel):
+    content: dict[str, Any]
+    fabric: dict[str, Any]
+    brand: str | None = None
+
+
 class GenerateRequest(BaseModel):
     topic: str = Field(..., min_length=1, description="Тема карусели")
     style_name: str | None = Field(
         None, description="Имя стиля из /styles. Если не задано — авто-выбор."
     )
     slides_count: int = Field(6, ge=1, le=20, description="Количество слайдов")
-    brand: str | None = Field(None, description="Бренд/ник, например @username")
+    brand: str | None = Field(
+        None,
+        description="Короткий brand/ник на слайдах (@handle). Не передавайте dump colors/fonts.",
+    )
     language: str = Field("ru", description="Язык текстов (ru/en/...)")
     questions: list[str] = Field(
         default_factory=list,
@@ -32,6 +65,11 @@ class GenerateRequest(BaseModel):
     answers: list[str] = Field(
         default_factory=list,
         description="Ответы из /analyze (порядок или key=value).",
+    )
+    assets: list[str] = Field(
+        default_factory=list,
+        description="URL/data-URL картинок — подставляются в mode A слайды вместо Are.na.",
+        max_length=8,
     )
 
 

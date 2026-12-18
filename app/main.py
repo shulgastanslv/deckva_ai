@@ -13,9 +13,12 @@ import engine
 import journal
 import media
 from errors import AppError, bad_request, from_http_error, internal, not_found
+import brand as brand_mod
 from schemas import (
     AnalyzeRequest,
     AnalyzeResponse,
+    ApplyBrandRequest,
+    ApplyBrandResponse,
     GenerateRequest,
     GenerateResponse,
     MediaGenerateRequest,
@@ -205,7 +208,12 @@ def get_styles() -> StylesResponse:
                 style=name,
             ) from e
         items.append(
-            StyleInfo(name=name, description=y.get("description"), when=y.get("when"))
+            StyleInfo(
+                name=name,
+                label=engine.style_label(name),
+                description=y.get("description"),
+                when=y.get("when"),
+            )
         )
     return StylesResponse(styles=items, count=len(items))
 
@@ -259,8 +267,55 @@ def generate_carousel(req: GenerateRequest) -> GenerateResponse:
         language=req.language,
         questions=req.questions or None,
         answers=req.answers or None,
+        assets=req.assets or None,
     )
     return GenerateResponse(**result)
+
+
+@app.post("/brand/apply", response_model=ApplyBrandResponse)
+def apply_brand(req: ApplyBrandRequest) -> ApplyBrandResponse:
+    content = req.content
+    if not isinstance(content, dict) or not isinstance(content.get("meta"), dict):
+        raise bad_request(
+            "CONTENT_INVALID",
+            "content должен содержать meta и slides из /generate.",
+            stage="brand.apply",
+            hint="Передайте content из ответа POST /generate.",
+        )
+    slides = content.get("slides")
+    if not isinstance(slides, list) or not slides:
+        raise bad_request(
+            "CONTENT_INVALID",
+            "content.slides пуст.",
+            stage="brand.apply",
+        )
+
+    try:
+        updated, fabric = brand_mod.apply_and_build_fabric(
+            content,
+            req.brand_kit.model_dump(),
+        )
+    except Exception as exc:  # noqa: BLE001
+        raise internal(
+            "BRAND_APPLY",
+            "Не удалось применить brand kit.",
+            stage="brand.apply",
+            cause=exc,
+        ) from exc
+
+    brand_name = None
+    meta = updated.get("meta")
+    if isinstance(meta, dict):
+        raw = meta.get("brand")
+        brand_name = str(raw).strip() if raw else None
+
+    journal.info(
+        "brand_apply_ok",
+        stage="brand.apply",
+        brand=brand_name or "-",
+        slides=len(slides),
+    )
+    return ApplyBrandResponse(content=updated, fabric=fabric, brand=brand_name)
 
 
 @app.get("/media/models", response_model=MediaModelsResponse)
