@@ -4,30 +4,11 @@
     "brand": "@deckva",
     "theme": "checklist",
     "footer_left": "идеи для Pinterest и Threads · 2026",
-    "arrow": "→",
-    "palette": {
-      "bg": "#1A1612",
-      "text": "#F5EBD8",
-      "secondary": "#D9CFBE",
-      "accent": "#F5EBD8",
-      "surface": "#2A2420",
-      "line": "#C9BFA8"
-    },
-    "fonts": {
-      "display": "Manrope",
-      "body": "IBM Plex Sans"
-    },
-    "sizes": {
-      "heading": 88,
-      "about": 36,
-      "meta": 27,
-      "arrow": 44
-    },
-    "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
-      "body": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
-    },
-    "category": "CHECKLIST"
+    "arrow": "",
+    "category": "CHECKLIST",
+    "canvas": {
+      "format": "pin"
+    }
   },
   "slides": [
     {
@@ -46,6 +27,7 @@
       "mode": "A",
       "slideKind": "list",
       "heading": "перед тем как нажать «опубликовать»",
+      "paragraph": "Коротко по пунктам: что сделать до публикации.",
       "about": "Хук виден без увеличения\nЖивое фото, не сток\nОдин тезис на слайд\nМягкий CTA в конце\nПеречитала подпись на свежую голову",
       "imageUrls": [
         "https://picsum.photos/seed/chk4/1080/1350",

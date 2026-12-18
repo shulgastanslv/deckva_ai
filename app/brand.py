@@ -53,10 +53,6 @@ def normalize_brand_kit(raw: dict[str, Any] | None) -> dict[str, Any] | None:
 
 
 def apply_brand_kit(content: dict[str, Any], brand_kit: dict[str, Any]) -> dict[str, Any]:
-    """
-    Жёстко накладывает palette/fonts brand kit на content.meta и
-    пересобирает fabric. Не пишет сырой dump цветов в тексты слайдов.
-    """
     kit = normalize_brand_kit(brand_kit)
     if kit is None:
         return content
@@ -79,7 +75,6 @@ def apply_brand_kit(content: dict[str, Any], brand_kit: dict[str, Any]) -> dict[
         "display": config.google_font_url(fonts["display"]),
         "body": config.google_font_url(fonts["body"]),
     }
-    # Короткий handle — не prose с colors/fonts.
     if kit["name"]:
         meta["brand"] = kit["name"]
         meta["showBrand"] = True

@@ -5,28 +5,10 @@
     "brand": "@deckva",
     "theme": "base",
     "arrow": "→",
-    "palette": {
-      "bg": "#F7F5F0",
-      "text": "#171717",
-      "secondary": "#77736D",
-      "accent": "#D95D39",
-      "surface": "#EAE6DE"
-    },
-    "fonts": {
-      "display": "Inter",
-      "body": "Inter"
-    },
-    "sizes": {
-      "heading": 72,
-      "about": 36,
-      "meta": 30,
-      "arrow": 36
-    },
-    "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
-      "body": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
-    },
-    "footer_left": "идеи для Pinterest и Threads · 2026"
+    "footer_left": "идеи для Pinterest и Threads · 2026",
+    "canvas": {
+      "format": "pin"
+    }
   },
   "slides": [
     {

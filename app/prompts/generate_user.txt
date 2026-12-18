@@ -1,0 +1,12 @@
+Тема карусели: {topic}
+Бренд/ник: {brand}
+show_brand: {show_brand}
+show_arrow: {show_arrow}
+Язык текстов: {language}
+Количество слайдов: {slides_count}
+
+{questions}Шаблон стиля {style_name}:
+{rules}
+
+Пример структуры слайдов этого стиля:
+{sample}

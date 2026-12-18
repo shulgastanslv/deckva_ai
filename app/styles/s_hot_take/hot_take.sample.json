@@ -5,28 +5,10 @@
     "theme": "hot take",
     "footer_left": "идеи для Pinterest и Threads · 2026",
     "arrow": "→",
-    "palette": {
-      "bg": "#1A1816",
-      "text": "#F3D5D0",
-      "secondary": "#FFFFFF",
-      "accent": "#F3D5D0",
-      "surface": "#2A2624"
-    },
-    "fonts": {
-      "display": "soft_accent",
-      "body": "JetBrains Mono"
-    },
-    "sizes": {
-      "heading": 72,
-      "about": 32,
-      "meta": 26,
-      "arrow": 36
-    },
-    "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=soft_accent:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
-      "body": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
-    },
-    "category": "HOT TAKE"
+    "category": "HOT TAKE",
+    "canvas": {
+      "format": "pin"
+    }
   },
   "slides": [
     {

@@ -5,28 +5,10 @@
     "theme": "mini lessons",
     "footer_left": "идеи для Pinterest и Threads · 2026",
     "arrow": "→",
-    "palette": {
-      "bg": "#141210",
-      "text": "#FAF7F2",
-      "secondary": "#D8D0C4",
-      "accent": "#FAF7F2",
-      "surface": "#2A2420"
-    },
-    "fonts": {
-      "display": "bleed_meta",
-      "body": "Lexend"
-    },
-    "sizes": {
-      "heading": 66,
-      "about": 34,
-      "meta": 26,
-      "arrow": 40
-    },
-    "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=bleed_meta:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
-      "body": "https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
-    },
-    "category": "MINI LESSONS"
+    "category": "MINI LESSONS",
+    "canvas": {
+      "format": "pin"
+    }
   },
   "slides": [
     {

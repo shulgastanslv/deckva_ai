@@ -1,13 +1,11 @@
-"""OpenRouter image / video generation (low-cost standard models)."""
 from __future__ import annotations
 
 from typing import Any
 
 import requests
+from fastapi import HTTPException
 
 import config
-import journal
-from errors import AppError, bad_request, from_http_error, upstream
 
 OPENROUTER_BASE = config.OPENROUTER_BASE
 DEFAULT_IMAGE_MODEL = config.OPENROUTER_IMAGE_MODEL
@@ -22,18 +20,81 @@ KNOWN_IMAGE_MODELS = (
 )
 
 KNOWN_VIDEO_MODELS = (
-    "alibaba/happywan",
-    "alibaba/happywan-prime",
-    "minimax/hailuo-3-max",
-    "tbc/mischief-1",
-    "heygen/heygen-video-1",
-    "x-ai/grok-imagine-video-1.5-lite",
     "bytedance/seedance-2.5-flash",
+    "bytedance/seedance-2.0-fast",
+    "google/gemini-omni-1.2-flash",
+    "google/veo-3.1-fast",
+    "google/veo-3.1-lite",
+    "x-ai/grok-imagine-video-1.5-lite",
+    "alibaba/wan-3.0-prime",
 )
+
+VIDEO_CAPS: dict[str, dict[str, Any]] = {
+    "bytedance/seedance-2.5-flash": {
+        "resolutions": ("480p", "720p"),
+        "durations": tuple(range(4, 31)),
+        "aspects": ("16:9", "4:3", "1:1", "3:4", "9:16", "21:9"),
+        "default_resolution": "480p",
+        "default_duration": 5,
+    },
+    "bytedance/seedance-2.0-fast": {
+        "resolutions": ("480p", "720p"),
+        "durations": tuple(range(4, 16)),
+        "aspects": ("1:1", "3:4", "9:16", "4:3", "16:9", "21:9"),
+        "default_resolution": "480p",
+        "default_duration": 5,
+    },
+    "google/gemini-omni-1.2-flash": {
+        "resolutions": ("360p", "720p", "1080p", "4K"),
+        "durations": tuple(range(3, 16)),
+        "aspects": ("16:9", "9:16"),
+        "default_resolution": "360p",
+        "default_duration": 5,
+    },
+    "google/veo-3.1-fast": {
+        "resolutions": ("720p", "1080p", "4K"),
+        "durations": (4, 6, 8),
+        "aspects": ("16:9", "9:16"),
+        "default_resolution": "720p",
+        "default_duration": 4,
+    },
+    "google/veo-3.1-lite": {
+        "resolutions": ("720p", "1080p"),
+        "durations": (4, 6, 8),
+        "aspects": ("16:9", "9:16"),
+        "default_resolution": "720p",
+        "default_duration": 4,
+    },
+    "x-ai/grok-imagine-video-1.5-lite": {
+        "resolutions": ("480p", "720p", "1080p"),
+        "durations": tuple(range(1, 16)),
+        "aspects": ("16:9", "9:16", "1:1", "4:3", "3:4"),
+        "default_resolution": "480p",
+        "default_duration": 5,
+    },
+    "alibaba/wan-3.0-prime": {
+        "resolutions": ("480p", "720p", "1080p"),
+        "durations": tuple(range(2, 31)),
+        "aspects": ("16:9", "4:3", "1:1", "3:4", "9:16", "21:9"),
+        "default_resolution": "480p",
+        "default_duration": 5,
+    },
+}
 
 
 def _headers() -> dict[str, str]:
     return config.openrouter_headers(title="deckva-media")
+
+
+def _nearest(value: int, allowed: tuple[int, ...]) -> int:
+    return min(allowed, key=lambda item: abs(item - value))
+
+
+def _resolve_video_model(model: str | None) -> str:
+    requested = (model or DEFAULT_VIDEO_MODEL).strip()
+    if requested in KNOWN_VIDEO_MODELS:
+        return requested
+    return DEFAULT_VIDEO_MODEL if DEFAULT_VIDEO_MODEL in KNOWN_VIDEO_MODELS else KNOWN_VIDEO_MODELS[0]
 
 
 def list_image_models() -> list[dict[str, Any]]:
@@ -46,7 +107,7 @@ def list_image_models() -> list[dict[str, Any]]:
         r.raise_for_status()
         return r.json().get("data") or []
     except Exception as exc:  # noqa: BLE001
-        raise from_http_error(exc, stage="media.images.models", service="openrouter") from exc
+        raise HTTPException(status_code=502, detail=f"OpenRouter: {exc}") from exc
 
 
 def list_video_models() -> list[dict[str, Any]]:
@@ -57,9 +118,11 @@ def list_video_models() -> list[dict[str, Any]]:
             timeout=45,
         )
         r.raise_for_status()
-        return r.json().get("data") or []
+        data = r.json().get("data") or []
+        allowed = set(KNOWN_VIDEO_MODELS)
+        return [item for item in data if isinstance(item, dict) and item.get("id") in allowed]
     except Exception as exc:  # noqa: BLE001
-        raise from_http_error(exc, stage="media.videos.models", service="openrouter") from exc
+        raise HTTPException(status_code=502, detail=f"OpenRouter: {exc}") from exc
 
 
 def generate_image(
@@ -73,12 +136,7 @@ def generate_image(
 ) -> dict[str, Any]:
     prompt = (prompt or "").strip()
     if not prompt:
-        raise bad_request(
-            "PROMPT_EMPTY",
-            "prompt не задан.",
-            stage="media.images.validate",
-            hint="Передайте непустой prompt.",
-        )
+        raise HTTPException(status_code=400, detail="prompt не задан.")
     model = (model or DEFAULT_IMAGE_MODEL).strip()
     body: dict[str, Any] = {
         "model": model,
@@ -100,19 +158,12 @@ def generate_image(
         r.raise_for_status()
         payload = r.json()
     except Exception as exc:  # noqa: BLE001
-        raise from_http_error(exc, stage="media.images.generate", service="openrouter") from exc
+        raise HTTPException(status_code=502, detail=f"OpenRouter: {exc}") from exc
 
     images = payload.get("data")
     if not isinstance(images, list) or not images:
-        raise upstream(
-            "OPENROUTER_IMAGE_EMPTY",
-            "OpenRouter не вернул изображения.",
-            stage="media.images.generate",
-            service="openrouter",
-            details={"model": model},
-        )
+        raise HTTPException(status_code=502, detail="OpenRouter не вернул изображения.")
 
-    journal.info("media_image_ok", stage="media.images.generate", model=model, count=len(images))
     return {
         "kind": "image",
         "model": model,
@@ -133,21 +184,25 @@ def submit_video(
 ) -> dict[str, Any]:
     prompt = (prompt or "").strip()
     if not prompt:
-        raise bad_request(
-            "PROMPT_EMPTY",
-            "prompt не задан.",
-            stage="media.videos.validate",
-            hint="Передайте непустой prompt.",
-        )
-    model = (model or DEFAULT_VIDEO_MODEL).strip()
+        raise HTTPException(status_code=400, detail="prompt не задан.")
+    model = _resolve_video_model(model)
+    caps = VIDEO_CAPS.get(model) or VIDEO_CAPS[KNOWN_VIDEO_MODELS[0]]
+
+    if resolution not in caps["resolutions"]:
+        resolution = str(caps["default_resolution"])
+    if aspect_ratio not in caps["aspects"]:
+        aspect_ratio = "9:16" if "9:16" in caps["aspects"] else caps["aspects"][0]
+    duration_in = duration if duration is not None else int(caps["default_duration"])
+    duration_out = _nearest(int(duration_in), tuple(caps["durations"]))
+
     body: dict[str, Any] = {
         "model": model,
         "prompt": prompt,
         "resolution": resolution,
         "aspect_ratio": aspect_ratio,
+        "duration": duration_out,
+        "generate_audio": False,
     }
-    if duration is not None:
-        body["duration"] = duration
 
     try:
         r = requests.post(
@@ -160,19 +215,12 @@ def submit_video(
             r.raise_for_status()
         payload = r.json()
     except Exception as exc:  # noqa: BLE001
-        raise from_http_error(exc, stage="media.videos.submit", service="openrouter") from exc
+        raise HTTPException(status_code=502, detail=f"OpenRouter: {exc}") from exc
 
     job_id = payload.get("id")
     if not job_id:
-        raise upstream(
-            "OPENROUTER_VIDEO_BAD_SHAPE",
-            "OpenRouter не вернул id видео-задачи.",
-            stage="media.videos.submit",
-            service="openrouter",
-            details={"model": model, "keys": list(payload.keys())[:20]},
-        )
+        raise HTTPException(status_code=502, detail="OpenRouter не вернул id видео-задачи.")
 
-    journal.info("media_video_submitted", stage="media.videos.submit", model=model, job_id=job_id)
     return {
         "kind": "video",
         "status": payload.get("status") or "pending",
@@ -187,18 +235,14 @@ def submit_video(
 def poll_video(job_id: str, *, polling_url: str | None = None) -> dict[str, Any]:
     job_id = (job_id or "").strip()
     if not job_id:
-        raise bad_request(
-            "JOB_ID_EMPTY",
-            "job_id не задан.",
-            stage="media.videos.poll",
-        )
+        raise HTTPException(status_code=400, detail="job_id не задан.")
     url = (polling_url or "").strip() or f"{OPENROUTER_BASE}/videos/{job_id}"
     try:
         r = requests.get(url, headers=_headers(), timeout=60)
         r.raise_for_status()
         payload = r.json()
     except Exception as exc:  # noqa: BLE001
-        raise from_http_error(exc, stage="media.videos.poll", service="openrouter") from exc
+        raise HTTPException(status_code=502, detail=f"OpenRouter: {exc}") from exc
 
     return {
         "kind": "video",
@@ -239,12 +283,7 @@ def generate_media(
             resolution=resolution or "480p",
             aspect_ratio=aspect_ratio or "9:16",
         )
-    raise bad_request(
-        "KIND_INVALID",
-        "kind должен быть 'image' или 'video'.",
-        stage="media.validate",
-        details={"kind": kind},
-    )
+    raise HTTPException(status_code=400, detail="kind должен быть 'image' или 'video'.")
 
 
 def cheap_catalog() -> dict[str, Any]:
@@ -254,6 +293,6 @@ def cheap_catalog() -> dict[str, Any]:
         "video_models": list(KNOWN_VIDEO_MODELS),
         "notes": {
             "image": "POST /media → kind=image → OpenRouter POST /images",
-            "video": "POST /media → kind=video → async; poll GET /media/video/{job_id}",
+            "video": "POST /media → kind=video → fast models only; poll GET /media/video/{job_id}",
         },
     }

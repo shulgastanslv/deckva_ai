@@ -1,13 +1,25 @@
-"""Тонкая обёртка над OpenRouter chat/completions."""
 from __future__ import annotations
 
 import json
+import re
 from typing import Any
 
 import requests
+from fastapi import HTTPException
 
 import config
-from errors import from_http_error, upstream
+
+_FENCE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE)
+
+
+def _parse_json_object(content: str) -> dict[str, Any]:
+    text = str(content or "").strip()
+    if text.startswith("```"):
+        text = _FENCE.sub("", text).strip()
+    data = json.loads(text)
+    if not isinstance(data, dict):
+        raise ValueError("JSON is not an object")
+    return data
 
 
 def chat_json(
@@ -19,7 +31,6 @@ def chat_json(
     title: str = "deckva",
     model: str | None = None,
 ) -> dict[str, Any]:
-    """POST chat/completions, ожидает JSON-объект в message.content."""
     try:
         response = requests.post(
             config.OPENROUTER_URL,
@@ -38,26 +49,10 @@ def chat_json(
         response.raise_for_status()
         payload = response.json()
         content = payload["choices"][0]["message"]["content"]
-        data = json.loads(content)
-    except (KeyError, IndexError, TypeError) as exc:
-        raise upstream(
-            "OPENROUTER_BAD_SHAPE",
-            "OpenRouter вернул ответ без ожидаемого content/choices.",
-            stage="llm.chat",
-            hint="Проверьте OPENROUTER_MODEL и ключ API.",
-            cause=exc,
-            service="openrouter",
-        ) from exc
+        data = _parse_json_object(content)
+    except HTTPException:
+        raise
     except Exception as exc:  # noqa: BLE001
-        if isinstance(exc, json.JSONDecodeError):
-            raise from_http_error(exc, stage="llm.chat.parse", service="openrouter") from exc
-        raise from_http_error(exc, stage="llm.chat", service="openrouter") from exc
+        raise HTTPException(status_code=502, detail=f"OpenRouter: {exc}") from exc
 
-    if not isinstance(data, dict):
-        raise upstream(
-            "OPENROUTER_BAD_SHAPE",
-            "OpenRouter вернул JSON не-объект.",
-            stage="llm.chat.parse",
-            service="openrouter",
-        )
     return data

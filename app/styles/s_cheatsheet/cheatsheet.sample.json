@@ -4,65 +4,52 @@
     "category": "NEOBRUTALIST",
     "brand": "@deckva",
     "theme": "neobrutalist",
-    "arrow": "→",
-    "palette": {
-      "bg": "#0B0B0C",
-      "text": "#FFFFFF",
-      "secondary": "#B9B9B9",
-      "accent": "#D4FF3F",
-      "surface": "#F2F2F2",
-      "blue": "#1B4BFF",
-      "blueText": "#D4FF3F",
-      "gray": "#D9D9D9"
-    },
-    "fonts": {
-      "display": "Unbounded",
-      "body": "Inter"
-    },
-    "sizes": {
-      "heading": 84,
-      "about": 34,
-      "meta": 28,
-      "arrow": 38
-    },
-    "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
-      "body": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
-    },
-    "footer_left": "идеи для Pinterest и Threads · 2026"
+    "arrow": "",
+    "footer_left": "идеи для Pinterest и Threads · 2026",
+    "canvas": {
+      "format": "pin"
+    }
   },
   "slides": [
     {
-      "mode": "A",
+      "mode": "B",
+      "variant": "blue",
+      "kicker": "за 40 минут",
       "heading": "Шпаргалка: карусель за 40 минут",
-      "about": "Хук в первой строке\nТри кадра из телефона\nОдин спорный тезис для комментов\nПоисковые слова в подписи Pinterest\nПубликация без пересъёма",
-      "imageUrl": "https://picsum.photos/seed/deckva/920/520",
-      "variant": "milk"
+      "accentWord": "Шпаргалка",
+      "about": "Хук в первой строке и три кадра из телефона.",
+      "pill": "ПРОЧИТАТЬ"
     },
     {
       "mode": "B",
-      "heading": "Threads: где начать дискуссию",
-      "about": "Закончи слайд вопросом, не лозунгом\nОтветь первой на свой комментарий\nНе удаляй пост, если тихо — это не провал\nСохрани черновик и перечитай утром",
-      "variant": "dark"
+      "variant": "light",
+      "heading": "87% сохранений приходят с ясного хука",
+      "accentWord": "хука",
+      "bigNumber": "87%",
+      "about": "Первая строка решает, останется ли человек на втором слайде.",
+      "pill": "ПРОЧИТАТЬ"
     },
     {
       "mode": "B",
+      "variant": "black",
       "heading": "Pinterest SEO без спама",
-      "about": "Один главный ключ в заголовке слайда\nВ description — синонимы и контекст\nЛицо или руки в кадре — выше доверие\nНе пиши одно и то же на всех слайдах",
-      "variant": "red"
-    },
-    {
-      "mode": "A",
-      "heading": "Анти-хастл: что вычеркнуть",
-      "about": "Постинг в выходной «чтобы не потерять алгоритм»\nДесять форматов за неделю\nСравнение с чужой лентой в 2 ночи\nВместо этого — один ритуал съёмки в неделю",
-      "imageUrl": "https://picsum.photos/seed/deckva/920/520",
-      "variant": "photo"
+      "accentWord": "SEO",
+      "about": "Один главный ключ в заголовке, синонимы в описании.",
+      "chips": [
+        "Один главный ключ в заголовке слайда",
+        "В description — синонимы и контекст",
+        "Лицо или руки в кадре — выше доверие",
+        "Не пиши одно и то же на всех слайдах"
+      ],
+      "pill": "ПРОЧИТАТЬ"
     },
     {
       "mode": "B",
+      "variant": "light",
       "heading": "Сохрани шпаргалку на доску",
-      "about": "Откроешь перед следующей каруселью. Перешли тому, кто застрял в перфекционизме. Напиши, какой пункт у тебя самый сложный — разберём в комментариях.",
-      "variant": "cream"
+      "accentWord": "Сохрани",
+      "about": "Откроешь перед следующей каруселью и отметишь, какой пункт у тебя самый сложный.",
+      "pill": "СОХРАНИТЬ"
     }
   ]
 }

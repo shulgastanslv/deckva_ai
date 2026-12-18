@@ -94,6 +94,8 @@
   <button type="button" id="prevStyleBtn" title="Предыдущий стиль ([)">‹ стиль</button>
   <select id="styleSelect"></select>
   <button type="button" id="nextStyleBtn" title="Следующий стиль (])">стиль ›</button>
+  <label for="formatSelect">Формат</label>
+  <select id="formatSelect"></select>
   <button type="button" id="prevBtn" title="Предыдущий слайд (←)">← слайд</button>
   <button type="button" id="nextBtn" title="Следующий слайд (→)">слайд →</button>
   <span class="meta" id="status">загрузка…</span>
@@ -107,6 +109,7 @@
 (() => {
   const PLACEHOLDER = "https://picsum.photos/seed/deckva/920/520";
   const styleSelect = document.getElementById("styleSelect");
+  const formatSelect = document.getElementById("formatSelect");
   const prevStyleBtn = document.getElementById("prevStyleBtn");
   const nextStyleBtn = document.getElementById("nextStyleBtn");
   const prevBtn = document.getElementById("prevBtn");
@@ -115,11 +118,30 @@
   const stage = document.getElementById("stage");
   const frame = document.getElementById("frame");
 
+  let FORMATS = {
+    pin: { id: "pin", label: "Pin 4:5", width: 1080, height: 1350 },
+    story: { id: "story", label: "Story 9:16", width: 1080, height: 1920 },
+    square: { id: "square", label: "Square 1:1", width: 1080, height: 1080 },
+    wide: { id: "wide", label: "Wide 16:9", width: 1920, height: 1080 },
+  };
+
   let styles = [];
   let currentStyle = "";
+  let currentFormat = "pin";
   let data = null;
   let index = 0;
   let scale = 1;
+
+  function formatOf(id) {
+    return FORMATS[id] || FORMATS.pin || Object.values(FORMATS)[0];
+  }
+
+  function fillFormats() {
+    formatSelect.innerHTML = Object.values(FORMATS)
+      .map((item) => `<option value="${item.id}">${item.label}</option>`)
+      .join("");
+    formatSelect.value = currentFormat;
+  }
 
   function styleIndex() {
     return styles.indexOf(currentStyle);
@@ -144,10 +166,16 @@
   }
 
   function fitFrame() {
+    const format = formatOf(currentFormat);
+    const maxW = format.width > format.height ? 720 : 540;
+    stage.style.width = `min(100%, ${maxW}px)`;
+    stage.style.aspectRatio = `${format.width} / ${format.height}`;
+    frame.style.width = `${format.width}px`;
+    frame.style.height = `${format.height}px`;
     const w = stage.clientWidth;
-    scale = w / 1080;
+    scale = w / format.width;
     frame.style.transform = `scale(${scale})`;
-    stage.style.height = `${1350 * scale}px`;
+    stage.style.height = `${format.height * scale}px`;
   }
 
   function updateNav() {
@@ -170,7 +198,16 @@
       return;
     }
     const slide = data.slides[index];
-    win.renderSlide(data.meta || {}, slide, index, data.slides.length);
+    const format = formatOf(currentFormat);
+    const meta = Object.assign({}, data.meta || {}, {
+      format: format.id,
+      canvas: Object.assign({}, (data.meta && data.meta.canvas) || {}, {
+        format: format.id,
+        width: format.width,
+        height: format.height,
+      }),
+    });
+    win.renderSlide(meta, slide, index, data.slides.length);
     updateNav();
   }
 
@@ -218,6 +255,7 @@
   }
 
   async function init() {
+    fillFormats();
     fitFrame();
     window.addEventListener("resize", fitFrame);
 
@@ -259,6 +297,12 @@
       if (e.key === "ArrowRight") nextBtn.click();
       if (e.key === "[") prevStyleBtn.click();
       if (e.key === "]") nextStyleBtn.click();
+    });
+
+    formatSelect.addEventListener("change", () => {
+      currentFormat = formatSelect.value;
+      fitFrame();
+      paint();
     });
 
     loadStyle(initial);

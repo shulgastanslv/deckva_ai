@@ -2,35 +2,9 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext">
-<style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&family=Work+Sans:wght@400;500;600;700&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext">
+<link rel="stylesheet" href="vibe.css">
 
-  :root {
-    --bg:#141414;--text:#fff;--secondary:rgba(255,255,255,.75);--accent:#FFE600;--surface:#222;
-    --font-display:"Unbounded", system-ui, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;--font-body:"Work Sans", system-ui, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
-    --size-heading:72px;--size-about:34px;--size-meta:25px;
-    --safe-top:40px;--safe-x:44px;--safe-bottom:48px}
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{width:1080px;height:1350px;overflow:hidden;background:var(--bg)}
-  .slide{position:relative;width:1080px;height:1350px;color:var(--text);font-family:var(--font-body);overflow:hidden}
-  .photo{position:absolute;inset:0;background:var(--surface) center/cover no-repeat;filter:saturate(.85) contrast(1.05)}
-  .scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25) 0%,rgba(0,0,0,.55) 100%);z-index:1}
-  .grain{position:absolute;inset:0;z-index:2;opacity:.12;pointer-events:none;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-  .sparkles{position:absolute;inset:0;z-index:3;pointer-events:none}
-  .spark{position:absolute;width:28px;height:28px;color:var(--accent)}
-  .spark svg{width:100%;height:100%;display:block}
-  .title-wrap{position:absolute;left:var(--safe-x);right:var(--safe-x);top:18%;z-index:4}
-  .mode-b .title-wrap{top:28%}
-  .title{font-family:var(--font-display);font-size:var(--size-heading);line-height:1.02;font-weight:800;text-transform:uppercase;letter-spacing:-.02em}
-  .title .brk{color:var(--accent)}
-  .title .lower{text-transform:lowercase}
-  .sub{margin-top:20px;font-size:var(--size-about);line-height:1.4;color:var(--secondary);max-width:880px}
-  .meta-pill{position:absolute;top:var(--safe-top);right:var(--safe-x);z-index:5;padding:10px 16px;border:1px solid rgba(255,255,255,.35);font-size:var(--size-meta);letter-spacing:.12em;text-transform:uppercase}
-  .mode-b .photo{opacity:.15}
-  .mode-b{background:var(--bg)}
-  .variant-meme .title{}
-
-</style>
 </head>
 <body>
 <div class="slide mode-a" id="slide">
@@ -44,69 +18,7 @@
     <p class="sub" id="sub"></p>
   </div>
 </div>
-<script>
-(function () {
 
-  function esc(s) {
-    return String(s ?? '').replace(/[&<>"']/g, c => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[c]))}
-  function fam(f) { return typeof f === 'string' ? f : f?.family}
-  function applyMeta(meta) {
-    const r = document.documentElement.style;
-    if (meta.palette) Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
-    if (meta.layout) Object.entries(meta.layout).forEach(([k, v]) => {
-      const key = k.replace(/_/g, '-');
-      r.setProperty('--' + key, typeof v === 'number' ? v + 'px' : v)});
-    if (meta.fontUrls) Object.values(meta.fontUrls).forEach(url => {
-      if (!url) return;
-      const link = document.createElement('link');
-      link.rel = 'stylesheet'; link.href = url;
-      document.head.appendChild(link)});
-    if (meta.fonts) {
-      if (meta.fonts.display) r.setProperty('--font-display', '"' + fam(meta.fonts.display) + '", sans-serif');
-      if (meta.fonts.body) r.setProperty('--font-body', '"' + fam(meta.fonts.body) + '", sans-serif');
-      if (meta.fonts.meta) r.setProperty('--font-meta', '"' + fam(meta.fonts.meta) + '", sans-serif');
-      if (meta.fonts.script) r.setProperty('--font-script', '"' + fam(meta.fonts.script) + '", cursive')}
-    if (meta.sizes) Object.entries(meta.sizes).forEach(([k, v]) => {
-      const key = k.replace(/([A-Z])/g, m => '-' + m.toLowerCase());
-      r.setProperty('--size-' + key, v + 'px')})}
-  function setPhoto(slide) {
-    const ph = document.getElementById('photo');
-    if (!ph) return;
-    const mode = String(slide.mode || 'A').toUpperCase();
-    ph.style.backgroundImage = mode === 'A' && slide.imageUrl ? 'url("' + slide.imageUrl + '")' : 'none'}
-  function setProgress(index, total) {
-    const pill = document.getElementById('progress');
-    if (pill) pill.style.setProperty('--progress', ((index + 1) / total * 100) + '%')}
-  function frameHtml(innerTitle) {
-    return '<div class="sel-frame"><span class="sel-handle tl"></span><span class="sel-handle tr"></span>' +
-      '<span class="sel-handle bl"></span><span class="sel-handle br"></span>' +
-      '<div class="sel-title">' + innerTitle + '</div></div>'}
-  function linesHtml(lines) {
-    return (lines || []).filter(Boolean).map(l => '<p class="sec-line">' + esc(l) + '</p>').join('')}
-  function richBrackets(text) {
-    const safe = esc(text || '');
-    return safe.replace(/\[([^\]]+)\]/g, '<strong>$1</strong>')}
-  function lowerHeading(t) { return String(t || '').toLowerCase()}
-
-  function setBottomTags() {}
-  function setProgress() {}
-  window.renderSlide = function (meta, slide, index, total) {
-    const root = document.getElementById('slide');
-    if (!root) return;
-    applyMeta(meta);
-    setPhoto(slide);
-
-    const mode = String(slide.mode || 'A').toUpperCase() === 'B' ? 'B' : 'A';
-    root.className = 'slide mode-' + mode.toLowerCase();
-    document.getElementById('meta-pill').textContent = meta.theme || '/vibe/';
-    let h = slide.heading || '';
-    if (h && !h.includes('[')) h = h.replace(/(\S+)/, '[ $1 ]');
-    document.getElementById('title').innerHTML = richBrackets(h);
-    document.getElementById('sub').textContent = slide.about || '';
-  };
-})();
-</script>
+<script src="vibe.js"></script>
 </body>
 </html>

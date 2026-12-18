@@ -3,40 +3,8 @@
 <head>
 <meta charset="utf-8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext">
-<style>
+<link rel="stylesheet" href="checklist.css">
 
-  :root{
-    --bg:#1a1612;--text:#F5EBD8;--secondary:rgba(245,235,216,.78);--accent:#F5EBD8;--surface:#2a2420;
-    --font-display:"Manrope", system-ui, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;--font-body:"Manrope", system-ui, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
-    --size-heading:92px;--size-about:34px;--size-meta:24px;
-    --safe-top:44px;--safe-x:48px;--safe-bottom:44px}
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{width:1080px;height:1350px;overflow:hidden;background:var(--bg)}
-  .slide{position:relative;width:1080px;height:1350px;color:var(--text);font-family:var(--font-body);overflow:hidden}
-  .grid{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px;background:#0c0a08}
-  .cell{background:var(--surface) center/cover no-repeat;filter:saturate(.88) contrast(1.04) brightness(.92)}
-  .veil{position:absolute;inset:0;background:rgba(12,8,6,.28);z-index:1;pointer-events:none}
-  .grain{position:absolute;inset:0;z-index:2;opacity:.1;pointer-events:none;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-  .center{position:absolute;left:var(--safe-x);right:var(--safe-x);top:50%;transform:translateY(-50%);z-index:4;text-align:center}
-  .title{font-family:var(--font-display);font-size:var(--size-heading);font-weight:800;line-height:.95;letter-spacing:-.03em}
-  .title .brk{font-weight:800}
-  .line{display:block;margin-top:10px;font-size:calc(var(--size-heading)*0.42);font-weight:500;line-height:1.15;color:var(--secondary)}
-  .line.big{font-size:calc(var(--size-heading)*0.72);font-weight:800;color:var(--text);text-transform:uppercase;letter-spacing:-.02em}
-  .sub{margin-top:18px;font-size:var(--size-about);line-height:1.35;color:var(--secondary);max-width:820px;margin-left:auto;margin-right:auto}
-  .foot{position:absolute;left:var(--safe-x);right:var(--safe-x);bottom:var(--safe-bottom);z-index:5;display:flex;justify-content:space-between;gap:24px;font-size:var(--size-meta);color:rgba(255,255,255,.88)}
-  .foot .blog{max-width:62%;line-height:1.35}
-  .mode-b .grid{opacity:.22}
-  .mode-b{background:var(--bg)}
-  .list{position:absolute;left:var(--safe-x);right:var(--safe-x);top:22%;z-index:4}
-  .list h1{font-size:calc(var(--size-heading)*0.55);font-weight:800;line-height:1.05;margin-bottom:28px}
-  .num{font-weight:700;font-size:var(--size-about);line-height:1.2;opacity:.85}.row{display:grid;grid-template-columns:34px 1fr;gap:16px;align-items:start;margin-bottom:18px;font-size:var(--size-about);line-height:1.35}
-  
-
-
-
-  .about,.para{margin-top:16px;font-size:var(--size-about);line-height:1.4;color:var(--secondary);max-width:860px}
-
-</style>
 </head>
 <body>
 
@@ -51,91 +19,6 @@
   <div class="foot"><span class="blog" id="blog"></span><span id="handle"></span></div>
 </div>
 
-<script>
-(function () {
-
-  function esc(s) {
-    return String(s ?? '').replace(/[&<>"']/g, c => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[c]))}
-  function fam(f) { return typeof f === 'string' ? f : f?.family}
-  function applyMeta(meta) {
-    const r = document.documentElement.style;
-    if (meta.palette) Object.entries(meta.palette).forEach(([k, v]) => r.setProperty('--' + k, v));
-    if (meta.layout) Object.entries(meta.layout).forEach(([k, v]) => {
-      const key = k.replace(/_/g, '-');
-      r.setProperty('--' + key, typeof v === 'number' ? v + 'px' : v)});
-    if (meta.fontUrls) Object.values(meta.fontUrls).forEach(url => {
-      if (!url) return;
-      const link = document.createElement('link');
-      link.rel = 'stylesheet'; link.href = url;
-      document.head.appendChild(link)});
-    if (meta.fonts) {
-      if (meta.fonts.display) r.setProperty('--font-display', '"' + fam(meta.fonts.display) + '", sans-serif');
-      if (meta.fonts.body) r.setProperty('--font-body', '"' + fam(meta.fonts.body) + '", sans-serif');
-      if (meta.fonts.meta) r.setProperty('--font-meta', '"' + fam(meta.fonts.meta) + '", sans-serif');
-      if (meta.fonts.script) r.setProperty('--font-script', '"' + fam(meta.fonts.script) + '", serif');
-      if (meta.fonts.hand) r.setProperty('--font-hand', '"' + fam(meta.fonts.hand) + '", cursive')}
-    if (meta.sizes) Object.entries(meta.sizes).forEach(([k, v]) => {
-      const key = k.replace(/([A-Z])/g, m => '-' + m.toLowerCase());
-      r.setProperty('--size-' + key, v + 'px')})}
-  function brandOf(meta) {
-    const b = meta.brand || '@deckva';
-    return b.startsWith('@') ? b : '@' + b}
-  function richBrackets(text) {
-    return esc(text || '').replace(/\[([^\]]+)\]/g, '<strong>$1</strong>')}
-  function linesFrom(about) {
-    return String(about || '').split(/\n+/).map(s => s.trim()).filter(Boolean)}
-
-
-  function setCells(slide) {
-    const urls = [];
-    if (Array.isArray(slide.imageUrls)) urls.push(...slide.imageUrls);
-    if (slide.imageUrl) urls.unshift(slide.imageUrl);
-    for (let i = 0; i < 4; i++) {
-      const el = document.getElementById('c' + i);
-      const u = urls[i] || urls[0];
-      el.style.backgroundImage = u ? 'url("' + u + '")' : ''}
-  }
-
-  function ensureParagraph(about, fallback) {
-    const raw = String(about || '').trim();
-    if (raw) return raw;
-    return fallback || 'Краткое пояснение к заголовку — две-три фразы по сути.'}
-
-  window.renderSlide = function (meta, slide, index, total) {
-    applyMeta(meta);
-    const root = document.getElementById('slide');
-    const mode = String(slide.mode || 'A').toUpperCase() === 'B' ? 'B' : 'A';
-    const kind = slide.slideKind || (index === 0 ? 'cover' : (index === total - 1 ? 'cta' : 'list'));
-    root.className = 'slide mode-' + mode.toLowerCase() + ' kind-' + kind;
-    setCells(slide);
-    const urls = [];
-    if (Array.isArray(slide.imageUrls)) urls.push(...slide.imageUrls);
-    if (slide.imageUrl) urls.unshift(slide.imageUrl);
-    document.getElementById('blog').textContent = meta.footer_left || meta.theme || 'блог про осознанный лайфстайл & блогинг';
-    document.getElementById('handle').textContent = brandOf(meta);
-    const center = document.getElementById('center');
-    const list = document.getElementById('list');
-    if (kind === 'list' && linesFrom(slide.about).length > 1) {
-      center.style.display = 'none';
-      list.style.display = 'block';
-      const rows = linesFrom(slide.about).slice(0, 7).map((l, i) =>
-        '<div class="row"><span class="num">' + String(i + 1).padStart(2, '0') + '</span><span>' + esc(l) + '</span></div>'
-      ).join('');
-      list.innerHTML = '<h1>' + richBrackets(slide.heading || '') + '</h1>' + '<p class="about para">' + esc(ensureParagraph(slide.paragraph, "Коротко по пунктам: что сделать и в каком порядке — без лишней воды.")) + '</p>' + rows} else {
-      list.style.display = 'none';
-      center.style.display = 'block';
-      const h = slide.heading || '';
-      const parts = linesFrom(slide.about);
-      let html = '<div class="title">' + richBrackets(h) + '</div>';
-      parts.slice(0, 3).forEach((p, i) => {
-        html += '<span class="line' + (i >= 2 ? ' big' : '') + '">' + esc(p) + '</span>'});
-      html += '<p class="about para">' + esc(ensureParagraph(slide.paragraph || (parts.length <= 1 ? slide.about : ''), "Коротко по пунктам: что сделать и в каком порядке — без лишней воды.")) + '</p>';
-      center.innerHTML = html;
-    }
-  };
-})();
-</script>
+<script src="checklist.js"></script>
 </body>
 </html>

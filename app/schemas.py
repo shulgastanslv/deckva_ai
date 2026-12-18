@@ -10,7 +10,6 @@ class StyleInfo(BaseModel):
     name: str = Field(..., description="Канонический id для style_name, напр. s_faq")
     label: str = Field(..., description="Человекочитаемое имя для UI")
     description: str | None = None
-    when: dict[str, Any] | None = None
 
 
 class StylesResponse(BaseModel):
@@ -53,6 +52,7 @@ class GenerateRequest(BaseModel):
         None, description="Имя стиля из /styles. Если не задано — авто-выбор."
     )
     slides_count: int = Field(6, ge=1, le=20, description="Количество слайдов")
+    show_arrow: bool = Field(True, description="Показывать стрелку на слайдах")
     brand: str | None = Field(
         None,
         description="Короткий brand/ник на слайдах (@handle). Не передавайте dump colors/fonts.",
@@ -64,7 +64,7 @@ class GenerateRequest(BaseModel):
     )
     answers: list[str] = Field(
         default_factory=list,
-        description="Ответы из /analyze (порядок или key=value).",
+        description="Ответы на вопросы /analyze (текст или field=value).",
     )
     assets: list[str] = Field(
         default_factory=list,
@@ -76,9 +76,12 @@ class GenerateRequest(BaseModel):
 class AnalyzeRequest(BaseModel):
     topic: str = Field(..., min_length=1)
     language: str = Field("ru")
+    style_name: str | None = Field(
+        None, description="Имя стиля из /styles. Если задано — вопросы учитывают шаблон стиля."
+    )
     answers: list[str] = Field(
         default_factory=list,
-        description="Уже выбранные ответы (чипы по порядку или slides_count=6)",
+        description="Уже данные ответы на вопросы модели",
     )
 
 
@@ -86,12 +89,14 @@ class AnalyzeResponse(BaseModel):
     message: str
     suggestions: list[str]
     questions: list[str] = Field(
-        default_factory=list, description="id оставшихся шагов брифа"
+        default_factory=list, description="id ещё открытых уточнений"
     )
     field: str | None = Field(
-        None, description="id текущего вопроса: slides_count|brand|counter|next|tone"
+        None, description="id текущего вопроса модели"
     )
-    brief: dict[str, Any] | None = Field(None, description="Частично собранный бриф")
+    brief: dict[str, Any] | None = Field(
+        None, description="Собранные ответы, без фиксированного брифа"
+    )
     ready_to_generate: bool
 
 
@@ -103,7 +108,9 @@ class GenerateResponse(BaseModel):
     fabric: dict[str, Any]
     fabric_path: str | None = None
     content: dict[str, Any]
-    brief: dict[str, Any] | None = None
+    brief: dict[str, Any] | None = Field(
+        None, description="Контекст ответов /analyze, переданных в generate"
+    )
 
 
 class SearchRequest(BaseModel):

@@ -5,58 +5,52 @@
     "brand": "@deckva",
     "theme": "finish phrase",
     "arrow": "→",
-    "palette": {
-      "bg": "#1A1614",
-      "text": "#FFFFFF",
-      "secondary": "#E8E4DF",
-      "accent": "#3B82F6",
-      "surface": "#2C2420"
-    },
-    "fonts": {
-      "display": "Unbounded",
-      "body": "Kalam"
-    },
-    "sizes": {
-      "heading": 64,
-      "about": 32,
-      "meta": 28,
-      "arrow": 40,
-      "scatter": 19
-    },
-    "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
-      "body": "https://fonts.googleapis.com/css2?family=Kalam:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
-    },
-    "footer_left": "идеи для Pinterest и Threads · 2026"
+    "footer_left": "идеи для Pinterest и Threads · 2026",
+    "canvas": {
+      "format": "pin"
+    }
   },
   "slides": [
     {
       "mode": "A",
-      "heading": "фраза, которой я закрываю карусели",
+      "heading": "фраза, которой я закрываю карусели…",
       "highlightWord": "закрываю",
+      "tag": "финал",
+      "topic": "декабрьский свет",
       "tags": [
         "мягко, без продажи",
         "приглашение сохранить",
-        "без «подпишись или умрёшь»",
+        "без крика в конце",
         "на русском, как в голосовом"
       ],
-      "imageUrl": "https://picsum.photos/seed/finish_phrasea/1080/675",
-      "topic": "декабрьский свет"
-    },
-    {
-      "mode": "A",
-      "heading": "когда неделя вышла тяжёлой",
-      "about": "сначала пауза\nпотом один честный слайд\nпотом можно молчать",
+      "about": "Допиши свою версию в комментариях.",
       "imageUrl": "https://picsum.photos/seed/finish_phrasea/1080/675"
     },
     {
+      "mode": "A",
+      "heading": "когда неделя вышла тяжёлой…",
+      "highlightWord": "тяжёлой",
+      "tag": "пауза",
+      "topic": "ритм недели",
+      "tags": [
+        "сначала пауза",
+        "потом один честный слайд",
+        "потом можно молчать"
+      ],
+      "about": "Напиши, чем ты обычно заканчиваешь такой день.",
+      "imageUrl": "https://picsum.photos/seed/finish_phraseb/1080/675"
+    },
+    {
       "mode": "B",
-      "heading": "сохрани фразу",
+      "heading": "сохрани фразу и допиши свою…",
+      "highlightWord": "свою",
+      "tag": "cta",
+      "topic": "комментарии",
       "tags": [
         "напиши свою версию",
         "скинь подруге-автору"
       ],
-      "about": "Забери одну финальную формулировку в заметки и вставь в конец следующей карусели. Напиши в Threads свою версию — соберём подборку из комментариев."
+      "about": "Забери одну формулировку в заметки и вставь в конец следующей карусели."
     }
   ]
 }

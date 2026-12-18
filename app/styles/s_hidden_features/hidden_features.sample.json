@@ -4,34 +4,11 @@
     "category": "HIDDEN FEATURES",
     "brand": "@deckva",
     "theme": "hidden features",
-    "arrow": "→",
-    "palette": {
-      "bg": "#0F0F23",
-      "text": "#E8E8FF",
-      "secondary": "#8888AA",
-      "accent": "#FFD60A",
-      "surface": "#1A1A3E",
-      "unlock": "#FFD60A"
-    },
-    "fonts": {
-      "display": "Unbounded",
-      "body": "Mulish"
-    },
-    "sizes": {
-      "heading": 56,
-      "about": 32,
-      "meta": 24,
-      "arrow": 36
-    },
-    "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
-      "body": "https://fonts.googleapis.com/css2?family=Mulish:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
-    },
-    "layout": {
-      "family": "selection_frame",
-      "template": "F4"
-    },
-    "footer_left": "идеи для Pinterest и Threads · 2026"
+    "arrow": "",
+    "footer_left": "идеи для Pinterest и Threads · 2026",
+    "canvas": {
+      "format": "pin"
+    }
   },
   "slides": [
     {

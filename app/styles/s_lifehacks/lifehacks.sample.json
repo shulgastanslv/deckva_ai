@@ -5,28 +5,10 @@
     "theme": "lifehacks",
     "footer_left": "идеи для Pinterest и Threads · 2026",
     "arrow": "→",
-    "palette": {
-      "bg": "#141210",
-      "text": "#FAF7F2",
-      "secondary": "#D8D0C4",
-      "accent": "#FAF7F2",
-      "surface": "#2A2420"
-    },
-    "fonts": {
-      "display": "bleed_meta",
-      "body": "Nunito"
-    },
-    "sizes": {
-      "heading": 64,
-      "about": 32,
-      "meta": 28,
-      "arrow": 44
-    },
-    "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=bleed_meta:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
-      "body": "https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
-    },
-    "category": "LIFEHACKS"
+    "category": "LIFEHACKS",
+    "canvas": {
+      "format": "pin"
+    }
   },
   "slides": [
     {

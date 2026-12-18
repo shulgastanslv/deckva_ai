@@ -4,57 +4,30 @@
     "category": "AESTHETIC",
     "brand": "@deckva",
     "theme": "aesthetic",
-    "arrow": "→",
-    "palette": {
-      "bg": "#2B2118",
-      "text": "#F2E6C9",
-      "secondary": "#E6D8B8",
-      "accent": "#F2E6C9",
-      "surface": "#3A2C20"
-    },
-    "fonts": {
-      "display": "Unbounded",
-      "body": "Manrope"
-    },
-    "sizes": {
-      "heading": 96,
-      "about": 34,
-      "meta": 28,
-      "arrow": 36
-    },
-    "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
-      "body": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
-    },
-    "footer_left": "идеи для Pinterest и Threads · 2026"
+    "arrow": "",
+    "footer_left": "идеи для Pinterest и Threads · 2026",
+    "canvas": {
+      "format": "pin"
+    }
   },
   "slides": [
     {
       "mode": "A",
       "heading": "[ осенний свет ] в маленьком городе",
-      "about": "Такие кадры в 2026 чаще сохраняют в Pinterest, чем лайкают в ленте. Один слайд — одно настроение, без подписи-простыни. На Threads к тому же визуалу добавь одну честную строчку из дневника.",
+      "about": "Такие кадры в 2026 чаще сохраняют в Pinterest, чем лайкают в ленте.",
       "imageUrl": "https://picsum.photos/seed/deckva/920/520"
-    },
-    {
-      "mode": "B",
-      "heading": "Гардероб из вещей, которые уже есть",
-      "about": "Карусель про стиль работает, когда показываешь реальные сочетания, а не идеальную витрину. Первый слайд — хук про тепло и простоту. Дальше три кадра с деталями: ткань, поход, кофе у окна."
-    },
-    {
-      "mode": "B",
-      "heading": "Плёночный зерно — не фильтр, а характер",
-      "about": "Люди узнают свой вайб по текстуре и свету, а не по названию пресета. Пиши в подписи к Pinterest ключи про уют и прогулку. В Threads спроси, какой кадр ближе — это нормальный разговор, не опрос ради охватов."
     },
     {
       "mode": "A",
-      "heading": "Как оформить Idea Pin без перегруза",
-      "about": "Крупный заголовок поверх фото, мелкая подпись в углу — и всё. Не дублируй одну мысль на каждом слайде: пусть третий кадр будет просто красивым. Алгоритм любит сохранения, а не крикливые стрелки на каждом кадре.",
-      "imageUrl": "https://picsum.photos/seed/deckva/920/520"
+      "heading": "Гардероб из вещей, которые уже есть",
+      "about": "Карусель про стиль работает, когда показываешь реальные сочетания, а не идеальную витрину.",
+      "imageUrl": "https://picsum.photos/seed/aesthetic2/1080/1350"
     },
     {
-      "mode": "B",
+      "mode": "A",
       "heading": "Сохрани подборку в доску",
-      "about": "Вернёшься, когда соберёшь следующий образ или прогулку. Скинь подруге, если узнала своё настроение. Напиши в комментариях на Threads, какой слайд оставить в серии."
+      "about": "Вернёшься, когда соберёшь следующий образ или прогулку.",
+      "imageUrl": "https://picsum.photos/seed/aesthetic3/1080/1350"
     }
   ]
 }

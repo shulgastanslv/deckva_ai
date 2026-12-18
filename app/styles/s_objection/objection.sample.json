@@ -5,32 +5,10 @@
     "theme": "objection",
     "footer_left": "идеи для Pinterest и Threads · 2026",
     "arrow": "→",
-    "palette": {
-      "bg": "#1A1816",
-      "text": "#F3D5D0",
-      "secondary": "#FFFFFF",
-      "accent": "#F3D5D0",
-      "surface": "#2A2624",
-      "objectionBg": "#E63946",
-      "answerBg": "#457B9D",
-      "objectionText": "#FFFFFF",
-      "answerText": "#F1FAEE"
-    },
-    "fonts": {
-      "display": "soft_accent",
-      "body": "Lora"
-    },
-    "sizes": {
-      "heading": 64,
-      "about": 36,
-      "meta": 26,
-      "arrow": 36
-    },
-    "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=soft_accent:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
-      "body": "https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
-    },
-    "category": "OBJECTION"
+    "category": "OBJECTION",
+    "canvas": {
+      "format": "pin"
+    }
   },
   "slides": [
     {

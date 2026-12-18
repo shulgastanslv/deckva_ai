@@ -1,12 +1,26 @@
-"""Fabric.js JSON per slide — именованные слои с ролями."""
 from __future__ import annotations
 
 import uuid
 from typing import Any
 
 import config
+import formats as formats_mod
 
-W, H = 1080, 1350
+W, H = formats_mod.size()
+FORMATS = {name: (item["width"], item["height"]) for name, item in formats_mod.items().items()}
+
+
+def canvas_size(meta: dict[str, Any]) -> tuple[int, int]:
+    canvas = meta.get("canvas") if isinstance(meta.get("canvas"), dict) else {}
+    named = str(canvas.get("format") or meta.get("format") or "").strip().lower()
+    if named in FORMATS:
+        return FORMATS[named]
+    try:
+        width = int(canvas.get("width") or W)
+        height = int(canvas.get("height") or H)
+    except (TypeError, ValueError):
+        return W, H
+    return width, height
 
 
 def _font(value: object) -> str:
@@ -56,6 +70,31 @@ def _text_obj(
     }
 
 
+def _slide_heading(slide: dict[str, Any]) -> str:
+    return str(slide.get("heading") or slide.get("question") or "").strip()
+
+
+def _slide_about(slide: dict[str, Any]) -> str:
+    about = str(slide.get("about") or slide.get("answer") or "").strip()
+    if about:
+        return about
+    chips = slide.get("chips") or slide.get("questions") or slide.get("tags")
+    if isinstance(chips, list) and chips:
+        return "\n".join(str(item).strip() for item in chips if str(item).strip())
+    features = slide.get("features")
+    if isinstance(features, list) and features:
+        lines = []
+        for item in features:
+            if isinstance(item, dict):
+                title = str(item.get("title") or "").strip()
+                detail = str(item.get("about") or "").strip()
+                lines.append(" — ".join(part for part in (title, detail) if part))
+            elif str(item).strip():
+                lines.append(str(item).strip())
+        return "\n".join(line for line in lines if line)
+    return str(slide.get("subheading") or "").strip()
+
+
 def slide_to_fabric(meta: dict[str, Any], slide: dict[str, Any], index: int, total: int) -> dict[str, Any]:
     pal = meta["palette"]
     fonts = meta["fonts"]
@@ -66,6 +105,7 @@ def slide_to_fabric(meta: dict[str, Any], slide: dict[str, Any], index: int, tot
     body = _font(fonts.get("body"))
     show_brand = _flag(meta, "showBrand", "show_brand", True)
     show_counter = _flag(meta, "showCounter", "show_counter", True)
+    width, height = canvas_size(meta)
 
     objects: list[dict[str, Any]] = [
         {
@@ -73,8 +113,8 @@ def slide_to_fabric(meta: dict[str, Any], slide: dict[str, Any], index: int, tot
             "version": "6.0.0",
             "left": 0,
             "top": 0,
-            "width": W,
-            "height": H,
+            "width": width,
+            "height": height,
             "fill": pal["bg"],
             "selectable": False,
             "name": "Background",
@@ -90,8 +130,8 @@ def slide_to_fabric(meta: dict[str, Any], slide: dict[str, Any], index: int, tot
                 "version": "6.0.0",
                 "left": 0,
                 "top": 0,
-                "width": W,
-                "height": H,
+                "width": width,
+                "height": height,
                 "src": slide["imageUrl"],
                 "crossOrigin": "anonymous",
                 "selectable": True,
@@ -102,7 +142,7 @@ def slide_to_fabric(meta: dict[str, Any], slide: dict[str, Any], index: int, tot
         )
 
     heading = _text_obj(
-        str(slide.get("heading") or ""),
+        _slide_heading(slide),
         80,
         120,
         sizes["heading"],
@@ -117,7 +157,7 @@ def slide_to_fabric(meta: dict[str, Any], slide: dict[str, Any], index: int, tot
     objects.append(heading)
 
     about = _text_obj(
-        str(slide.get("about") or ""),
+        _slide_about(slide),
         80,
         900,
         sizes["about"],
@@ -164,8 +204,8 @@ def slide_to_fabric(meta: dict[str, Any], slide: dict[str, Any], index: int, tot
         "version": "6.0.0",
         "objects": objects,
         "background": pal["bg"],
-        "width": W,
-        "height": H,
+        "width": width,
+        "height": height,
         "slideIndex": index,
         "slideLabel": f"Frame {slide_no}",
     }

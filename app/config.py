@@ -1,23 +1,21 @@
-"""Пути, env и общие константы приложения."""
 from __future__ import annotations
 
 import os
 from pathlib import Path
 
 from dotenv import load_dotenv
-
-from errors import AppError
+from fastapi import HTTPException
 
 APP_DIR = Path(__file__).resolve().parent
 PROJECT_DIR = APP_DIR.parent
 STYLES_DIR = APP_DIR / "styles"
+PROMPTS_DIR = APP_DIR / "prompts"
 OUT_DIR = APP_DIR / "out"
 PREVIEW_DIR = APP_DIR / "preview"
 ENV_PATH = PROJECT_DIR / ".env"
 
-# Грузим .env рядом с репо (и не молчим, если файла нет — os.environ всё равно читаем)
 load_dotenv(ENV_PATH)
-load_dotenv()  # fallback: cwd / parent search
+load_dotenv()
 
 OPENROUTER_BASE = os.getenv("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1").rstrip("/")
 OPENROUTER_URL = os.getenv(
@@ -27,7 +25,9 @@ OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", "google/gemini-2.5-flash-lite")
 OPENROUTER_IMAGE_MODEL = os.getenv(
     "OPENROUTER_IMAGE_MODEL", "black-forest-labs/flux.2-klein-4b"
 )
-OPENROUTER_VIDEO_MODEL = os.getenv("OPENROUTER_VIDEO_MODEL", "alibaba/happywan")
+OPENROUTER_VIDEO_MODEL = os.getenv(
+    "OPENROUTER_VIDEO_MODEL", "bytedance/seedance-2.5-flash"
+)
 
 SIZE_FLOOR = {"heading": 56, "about": 32, "meta": 24, "arrow": 36}
 
@@ -70,13 +70,9 @@ SAFE_FONTS = (
 def require_env(name: str) -> str:
     value = os.getenv(name)
     if not value or not str(value).strip():
-        raise AppError(
-            "ENV_MISSING",
-            f"Переменная окружения {name!r} не задана.",
-            stage="boot.env",
+        raise HTTPException(
             status_code=500,
-            hint=f"Добавьте {name} в {ENV_PATH} или экспортируйте в окружение.",
-            details={"env": name},
+            detail=f"Переменная окружения {name!r} не задана.",
         )
     return str(value).strip()
 

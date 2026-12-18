@@ -5,29 +5,10 @@
     "theme": "flash sale",
     "footer_left": "идеи для Pinterest и Threads · 2026",
     "arrow": "→",
-    "palette": {
-      "bg": "#111111",
-      "text": "#F4EEE4",
-      "secondary": "#D8D0C4",
-      "accent": "#F4EEE4",
-      "surface": "#222222",
-      "timer": "#FF004D"
-    },
-    "fonts": {
-      "display": "Literata",
-      "body": "Rubik"
-    },
-    "sizes": {
-      "heading": 72,
-      "about": 34,
-      "meta": 24,
-      "arrow": 36
-    },
-    "fontUrls": {
-      "display": "https://fonts.googleapis.com/css2?family=Literata:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext",
-      "body": "https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
-    },
-    "category": "FLASH SALE"
+    "category": "FLASH SALE",
+    "canvas": {
+      "format": "pin"
+    }
   },
   "slides": [
     {
