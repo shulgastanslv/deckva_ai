@@ -346,7 +346,12 @@ def attach_images(data: dict, assets: list[str] | None = None) -> dict:
             topic=str(slide.get("heading") or slide.get("imagePrompt") or ""),
             count=1,
             bearer_token=token,
-            queries=list(slide.get("arenaQueries") or [])[:3] or None,
+            queries=[
+                q.strip()
+                for q in (slide.get("arenaQueries") or [])
+                if isinstance(q, str) and q.strip()
+            ][:3]
+            or None,
             photo_kind=slide.get("photoKind"),
             heading=str(slide.get("heading") or ""),
             image_prompt=str(slide.get("imagePrompt") or ""),

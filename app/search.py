@@ -220,14 +220,18 @@ def search_arena_for_images(
             except Exception:
                 return []
 
-            urls = []
+            urls: list[str] = []
             for block in data.get("data", []):
                 if block.get("type") != "Image":
                     continue
-                image = block.get("image") or {}
-                url = image.get("large") or image.get("display") or image.get("src")
-                if url:
-                    urls.append(url)
+                image = block.get("image") if isinstance(block.get("image"), dict) else {}
+                for key in ("large", "display", "src", "original", "thumb"):
+                    candidate = image.get(key)
+                    if isinstance(candidate, dict):
+                        candidate = candidate.get("url") or candidate.get("src")
+                    if isinstance(candidate, str) and candidate.strip().startswith(("http://", "https://")):
+                        urls.append(candidate.strip())
+                        break
             return urls
 
         urls: list[str] = []
@@ -242,7 +246,7 @@ def search_arena_for_images(
                         f.cancel()
                     break
                 for url in fut.result():
-                    if url in seen:
+                    if not isinstance(url, str) or url in seen:
                         continue
                     seen.add(url)
                     urls.append(url)
