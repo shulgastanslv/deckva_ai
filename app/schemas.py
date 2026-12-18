@@ -68,7 +68,7 @@ class GenerateRequest(BaseModel):
     )
     assets: list[str] = Field(
         default_factory=list,
-        description="URL/data-URL картинок — подставляются в mode A слайды вместо Are.na.",
+        description="URL/data-URL картинок — фон слайдов карусели. Без assets mode A берёт фото из Are.na.",
         max_length=8,
     )
 

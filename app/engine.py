@@ -325,16 +325,19 @@ def generate(
 
 def attach_images(data: dict, assets: list[str] | None = None) -> dict:
     pending = [a.strip() for a in (assets or []) if isinstance(a, str) and a.strip()][:8]
-    asset_i = 0
+    slides = [slide for slide in (data.get("slides") or []) if isinstance(slide, dict)]
+    if pending:
+        # User photos become carousel backgrounds, cycling across slides.
+        for index, slide in enumerate(slides):
+            slide["imageUrl"] = pending[index % len(pending)]
+            slide["assetBg"] = True
+        return data
+
     missing = False
-    for slide in data.get("slides") or []:
+    for slide in slides:
         if slide.get("mode") != "A":
             continue
-        if asset_i < len(pending):
-            slide["imageUrl"] = pending[asset_i]
-            asset_i += 1
-        else:
-            missing = True
+        missing = True
     if not missing:
         return data
 

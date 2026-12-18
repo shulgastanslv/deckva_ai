@@ -124,6 +124,7 @@ def slide_to_fabric(meta: dict[str, Any], slide: dict[str, Any], index: int, tot
     content_w = width - pad_x * 2
     footer_y = height - pad_bottom
     has_image = bool(slide.get("imageUrl"))
+    asset_bg = bool(slide.get("assetBg")) and has_image
     mode = str(slide.get("mode") or "").upper()
 
     objects: list[dict[str, Any]] = [
@@ -148,7 +149,25 @@ def slide_to_fabric(meta: dict[str, Any], slide: dict[str, Any], index: int, tot
     about_h = _estimate_text_height(about_text, sizes["about"], content_w, 1.25)
     gap = 20
 
-    if has_image and mode == "A":
+    if asset_bg:
+        objects.append(
+            {
+                "type": "image",
+                "version": "6.0.0",
+                "left": 0,
+                "top": 0,
+                "width": width,
+                "height": height,
+                "src": slide["imageUrl"],
+                "crossOrigin": "anonymous",
+                "selectable": False,
+                "name": "bg-image",
+                "infinityLayerRole": "bg-image",
+                "id": "bg-image",
+            }
+        )
+
+    if has_image and mode == "A" and not asset_bg:
         # Компактный mode A: фото-блок сверху, текст сразу под ним (без огромной дыры).
         image_h = int(height * 0.52)
         objects.append(
