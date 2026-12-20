@@ -1,7 +1,9 @@
 import io
+import json
 import sys
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from fastapi import HTTPException
@@ -97,7 +99,7 @@ class SearchTests(unittest.TestCase):
         with self.assertRaises(HTTPException):
             search.search_arena_for_images("лес", bearer_token="test", queries=["forest"])
 
-    @patch("engine.config.require_env", return_value="test")
+    @patch("engine.config.optional_env", return_value="test")
     @patch("engine.search_arena_for_images")
     def test_grid_exclusions_and_user_assets(self, lookup, token):
         data = {"meta": {"style": "s_checklist"}, "slides": [{"mode": "A"}, {"mode": "A"}, {"mode": "B"}]}
@@ -110,3 +112,43 @@ class SearchTests(unittest.TestCase):
         custom = engine.attach_images({"slides": [{"mode": "A"}]}, assets=["my-photo"])
         self.assertEqual(custom["slides"][0]["imageUrl"], "my-photo")
         self.assertEqual(lookup.call_count, 2)
+
+    @patch("engine.config.optional_env", return_value="test")
+    @patch("engine.search_arena_for_images")
+    @patch("engine.generate")
+    def test_generation_exports_every_slide_despite_photo_errors(self, generate, lookup, token):
+        slides = [
+            {"mode": "A", "heading": f"Кадр {i}", "about": "Подпись", "imagePrompt": "pine forest"}
+            for i in range(6)
+        ]
+        slides[-1].pop("imagePrompt")
+        generate.return_value = {"slides": slides}
+        lookup.side_effect = [
+            ["first"], HTTPException(502, "Vision unavailable"), search.requests.Timeout(), [], ["last"],
+        ]
+        with TemporaryDirectory() as root, self.assertLogs("engine", level="WARNING"):
+            result = engine.run("Лес", style_name="s_mood", slides_count=6, out_root=Path(root))
+            saved = json.loads(Path(result["fabric_path"]).read_text(encoding="utf-8"))
+        generate.assert_called_once()
+        self.assertEqual(lookup.call_count, 5)
+        self.assertEqual([s["mode"] for s in slides], ["A", "B", "B", "B", "A", "B"])
+        self.assertEqual(len(saved["slides"]), 6)
+        for i, frame in enumerate(saved["slides"]):
+            objects = {o["id"]: o for o in frame["objects"]}
+            self.assertEqual(objects["heading"]["text"], f"Кадр {i}")
+            self.assertEqual(objects["paragraph"]["text"], "Подпись")
+            if i in (0, 4):
+                self.assertEqual(objects["image"]["src"], "first" if i == 0 else "last")
+            else:
+                self.assertNotIn("image", objects)
+                self.assertFalse({"imagePrompt", "photoKind", "arenaQueries"} & slides[i].keys())
+
+    @patch("engine.config.optional_env", return_value=None)
+    @patch("engine.search_arena_for_images")
+    def test_missing_token_keeps_existing_photos_and_text(self, lookup, token):
+        data = {"slides": [{"mode": "A", "imageUrl": "existing"}, {"mode": "A", "heading": "Лес"}]}
+        with self.assertLogs("engine", level="WARNING"):
+            slides = engine.attach_images(data)["slides"]
+        lookup.assert_not_called()
+        self.assertEqual(slides[0]["imageUrl"], "existing")
+        self.assertEqual(slides[1], {"mode": "B", "heading": "Лес"})

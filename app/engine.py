@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 from datetime import datetime
 from pathlib import Path
@@ -19,6 +20,7 @@ from search import build_arena_queries, normalize_photo_kind, search_arena_for_i
 STYLES_DIR = config.STYLES_DIR
 PROMPTS_DIR = config.PROMPTS_DIR
 OUT_DIR = config.OUT_DIR
+_LOG = logging.getLogger(__name__)
 
 _CSS_VAR = re.compile(r"--([a-z0-9-]+)\s*:\s*([^;}{]+)", re.I)
 _FONT_NAME = re.compile(r'"([^"]+)"|\'([^\']+)\'')
@@ -160,6 +162,12 @@ def _as_list(value: object) -> list[str]:
     return []
 
 
+def _use_text_slide(slide: dict) -> None:
+    slide["mode"] = "B"
+    for key in ("imagePrompt", "photoKind", "arenaQueries", "imageUrl", "imageUrls", "assetBg"):
+        slide.pop(key, None)
+
+
 def normalize(
     data: dict,
     *,
@@ -194,10 +202,8 @@ def normalize(
         slide["mode"] = mode if mode in {"A", "B"} else "B"
         slide["heading"] = str(slide.get("heading") or "").strip()
         slide["about"] = str(slide.get("about") or "").strip()
-        if slide["mode"] == "B":
-            slide.pop("imagePrompt", None)
-            slide.pop("arenaQueries", None)
-            slide.pop("photoKind", None)
+        if slide["mode"] == "B" or not str(slide.get("imagePrompt") or "").strip():
+            _use_text_slide(slide)
             continue
         kind = normalize_photo_kind(slide.get("photoKind"))
         slide["photoKind"] = kind
@@ -324,35 +330,44 @@ def attach_images(data: dict, assets: list[str] | None = None) -> dict:
             slide["assetBg"] = True
         return data
 
-    missing = [s for s in slides if s.get("mode") == "A" and not s.get("imageUrl")]
+    missing = [(i, s) for i, s in enumerate(slides, 1) if s.get("mode") == "A" and not s.get("imageUrl")]
     if not missing:
         return data
 
-    token = config.require_env("ARENA_TOKEN")
+    token = config.optional_env("ARENA_TOKEN")
+    if not token:
+        _LOG.warning("ARENA_TOKEN не задан: слайдов без фото — %d.", len(missing))
+        for _, slide in missing:
+            _use_text_slide(slide)
+        return data
+
     meta = data.get("meta") or {}
     grid = meta.get("style") == "s_checklist"
     used = {s["imageUrl"] for s in slides if s.get("imageUrl")}
-    for slide in missing:
-        urls = search_arena_for_images(
-            topic=str(meta.get("title") or slide.get("heading") or ""),
-            count=4 if grid else 1,
-            bearer_token=token,
-            queries=slide.get("arenaQueries"),
-            photo_kind=slide.get("photoKind"),
-            heading=str(slide.get("heading") or ""),
-            image_prompt=str(slide.get("imagePrompt") or ""),
-            exclude_urls=used,
-        )
-        if urls:
-            slide["imageUrl"] = urls[0]
-            if grid:
-                slide["imageUrls"] = urls[1:]
-            used.update(urls)
-        else:
-            # Never replace a rejected image with an unchecked one.
-            slide["mode"] = "B"
-            for key in ("imagePrompt", "photoKind", "arenaQueries"):
-                slide.pop(key, None)
+    for index, slide in missing:
+        try:
+            urls = search_arena_for_images(
+                topic=str(meta.get("title") or slide.get("heading") or ""),
+                count=4 if grid else 1,
+                bearer_token=token,
+                queries=slide.get("arenaQueries"),
+                photo_kind=slide.get("photoKind"),
+                heading=str(slide.get("heading") or ""),
+                image_prompt=str(slide.get("imagePrompt") or ""),
+                exclude_urls=used,
+            )
+        except Exception as exc:
+            # Photo selection is optional; text generation and export errors still propagate.
+            _LOG.warning("Слайд %d без фото: ошибка подбора (%s, статус %s).",
+                         index, type(exc).__name__, getattr(exc, "status_code", "—"))
+            urls = []
+        if not urls:
+            _use_text_slide(slide)
+            continue
+        slide["imageUrl"] = urls[0]
+        if grid:
+            slide["imageUrls"] = urls[1:]
+        used.update(urls)
     return data
 
 
