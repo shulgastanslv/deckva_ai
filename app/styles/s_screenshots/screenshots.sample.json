@@ -1,0 +1,41 @@
+{
+  "meta": {
+    "title": "Тур по экранам",
+    "theme": "Скрины",
+    "category": "Продукт",
+    "brand": "@deckva",
+    "canvas": { "format": "pin" }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "device": "phone",
+      "tag": "Скрины",
+      "heading": "Собери пост за минуту",
+      "about": "Тема, стиль и слайды появляются на одном холсте.",
+      "imageUrl": "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=1200&q=80"
+    },
+    {
+      "mode": "A",
+      "device": "phone",
+      "tag": "Скрины",
+      "heading": "Правь только слайд",
+      "about": "Выдели кадр и поменяй текст, не трогая остальные.",
+      "imageUrl": "https://images.unsplash.com/photo-1551650975-87deedd944c3?w=1200&q=80"
+    },
+    {
+      "mode": "A",
+      "device": "phone",
+      "tag": "Скрины",
+      "heading": "Опубликуй карусель",
+      "about": "Готовые карточки уходят в ленту одним набором.",
+      "imageUrl": "https://images.unsplash.com/photo-1611162616475-46b635cb6868?w=1200&q=80"
+    },
+    {
+      "mode": "B",
+      "tag": "Скрины",
+      "heading": "Какой экран показать следующим?",
+      "about": "Напиши в ответах, с чего ты обычно начинаешь пост."
+    }
+  ]
+}

@@ -9,6 +9,7 @@ from fastapi.staticfiles import StaticFiles
 import config
 import engine
 import media
+import mockups
 import brand as brand_mod
 import video_store
 from schemas import (
@@ -34,6 +35,7 @@ STYLES_DIR = config.STYLES_DIR
 
 app = FastAPI(title="deckva", version="1.2.0")
 app.mount("/style-files", StaticFiles(directory=STYLES_DIR), name="style_files")
+app.mount("/mockups", StaticFiles(directory=mockups.MOCKUPS_DIR), name="mockups")
 
 
 @app.get("/preview", include_in_schema=False)
@@ -52,6 +54,12 @@ def preview_viewer() -> FileResponse:
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/mockup-catalog")
+def get_mockups() -> dict:
+    items = mockups.catalog()
+    return {"mockups": items, "count": len(items)}
 
 
 @app.get("/styles", response_model=StylesResponse)

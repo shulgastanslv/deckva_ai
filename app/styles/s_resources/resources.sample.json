@@ -1,0 +1,41 @@
+{
+  "meta": {
+    "title": "Ресурсы на неделю",
+    "theme": "Подборка",
+    "category": "Ресурсы",
+    "brand": "@deckva",
+    "canvas": { "format": "pin" }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "device": "tablet",
+      "tag": "Подборка",
+      "heading": "Четыре ссылки, не сорок",
+      "about": "Короткая полка ресурсов, которые можно открыть сегодня.",
+      "imageUrl": "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=1400&q=80"
+    },
+    {
+      "mode": "A",
+      "device": "tablet",
+      "tag": "01",
+      "heading": "Are.na для референсов",
+      "about": "Собирай визуальные каналы и возвращайся к ним перед генерацией.",
+      "imageUrl": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=1400&q=80"
+    },
+    {
+      "mode": "A",
+      "device": "laptop",
+      "tag": "02",
+      "heading": "Документация рядом",
+      "about": "Держи спецификацию открытой, пока правишь слайд.",
+      "imageUrl": "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=1400&q=80"
+    },
+    {
+      "mode": "B",
+      "tag": "Подборка",
+      "heading": "Что сохранишь себе?",
+      "about": "Напиши один ресурс, к которому возвращаешься каждую неделю."
+    }
+  ]
+}

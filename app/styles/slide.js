@@ -34,7 +34,8 @@ const deck = (() => {
     html.lang = meta.language || "ru";
     const image = slide.assetBg || clean(slide.mode).toUpperCase() === "A" ? clean(slide.imageUrl) : "";
     root.className = image ? "slide mode-a" : "slide mode-b";
-    get(".photo").style.backgroundImage = image ? `url(${JSON.stringify(image)})` : "";
+    const photo = get(".photo");
+    if (photo) photo.style.backgroundImage = image ? `url(${JSON.stringify(image)})` : "";
     const pad = n => String(n).padStart(2, "0");
     const showBrand = meta.showBrand ?? meta.show_brand ?? true;
     const showCounter = meta.showCounter ?? meta.show_counter ?? true;

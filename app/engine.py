@@ -204,6 +204,11 @@ def normalize(
         slide["mode"] = mode if mode in {"A", "B"} else "B"
         slide["heading"] = str(slide.get("heading") or "").strip()
         slide["about"] = str(slide.get("about") or "").strip()
+        device = str(slide.get("device") or "").strip().lower()
+        if device in {"phone", "laptop", "tablet", "desktop"}:
+            slide["device"] = device
+        else:
+            slide.pop("device", None)
         if slide["mode"] == "B" or not str(slide.get("imagePrompt") or "").strip():
             _use_text_slide(slide)
             continue
@@ -350,6 +355,7 @@ def attach_images(
 
     meta = data.get("meta") or {}
     grid = meta.get("style") == "s_checklist"
+    allow_ui = meta.get("style") in {"s_dev_tools", "s_screenshots", "s_resources"}
     used = {s["imageUrl"] for s in slides if s.get("imageUrl")}
     vision = analysis if isinstance(analysis, dict) else {}
     extra_queries = [q for q in (vision.get("photo_queries") or []) if isinstance(q, str)]
@@ -367,6 +373,7 @@ def attach_images(
                 heading=str(slide.get("heading") or ""),
                 image_prompt=str(slide.get("imagePrompt") or ""),
                 exclude_urls=used,
+                allow_ui=allow_ui,
             )
         except Exception as exc:
             # Photo selection is optional; text generation and export errors still propagate.

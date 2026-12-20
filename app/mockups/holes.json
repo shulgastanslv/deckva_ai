@@ -1,0 +1,250 @@
+{
+  "apple_watch_10_42mm_aluminum_sport_band__black_portrait.webp": {
+    "x": 0.1266233766233766,
+    "y": 0.21458333333333332,
+    "width": 0.7467532467532467,
+    "height": 0.5708333333333333,
+    "naturalWidth": 500,
+    "naturalHeight": 780
+  },
+  "imac_24__silver_landscape.webp": {
+    "x": 0.041666666666666664,
+    "y": 0.04645476772616137,
+    "width": 0.9166666666666666,
+    "height": 0.6063569682151589,
+    "naturalWidth": 3240,
+    "naturalHeight": 2760
+  },
+  "ipad_a16__blue_landscape.webp": {
+    "x": 0.07291666666666667,
+    "y": 0.09859154929577464,
+    "width": 0.8541666666666666,
+    "height": 0.8028169014084507,
+    "naturalWidth": 2760,
+    "naturalHeight": 2040
+  },
+  "ipad_air__gray_landscape.webp": {
+    "x": 0.04375,
+    "y": 0.06069364161849711,
+    "width": 0.9145833333333333,
+    "height": 0.8815028901734104,
+    "naturalWidth": 2584,
+    "naturalHeight": 1864
+  },
+  "ipad_mini__starlight_portrait.webp": {
+    "x": 0.06984126984126984,
+    "y": 0.05,
+    "width": 0.8603174603174604,
+    "height": 0.9020833333333333,
+    "naturalWidth": 1488,
+    "naturalHeight": 2266
+  },
+  "ipad_pro_12.9__gray_landscape.webp": {
+    "x": 0.03333333333333333,
+    "y": 0.043478260869565216,
+    "width": 0.9333333333333333,
+    "height": 0.9130434782608695,
+    "naturalWidth": 2928,
+    "naturalHeight": 2244
+  },
+  "ipad_pro_13_m4__silver_landscape.webp": {
+    "x": 0.041666666666666664,
+    "y": 0.051630434782608696,
+    "width": 0.9166666666666666,
+    "height": 0.8967391304347826,
+    "naturalWidth": 3000,
+    "naturalHeight": 2300
+  },
+  "iphone-17-pro-silver.webp": {
+    "x": 0.07112970711297072,
+    "y": 0.035416666666666666,
+    "width": 0.8577405857740585,
+    "height": 0.9291666666666667,
+    "naturalWidth": 900,
+    "naturalHeight": 1806
+  },
+  "iphone_13__starnight_portrait.webp": {
+    "x": 0.08032128514056225,
+    "y": 0.03125,
+    "width": 0.8393574297188755,
+    "height": 0.9375,
+    "naturalWidth": 1400,
+    "naturalHeight": 2700
+  },
+  "iphone_13_pro__blue_portrait.webp": {
+    "x": 0.0546218487394958,
+    "y": 0.022916666666666665,
+    "width": 0.8907563025210085,
+    "height": 0.9541666666666667,
+    "naturalWidth": 1748,
+    "naturalHeight": 3528
+  },
+  "iphone_15__blue_portrait.webp": {
+    "x": 0.0860655737704918,
+    "y": 0.04375,
+    "width": 0.8278688524590164,
+    "height": 0.9125,
+    "naturalWidth": 1419,
+    "naturalHeight": 2796
+  },
+  "iphone_15_pro__natural_titanium_portrait.webp": {
+    "x": 0.0860655737704918,
+    "y": 0.04375,
+    "width": 0.8278688524590164,
+    "height": 0.9125,
+    "naturalWidth": 1419,
+    "naturalHeight": 2796
+  },
+  "iphone_15_pro_max__natural_titanium_portrait.webp": {
+    "x": 0.03862660944206009,
+    "y": 0.016666666666666666,
+    "width": 0.9227467811158798,
+    "height": 0.9666666666666667,
+    "naturalWidth": 1872,
+    "naturalHeight": 3860
+  },
+  "iphone_16__pink_portrait.webp": {
+    "x": 0.06722689075630252,
+    "y": 0.03333333333333333,
+    "width": 0.865546218487395,
+    "height": 0.9333333333333333,
+    "naturalWidth": 1359,
+    "naturalHeight": 2736
+  },
+  "iphone_16_pro__natural_titanium_portrait.webp": {
+    "x": 0.05531914893617021,
+    "y": 0.025,
+    "width": 0.8893617021276595,
+    "height": 0.95,
+    "naturalWidth": 1350,
+    "naturalHeight": 2760
+  },
+  "iphone_16_pro_max__natural_titanium_portrait.webp": {
+    "x": 0.05106382978723404,
+    "y": 0.022916666666666665,
+    "width": 0.8978723404255319,
+    "height": 0.9541666666666667,
+    "naturalWidth": 1470,
+    "naturalHeight": 3000
+  },
+  "iphone_17__black_portrait.webp": {
+    "x": 0.05531914893617021,
+    "y": 0.025,
+    "width": 0.8893617021276595,
+    "height": 0.95,
+    "naturalWidth": 1350,
+    "naturalHeight": 2760
+  },
+  "iphone_17_pro__deep_blue_portrait.webp": {
+    "x": 0.05531914893617021,
+    "y": 0.025,
+    "width": 0.8893617021276595,
+    "height": 0.95,
+    "naturalWidth": 1350,
+    "naturalHeight": 2760
+  },
+  "iphone_17_pro_max__deep_blue_portrait.webp": {
+    "x": 0.05106382978723404,
+    "y": 0.022916666666666665,
+    "width": 0.8978723404255319,
+    "height": 0.9541666666666667,
+    "naturalWidth": 1470,
+    "naturalHeight": 3000
+  },
+  "iphone_18_pro__burgundy_portrait.webp": {
+    "x": 0.05531914893617021,
+    "y": 0.025,
+    "width": 0.8893617021276595,
+    "height": 0.95,
+    "naturalWidth": 1350,
+    "naturalHeight": 2760
+  },
+  "iphone_18_pro_max__burgundy_portrait.webp": {
+    "x": 0.05106382978723404,
+    "y": 0.022916666666666665,
+    "width": 0.8978723404255319,
+    "height": 0.9541666666666667,
+    "naturalWidth": 1470,
+    "naturalHeight": 3000
+  },
+  "iphone_air__cloud_white_portrait.webp": {
+    "x": 0.043478260869565216,
+    "y": 0.025,
+    "width": 0.9130434782608695,
+    "height": 0.95,
+    "naturalWidth": 1380,
+    "naturalHeight": 2880
+  },
+  "iphone_duo_closed__star_white_portrait.webp": {
+    "x": 0.055232558139534885,
+    "y": 0.0375,
+    "width": 0.8895348837209303,
+    "height": 0.925,
+    "naturalWidth": 1574,
+    "naturalHeight": 2194
+  },
+  "iphone_duo_open__star_white_landscape.webp": {
+    "x": 0.03958333333333333,
+    "y": 0.054441260744985676,
+    "width": 0.9208333333333333,
+    "height": 0.8911174785100286,
+    "naturalWidth": 3093,
+    "naturalHeight": 2247
+  },
+  "macbook_air_13_gen_4__midnight_landscape.webp": {
+    "x": 0.10208333333333333,
+    "y": 0.10223642172523961,
+    "width": 0.7958333333333333,
+    "height": 0.7955271565495208,
+    "naturalWidth": 3220,
+    "naturalHeight": 2100
+  },
+  "macbook_air_13_m5__sky_blue_landscape.webp": {
+    "x": 0.12291666666666666,
+    "y": 0.12974683544303797,
+    "width": 0.7541666666666667,
+    "height": 0.740506329113924,
+    "naturalWidth": 3400,
+    "naturalHeight": 2240
+  },
+  "macbook_air_15_m5__sky_blue_landscape.webp": {
+    "x": 0.09375,
+    "y": 0.09615384615384616,
+    "width": 0.8125,
+    "height": 0.8076923076923077,
+    "naturalWidth": 3540,
+    "naturalHeight": 2300
+  },
+  "macbook_neo__citrus_landscape.webp": {
+    "x": 0.12708333333333333,
+    "y": 0.14057507987220447,
+    "width": 0.7458333333333333,
+    "height": 0.7188498402555911,
+    "naturalWidth": 3220,
+    "naturalHeight": 2100
+  },
+  "pixel_7__hazel_portrait.webp": {
+    "x": 0.05508474576271186,
+    "y": 0.027083333333333334,
+    "width": 0.8898305084745762,
+    "height": 0.9458333333333333,
+    "naturalWidth": 3240,
+    "naturalHeight": 6600
+  },
+  "pro_display_xdr__silver_landscape.webp": {
+    "x": 0.022916666666666665,
+    "y": 0.03038674033149171,
+    "width": 0.9541666666666667,
+    "height": 0.7099447513812155,
+    "naturalWidth": 6316,
+    "naturalHeight": 4765
+  },
+  "studio_display__silver_landscape.webp": {
+    "x": 0.020833333333333332,
+    "y": 0.02710027100271003,
+    "width": 0.9583333333333334,
+    "height": 0.7018970189701897,
+    "naturalWidth": 5352,
+    "naturalHeight": 4112
+  }
+}

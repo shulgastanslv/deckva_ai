@@ -1,0 +1,30 @@
+.slide { gap: 28px; }
+.kicker, .counter { color: var(--secondary); }
+main { display: flex; flex-direction: column; gap: 24px; min-height: 0; }
+.copy { gap: calc(16px * var(--scale)); }
+.heading { font-size: var(--size-heading); }
+.device {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.device img.frame {
+  position: relative;
+  z-index: 2;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.device .screen {
+  position: absolute;
+  z-index: 1;
+  background: var(--surface) center / cover no-repeat;
+}
+.mode-b .device { display: none; }
+.mode-b .slot { flex: 1; }
+[data-format="wide"] main { flex-direction: row; align-items: stretch; }
+[data-format="wide"] .slot { flex: 0 0 42%; }
+[data-format="wide"] .device { flex: 1; align-items: center; }

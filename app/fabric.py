@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import json
 import re
 import textwrap
 from typing import Any
 
 import config
 import formats as formats_mod
+import mockups
 
 W, H = formats_mod.size()
 FORMATS = {name: (item["width"], item["height"]) for name, item in formats_mod.items().items()}
@@ -438,6 +440,93 @@ def _frame_labels(meta, slide, index, total, label, objects, accent, pad):
             })
 
 
+def _mockup_layers(meta: dict, slide: dict, index: int, total: int, objects: list) -> None:
+    """Threads 4:5 card: one claim, then a device mockup with the screenshot in the screen hole."""
+    width, height = canvas_size(meta)
+    pad = 64
+    pal, sizes = meta["palette"], meta["sizes"]
+    body, display = (_font(meta["fonts"][name]) for name in ("body", "display"))
+    ink, accent = pal["text"], pal["accent"]
+    image = slide.get("imageUrl") if str(slide.get("mode")).upper() == "A" or slide.get("assetBg") else None
+    if not isinstance(image, str) or not image.strip():
+        image = None
+    wide = width > height
+    text_w = int((width - pad * 2) * (0.42 if wide else 1))
+    heading = str(slide.get("heading") or "").strip()
+    about = str(slide.get("about") or "").strip()
+    blocks = [("heading", heading, sizes["heading"])]
+    if about:
+        blocks.append(("paragraph", about, sizes["about"]))
+    text_top = pad + 72
+    text_budget = (height - text_top - pad - 56) * (0.92 if not image else (0.34 if not wide else 0.7))
+    flow, block_h = _fit_blocks(blocks, text_w, text_budget, display)
+    y = text_top if image else (height - block_h) / 2
+    for role, value, size, advance in flow:
+        objects.append(_text_obj(
+            value, pad, y, size, accent if role == "heading" and meta.get("style") == "s_dev_tools" else ink,
+            display if role == "heading" else body,
+            name=role, role=role, object_id=role, width=text_w,
+            weight="bold" if role == "heading" else "normal",
+        ))
+        y += advance
+
+    if image:
+        filename = mockups.device_file(str(meta.get("style") or ""), slide.get("device"))
+        hole = mockups.screen_hole(filename) or {
+            "x": 0.08, "y": 0.04, "width": 0.84, "height": 0.9,
+            "naturalWidth": 900, "naturalHeight": 1800,
+        }
+        box_left = pad + text_w + 36 if wide else pad
+        box_top = pad + 48 if wide else y + 12
+        box_w = width - pad - box_left
+        box_h = height - pad - 48 - box_top
+        dev_w, dev_h = mockups.fit_contain(hole["naturalWidth"], hole["naturalHeight"], box_w, box_h)
+        dev_left = box_left + (box_w - dev_w) / 2
+        dev_top = box_top + (box_h - dev_h) / 2
+        shot_left = dev_left + hole["x"] * dev_w
+        shot_top = dev_top + hole["y"] * dev_h
+        shot_w = hole["width"] * dev_w
+        shot_h = hole["height"] * dev_h
+        spec = json_spec(filename, image)
+        objects.append({
+            "type": "image", "version": "6.0.0", "src": image, "crossOrigin": "anonymous",
+            "left": round(shot_left, 1), "top": round(shot_top, 1),
+            "width": round(shot_w, 1), "height": round(shot_h, 1),
+            "id": "screenshot", "name": "screenshot", "infinityLayerRole": "image",
+            "infinityFitMode": "cover",
+        })
+        objects.append({
+            "type": "image", "version": "6.0.0", "src": mockups.device_src(filename),
+            "crossOrigin": "anonymous",
+            "left": round(dev_left, 1), "top": round(dev_top, 1),
+            "width": round(dev_w, 1), "height": round(dev_h, 1),
+            "id": "mockup", "name": "mockup", "infinityLayerRole": "image",
+            "infinityFitMode": "contain",
+            "infinityInsertKind": "mockup",
+            "infinityInsertSpec": spec,
+        })
+
+    category = str(slide.get("tag") or meta.get("theme") or meta.get("category") or "").strip()
+    counter = f"{index + 1:02} / {total:02}"
+    brand = meta.get("brand") if _flag(meta, "showBrand", "show_brand") else ""
+    small = sizes["meta"]
+    if category:
+        objects.append(_text_obj(category, pad, pad, small, pal["secondary"], body,
+                                 name="category", role="category", object_id="category", width=width / 2))
+    if brand:
+        objects.append(_text_obj(str(brand), width / 2, pad, small, ink, body,
+                                 name="brand", role="brand", object_id="brand", width=width / 2 - pad))
+        objects[-1]["textAlign"] = "right"
+    if _flag(meta, "showCounter", "show_counter"):
+        objects.append(_text_obj(counter, pad, height - pad - 36, small, pal["secondary"], body,
+                                 name="page", role="page", object_id="page", width=width - pad * 2))
+        objects[-1]["textAlign"] = "right"
+
+
+def json_spec(filename: str, screenshot: str) -> str:
+    return json.dumps({"mockupId": filename.removesuffix(".webp"), "screenshot": screenshot}, ensure_ascii=False)
+
+
 def slide_to_fabric(meta: dict[str, Any], slide: dict[str, Any], index: int, total: int) -> dict[str, Any]:
     pal = meta["palette"]
     width, height = canvas_size(meta)
@@ -458,7 +547,10 @@ def slide_to_fabric(meta: dict[str, Any], slide: dict[str, Any], index: int, tot
         }
     ]
 
-    _editorial_layers(meta, slide, index, total, objects)
+    if meta.get("style") in mockups.MOCKUP_STYLES:
+        _mockup_layers(meta, slide, index, total, objects)
+    else:
+        _editorial_layers(meta, slide, index, total, objects)
     return {
         "version": "6.0.0",
         "objects": objects,
