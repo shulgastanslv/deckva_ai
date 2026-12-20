@@ -2,23 +2,33 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&family=Work+Sans:wght@400;500;600;700&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="../slide.css">
+<link rel="stylesheet" href="../photo-editorial.css">
 <link rel="stylesheet" href="vibe.css">
-
 </head>
-<body>
-<div class="slide mode-a" id="slide">
-  <div class="photo" id="photo"></div>
-  <div class="scrim"></div>
-  <div class="grain"></div>
-  <div class="sparkles"><div class="spark" style="left:8%;top:12%"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0l2.2 7.2L21 9l-6.8 2.2L12 18l-2.2-6.8L3 9l6.8-1.8L12 0zm0 20l1.4 4.4L18 22l-4.6 1.5L12 28l-1.4-4.5L6 22l4.6-1.5L12 20z" transform="scale(.85)"/></svg></div><div class="spark" style="left:72%;top:22%"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0l2.2 7.2L21 9l-6.8 2.2L12 18l-2.2-6.8L3 9l6.8-1.8L12 0zm0 20l1.4 4.4L18 22l-4.6 1.5L12 28l-1.4-4.5L6 22l4.6-1.5L12 20z" transform="scale(.85)"/></svg></div><div class="spark" style="left:15%;top:55%"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0l2.2 7.2L21 9l-6.8 2.2L12 18l-2.2-6.8L3 9l6.8-1.8L12 0zm0 20l1.4 4.4L18 22l-4.6 1.5L12 28l-1.4-4.5L6 22l4.6-1.5L12 20z" transform="scale(.85)"/></svg></div><div class="spark" style="left:85%;top:48%"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0l2.2 7.2L21 9l-6.8 2.2L12 18l-2.2-6.8L3 9l6.8-1.8L12 0zm0 20l1.4 4.4L18 22l-4.6 1.5L12 28l-1.4-4.5L6 22l4.6-1.5L12 20z" transform="scale(.85)"/></svg></div><div class="spark" style="left:25%;top:78%"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0l2.2 7.2L21 9l-6.8 2.2L12 18l-2.2-6.8L3 9l6.8-1.8L12 0zm0 20l1.4 4.4L18 22l-4.6 1.5L12 28l-1.4-4.5L6 22l4.6-1.5L12 20z" transform="scale(.85)"/></svg></div><div class="spark" style="left:68%;top:85%"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0l2.2 7.2L21 9l-6.8 2.2L12 18l-2.2-6.8L3 9l6.8-1.8L12 0zm0 20l1.4 4.4L18 22l-4.6 1.5L12 28l-1.4-4.5L6 22l4.6-1.5L12 20z" transform="scale(.85)"/></svg></div></div>
-  <div class="meta-pill" id="meta-pill"></div>
-  <div class="title-wrap">
-    <h1 class="title" id="title"></h1>
-    <p class="sub" id="sub"></p>
-  </div>
+<body class="film">
+<div class="slide" id="slide">
+  <div class="photo"></div>
+  <header><span class="theme"></span></header>
+  <main class="slot">
+    <div class="copy">
+      <svg class="spark" width="94" height="68" viewBox="0 0 94 68" fill="currentColor" aria-hidden="true">
+        <path id="spark" d="M32 0 Q34 30 64 32 Q34 34 32 64 Q30 34 0 32 Q30 30 32 0Z"/>
+        <use href="#spark" transform="translate(62 0) scale(.5)"/>
+        <use href="#spark" transform="translate(60 48) scale(.3)"/>
+      </svg>
+      <h1 class="heading"></h1>
+      <p class="about"></p>
+    </div>
+  </main>
+  <footer>
+    <span class="brand"></span>
+    <span class="counter"></span>
+  </footer>
 </div>
 
+<script src="../slide.js"></script>
 <script src="vibe.js"></script>
 </body>
 </html>

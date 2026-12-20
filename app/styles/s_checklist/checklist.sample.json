@@ -1,46 +1,43 @@
 {
   "meta": {
-    "title": "Preview · s_checklist",
+    "title": "Чек-лист на день в горах",
+    "category": "Чек-лист",
     "brand": "@deckva",
-    "theme": "checklist",
-    "footer_left": "идеи для Pinterest и Threads · 2026",
+    "theme": "Пешие маршруты",
     "arrow": "",
-    "category": "CHECKLIST",
-    "canvas": {
-      "format": "pin"
-    }
+    "canvas": { "format": "pin" }
   },
   "slides": [
     {
       "mode": "A",
       "slideKind": "cover",
-      "heading": "[ чеклист ]",
-      "about": "перед публикацией\nкарусели в 2026\nСВОЯ\nЛЕНТА...",
+      "heading": "Чек-лист на день в горах",
+      "about": "Чтобы не забыть важное перед выходом",
+      "paragraph": "Открой вечером, пока собираешь рюкзак.",
+      "imageUrl": "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1400&q=85",
       "imageUrls": [
-        "https://picsum.photos/seed/chk0/1080/1350",
-        "https://picsum.photos/seed/chk1/1080/1350",
-        "https://picsum.photos/seed/chk2/1080/1350",
-        "https://picsum.photos/seed/chk3/1080/1350"
+        "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1400&q=85",
+        "https://images.unsplash.com/photo-1551632811-561732d1e306?w=1400&q=85",
+        "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1400&q=85"
       ]
     },
     {
       "mode": "A",
       "slideKind": "list",
-      "heading": "перед тем как нажать «опубликовать»",
-      "paragraph": "Коротко по пунктам: что сделать до публикации.",
-      "about": "Хук виден без увеличения\nЖивое фото, не сток\nОдин тезис на слайд\nМягкий CTA в конце\nПеречитала подпись на свежую голову",
+      "heading": "Проверь маршрут",
+      "about": "Уточни прогноз на перевале\nПроверь, открыта ли тропа\nСкачай карту для работы офлайн\nОтметь точку разворота\nСообщи близким время возвращения",
+      "paragraph": "План готов, если ты найдёшь путь обратно и без связи.",
+      "imageUrl": "https://images.unsplash.com/photo-1454496522488-7a8e488e8606?w=1400&q=85",
       "imageUrls": [
-        "https://picsum.photos/seed/chk4/1080/1350",
-        "https://picsum.photos/seed/chk5/1080/1350",
-        "https://picsum.photos/seed/chk6/1080/1350",
-        "https://picsum.photos/seed/chk7/1080/1350"
+        "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=1400&q=85"
       ]
     },
     {
       "mode": "B",
       "slideKind": "cta",
-      "heading": "[ сохрани ]",
-      "about": "и отмечай пункты по мере готовности. Такой список в Pinterest держат на доске «контент». В Threads отметь, какой пункт чаще всего пропускаешь."
+      "heading": "Сохрани чек-лист",
+      "about": "Отмечай каждый пункт по мере готовности.",
+      "paragraph": "Открой ещё раз утром перед выходом."
     }
   ]
 }

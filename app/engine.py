@@ -106,7 +106,10 @@ def _css_size(value: str, fallback: int) -> int:
 
 
 def load_style_visual(css_path: Path) -> dict[str, Any]:
-    variables = {name.lower(): value.strip() for name, value in _CSS_VAR.findall(_read(css_path))}
+    css = _read(css_path)
+    # A story-only size override must not become the default for every Fabric canvas.
+    defaults = "\n".join(re.findall(r":root\s*\{([^{}]*)\}", css))
+    variables = {name.lower(): value.strip() for name, value in _CSS_VAR.findall(defaults or css)}
     display = _css_font(variables.get("font-display", "Inter"))
     body = _css_font(variables.get("font-body", display), display)
     return {
@@ -184,6 +187,9 @@ def normalize(
     slides = [slide for slide in (data.get("slides") or []) if isinstance(slide, dict)]
     data["slides"] = slides
     for slide in slides:
+        # Generated suggestions cannot bypass photo selection. User assets are attached separately.
+        for key in ("imageUrl", "imageUrls", "assetBg"):
+            slide.pop(key, None)
         mode = str(slide.get("mode") or "").upper()
         slide["mode"] = mode if mode in {"A", "B"} else "B"
         slide["heading"] = str(slide.get("heading") or "").strip()
@@ -195,27 +201,12 @@ def normalize(
             continue
         kind = normalize_photo_kind(slide.get("photoKind"))
         slide["photoKind"] = kind
-        if not str(slide.get("imagePrompt") or "").strip():
-            slide["imagePrompt"] = f"{kind} photo related to the slide topic"
-        topic_hint = " ".join(
-            part
-            for part in (
-                str(meta.get("theme") or ""),
-                str(meta.get("title") or ""),
-                str(slide.get("heading") or ""),
-            )
-            if part
-        )
-        built = build_arena_queries(
-            topic_hint,
+        slide["arenaQueries"] = build_arena_queries(
+            slide["heading"],
             photo_kind=kind,
-            heading=str(slide.get("heading") or ""),
             image_prompt=str(slide.get("imagePrompt") or ""),
+            queries=_as_list(slide.get("arenaQueries")),
         )
-        incoming = _as_list(slide.get("arenaQueries"))
-        # Берём короткие входящие запросы, иначе строим сами — без AI-слопа.
-        short = [q for q in incoming if 3 <= len(q) <= 72 and " " in q][:2]
-        slide["arenaQueries"] = (short + built)[:3]
     return data
 
 
@@ -333,35 +324,35 @@ def attach_images(data: dict, assets: list[str] | None = None) -> dict:
             slide["assetBg"] = True
         return data
 
-    missing = False
-    for slide in slides:
-        if slide.get("mode") != "A":
-            continue
-        missing = True
+    missing = [s for s in slides if s.get("mode") == "A" and not s.get("imageUrl")]
     if not missing:
         return data
 
     token = config.require_env("ARENA_TOKEN")
-    for slide in data.get("slides") or []:
-        if slide.get("mode") != "A" or slide.get("imageUrl"):
-            continue
+    meta = data.get("meta") or {}
+    grid = meta.get("style") == "s_checklist"
+    used = {s["imageUrl"] for s in slides if s.get("imageUrl")}
+    for slide in missing:
         urls = search_arena_for_images(
-            topic=str(slide.get("heading") or slide.get("imagePrompt") or ""),
-            count=1,
+            topic=str(meta.get("title") or slide.get("heading") or ""),
+            count=4 if grid else 1,
             bearer_token=token,
-            queries=[
-                q.strip()
-                for q in (slide.get("arenaQueries") or [])
-                if isinstance(q, str) and q.strip()
-            ][:3]
-            or None,
+            queries=slide.get("arenaQueries"),
             photo_kind=slide.get("photoKind"),
             heading=str(slide.get("heading") or ""),
             image_prompt=str(slide.get("imagePrompt") or ""),
-            max_pages_per_query=1,
+            exclude_urls=used,
         )
         if urls:
             slide["imageUrl"] = urls[0]
+            if grid:
+                slide["imageUrls"] = urls[1:]
+            used.update(urls)
+        else:
+            # Never replace a rejected image with an unchecked one.
+            slide["mode"] = "B"
+            for key in ("imagePrompt", "photoKind", "arenaQueries"):
+                slide.pop(key, None)
     return data
 
 
@@ -490,8 +481,8 @@ def run(
             detail="Модель вернула карусель, которая не проходит схему: " + "; ".join(errors),
         )
 
-    data = attach_images(data, assets=assets)
     data["meta"]["style"] = style_name
+    data = attach_images(data, assets=assets)
     data["meta"]["answers"] = answers_clean
     data["meta"]["canvas"] = {
         "format": formats_mod.default_id(),

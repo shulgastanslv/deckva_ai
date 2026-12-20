@@ -82,8 +82,10 @@ def search(req: SearchRequest) -> SearchResponse:
             heading=req.heading,
             image_prompt=req.image_prompt,
         )
+    except HTTPException:
+        raise
     except Exception as exc:  # noqa: BLE001
-        raise HTTPException(status_code=502, detail=f"Are.na: {exc}") from exc
+        raise HTTPException(status_code=502, detail="Ошибка подбора фотографий.") from exc
     return SearchResponse(images=images, count=len(images))
 
 

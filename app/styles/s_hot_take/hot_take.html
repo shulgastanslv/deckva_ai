@@ -3,23 +3,40 @@
 <head>
 <meta charset="utf-8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext">
+<link rel="stylesheet" href="../slide.css">
 <link rel="stylesheet" href="hot_take.css">
-
 </head>
 <body>
 
-<div class="slide mode-a" id="slide">
-  <div class="photo" id="photo"></div>
-  <div class="scrim"></div><div class="grain"></div>
-  <span class="tl" id="tl"></span><span class="tr" id="tr"></span>
-  <div class="center">
-    <h1 class="title" id="title"></h1>
-    <p class="sub" id="sub"></p>
-    <p class="about" id="about"></p>
-  </div>
-  <span class="bl" id="bl"></span><span class="bc" id="bc"></span><span class="br" id="br"></span>
+<div class="slide" id="slide">
+  <div class="photo"></div>
+  <header>
+    <span class="counter"></span>
+    <span class="arrow">
+      <svg width="74" height="36" viewBox="0 0 74 36" fill="none" aria-hidden="true">
+        <path d="M3 3L18 18L3 33M29 3L44 18L29 33M55 3L70 18L55 33" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>
+      </svg>
+      <span></span>
+    </span>
+  </header>
+  <main class="slot">
+    <div class="copy">
+      <h1 class="heading"></h1>
+      <p class="second subheading"></p>
+      <p class="about"></p>
+    </div>
+  </main>
+  <footer>
+    <svg width="64" height="32" viewBox="0 0 64 32" aria-hidden="true">
+      <path d="M4 31L18 1M25 31L39 1M46 31L60 1" stroke="currentColor" stroke-width="6"/>
+    </svg>
+    <span class="brand"></span>
+    <span class="tag"></span>
+  </footer>
 </div>
 
+<script src="../slide.js"></script>
+<script src="../editorial-pairs.js"></script>
 <script src="hot_take.js"></script>
 </body>
 </html>

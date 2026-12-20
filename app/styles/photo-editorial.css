@@ -1,0 +1,52 @@
+/* Full-bleed photographs. Keep the tint and film texture behind the type. */
+.photo, .mode-a::before, .film .slide::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.photo { z-index: -2; }
+.mode-a::before { content: ""; background: var(--scrim); }
+.mode-a { text-shadow: 0 2px 16px #0005; }
+.film .slide::after {
+  content: "";
+  background: url("data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: .12;
+  mix-blend-mode: soft-light;
+}
+header, footer { min-height: 1.3em; }
+header > :empty, footer > :empty:not(.arrow) { display: none; }
+.counter { letter-spacing: .055em; }
+.about { text-wrap: balance; }
+
+/* Monochrome editorial pair: Flash Sale and Industry Secrets. */
+.mono .photo { filter: grayscale(1) contrast(1.06); }
+.mono .copy {
+  width: 100%;
+  margin-inline: auto;
+  text-align: center;
+  justify-items: center;
+}
+.mono .heading {
+  width: 100%;
+  font-style: italic;
+  letter-spacing: -.025em;
+  line-height: 1.02;
+}
+.mono .subheading, .mono .tag {
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  font-weight: 600;
+}
+.mono .subheading { font-size: calc(var(--size-sub) * var(--scale)); text-wrap: balance; }
+.mono .about { max-width: 24em; }
+.mono header, .mono footer { min-height: var(--size-arrow); }
+.arrow { font-size: var(--size-arrow); line-height: 1; }
+.arrow:empty::before {
+  content: "";
+  display: block;
+  width: 1.55em;
+  height: 1em;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg viewBox='0 0 62 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2 20H60M42 2L60 20L42 38' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+[data-format="wide"] .mono .copy { max-width: 1260px; }

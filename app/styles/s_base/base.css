@@ -1,144 +1,42 @@
-:root{--canvas-w:1080px;--canvas-h:1350px}
 :root {
-      --bg: #F7F5F0;
-      --text: #171717;
-      --secondary: #77736D;
-      --accent: #D95D39;
-      --surface: #EAE6DE;
-
-      --font-display: "Inter", system-ui, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
-      --font-body: "Inter", system-ui, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
-
-      --size-heading: 72px;
-      --size-about: 36px;
-      --size-meta: 30px;
-      --size-arrow: 36px;
-
-      --safe-top: 48px;
-      --safe-bottom: 56px;
-      --safe-x: 72px;
-      --content-w: 936px;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0
-    }
-
-    html,
-    body {
-      background: var(--bg);
-      margin: 0;
-      padding: 0;
-      width: var(--canvas-w);
-      height: var(--canvas-h);
-      overflow: hidden;
-    }
-
-    .slide {
-      position: relative;
-      width: var(--canvas-w);
-      height: var(--canvas-h);
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font-body);
-      overflow: hidden;
-    }
-
-    .top-row,
-    .bottom-row {
-      position: absolute;
-      left: var(--safe-x);
-      right: var(--safe-x);
-      display: flex;
-      justify-content: space-between;
-      font-size: var(--size-meta);
-      font-weight: 500;
-      font-family: var(--font-body);
-    }
-
-    .top-row {
-      top: var(--safe-top);
-    }
-
-    .bottom-row {
-      bottom: var(--safe-bottom);
-      align-items: center;
-    }
-
-    .arrow {
-      font-size: var(--size-arrow);
-      line-height: 1;
-      color: var(--accent);
-      font-family: var(--font-body);
-    }
-
-    .content {
-      position: absolute;
-      left: var(--safe-x);
-      right: var(--safe-x);
-      top: 96px;
-      bottom: 110px;
-    }
-
-    .mode-a .image {
-      width: var(--content-w);
-      height: 620px;
-      border: none;
-      border-radius: 20px;
-      background: var(--surface) center/cover no-repeat;
-    }
-
-    .mode-a .heading {
-      margin-top: 28px;
-    }
-
-    .mode-a .about {
-      margin-top: 10px;
-    }
-
-    .mode-b .content {
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-start;
-      padding-top: 72px;
-    }
-
-    .mode-b .image {
-      display: none;
-    }
-
-    .mode-b .about {
-      margin-top: 16px;
-    }
-
-    /* Тот же уникальный editorial, другая высота кадра */
-    .format-story .mode-a .image {
-      height: 820px;
-    }
-
-    .format-square .mode-a .image {
-      height: 380px;
-    }
-
-    .format-square .content {
-      top: 72px;
-      bottom: 88px;
-    }
-
-    .heading {
-      font-family: var(--font-display);
-      font-size: var(--size-heading);
-      font-weight: 700;
-      line-height: 1.12;
-      color: var(--text);
-    }
-
-    .about {
-      font-family: var(--font-body);
-      font-size: var(--size-about);
-      font-weight: 400;
-      line-height: 1.4;
-      color: var(--secondary);
-    }
+  --bg: #f7f5f0;
+  --text: #171717;
+  --secondary: #605d57;
+  --accent: #d95d39;
+  --surface: #eae6de;
+  --font-display: "Inter", Arial, sans-serif;
+  --font-body: "Inter", Arial, sans-serif;
+  --size-heading: 78px;
+  --size-about: 38px;
+  --size-meta: 27px;
+  --size-arrow: 42px;
+}
+.spread {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  min-height: 0;
+}
+.photo { flex: 1 0 32%; border-radius: 20px; }
+.copy { gap: calc(22px * var(--scale)); }
+.heading { margin-block: 0; line-height: 1.1; letter-spacing: -.045em; }
+.about { font-weight: 400; }
+.theme { color: var(--secondary); }
+.arrow { color: var(--accent); font-size: var(--size-arrow); line-height: 1; }
+.arrow:has(span:not(:empty)) svg { display: none; }
+.mode-b .slot { flex: 1; }
+.mode-b .copy { gap: calc(36px * var(--scale)); }
+.mode-b .copy::before {
+  content: "";
+  width: 96px;
+  height: 8px;
+  background: var(--accent);
+}
+.mode-b .heading { font-size: calc(var(--size-heading) * 1.32); }
+.mode-b .about { max-width: 24em; font-size: calc(var(--size-about) * 1.18 * var(--scale)); }
+[data-format="wide"] .spread { flex-direction: row; gap: 64px; }
+[data-format="wide"] .mode-a .slot { flex: 1 1 48%; }
+[data-format="wide"] .photo { flex-basis: 52%; }
+[data-format="wide"] .mode-b .copy { max-width: 1340px; }
+[data-format="story"] .spread { gap: 48px; }
+[data-format="square"] .spread { gap: 28px; }

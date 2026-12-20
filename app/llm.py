@@ -25,7 +25,7 @@ def _parse_json_object(content: str) -> dict[str, Any]:
 def chat_json(
     *,
     system: str,
-    user: str,
+    user: str | list[dict[str, Any]],
     temperature: float = 0.7,
     timeout: int = 120,
     title: str = "deckva",

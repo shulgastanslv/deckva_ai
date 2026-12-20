@@ -1,36 +1,37 @@
 <!doctype html>
 <html lang="ru">
-
 <head>
-  <meta charset="utf-8">
-  <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext">
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext">
+<link rel="stylesheet" href="../slide.css">
 <link rel="stylesheet" href="base.css">
-  
 </head>
-
 <body>
-
-  <div class="slide" id="slide">
-    <div class="top-row">
-      <span class="brand"></span>
-      <span class="counter"></span>
+<div class="slide" id="slide">
+  <header>
+    <span class="brand"></span>
+    <span class="counter"></span>
+  </header>
+  <main class="spread">
+    <div class="photo"></div>
+    <div class="slot">
+      <div class="copy">
+        <h1 class="heading"></h1>
+        <p class="about"></p>
+      </div>
     </div>
-
-    <div class="content">
-      <div class="image"></div>
-      <div class="heading"></div>
-      <div class="about"></div>
-    </div>
-
-    <div class="bottom-row">
-      <span class="theme"></span>
-      <span class="arrow">→</span>
-    </div>
-  </div>
-  
-
+  </main>
+  <footer>
+    <span class="theme"></span>
+    <span class="arrow">
+      <svg width="58" height="40" viewBox="0 0 58 40" fill="none" aria-hidden="true">
+        <path d="M3 20H54 M37 3L54 20L37 37" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span></span>
+    </span>
+  </footer>
+</div>
+<script src="../slide.js"></script>
 <script src="base.js"></script>
 </body>
-
 </html>

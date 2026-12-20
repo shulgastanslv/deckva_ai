@@ -1,29 +1,44 @@
 <!doctype html>
 <html lang="ru">
-
 <head>
-  <meta charset="utf-8">
-  <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext">
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext">
+<link rel="stylesheet" href="../slide.css">
 <link rel="stylesheet" href="mini_lessons.css">
-  
 </head>
-
 <body>
 
-  <div class="slide mode-a" id="slide">
-    <div class="photo" id="photo"></div>
-    <div class="scrim"></div>
-    <div class="grain"></div>
-    <div class="top">
-      <div class="left" id="top-l"></div>
-      <div class="right" id="top-r"></div>
+<div class="slide" id="slide">
+  <div class="photo"></div>
+  <header>
+    <svg width="50" height="44" viewBox="0 0 50 44" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" aria-hidden="true">
+      <path d="M25 9Q15 2 3 5V35Q15 32 25 39Q35 32 47 35V5Q35 2 25 9V39"/>
+    </svg>
+    <span class="eyebrow"></span>
+    <span class="part"></span>
+    <span class="brand"></span>
+  </header>
+  <main class="slot">
+    <div class="copy">
+      <h1 class="heading"></h1>
+      <p class="second question"></p>
+      <p class="about"></p>
     </div>
-    <div class="lower" id="lower"></div>
-    <div class="foot"><span id="foot-l"></span><span class="arr" id="arr">→</span></div>
-  </div>
-  
+  </main>
+  <footer>
+    <span class="counter"></span>
+    <div class="progress"></div>
+    <span class="arrow">
+      <svg width="56" height="40" viewBox="0 0 56 40" fill="none" aria-hidden="true">
+        <path d="M3 20H53M36 3L53 20L36 37" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span></span>
+    </span>
+  </footer>
+</div>
+
+<script src="../slide.js"></script>
+<script src="../editorial-pairs.js"></script>
 <script src="mini_lessons.js"></script>
 </body>
-
 </html>

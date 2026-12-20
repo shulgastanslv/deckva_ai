@@ -3,22 +3,30 @@
 <head>
 <meta charset="utf-8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext">
+<link rel="stylesheet" href="../slide.css">
 <link rel="stylesheet" href="checklist.css">
-
 </head>
 <body>
-
-<div class="slide mode-a" id="slide">
-  <div class="grid" id="grid">
-    <div class="cell" id="c0"></div><div class="cell" id="c1"></div>
-    <div class="cell" id="c2"></div><div class="cell" id="c3"></div>
-  </div>
-  <div class="veil"></div><div class="grain"></div>
-  <div class="center" id="center"></div>
-  <div class="list" id="list" style="display:none"></div>
-  <div class="foot"><span class="blog" id="blog"></span><span id="handle"></span></div>
+<div class="slide" id="slide">
+  <div class="grid" aria-hidden="true"><div class="photo"></div></div>
+  <header>
+    <span class="theme"></span>
+    <span class="counter"></span>
+  </header>
+  <main class="slot">
+    <div class="copy">
+      <h1 class="heading"></h1>
+      <p class="about"></p>
+      <ul class="list"></ul>
+      <p class="paragraph"></p>
+    </div>
+  </main>
+  <footer>
+    <span class="note"></span>
+    <span class="brand"></span>
+  </footer>
 </div>
-
+<script src="../slide.js"></script>
 <script src="checklist.js"></script>
 </body>
 </html>

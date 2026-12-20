@@ -22,6 +22,7 @@ OPENROUTER_URL = os.getenv(
     "OPENROUTER_URL", f"{OPENROUTER_BASE}/chat/completions"
 )
 OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", "google/gemini-2.5-flash-lite")
+OPENROUTER_VISION_MODEL = os.getenv("OPENROUTER_VISION_MODEL", "google/gemini-2.5-flash-lite")
 OPENROUTER_IMAGE_MODEL = os.getenv(
     "OPENROUTER_IMAGE_MODEL", "black-forest-labs/flux.2-klein-4b"
 )
