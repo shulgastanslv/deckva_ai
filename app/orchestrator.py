@@ -1,4 +1,4 @@
-"""Оркестрация карусели: Gemini Vision читает референс, стиль и фото."""
+"""Public-work look: catalog style first, Gemini Vision only when style is unknown."""
 from __future__ import annotations
 
 import base64
@@ -292,7 +292,7 @@ def analyze_references(
     styles: dict[str, dict],
     language: str = "ru",
 ) -> dict[str, Any]:
-    """Read public-work slides and return style, photo queries, and a visual brief."""
+    """Vision fallback: structure, photo queries, and palette. Not used for a known catalog style."""
     if not images:
         return {}
     parts: list[dict[str, Any]] = [
@@ -386,8 +386,12 @@ def brief_rules(analysis: dict[str, Any]) -> list[str]:
         return []
     rules = [
         "Keep the reference palette and contrast.",
+        "Follow the reference structure: hierarchy, pacing, and photo placement.",
         "Find new photographs for this topic. Do not use the reference slides as backgrounds.",
     ]
+    brief = str(analysis.get("brief") or "").strip()
+    if brief:
+        rules.append(brief[:900])
     palette = analysis.get("visual") if isinstance(analysis.get("visual"), dict) else {}
     colors = palette.get("palette") if isinstance(palette.get("palette"), dict) else palette
     if isinstance(colors, dict) and colors:
@@ -402,6 +406,19 @@ def brief_rules(analysis: dict[str, Any]) -> list[str]:
     return rules
 
 
+def _catalog_plan(style_name: str) -> dict[str, Any]:
+    return {
+        "route": "catalog",
+        "style_name": style_name,
+        "analysis": {},
+        "rules": [],
+        "custom": False,
+        "visual": None,
+        "public_style": style_name,
+        "vision": False,
+    }
+
+
 def orchestrate(
     *,
     topic: str,
@@ -410,42 +427,74 @@ def orchestrate(
     style_name: str | None,
     language: str,
 ) -> dict[str, Any]:
-    """Copy palette from public-work slides. Photos come from the topic search."""
-    del topic, language
-    originals: list[Image.Image] = []
-    for src in references or []:
-        if len(originals) >= _MAX_REFS:
-            break
-        if not isinstance(src, str):
-            continue
-        photo = load_reference_image(src)
-        if photo is not None:
-            originals.append(photo)
-    if not originals:
+    """Use a library template immediately. Call Vision only when the style is unknown."""
+    requested = (style_name or "").strip()
+    if requested in styles:
+        return _catalog_plan(requested)
+
+    sources = [src for src in (references or []) if isinstance(src, str) and src.strip()]
+    if not sources:
         return {
-            "style_name": style_name,
+            "route": "auto",
+            "style_name": None,
             "analysis": {},
             "rules": [],
             "custom": False,
             "visual": None,
-            "public_style": style_name,
+            "public_style": None,
+            "vision": False,
         }
-    measured = palette_from_pil(originals)
-    palette = {
-        key: str(measured[key])
-        for key in ("bg", "text", "secondary", "accent", "surface")
-        if measured.get(key)
-    }
-    analysis = {"visual": {"palette": palette}}
-    custom = not bool(style_name)
-    picked = style_name
-    if custom:
-        picked = "s_base" if "s_base" in styles else next(iter(styles), None)
+
+    originals: list[Image.Image] = []
+    for src in sources:
+        if len(originals) >= _MAX_REFS:
+            break
+        photo = load_reference_image(src)
+        if photo is not None:
+            originals.append(photo)
+
+    encoded = encode_references(sources)
+    analysis = analyze_references(
+        encoded,
+        topic=topic,
+        styles=styles,
+        language=language,
+    ) if encoded else {}
+
+    matched = str(analysis.get("style") or "").strip()
+    if analysis.get("match") == "catalog" and matched in styles:
+        plan = _catalog_plan(matched)
+        plan["route"] = "vision-catalog"
+        plan["vision"] = True
+        return plan
+
+    measured = palette_from_pil(originals) if originals else {}
+    if analysis:
+        analysis["visual"] = visual_from_analysis(analysis, measured or None)
+    elif measured:
+        palette = {
+            key: str(measured[key])
+            for key in ("bg", "text", "secondary", "accent", "surface")
+            if measured.get(key)
+        }
+        analysis = {"visual": {"palette": palette}, "photo_queries": []}
+
+    palette = {}
+    visual = analysis.get("visual") if isinstance(analysis.get("visual"), dict) else {}
+    if isinstance(visual.get("palette"), dict):
+        palette = {
+            key: str(visual["palette"][key])
+            for key in ("bg", "text", "secondary", "accent", "surface")
+            if visual["palette"].get(key)
+        }
+    chassis = "s_base" if "s_base" in styles else next(iter(styles), None)
     return {
-        "style_name": picked,
+        "route": "vision",
+        "style_name": chassis,
         "analysis": analysis,
         "rules": brief_rules(analysis),
-        "custom": custom,
-        "visual": {"palette": palette} if palette else None,
-        "public_style": "custom" if custom else picked,
+        "custom": True,
+        "visual": visual if visual else ({"palette": palette} if palette else None),
+        "public_style": "custom",
+        "vision": True,
     }

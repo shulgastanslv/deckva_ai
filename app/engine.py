@@ -541,11 +541,12 @@ def run(
     styles = discover_styles()
     if not styles:
         raise HTTPException(status_code=404, detail="Нет доступных стилей в styles/.")
+    known_style = style_name if style_name in styles else None
     plan = orchestrate(
         topic=topic.strip(),
-        references=references,
+        references=None if known_style else references,
         styles=styles,
-        style_name=style_name,
+        style_name=known_style or style_name,
         language=language,
     )
     if plan.get("style_name"):
@@ -621,6 +622,8 @@ def run(
         )
 
     data["meta"]["style"] = str(plan.get("public_style") or style_name)
+    data["meta"]["route"] = str(plan.get("route") or "auto")
+    data["meta"]["vision"] = bool(plan.get("vision"))
     if plan.get("custom"):
         data["meta"]["look"] = "custom"
     data = attach_images(data, assets=assets, analysis=plan.get("analysis"))

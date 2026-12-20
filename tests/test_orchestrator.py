@@ -19,6 +19,26 @@ class OrchestratorTests(unittest.TestCase):
         )
         self.assertEqual(plan["rules"], [])
         self.assertIsNone(plan["style_name"])
+        self.assertFalse(plan["vision"])
+        self.assertEqual(plan["route"], "auto")
+
+    def test_known_style_skips_vision_and_references(self):
+        from unittest.mock import patch
+
+        with patch.object(orchestrator, "analyze_references") as vision:
+            plan = orchestrator.orchestrate(
+                topic="кофе",
+                references=["data:image/png;base64,aaaa"],
+                styles={"s_faq": {}, "s_base": {}},
+                style_name="s_faq",
+                language="ru",
+            )
+        vision.assert_not_called()
+        self.assertEqual(plan["route"], "catalog")
+        self.assertEqual(plan["style_name"], "s_faq")
+        self.assertFalse(plan["vision"])
+        self.assertIsNone(plan["visual"])
+        self.assertEqual(plan["rules"], [])
 
     def test_brief_rules_keep_style_without_screenshot_backgrounds(self):
         rules = orchestrator.brief_rules(
@@ -29,7 +49,8 @@ class OrchestratorTests(unittest.TestCase):
         self.assertIn("#1B4D3E", joined)
         self.assertNotIn("screenshot as background", joined.lower())
 
-    def test_reference_palette_locks_without_copying_slides(self):
+    def test_unknown_style_uses_vision_palette_without_copying_slides(self):
+        from unittest.mock import patch
         from PIL import Image, ImageDraw
         import base64
         import io
@@ -41,18 +62,37 @@ class OrchestratorTests(unittest.TestCase):
         buf = io.BytesIO()
         image.save(buf, "PNG")
         encoded = base64.b64encode(buf.getvalue()).decode("ascii")
-        plan = orchestrator.orchestrate(
-            topic="гардероб",
-            references=[f"data:image/png;base64,{encoded}"],
-            styles={"s_aesthetic": {}, "s_base": {}, "s_mood": {}},
-            style_name=None,
-            language="ru",
-        )
+        vision = {
+            "match": "custom",
+            "style": None,
+            "photo_kind": "aesthetic",
+            "photo_queries": ["linen wardrobe"],
+            "brief": "Large photo on top, short heading below.",
+            "visual": {
+                "palette": {
+                    "bg": "#1B4D3E",
+                    "text": "#F4EFE6",
+                    "accent": "#E07A3D",
+                },
+                "fonts": {"display": "Manrope", "body": "Manrope"},
+            },
+        }
+        with patch.object(orchestrator, "analyze_references", return_value=vision) as called:
+            plan = orchestrator.orchestrate(
+                topic="гардероб",
+                references=[f"data:image/png;base64,{encoded}"],
+                styles={"s_aesthetic": {}, "s_base": {}, "s_mood": {}},
+                style_name=None,
+                language="ru",
+            )
+        called.assert_called_once()
+        self.assertTrue(plan["vision"])
+        self.assertEqual(plan["route"], "vision")
         self.assertTrue(plan["custom"])
         self.assertEqual(plan["style_name"], "s_base")
         self.assertEqual(plan["visual"]["palette"]["bg"], "#1B4D3E")
-        self.assertEqual(plan["analysis"].get("images"), None)
-        self.assertTrue(any("#1B4D3E" in rule for rule in plan["rules"]))
+        self.assertTrue(any("backgrounds" in rule for rule in plan["rules"]))
+        self.assertEqual(plan["analysis"]["photo_queries"], ["linen wardrobe"])
 
     def test_palette_keeps_exact_slide_colors(self):
         from PIL import Image, ImageDraw
