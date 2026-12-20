@@ -1,0 +1,92 @@
+[
+  {
+    "name": "01-run-club", "style": "vibe", "theme": "RUN CLUB", "brand": "MILE ONE",
+    "slides": [
+      {"photo": 5, "title": "YOUR FIRST\n5K", "copy": "A race-day plan for first-timers."},
+      {"photo": 2, "title": "START\nEASY", "copy": "Let the crowd go. Run the first kilometre\nat a pace that lets you talk."},
+      {"photo": 1, "title": "FIND YOUR\nRHYTHM", "copy": "Relax your shoulders. Count ten steady\nsteps whenever you feel rushed."},
+      {"photo": 0, "title": "FINISH\nSTRONG", "copy": "If you have energy left at the last bend,\npick a landmark and run to it."}
+    ]
+  },
+  {
+    "name": "02-coffee", "style": "mood", "theme": "BREW NOTES", "brand": "Daily Rituals",
+    "slides": [
+      {"photo": 9, "title": "Better coffee", "copy": "Three small changes to your morning cup."},
+      {"photo": 11, "title": "Start fresh", "copy": "Grind only the beans you need, just before brewing."},
+      {"photo": 7, "title": "Weigh the water", "copy": "Try 15 g of coffee to 250 g of water for a pour-over."},
+      {"photo": 69, "title": "Keep it bold", "copy": "For iced coffee, swap some brewing water for ice."}
+    ]
+  },
+  {
+    "name": "03-pasta", "style": "base", "theme": "THE KITCHEN", "brand": "Tavola",
+    "slides": [
+      {"photo": 45, "title": "Pasta night.", "copy": "Three moves for a sauce that clings."},
+      {"photo": 46, "title": "Set a timer.", "copy": "Taste a strand two minutes before the packet says\nit’s done. You want a firm centre."},
+      {"photo": 44, "title": "Save a cup.", "copy": "Scoop out some starchy cooking water before\nyou drain the pasta."},
+      {"photo": 47, "title": "Toss to finish.", "copy": "Add the pasta to the sauce with a splash of that\nwater. Toss until glossy, then drizzle with olive oil."}
+    ]
+  },
+  {
+    "name": "04-portrait", "style": "industry_secrets", "theme": "PORTRAIT STUDIES", "brand": "Studio Lumière",
+    "slides": [
+      {"photo": 61, "title": "The portrait\nedit", "copy": "Three ways to direct a sitter."},
+      {"photo": 62, "title": "Follow\nthe light", "copy": "Turn the face toward a window until\nyou see a glint in both eyes."},
+      {"photo": 22, "title": "Soften\nthe pose", "copy": "Ask for a slow exhale. Take the shot\nas the shoulders drop."},
+      {"photo": 65, "title": "Look\naway", "copy": "Give your sitter a point to look at\njust beyond the frame."}
+    ]
+  },
+  {
+    "name": "05-playlist", "style": "cheatsheet", "theme": "STEREO CLUB", "brand": "SIDE A",
+    "slides": [
+      {"photo": 37, "title": "PLAYLIST\nCHEAT SHEET", "copy": "Build a set with a beginning, middle and end.", "label": "THE MIX"},
+      {"photo": 36, "title": "OPEN WITH\nA GROOVE", "copy": "Pick a track with a pulse you can settle into.", "label": "INTRO"},
+      {"photo": 40, "title": "SAVE THE\nBIG CHORUS", "copy": "Let a quieter verse set up your loudest song.", "label": "PEAK"},
+      {"photo": 39, "title": "BRING IT\nBACK HOME", "copy": "Echo a sound from the opener in your last track.", "label": "OUTRO"}
+    ]
+  },
+  {
+    "name": "06-surf", "style": "finish_phrase", "theme": "ocean journal", "brand": "tideline",
+    "slides": [
+      {"photo": 55, "title": "i surf for\nthe rush.", "copy": "the drop / salt spray / cold water / a clean line"},
+      {"photo": 57, "title": "i paddle out\nfor quiet.", "copy": "first light / no phone / slow breaths / open water"},
+      {"photo": 54, "title": "i fall for\nthe thrill.", "copy": "one more try / deep blue / a new swell / white foam"},
+      {"photo": 59, "title": "what brings\nyou back?", "copy": "the friends / the calm / the light / the ride"}
+    ]
+  },
+  {
+    "name": "07-interiors", "style": "mini_lessons", "theme": "INTERIOR NOTES", "brand": "Forma",
+    "slides": [
+      {"photo": 29, "title": "A room\nin balance", "label": "Where does your eye land?", "copy": "Three lessons in placing colour, light and space."},
+      {"photo": 24, "title": "Make a\npool of light", "label": "Where do you read?", "copy": "Angle a lamp toward the page, below eye level."},
+      {"photo": 26, "title": "Repeat\none colour", "label": "What ties the room together?", "copy": "Pick a tone from the sofa for a smaller detail."},
+      {"photo": 34, "title": "Leave a\nlittle space", "label": "Can you walk through easily?", "copy": "Clear a path from the doorway to the window."}
+    ]
+  },
+  {
+    "name": "08-italy", "style": "checklist", "theme": "TRAVEL CHECKLIST", "brand": "Andiamo",
+    "slides": [
+      {"photo": 13, "title": "Italy by rail", "copy": "From Venice to the Dolomites by train and bus."},
+      {"photo": 14, "title": "Venice", "copy": "Walk the quiet lanes of Cannaregio. / Cross the Grand Canal by vaporetto. / Catch the train to Verona."},
+      {"photo": 16, "title": "To the Alps", "copy": "Change trains in Verona for Bolzano. / Check connections to Dobbiaco. / Reserve the lake bus in peak season."},
+      {"photo": 15, "title": "Lake Braies", "copy": "Take the bus from Dobbiaco. / Pack a warm layer for the lake. / Check the last bus before setting off."}
+    ]
+  },
+  {
+    "name": "09-wardrobe", "style": "hot_take", "theme": "STYLE COLUMN", "brand": "Off Duty",
+    "slides": [
+      {"photo": 21, "title": "Wear it\nagain.", "copy": "A case for repeating outfits."},
+      {"photo": 18, "title": "Keep the\nuniform.", "copy": "Start with the two pieces you reach for\nwhen you’re late."},
+      {"photo": 60, "title": "Change the\nshape.", "copy": "Roll a sleeve, tuck a shirt or try a wider leg.\nPhotograph the difference."},
+      {"photo": 20, "title": "Own the\nrepeat.", "copy": "Save your favourite combination in a phone\nalbum for the next rushed morning."}
+    ]
+  },
+  {
+    "name": "10-alpine", "style": "aesthetic", "theme": "FIELD NOTES", "brand": "Northbound",
+    "slides": [
+      {"photo": 48, "title": "Alpine\nlight", "copy": "A field guide to photographing the mountains."},
+      {"photo": 51, "title": "Show\nthe scale", "copy": "Wait for a hiker to step into the frame."},
+      {"photo": 49, "title": "Double\nthe view", "copy": "Place the shoreline in the centre for a mirrored sky."},
+      {"photo": 50, "title": "Stay for\ndusk", "copy": "Watch the last patch of sunlight climb the rock."}
+    ]
+  }
+]

@@ -184,11 +184,24 @@ def _preview(candidate: _Candidate) -> tuple[str, int] | None:
         return None
 
 
-def _select(scene: str, batch: list[tuple[_Candidate, str]]) -> list[str]:
-    parts = [{"type": "text", "text": scene}]
+def _select(
+    scene: str,
+    batch: list[tuple[_Candidate, str]],
+    reference_images: list[str] | None = None,
+) -> list[str]:
+    parts: list[dict] = [{"type": "text", "text": scene}]
+    refs = [img for img in (reference_images or []) if isinstance(img, str) and img.strip()][:4]
+    for n, encoded in enumerate(refs, 1):
+        parts.append({"type": "text", "text": f"Reference photo style {n}"})
+        parts.append({"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{encoded}"}})
     for n, (_, encoded) in enumerate(batch, 1):
         parts.append({"type": "text", "text": f"Photo {n}"})
         parts.append({"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{encoded}"}})
+    style_rule = (
+        " Match the photographic language of the reference images: light, palette, grain, crop and mood."
+        if refs
+        else ""
+    )
     result = llm.chat_json(
         model=config.OPENROUTER_VISION_MODEL, title="photo-selection", temperature=0, timeout=35,
         system=(
@@ -200,7 +213,9 @@ def _select(scene: str, batch: list[tuple[_Candidate, str]]) -> list[str]:
             "Select only real photographs relevant to the visual scene; for abstract requests "
             "use photographs of physical textures, light or reflections. Prefer expressive light, "
             "coherent colors, strong framing, natural gestures and quiet negative space. "
-            "Avoid generic stock poses, clutter and near duplicates. Return JSON only: "
+            "Avoid generic stock poses, clutter and near duplicates."
+            + style_rule
+            + " Return JSON only: "
             '{"selected":[{"id":2,"photo":true,"text":false,"relevant":true}]}. '
             'Use the supplied 1-based IDs in best-first order. If none qualify return {"selected":[]}.'
         ),
@@ -224,6 +239,7 @@ def search_arena_for_images(
     photo_kind: str | None = None, heading: str | None = None, image_prompt: str | None = None,
     per_page: int = 24, max_pages_per_query: int = 1, max_workers: int = 8,
     debug: bool = False, exclude_urls: set[str] | None = None,
+    reference_images: list[str] | None = None,
 ) -> list[str]:
     if count <= 0 or max_pages_per_query <= 0:
         return []
@@ -232,6 +248,7 @@ def search_arena_for_images(
     }, ensure_ascii=False)
     phrases = build_arena_queries(
         topic, queries=queries or _plan(scene), photo_kind=photo_kind, heading=heading, image_prompt=image_prompt,
+        limit=6,
     )
 
     def fetch(task: tuple[str, int]) -> list[_Candidate] | None:
@@ -279,7 +296,7 @@ def search_arena_for_images(
                 fingerprints.append(signature)
                 batch.append((candidate, encoded))
             if batch:
-                urls.extend(_select(scene, batch))
+                urls.extend(_select(scene, batch, reference_images=reference_images))
             if len(urls) >= count:
                 break
     if debug:

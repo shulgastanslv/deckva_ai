@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -8,6 +10,7 @@ import config
 import engine
 import media
 import brand as brand_mod
+import video_store
 from schemas import (
     AnalyzeRequest,
     AnalyzeResponse,
@@ -111,6 +114,7 @@ def generate_carousel(req: GenerateRequest) -> GenerateResponse:
         questions=req.questions or None,
         answers=req.answers or None,
         assets=req.assets or None,
+        references=req.references or None,
     )
     return GenerateResponse(**result)
 
@@ -173,7 +177,30 @@ def media_generate(req: MediaGenerateRequest) -> MediaGenerateResponse:
 
 @app.get("/media/video/{job_id}", response_model=MediaVideoStatusResponse)
 def media_video_status(job_id: str) -> MediaVideoStatusResponse:
-    return MediaVideoStatusResponse(**media.poll_video(job_id))
+    payload = media.poll_video(job_id)
+    urls = []
+    for key in ("urls", "unsigned_urls"):
+        raw = payload.get(key)
+        if isinstance(raw, list):
+            urls.extend(str(item) for item in raw if item)
+        elif isinstance(raw, str) and raw.strip():
+            urls.append(raw.strip())
+    status = str(payload.get("status") or "").lower()
+    if urls and status in {"completed", "complete", "succeeded", "success"}:
+        local = video_store.materialize(job_id, urls)
+        if local:
+            payload["urls"] = [local]
+            payload["unsigned_urls"] = [local]
+    return MediaVideoStatusResponse(**payload)
+
+
+@app.get("/media/file/{name}", include_in_schema=False)
+def media_file(name: str) -> FileResponse:
+    stem = Path(name).name.removesuffix(".mp4")
+    path = video_store.file_path(stem)
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="Видео не найдено.")
+    return FileResponse(path, media_type="video/mp4", filename=path.name)
 
 
 @app.post("/analyze", response_model=AnalyzeResponse)

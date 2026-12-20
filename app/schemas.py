@@ -71,6 +71,11 @@ class GenerateRequest(BaseModel):
         description="URL/data-URL картинок — фон слайдов карусели. Без assets mode A берёт фото из Are.na.",
         max_length=8,
     )
+    references: list[str] = Field(
+        default_factory=list,
+        description="Слайды public work / визуальные референсы. Gemini Vision читает стиль и ищет похожие фото, не ставит скриншоты фоном.",
+        max_length=8,
+    )
 
 
 class AnalyzeRequest(BaseModel):

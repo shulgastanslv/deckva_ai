@@ -15,6 +15,7 @@ import config
 import formats as formats_mod
 import llm
 from fabric import build_fabric_doc
+from orchestrator import orchestrate
 from search import build_arena_queries, normalize_photo_kind, search_arena_for_images
 
 STYLES_DIR = config.STYLES_DIR
@@ -320,11 +321,16 @@ def generate(
     )
 
 
-def attach_images(data: dict, assets: list[str] | None = None) -> dict:
+def attach_images(
+    data: dict,
+    assets: list[str] | None = None,
+    *,
+    analysis: dict | None = None,
+) -> dict:
     pending = [a.strip() for a in (assets or []) if isinstance(a, str) and a.strip()][:8]
     slides = [slide for slide in (data.get("slides") or []) if isinstance(slide, dict)]
     if pending:
-        # User photos become carousel backgrounds, cycling across slides.
+        # User product photos become carousel backgrounds, cycling across slides.
         for index, slide in enumerate(slides):
             slide["imageUrl"] = pending[index % len(pending)]
             slide["assetBg"] = True
@@ -344,17 +350,24 @@ def attach_images(data: dict, assets: list[str] | None = None) -> dict:
     meta = data.get("meta") or {}
     grid = meta.get("style") == "s_checklist"
     used = {s["imageUrl"] for s in slides if s.get("imageUrl")}
+    vision = analysis if isinstance(analysis, dict) else {}
+    extra_queries = [q for q in (vision.get("photo_queries") or []) if isinstance(q, str)]
+    reference_images = [img for img in (vision.get("images") or []) if isinstance(img, str)]
+    vision_kind = vision.get("photo_kind")
     for index, slide in missing:
+        queries = list(slide.get("arenaQueries") or [])
+        queries.extend(extra_queries)
         try:
             urls = search_arena_for_images(
                 topic=str(meta.get("title") or slide.get("heading") or ""),
                 count=4 if grid else 1,
                 bearer_token=token,
-                queries=slide.get("arenaQueries"),
-                photo_kind=slide.get("photoKind"),
+                queries=queries,
+                photo_kind=slide.get("photoKind") or vision_kind,
                 heading=str(slide.get("heading") or ""),
                 image_prompt=str(slide.get("imagePrompt") or ""),
                 exclude_urls=used,
+                reference_images=reference_images or None,
             )
         except Exception as exc:
             # Photo selection is optional; text generation and export errors still propagate.
@@ -418,6 +431,7 @@ def run(
     questions: list[str] | None = None,
     answers: list[str] | None = None,
     assets: list[str] | None = None,
+    references: list[str] | None = None,
     out_root: Path | None = None,
     show_arrow: bool = True,
 ) -> dict:
@@ -439,6 +453,17 @@ def run(
     styles = discover_styles()
     if not styles:
         raise HTTPException(status_code=404, detail="Нет доступных стилей в styles/.")
+    plan = orchestrate(
+        topic=topic.strip(),
+        references=references,
+        styles=styles,
+        style_name=style_name,
+        language=language,
+    )
+    if plan.get("style_name"):
+        style_name = str(plan["style_name"])
+    if plan.get("rules"):
+        merged_q = _uniq(list(merged_q) + list(plan["rules"]))
     if style_name is None:
         style_name = pick_style(topic, styles, brand_final, language, slides_final)
 
@@ -446,6 +471,14 @@ def run(
     rules = load_style_rules(paths["md"])
     sample = load_style_sample(paths["sample"])
     visual = load_style_visual(paths["css"])
+    if isinstance(plan.get("visual"), dict):
+        custom_visual = plan["visual"]
+        if isinstance(custom_visual.get("palette"), dict):
+            visual["palette"] = {**visual["palette"], **custom_visual["palette"]}
+        if isinstance(custom_visual.get("fonts"), dict):
+            visual["fonts"] = {**visual["fonts"], **custom_visual["fonts"]}
+        if isinstance(custom_visual.get("fontUrls"), dict):
+            visual["fontUrls"] = {**visual["fontUrls"], **custom_visual["fontUrls"]}
     arrow_on = show_arrow and bool(str((sample.get("meta") or {}).get("arrow") or ""))
 
     data = generate(
@@ -496,8 +529,10 @@ def run(
             detail="Модель вернула карусель, которая не проходит схему: " + "; ".join(errors),
         )
 
-    data["meta"]["style"] = style_name
-    data = attach_images(data, assets=assets)
+    data["meta"]["style"] = str(plan.get("public_style") or style_name)
+    if plan.get("custom"):
+        data["meta"]["look"] = "custom"
+    data = attach_images(data, assets=assets, analysis=plan.get("analysis"))
     data["meta"]["answers"] = answers_clean
     data["meta"]["canvas"] = {
         "format": formats_mod.default_id(),
@@ -515,7 +550,7 @@ def run(
         raise HTTPException(status_code=500, detail="Не удалось сохранить fabric.json.") from exc
 
     return {
-        "style": style_name,
+        "style": str(plan.get("public_style") or style_name),
         "brand": data["meta"].get("brand") or None,
         "language": language,
         "content": data,
