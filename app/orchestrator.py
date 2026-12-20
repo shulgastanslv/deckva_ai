@@ -384,15 +384,13 @@ def analyze_references(
 def brief_rules(analysis: dict[str, Any]) -> list[str]:
     if not analysis:
         return []
-    handmade = analysis.get("match") == "custom"
     rules = [
-        "Keep the same visual system as the reference carousel: layout rhythm, type scale, photo language.",
-        "Do not paste the reference screenshots as slide backgrounds. Find new photographs in the same mood.",
-        "Use the reference palette exactly. Do not shift bg, text, secondary, accent, or surface.",
+        "Keep the reference palette and contrast.",
+        "Find new photographs for this topic. Do not use the reference slides as backgrounds.",
     ]
     palette = analysis.get("visual") if isinstance(analysis.get("visual"), dict) else {}
-    colors = palette.get("palette") if isinstance(palette.get("palette"), dict) else {}
-    if colors:
+    colors = palette.get("palette") if isinstance(palette.get("palette"), dict) else palette
+    if isinstance(colors, dict) and colors:
         rules.append(
             "Palette: "
             + ", ".join(
@@ -401,20 +399,6 @@ def brief_rules(analysis: dict[str, Any]) -> list[str]:
                 if colors.get(key)
             )
         )
-    if handmade:
-        rules.append(
-            "The reference was assembled by hand, without a catalog template. "
-            "Follow its colors, type contrast, crop and pacing. Do not restyle it as a catalog look."
-        )
-    brief = str(analysis.get("brief") or "").strip()
-    if brief:
-        rules.append(brief)
-    queries = analysis.get("photo_queries") or []
-    if queries:
-        rules.append("Photo search mood: " + ", ".join(str(q) for q in queries[:6]))
-    kind = analysis.get("photo_kind")
-    if kind:
-        rules.append(f"Preferred photoKind: {kind}")
     return rules
 
 
@@ -426,7 +410,8 @@ def orchestrate(
     style_name: str | None,
     language: str,
 ) -> dict[str, Any]:
-    encoded = encode_references(references)
+    """Copy palette from public-work slides. Photos come from the topic search."""
+    del topic, language
     originals: list[Image.Image] = []
     for src in references or []:
         if len(originals) >= _MAX_REFS:
@@ -436,7 +421,7 @@ def orchestrate(
         photo = load_reference_image(src)
         if photo is not None:
             originals.append(photo)
-    if not encoded:
+    if not originals:
         return {
             "style_name": style_name,
             "analysis": {},
@@ -446,34 +431,21 @@ def orchestrate(
             "public_style": style_name,
         }
     measured = palette_from_pil(originals)
-    analysis = analyze_references(
-        encoded, topic=topic, styles=styles, language=language
-    )
-    if not analysis:
-        analysis = {
-            "match": "custom",
-            "style": None,
-            "photo_kind": "aesthetic",
-            "photo_queries": [],
-            "brief": "",
-            "images": encoded,
-        }
-    analysis["visual"] = visual_from_analysis(analysis, measured)
+    palette = {
+        key: str(measured[key])
+        for key in ("bg", "text", "secondary", "accent", "surface")
+        if measured.get(key)
+    }
+    analysis = {"visual": {"palette": palette}}
+    custom = not bool(style_name)
     picked = style_name
-    custom = False
-    locked = analysis["visual"] if isinstance(analysis.get("visual"), dict) else visual_from_analysis(analysis, measured)
-    visual: dict[str, Any] | None = {"palette": locked.get("palette")}
-    if not picked and analysis.get("match") == "custom":
-        custom = True
+    if custom:
         picked = "s_base" if "s_base" in styles else next(iter(styles), None)
-        visual = locked
-    elif not picked and analysis.get("style"):
-        picked = str(analysis["style"])
     return {
         "style_name": picked,
         "analysis": analysis,
         "rules": brief_rules(analysis),
         "custom": custom,
-        "visual": visual,
+        "visual": {"palette": palette} if palette else None,
         "public_style": "custom" if custom else picked,
     }

@@ -1,6 +1,7 @@
 """Генерация каруселей по шаблону стиля."""
 from __future__ import annotations
 
+import colorsys
 import json
 import logging
 import re
@@ -352,7 +353,6 @@ def attach_images(
     used = {s["imageUrl"] for s in slides if s.get("imageUrl")}
     vision = analysis if isinstance(analysis, dict) else {}
     extra_queries = [q for q in (vision.get("photo_queries") or []) if isinstance(q, str)]
-    reference_images = [img for img in (vision.get("images") or []) if isinstance(img, str)]
     vision_kind = vision.get("photo_kind")
     for index, slide in missing:
         queries = list(slide.get("arenaQueries") or [])
@@ -367,7 +367,6 @@ def attach_images(
                 heading=str(slide.get("heading") or ""),
                 image_prompt=str(slide.get("imagePrompt") or ""),
                 exclude_urls=used,
-                reference_images=reference_images or None,
             )
         except Exception as exc:
             # Photo selection is optional; text generation and export errors still propagate.
@@ -420,6 +419,95 @@ def _clean_brand_handle(brand: str | None) -> str | None:
             return head[:80]
         return None
     return raw[:80]
+
+
+_NAMED_COLORS = {
+    "red": "#C2413A",
+    "красн": "#C2413A",
+    "blue": "#2457C5",
+    "син": "#2457C5",
+    "green": "#1F7A4D",
+    "зелен": "#1F7A4D",
+    "black": "#141414",
+    "черн": "#141414",
+    "white": "#F7F5F0",
+    "бел": "#F7F5F0",
+    "beige": "#E7D7C1",
+    "беж": "#E7D7C1",
+    "orange": "#D9652B",
+    "оранж": "#D9652B",
+}
+
+
+def _hex_rgb(value: str) -> tuple[int, int, int]:
+    raw = value.strip().lstrip("#")
+    if len(raw) == 3:
+        raw = "".join(ch * 2 for ch in raw)
+    return int(raw[0:2], 16), int(raw[2:4], 16), int(raw[4:6], 16)
+
+
+def _rgb_hex(rgb: tuple[int, int, int]) -> str:
+    return "#{:02X}{:02X}{:02X}".format(*rgb)
+
+
+def _shift_color(value: str, *, hue: float = 0, light: float = 0) -> str:
+    try:
+        r, g, b = _hex_rgb(value)
+    except (ValueError, IndexError):
+        return value
+    h, l, s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
+    h = (h + hue) % 1
+    l = min(0.94, max(0.06, l + light))
+    nr, ng, nb = colorsys.hls_to_rgb(h, l, s)
+    return _rgb_hex((round(nr * 255), round(ng * 255), round(nb * 255)))
+
+
+def apply_revisions(
+    visual: dict[str, Any],
+    answers: list[str],
+) -> tuple[dict[str, Any], list[str]]:
+    """Apply chat follow-ups to the palette. Each revise nonce changes the colors again."""
+    notes = []
+    nonce = ""
+    for raw in answers:
+        low = raw.strip()
+        if low.lower().startswith("refine="):
+            notes.append(low.split("=", 1)[1].strip())
+        elif low.lower().startswith("revise="):
+            nonce = low.split("=", 1)[1].strip()
+    if not notes:
+        return visual, []
+    instruction = " ".join(notes).strip()
+    low = instruction.casefold()
+    palette = dict(visual.get("palette") or {})
+    step = (sum(ord(ch) for ch in nonce) % 5) + 1
+    named = next((hex_color for key, hex_color in _NAMED_COLORS.items() if key in low), None)
+    lighter = any(word in low for word in ("светл", "lighter", "light", "святл"))
+    darker = any(word in low for word in ("темн", "darker", "dark", "цямн"))
+    recolor = named or any(word in low for word in ("цвет", "color", "colour", "колер", "палитр"))
+    if named:
+        palette["accent"] = named
+        palette["bg"] = _shift_color(named, light=0.42)
+        palette["surface"] = _shift_color(named, light=0.28)
+    elif recolor:
+        palette["accent"] = _shift_color(str(palette.get("accent") or "#D9652B"), hue=0.11 * step)
+        palette["bg"] = _shift_color(str(palette.get("bg") or "#F7F5F0"), hue=0.04 * step, light=0.02 * step)
+    if lighter:
+        palette["bg"] = _shift_color(str(palette.get("bg") or "#F7F5F0"), light=0.06 * step)
+        palette["surface"] = _shift_color(str(palette.get("surface") or "#EFEBE3"), light=0.05 * step)
+        palette["text"] = _shift_color(str(palette.get("text") or "#171717"), light=-0.02)
+        palette["accent"] = _shift_color(str(palette.get("accent") or "#D9652B"), hue=0.07 * step, light=0.03)
+    if darker:
+        palette["bg"] = _shift_color(str(palette.get("bg") or "#F7F5F0"), light=-0.08 * step)
+        palette["text"] = _shift_color(str(palette.get("text") or "#F7F5F0"), light=0.04)
+    next_visual = {**visual, "palette": palette}
+    rules = [f"Revision: {instruction}. Change the carousel to match this request."]
+    if palette:
+        rules.append(
+            "Use this palette: "
+            + ", ".join(f"{key} {palette[key]}" for key in ("bg", "text", "secondary", "accent", "surface") if palette.get(key))
+        )
+    return next_visual, rules
 
 
 def run(
@@ -479,6 +567,9 @@ def run(
             visual["fonts"] = {**visual["fonts"], **custom_visual["fonts"]}
         if isinstance(custom_visual.get("fontUrls"), dict):
             visual["fontUrls"] = {**visual["fontUrls"], **custom_visual["fontUrls"]}
+    visual, revision_rules = apply_revisions(visual, answers_clean)
+    if revision_rules:
+        merged_q = _uniq(list(merged_q) + revision_rules)
     arrow_on = show_arrow and bool(str((sample.get("meta") or {}).get("arrow") or ""))
 
     data = generate(
