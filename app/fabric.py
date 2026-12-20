@@ -277,7 +277,11 @@ def _editorial_layers(meta: dict, slide: dict, index: int, total: int, objects: 
     sources = [slide.get("imageUrl"), *(extra if isinstance(extra, list) else [])]
     urls = list(dict.fromkeys(u for u in sources if isinstance(u, str) and u.strip()))[:4] if use_photo else []
     image = urls[0] if urls else None
-    full = style in _FULL_PHOTO or (not style and slide.get("assetBg"))
+    # Portrait photo slides fill the frame edge to edge. Wide slides keep the split column.
+    split_photo = bool(image) and style not in _FULL_PHOTO and width > height and not slide.get("assetBg")
+    full = bool(image) and not split_photo
+    if not image:
+        full = style in _FULL_PHOTO
     centered = (style in _CENTERED and slide.get("slideKind") != "list") or (mood and not image)
     bg, ink, accent = pal["bg"], pal["text"], pal["accent"]
     items = slide.get("chips") or slide.get("questions") or []

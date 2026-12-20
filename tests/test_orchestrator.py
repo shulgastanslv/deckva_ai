@@ -88,3 +88,27 @@ class OrchestratorTests(unittest.TestCase):
         self.assertEqual(plan["public_style"], "custom")
         self.assertEqual(plan["visual"]["palette"]["bg"], "#112233")
         self.assertTrue(any("by hand" in rule for rule in plan["rules"]))
+        self.assertTrue(any("#112233" in rule for rule in plan["rules"]))
+
+    def test_palette_keeps_exact_slide_colors(self):
+        from PIL import Image, ImageDraw
+        import base64
+        import io
+
+        image = Image.new("RGB", (120, 160), "#1B4D3E")
+        draw = ImageDraw.Draw(image)
+        draw.rectangle((16, 24, 104, 52), fill="#F4EFE6")
+        draw.rectangle((16, 120, 48, 140), fill="#E07A3D")
+        buf = io.BytesIO()
+        image.save(buf, "PNG")
+        encoded = base64.b64encode(buf.getvalue()).decode("ascii")
+        palette = orchestrator.palette_from_pil([image])
+        self.assertEqual(palette["bg"], "#1B4D3E")
+        locked = orchestrator.lock_palette(
+            {"bg": "#1C4E3F", "text": "#F3EEE5", "accent": "#DF793C"},
+            palette,
+        )
+        self.assertEqual(locked["bg"], "#1B4D3E")
+        self.assertEqual(locked["text"], "#F4EFE6")
+        self.assertEqual(locked["accent"], "#E07A3D")
+        self.assertTrue(encoded)

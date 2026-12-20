@@ -29,50 +29,56 @@ def _as_list(value: object) -> list[str]:
     return []
 
 
-def _thumb_jpeg(raw: bytes) -> str | None:
+def _load_reference_bytes(src: str) -> bytes | None:
+    value = (src or "").strip()
+    if not value:
+        return None
+    if value.startswith("data:image/") and ";base64," in value:
+        try:
+            return base64.b64decode(value.split(";base64,", 1)[1], validate=False)
+        except (ValueError, TypeError):
+            return None
+    if not value.startswith("https://"):
+        return None
+    host = urlsplit(value).netloc.lower()
+    if host in {"localhost", "127.0.0.1"}:
+        return None
+    try:
+        with requests.get(value, timeout=(4, 12), stream=True) as response:
+            if response.status_code != 200:
+                return None
+            buf = io.BytesIO()
+            for chunk in response.iter_content(65536):
+                buf.write(chunk)
+                if buf.tell() > _MAX_BYTES:
+                    return None
+            return buf.getvalue()
+    except requests.RequestException:
+        return None
+
+
+def load_reference_image(src: str) -> Image.Image | None:
+    raw = _load_reference_bytes(src)
+    if not raw:
+        return None
     try:
         with Image.open(io.BytesIO(raw)) as source:
             if source.width * source.height > 16_000_000:
                 return None
-            photo = ImageOps.exif_transpose(source).convert("RGB")
-        photo.thumbnail((768, 768), Image.Resampling.LANCZOS)
-        out = io.BytesIO()
-        photo.save(out, "JPEG", quality=82)
-        return base64.b64encode(out.getvalue()).decode("ascii")
+            return ImageOps.exif_transpose(source).convert("RGB")
     except (OSError, ValueError, Image.DecompressionBombError):
         return None
 
 
 def encode_reference(src: str) -> str | None:
     """Turn a data-URL or https image into a compact JPEG for Gemini Vision."""
-    value = (src or "").strip()
-    if not value:
+    photo = load_reference_image(src)
+    if photo is None:
         return None
-    raw: bytes | None = None
-    if value.startswith("data:image/") and ";base64," in value:
-        try:
-            raw = base64.b64decode(value.split(";base64,", 1)[1], validate=False)
-        except (ValueError, TypeError):
-            return None
-    elif value.startswith("https://"):
-        host = urlsplit(value).netloc.lower()
-        if host in {"localhost", "127.0.0.1"}:
-            return None
-        try:
-            with requests.get(value, timeout=(4, 12), stream=True) as response:
-                if response.status_code != 200:
-                    return None
-                buf = io.BytesIO()
-                for chunk in response.iter_content(65536):
-                    buf.write(chunk)
-                    if buf.tell() > _MAX_BYTES:
-                        return None
-                raw = buf.getvalue()
-        except requests.RequestException:
-            return None
-    if not raw:
-        return None
-    return _thumb_jpeg(raw)
+    photo.thumbnail((768, 768), Image.Resampling.LANCZOS)
+    out = io.BytesIO()
+    photo.save(out, "JPEG", quality=82)
+    return base64.b64encode(out.getvalue()).decode("ascii")
 
 
 def encode_references(sources: list[str] | None) -> list[str]:
@@ -104,51 +110,163 @@ def _font(value: object, fallback: str) -> str:
     return name if name in config.SAFE_FONTS else fallback
 
 
-def palette_from_images(images: list[str]) -> dict[str, str]:
-    """Fallback swatches from the reference pixels when Vision skips hex values."""
+def _pack(rgb: tuple[int, int, int]) -> str:
+    return "#{:02X}{:02X}{:02X}".format(*rgb)
+
+
+def _rgb(value: str) -> tuple[int, int, int]:
+    raw = value.lstrip("#")
+    return int(raw[0:2], 16), int(raw[2:4], 16), int(raw[4:6], 16)
+
+
+def _dist(a: tuple[int, int, int], b: tuple[int, int, int]) -> int:
+    return sum((x - y) * (x - y) for x, y in zip(a, b))
+
+
+def _luma(rgb: tuple[int, int, int]) -> float:
+    r, g, b = rgb
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def _chroma(rgb: tuple[int, int, int]) -> int:
+    return max(rgb) - min(rgb)
+
+
+def _median_rgb(pixels: list[tuple[int, int, int]]) -> tuple[int, int, int] | None:
+    if not pixels:
+        return None
+    ordered = sorted(pixels)
+    return ordered[len(ordered) // 2]
+
+
+def _clusters(pixels: list[tuple[int, int, int]]) -> list[tuple[tuple[int, int, int], int]]:
+    buckets: dict[tuple[int, int, int], list[tuple[int, int, int]]] = {}
+    for rgb in pixels:
+        key = (rgb[0] // 8 * 8, rgb[1] // 8 * 8, rgb[2] // 8 * 8)
+        buckets.setdefault(key, []).append(rgb)
+    ranked = sorted(buckets.values(), key=len, reverse=True)
+    out: list[tuple[tuple[int, int, int], int]] = []
+    for group in ranked[:12]:
+        count = len(group)
+        avg = (
+            sum(p[0] for p in group) // count,
+            sum(p[1] for p in group) // count,
+            sum(p[2] for p in group) // count,
+        )
+        out.append((avg, count))
+    return out
+
+
+def palette_from_pil(images: list[Image.Image]) -> dict[str, Any]:
+    """Read the slide palette from original pixels, keeping exact averaged colors."""
     samples: list[tuple[int, int, int]] = []
-    for encoded in images[:4]:
+    borders: list[tuple[int, int, int]] = []
+    for source in images[:6]:
+        photo = source.copy()
+        photo.thumbnail((192, 192), Image.Resampling.BOX)
+        width, height = photo.size
+        pixels = list(photo.getdata())
+        samples.extend(pixels)
+        margin_x = max(1, width // 12)
+        margin_y = max(1, height // 12)
+        for y in range(height):
+            for x in range(width):
+                if x < margin_x or y < margin_y or x >= width - margin_x or y >= height - margin_y:
+                    borders.append(pixels[y * width + x])
+    if not samples:
+        return {}
+    clusters = _clusters(samples)
+    bg_rgb = _median_rgb(borders) or clusters[0][0]
+    total = max(1, len(samples))
+    text_rgb = max(
+        (rgb for rgb, count in clusters if count / total >= 0.01),
+        key=lambda rgb: abs(_luma(rgb) - _luma(bg_rgb)),
+        default=clusters[-1][0],
+    )
+    accent_rgb = max(
+        (
+            rgb
+            for rgb, count in clusters
+            if count / total >= 0.008 and _dist(rgb, bg_rgb) > 900 and _chroma(rgb) >= 28
+        ),
+        key=_chroma,
+        default=next((rgb for rgb, _ in clusters if _dist(rgb, bg_rgb) > 900), clusters[0][0]),
+    )
+    surface_rgb = next(
+        (
+            rgb
+            for rgb, _ in clusters
+            if 180 < _dist(rgb, bg_rgb) < 4200 and _chroma(rgb) < 48
+        ),
+        bg_rgb,
+    )
+    secondary_rgb = (
+        (text_rgb[0] * 2 + bg_rgb[0]) // 3,
+        (text_rgb[1] * 2 + bg_rgb[1]) // 3,
+        (text_rgb[2] * 2 + bg_rgb[2]) // 3,
+    )
+    swatches = [_pack(bg_rgb), *(_pack(rgb) for rgb, _ in clusters)]
+    return {
+        "bg": _pack(bg_rgb),
+        "text": _pack(text_rgb),
+        "secondary": _pack(secondary_rgb),
+        "accent": _pack(accent_rgb),
+        "surface": _pack(surface_rgb),
+        "swatches": list(dict.fromkeys(swatches)),
+    }
+
+
+def palette_from_images(images: list[str]) -> dict[str, str]:
+    """Fallback swatches from encoded reference pixels."""
+    decoded: list[Image.Image] = []
+    for encoded in images[:6]:
         try:
             raw = base64.b64decode(encoded)
             with Image.open(io.BytesIO(raw)) as source:
-                photo = source.convert("RGB")
-            photo.thumbnail((48, 48), Image.Resampling.BOX)
-            samples.extend(list(photo.getdata()))
+                decoded.append(source.convert("RGB"))
         except (OSError, ValueError):
             continue
-    if not samples:
-        return {}
-    buckets: dict[tuple[int, int, int], int] = {}
-    for r, g, b in samples:
-        key = (r // 24 * 24, g // 24 * 24, b // 24 * 24)
-        buckets[key] = buckets.get(key, 0) + 1
-    ranked = sorted(buckets, key=buckets.get, reverse=True)
-    def pack(rgb: tuple[int, int, int]) -> str:
-        return "#{:02X}{:02X}{:02X}".format(*rgb)
-    bg = pack(ranked[0])
-    text = pack(ranked[-1] if len(ranked) > 1 else (23, 23, 23))
-    accent = pack(ranked[1] if len(ranked) > 1 else ranked[0])
-    surface = pack(ranked[2] if len(ranked) > 2 else ranked[0])
-    return {"bg": bg, "text": text, "secondary": text, "accent": accent, "surface": surface}
+    measured = palette_from_pil(decoded)
+    return {key: str(measured[key]) for key in ("bg", "text", "secondary", "accent", "surface") if key in measured}
 
 
-def visual_from_analysis(analysis: dict[str, Any]) -> dict[str, Any]:
+def lock_palette(vision: dict[str, Any], measured: dict[str, Any]) -> dict[str, str]:
+    """Keep Vision roles, but snap each color to a real pixel swatch."""
+    fallback = {
+        "bg": "#F7F5F0",
+        "text": "#171717",
+        "secondary": "#77736D",
+        "accent": "#D95D39",
+        "surface": "#EAE6DE",
+    }
+    swatches = [str(item) for item in measured.get("swatches") or [] if isinstance(item, str)]
+    locked: dict[str, str] = {}
+    for role, default in fallback.items():
+        measured_hex = str(measured.get(role) or "")
+        vision_hex = _hex(vision.get(role), "")
+        chosen = measured_hex if _HEX.match(measured_hex) else default
+        if vision_hex and swatches:
+            nearest = min(swatches, key=lambda item: _dist(_rgb(vision_hex), _rgb(item)))
+            if _dist(_rgb(vision_hex), _rgb(nearest)) <= 36 * 36:
+                chosen = nearest
+        elif vision_hex and not measured_hex:
+            chosen = vision_hex
+        locked[role] = chosen.upper() if chosen.startswith("#") else f"#{chosen.upper()}"
+    return locked
+
+
+def visual_from_analysis(
+    analysis: dict[str, Any],
+    measured: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     raw = analysis.get("visual") if isinstance(analysis.get("visual"), dict) else {}
-    fallback = palette_from_images(list(analysis.get("images") or []))
     palette_in = raw.get("palette") if isinstance(raw.get("palette"), dict) else raw
     fonts_in = raw.get("fonts") if isinstance(raw.get("fonts"), dict) else {}
-    bg = _hex(palette_in.get("bg"), fallback.get("bg") or "#F7F5F0")
-    text = _hex(palette_in.get("text"), fallback.get("text") or "#171717")
+    pixels = measured if measured else palette_from_images(list(analysis.get("images") or []))
     display = _font(fonts_in.get("display") or raw.get("display_font"), "Manrope")
     body = _font(fonts_in.get("body") or raw.get("body_font"), display)
     return {
-        "palette": {
-            "bg": bg,
-            "text": text,
-            "secondary": _hex(palette_in.get("secondary"), fallback.get("secondary") or text),
-            "accent": _hex(palette_in.get("accent"), fallback.get("accent") or "#D95D39"),
-            "surface": _hex(palette_in.get("surface"), fallback.get("surface") or "#EAE6DE"),
-        },
+        "palette": lock_palette(palette_in if isinstance(palette_in, dict) else {}, pixels),
         "fonts": {"display": display, "body": body},
         "fontUrls": {
             "display": config.google_font_url(display),
@@ -214,6 +332,10 @@ def analyze_references(
                 f"Then style must be one of: {style_names}. "
                 "Set match=custom when the author assembled the carousel by hand, mixed layouts, "
                 "or the look does not match a catalog template. Then leave style empty. "
+                "Read exact colors from large flat areas of the slides. "
+                "palette.bg is the slide background, palette.text is the lettering, "
+                "palette.accent is the strongest non-neutral color. "
+                "Return the hex you see. Do not invent or restyle the palette. "
                 "Always read real colors and type from the slides. "
                 f"fonts.display and fonts.body must be one of: {', '.join(config.SAFE_FONTS)}. "
                 f"Style notes:\n{_style_catalog(styles)}\n"
@@ -255,8 +377,7 @@ def analyze_references(
         "images": images,
         "visual": {"palette": palette, "fonts": fonts},
     }
-    if match == "custom":
-        analysis["visual"] = visual_from_analysis(analysis)
+    analysis["visual"] = visual_from_analysis(analysis)
     return analysis
 
 
@@ -267,7 +388,19 @@ def brief_rules(analysis: dict[str, Any]) -> list[str]:
     rules = [
         "Keep the same visual system as the reference carousel: layout rhythm, type scale, photo language.",
         "Do not paste the reference screenshots as slide backgrounds. Find new photographs in the same mood.",
+        "Use the reference palette exactly. Do not shift bg, text, secondary, accent, or surface.",
     ]
+    palette = analysis.get("visual") if isinstance(analysis.get("visual"), dict) else {}
+    colors = palette.get("palette") if isinstance(palette.get("palette"), dict) else {}
+    if colors:
+        rules.append(
+            "Palette: "
+            + ", ".join(
+                f"{key} {colors[key]}"
+                for key in ("bg", "text", "secondary", "accent", "surface")
+                if colors.get(key)
+            )
+        )
     if handmade:
         rules.append(
             "The reference was assembled by hand, without a catalog template. "
@@ -294,6 +427,15 @@ def orchestrate(
     language: str,
 ) -> dict[str, Any]:
     encoded = encode_references(references)
+    originals: list[Image.Image] = []
+    for src in references or []:
+        if len(originals) >= _MAX_REFS:
+            break
+        if not isinstance(src, str):
+            continue
+        photo = load_reference_image(src)
+        if photo is not None:
+            originals.append(photo)
     if not encoded:
         return {
             "style_name": style_name,
@@ -303,6 +445,7 @@ def orchestrate(
             "visual": None,
             "public_style": style_name,
         }
+    measured = palette_from_pil(originals)
     analysis = analyze_references(
         encoded, topic=topic, styles=styles, language=language
     )
@@ -315,14 +458,15 @@ def orchestrate(
             "brief": "",
             "images": encoded,
         }
-        analysis["visual"] = visual_from_analysis(analysis)
+    analysis["visual"] = visual_from_analysis(analysis, measured)
     picked = style_name
     custom = False
-    visual = None
+    locked = analysis["visual"] if isinstance(analysis.get("visual"), dict) else visual_from_analysis(analysis, measured)
+    visual: dict[str, Any] | None = {"palette": locked.get("palette")}
     if not picked and analysis.get("match") == "custom":
         custom = True
         picked = "s_base" if "s_base" in styles else next(iter(styles), None)
-        visual = analysis.get("visual") if isinstance(analysis.get("visual"), dict) else visual_from_analysis(analysis)
+        visual = locked
     elif not picked and analysis.get("style"):
         picked = str(analysis["style"])
     return {
