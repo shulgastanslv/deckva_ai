@@ -124,6 +124,36 @@ class OrchestratorTests(unittest.TestCase):
         self.assertNotEqual(changed["palette"]["accent"], visual["palette"]["accent"])
         self.assertTrue(any("поменяй цвет" in rule for rule in rules))
 
+    def test_object_selection_keeps_palette_for_copy_edits(self):
+        visual = {"palette": {"bg": "#F7F5F0", "text": "#171717", "accent": "#D9652B", "surface": "#EFEBE3"}}
+        changed, rules = engine.apply_revisions(
+            visual,
+            ["refine=сделай короче", "revise=c2"],
+            "scope=objects. Change only the selected objects.",
+        )
+        self.assertEqual(changed["palette"]["bg"], visual["palette"]["bg"])
+        self.assertTrue(any("selected objects" in rule for rule in rules))
+        self.assertEqual(
+            engine.selection_rules("scope=objects. heading"),
+            [
+                "scope=objects. heading",
+                "Change only what the selection lists. Keep every other object, slide, and unselected copy unchanged.",
+            ],
+        )
+        self.assertTrue(
+            engine.selection_skips_photos(
+                "scope=objects. object 1: role=heading",
+                ["refine=сделай короче"],
+            )
+        )
+        self.assertFalse(
+            engine.selection_skips_photos(
+                "scope=objects. object 1: role=image",
+                ["refine=замени фото"],
+            )
+        )
+        self.assertFalse(engine.selection_skips_photos("scope=slides. Edit only these 1 selected slide(s)."))
+
 
 if __name__ == "__main__":
     unittest.main()

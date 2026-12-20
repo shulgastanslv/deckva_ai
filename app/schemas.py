@@ -77,6 +77,11 @@ class GenerateRequest(BaseModel):
         description="Слайды public work без известного стиля. Vision читает структуру и палитру. При известном style_name поле игнорируется.",
         max_length=8,
     )
+    selection: str | None = Field(
+        None,
+        max_length=2000,
+        description="Какие выделенные слайды или объекты править. Пусто — обычная генерация.",
+    )
 
 
 class AnalyzeRequest(BaseModel):

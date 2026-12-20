@@ -115,6 +115,7 @@ def generate_carousel(req: GenerateRequest) -> GenerateResponse:
         answers=req.answers or None,
         assets=req.assets or None,
         references=req.references or None,
+        selection=req.selection,
     )
     return GenerateResponse(**result)
 

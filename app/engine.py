@@ -462,9 +462,52 @@ def _shift_color(value: str, *, hue: float = 0, light: float = 0) -> str:
     return _rgb_hex((round(nr * 255), round(ng * 255), round(nb * 255)))
 
 
+def _clean_questions(questions: list[str] | None) -> list[str]:
+    cleaned: list[str] = []
+    for raw in questions or []:
+        line = raw.strip() if isinstance(raw, str) else ""
+        if not line or line.lower().startswith("selected_object"):
+            continue
+        cleaned.append(line)
+    return cleaned
+
+
+def selection_rules(selection: str | None) -> list[str]:
+    text = (selection or "").strip()
+    if not text:
+        return []
+    return [
+        text[:2000],
+        "Change only what the selection lists. Keep every other object, slide, and unselected copy unchanged.",
+    ]
+
+
+def selection_skips_photos(selection: str | None, answers: list[str] | None = None) -> bool:
+    """Object copy edits reuse the current photos. Search again only for a photo or image request."""
+    text = (selection or "")
+    if "scope=objects" not in text:
+        return False
+    blob = " ".join([text, *(answers or [])]).casefold()
+    return not any(
+        token in blob
+        for token in (
+            "role=image",
+            "role=photo",
+            "role=bg",
+            "фото",
+            "картин",
+            "image",
+            "photo",
+            "background",
+            "фон",
+        )
+    )
+
+
 def apply_revisions(
     visual: dict[str, Any],
     answers: list[str],
+    selection: str | None = None,
 ) -> tuple[dict[str, Any], list[str]]:
     """Apply chat follow-ups to the palette. Each revise nonce changes the colors again."""
     notes = []
@@ -479,30 +522,38 @@ def apply_revisions(
         return visual, []
     instruction = " ".join(notes).strip()
     low = instruction.casefold()
+    object_scope = "scope=objects" in (selection or "")
     palette = dict(visual.get("palette") or {})
     step = (sum(ord(ch) for ch in nonce) % 5) + 1
     named = next((hex_color for key, hex_color in _NAMED_COLORS.items() if key in low), None)
     lighter = any(word in low for word in ("светл", "lighter", "light", "святл"))
     darker = any(word in low for word in ("темн", "darker", "dark", "цямн"))
     recolor = named or any(word in low for word in ("цвет", "color", "colour", "колер", "палитр"))
-    if named:
-        palette["accent"] = named
-        palette["bg"] = _shift_color(named, light=0.42)
-        palette["surface"] = _shift_color(named, light=0.28)
-    elif recolor:
-        palette["accent"] = _shift_color(str(palette.get("accent") or "#D9652B"), hue=0.11 * step)
-        palette["bg"] = _shift_color(str(palette.get("bg") or "#F7F5F0"), hue=0.04 * step, light=0.02 * step)
-    if lighter:
-        palette["bg"] = _shift_color(str(palette.get("bg") or "#F7F5F0"), light=0.06 * step)
-        palette["surface"] = _shift_color(str(palette.get("surface") or "#EFEBE3"), light=0.05 * step)
-        palette["text"] = _shift_color(str(palette.get("text") or "#171717"), light=-0.02)
-        palette["accent"] = _shift_color(str(palette.get("accent") or "#D9652B"), hue=0.07 * step, light=0.03)
-    if darker:
-        palette["bg"] = _shift_color(str(palette.get("bg") or "#F7F5F0"), light=-0.08 * step)
-        palette["text"] = _shift_color(str(palette.get("text") or "#F7F5F0"), light=0.04)
+    palette_request = bool(
+        named
+        or recolor
+        or any(word in low for word in ("фон", "background", "палитр", "palette"))
+    )
+    if not object_scope or palette_request:
+        if named:
+            palette["accent"] = named
+            palette["bg"] = _shift_color(named, light=0.42)
+            palette["surface"] = _shift_color(named, light=0.28)
+        elif recolor:
+            palette["accent"] = _shift_color(str(palette.get("accent") or "#D9652B"), hue=0.11 * step)
+            palette["bg"] = _shift_color(str(palette.get("bg") or "#F7F5F0"), hue=0.04 * step, light=0.02 * step)
+        if lighter:
+            palette["bg"] = _shift_color(str(palette.get("bg") or "#F7F5F0"), light=0.06 * step)
+            palette["surface"] = _shift_color(str(palette.get("surface") or "#EFEBE3"), light=0.05 * step)
+            palette["text"] = _shift_color(str(palette.get("text") or "#171717"), light=-0.02)
+            palette["accent"] = _shift_color(str(palette.get("accent") or "#D9652B"), hue=0.07 * step, light=0.03)
+        if darker:
+            palette["bg"] = _shift_color(str(palette.get("bg") or "#F7F5F0"), light=-0.08 * step)
+            palette["text"] = _shift_color(str(palette.get("text") or "#F7F5F0"), light=0.04)
     next_visual = {**visual, "palette": palette}
-    rules = [f"Revision: {instruction}. Change the carousel to match this request."]
-    if palette:
+    target = "selected objects" if object_scope else "carousel"
+    rules = [f"Revision: {instruction}. Change the {target} to match this request."]
+    if palette and (not object_scope or palette_request):
         rules.append(
             "Use this palette: "
             + ", ".join(f"{key} {palette[key]}" for key in ("bg", "text", "secondary", "accent", "surface") if palette.get(key))
@@ -522,6 +573,7 @@ def run(
     references: list[str] | None = None,
     out_root: Path | None = None,
     show_arrow: bool = True,
+    selection: str | None = None,
 ) -> dict:
     if not topic or not topic.strip():
         raise HTTPException(status_code=400, detail="topic не задан.")
@@ -536,7 +588,11 @@ def run(
         brand_final = _clean_brand_handle(brand_from_answers or None)
     else:
         brand_final = _clean_brand_handle(brand)
-    merged_q = _uniq(list(questions or []) + analyze_mod.answers_to_rules(answers_clean))
+    merged_q = _uniq(
+        _clean_questions(questions)
+        + analyze_mod.answers_to_rules(answers_clean)
+        + selection_rules(selection)
+    )
 
     styles = discover_styles()
     if not styles:
@@ -568,7 +624,7 @@ def run(
             visual["fonts"] = {**visual["fonts"], **custom_visual["fonts"]}
         if isinstance(custom_visual.get("fontUrls"), dict):
             visual["fontUrls"] = {**visual["fontUrls"], **custom_visual["fontUrls"]}
-    visual, revision_rules = apply_revisions(visual, answers_clean)
+    visual, revision_rules = apply_revisions(visual, answers_clean, selection)
     if revision_rules:
         merged_q = _uniq(list(merged_q) + revision_rules)
     arrow_on = show_arrow and bool(str((sample.get("meta") or {}).get("arrow") or ""))
@@ -626,7 +682,12 @@ def run(
     data["meta"]["vision"] = bool(plan.get("vision"))
     if plan.get("custom"):
         data["meta"]["look"] = "custom"
-    data = attach_images(data, assets=assets, analysis=plan.get("analysis"))
+    if selection_skips_photos(selection, answers_clean) and not assets:
+        for slide in data.get("slides") or []:
+            if isinstance(slide, dict) and slide.get("mode") == "A" and not slide.get("imageUrl"):
+                _use_text_slide(slide)
+    else:
+        data = attach_images(data, assets=assets, analysis=plan.get("analysis"))
     data["meta"]["answers"] = answers_clean
     data["meta"]["canvas"] = {
         "format": formats_mod.default_id(),
