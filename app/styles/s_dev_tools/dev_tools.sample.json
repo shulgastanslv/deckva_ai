@@ -8,28 +8,28 @@
   },
   "slides": [
     {
+      "mode": "B",
+      "tag": "Для кого",
+      "heading": "Для фронтендеров",
+      "about": "Три рабочих инструмента, которые можно открыть до первого коммита."
+    },
+    {
       "mode": "A",
       "device": "laptop",
       "tag": "Инструменты",
-      "heading": "Сначала ревью диффа",
-      "about": "Агент пишет патч, человек смотрит только изменённые строки.",
+      "heading": "GitHub для ревью",
+      "about": "Смотри дифф и комментарии до того, как вливать патч.",
+      "url": "https://github.com",
       "imageUrl": "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=1400&q=80"
     },
     {
       "mode": "A",
       "device": "laptop",
       "tag": "Инструменты",
-      "heading": "Держи контекст рядом",
-      "about": "Открой нужные файлы до запроса, а не после ошибки.",
+      "heading": "MDN рядом с кодом",
+      "about": "Открой спецификацию до запроса, а не после ошибки.",
+      "url": "https://developer.mozilla.org",
       "imageUrl": "https://images.unsplash.com/photo-1515879218367-8466d910aaa4?w=1400&q=80"
-    },
-    {
-      "mode": "A",
-      "device": "desktop",
-      "tag": "Инструменты",
-      "heading": "Проверь на широком экране",
-      "about": "Превью и лог удобнее держать рядом, а не в одной колонке.",
-      "imageUrl": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=1400&q=80"
     },
     {
       "mode": "B",

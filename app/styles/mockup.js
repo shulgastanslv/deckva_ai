@@ -11,6 +11,8 @@ window.renderMockupSlide = function (meta = {}, slide = {}, index = 0, total = 1
   deck.text(".kicker", slide.tag || meta.theme || meta.category);
   deck.heading(slide.heading);
   deck.text(".about", slide.about);
+  const href = String(slide.url || "").trim().replace(/^https?:\/\//i, "").replace(/\/$/, "");
+  deck.text(".url", href);
   const requested = String(slide.device || fallback).toLowerCase().replace(/[-_]/g, "");
   const device = MOCKUP_FILES[requested] || MOCKUP_FILES[fallback] || MOCKUP_FILES.phone;
   const frame = deck.get(".frame");

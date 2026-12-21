@@ -4,17 +4,22 @@ from __future__ import annotations
 import colorsys
 import json
 import logging
+import random
 import re
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
+import requests
 from fastapi import HTTPException
 
 import analyze as analyze_mod
 import config
 import formats as formats_mod
 import llm
+import mockups
 from fabric import build_fabric_doc
 from orchestrator import orchestrate
 from search import build_arena_queries, normalize_photo_kind, search_arena_for_images
@@ -27,6 +32,25 @@ _LOG = logging.getLogger(__name__)
 _CSS_VAR = re.compile(r"--([a-z0-9-]+)\s*:\s*([^;}{]+)", re.I)
 _FONT_NAME = re.compile(r'"([^"]+)"|\'([^\']+)\'')
 _SIZE_NUM = re.compile(r"(\d+)")
+_FAKE_HOSTS = {
+    "example.com", "example.org", "example.net", "localhost", "127.0.0.1",
+    "domain.com", "yoursite.com", "site.com", "website.com", "placeholder.com",
+}
+LINK_STYLES = frozenset({"s_resources", "s_dev_tools"})
+_MOCKUP_PALETTES = (
+    {"bg": "#F6F1E7", "text": "#1C1915", "secondary": "#6D6458", "accent": "#C4531A", "surface": "#E7DFD0"},
+    {"bg": "#10141A", "text": "#F3F6F8", "secondary": "#9AA6B2", "accent": "#B6F25C", "surface": "#1B232C"},
+    {"bg": "#F4F6F8", "text": "#121417", "secondary": "#5C6570", "accent": "#1F6FEB", "surface": "#E4E9EE"},
+    {"bg": "#F3EEE6", "text": "#241C14", "secondary": "#746455", "accent": "#0F7B6C", "surface": "#E4D9C8"},
+    {"bg": "#141820", "text": "#F4F1EA", "secondary": "#A39B8E", "accent": "#F0A35E", "surface": "#1E2530"},
+    {"bg": "#EEF3F0", "text": "#14201A", "secondary": "#5B6B62", "accent": "#C2413A", "surface": "#DCE6E0"},
+    {"bg": "#1A1224", "text": "#F6F0FA", "secondary": "#B5A8C4", "accent": "#D4A5FF", "surface": "#271C34"},
+    {"bg": "#F8F1F3", "text": "#2A141C", "secondary": "#7A5A64", "accent": "#C2185B", "surface": "#EBDDE2"},
+    {"bg": "#0E1A24", "text": "#EAF4FA", "secondary": "#8EABC0", "accent": "#4CC9F0", "surface": "#173040"},
+    {"bg": "#F3F0E8", "text": "#1B2430", "secondary": "#667085", "accent": "#3D5AFE", "surface": "#E4E0D4"},
+    {"bg": "#1C140E", "text": "#F7F0E6", "secondary": "#C0B09A", "accent": "#E8B86D", "surface": "#2A2018"},
+    {"bg": "#F2F7F4", "text": "#102018", "secondary": "#4F6B5C", "accent": "#1B7A4E", "surface": "#DCE8E1"},
+)
 
 
 def _read(path: Path) -> str:
@@ -170,6 +194,68 @@ def _use_text_slide(slide: dict) -> None:
         slide.pop(key, None)
 
 
+def clean_url(value: object) -> str:
+    raw = str(value or "").strip()
+    if not raw:
+        return ""
+    if re.match(r"^https?://", raw, re.I) is None:
+        raw = "https://" + raw.lstrip("/")
+    parsed = urlsplit(raw)
+    host = (parsed.hostname or "").strip(".").lower()
+    if parsed.scheme not in {"http", "https"} or not host or "." not in host:
+        return ""
+    if host in _FAKE_HOSTS or host.endswith(".example") or host.endswith(".invalid"):
+        return ""
+    path = parsed.path or ""
+    query = f"?{parsed.query}" if parsed.query else ""
+    return f"https://{host}{path}{query}".rstrip("/")
+
+
+def url_host(value: object) -> str:
+    cleaned = clean_url(value)
+    if not cleaned:
+        return ""
+    host = urlsplit(cleaned).hostname or ""
+    return host.removeprefix("www.")
+
+
+def url_reachable(url: str) -> bool:
+    try:
+        response = requests.get(
+            url,
+            timeout=(3, 6),
+            allow_redirects=True,
+            stream=True,
+            headers={"User-Agent": "Mozilla/5.0 DeckvaCarousel/1.0"},
+        )
+        code = response.status_code
+        response.close()
+    except requests.RequestException:
+        return False
+    return code < 400 or code in {401, 403, 405, 429}
+
+
+def shuffle_mockup_palette(visual: dict[str, Any], style_name: str, *, locked: bool) -> dict[str, Any]:
+    if locked or style_name not in mockups.MOCKUP_STYLES:
+        return visual
+    return {**visual, "palette": dict(random.choice(_MOCKUP_PALETTES))}
+
+
+def _slide_link(slide: dict) -> str:
+    for key in ("url", "link", "href", "website"):
+        cleaned = clean_url(slide.get(key))
+        if cleaned:
+            return cleaned
+    return ""
+
+
+def _host_queries(url: str) -> list[str]:
+    host = url_host(url)
+    if not host:
+        return []
+    return [f"{host} website", f"{host} interface"]
+
+
 def normalize(
     data: dict,
     *,
@@ -178,10 +264,12 @@ def normalize(
     brand: str | None,
     language: str,
     show_arrow: bool,
+    style_name: str | None = None,
 ) -> dict:
     meta = data.get("meta") if isinstance(data.get("meta"), dict) else {}
     data["meta"] = meta
     sample_meta = sample.get("meta") if isinstance(sample.get("meta"), dict) else {}
+    style = style_name or str(meta.get("style") or "")
 
     meta.update(visual)
     meta["language"] = language
@@ -209,6 +297,13 @@ def normalize(
             slide["device"] = device
         else:
             slide.pop("device", None)
+        link = _slide_link(slide)
+        for key in ("link", "href", "website"):
+            slide.pop(key, None)
+        if link:
+            slide["url"] = link
+        else:
+            slide.pop("url", None)
         if slide["mode"] == "B" or not str(slide.get("imagePrompt") or "").strip():
             _use_text_slide(slide)
             continue
@@ -218,18 +313,28 @@ def normalize(
             slide["heading"],
             photo_kind=kind,
             image_prompt=str(slide.get("imagePrompt") or ""),
-            queries=_as_list(slide.get("arenaQueries")),
+            queries=[*_host_queries(slide.get("url") or ""), *_as_list(slide.get("arenaQueries"))],
         )
+    if style in mockups.MOCKUP_STYLES and slides:
+        first = slides[0]
+        first.pop("url", None)
+        _use_text_slide(first)
+        if len(slides) > 1:
+            last = slides[-1]
+            last.pop("url", None)
+            _use_text_slide(last)
     return data
 
 
-def validate(data: dict, slides_count: int) -> list[str]:
+def validate(data: dict, slides_count: int, style_name: str | None = None) -> list[str]:
     errors: list[str] = []
     slides = data.get("slides")
     if not isinstance(slides, list) or not slides:
         return ["slides: пустой или не список"]
     if len(slides) != slides_count:
         errors.append(f"slides: нужно {slides_count}, модель вернула {len(slides)}")
+    style = style_name or str((data.get("meta") or {}).get("style") or "")
+    last = len(slides) - 1
     for i, slide in enumerate(slides):
         if not isinstance(slide, dict):
             errors.append(f"slides[{i}]: не объект")
@@ -238,7 +343,27 @@ def validate(data: dict, slides_count: int) -> list[str]:
             errors.append(f"slides[{i}]: пустой heading")
         if slide.get("mode") == "A" and not str(slide.get("imagePrompt") or "").strip():
             errors.append(f"slides[{i}]: mode A требует imagePrompt")
+        if style in mockups.MOCKUP_STYLES and 0 < i < last and slide.get("mode") != "A":
+            errors.append(f"slides[{i}]: слайд ресурса должен быть mode A со скрином")
+        url = str(slide.get("url") or "").strip()
+        if style in mockups.MOCKUP_STYLES and i in {0, last} and url:
+            errors.append(f"slides[{i}]: на первом и последнем слайде не должно быть url")
+        if style in LINK_STYLES and 0 < i < last and not clean_url(url):
+            errors.append(f"slides[{i}]: нужен реальный https:// адрес существующего сайта")
+        elif url and not clean_url(url):
+            errors.append(f"slides[{i}]: некорректный url")
     return errors
+
+
+def unreachable_urls(data: dict) -> list[str]:
+    slides = [slide for slide in (data.get("slides") or []) if isinstance(slide, dict)]
+    urls = list(dict.fromkeys(str(slide.get("url") or "").strip() for slide in slides if slide.get("url")))
+    if not urls:
+        return []
+    with ThreadPoolExecutor(max_workers=min(6, len(urls))) as pool:
+        reachable = list(pool.map(url_reachable, urls))
+    bad = [url for url, ok in zip(urls, reachable) if not ok]
+    return [f"url не открывается: {url}" for url in bad]
 
 
 def pick_style(
@@ -337,7 +462,12 @@ def attach_images(
     slides = [slide for slide in (data.get("slides") or []) if isinstance(slide, dict)]
     if pending:
         # User product photos become carousel backgrounds, cycling across slides.
-        for index, slide in enumerate(slides):
+        meta = data.get("meta") if isinstance(data.get("meta"), dict) else {}
+        targets = slides
+        if meta.get("style") in mockups.MOCKUP_STYLES and len(slides) > 2:
+            targets = slides[1:-1]
+        for index, slide in enumerate(targets):
+            slide["mode"] = "A"
             slide["imageUrl"] = pending[index % len(pending)]
             slide["assetBg"] = True
         return data
@@ -623,14 +753,17 @@ def run(
     rules = load_style_rules(paths["md"])
     sample = load_style_sample(paths["sample"])
     visual = load_style_visual(paths["css"])
+    locked_palette = False
     if isinstance(plan.get("visual"), dict):
         custom_visual = plan["visual"]
         if isinstance(custom_visual.get("palette"), dict):
             visual["palette"] = {**visual["palette"], **custom_visual["palette"]}
+            locked_palette = True
         if isinstance(custom_visual.get("fonts"), dict):
             visual["fonts"] = {**visual["fonts"], **custom_visual["fonts"]}
         if isinstance(custom_visual.get("fontUrls"), dict):
             visual["fontUrls"] = {**visual["fontUrls"], **custom_visual["fontUrls"]}
+    visual = shuffle_mockup_palette(visual, style_name, locked=locked_palette)
     visual, revision_rules = apply_revisions(visual, answers_clean, selection)
     if revision_rules:
         merged_q = _uniq(list(merged_q) + revision_rules)
@@ -654,8 +787,9 @@ def run(
         brand=brand_final,
         language=language,
         show_arrow=arrow_on,
+        style_name=style_name,
     )
-    errors = validate(data, slides_final)
+    errors = validate(data, slides_final, style_name) + unreachable_urls(data)
     if errors:
         data = generate(
             topic.strip(),
@@ -676,8 +810,9 @@ def run(
             brand=brand_final,
             language=language,
             show_arrow=arrow_on,
+            style_name=style_name,
         )
-        errors = validate(data, slides_final)
+        errors = validate(data, slides_final, style_name) + unreachable_urls(data)
     if errors:
         raise HTTPException(
             status_code=400,

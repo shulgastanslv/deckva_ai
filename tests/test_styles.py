@@ -59,6 +59,9 @@ class StyleTests(unittest.TestCase):
                     for feature in slide.get("features", []):
                         self.assertIn(feature["title"].casefold(), text)
                         self.assertIn(feature["about"].casefold(), text)
+                    if slide.get("url"):
+                        host = slide["url"].split("://", 1)[-1].rstrip("/")
+                        self.assertIn(host.casefold(), text)
                     if frame["slideIndex"] == len(frames) - 1:
                         self.assertNotIn("arrow", objects)
 
@@ -103,13 +106,18 @@ class StyleTests(unittest.TestCase):
                              ("s_screenshots", "iphone_17_pro__deep_blue_portrait.webp")):
             data = sample(name)
             frames = fabric.build_fabric_doc(data)["slides"]
-            first, last = layers(frames[0]), layers(frames[-1])
-            self.assertIn("mockup", first)
-            self.assertIn("screenshot", first)
-            self.assertTrue(first["mockup"]["src"].endswith(device))
-            self.assertLess(first["screenshot"]["left"], first["mockup"]["left"] + first["mockup"]["width"])
+            first, resource, last = layers(frames[0]), layers(frames[1]), layers(frames[-1])
+            self.assertNotIn("mockup", first)
+            self.assertNotIn("url", first)
+            self.assertIn("mockup", resource)
+            self.assertIn("screenshot", resource)
+            self.assertTrue(resource["mockup"]["src"].endswith(device))
+            self.assertLess(resource["screenshot"]["left"], resource["mockup"]["left"] + resource["mockup"]["width"])
+            if data["slides"][1].get("url"):
+                self.assertIn("url", resource)
             self.assertNotIn("mockup", last)
             self.assertNotIn("screenshot", last)
+            self.assertNotIn("url", last)
 
     def test_mood_photo_and_text_end_card(self):
         data = sample("s_mood")
@@ -120,3 +128,61 @@ class StyleTests(unittest.TestCase):
         self.assertNotEqual(first["bg"]["fill"], last["bg"]["fill"])
         self.assertEqual(first["caption"]["text"], data["slides"][0]["caption"])
         self.assertEqual(first["heading"]["styles"][0]["style"]["fontStyle"], "italic")
+
+    def test_resource_normalize_keeps_live_links_and_audience_cover(self):
+        paths = engine.resolve_style("s_resources")
+        visual = engine.load_style_visual(paths["css"])
+        sample_data = engine.load_style_sample(paths["sample"])
+        data = engine.normalize(
+            {
+                "slides": [
+                    {"mode": "A", "heading": "Для дизайнеров", "about": "Полка ссылок", "url": "https://example.com", "imagePrompt": "hook"},
+                    {
+                        "mode": "A",
+                        "heading": "Are.na",
+                        "about": "Референсы",
+                        "url": "are.na",
+                        "imagePrompt": "arena website screenshot",
+                        "photoKind": "it",
+                        "arenaQueries": ["arena boards"],
+                    },
+                    {"mode": "B", "heading": "Что сохранишь?", "about": "Напиши ресурс", "url": "https://figma.com"},
+                ]
+            },
+            visual=visual,
+            sample=sample_data,
+            brand=None,
+            language="ru",
+            show_arrow=False,
+            style_name="s_resources",
+        )
+        first, resource, last = data["slides"]
+        self.assertEqual(first["mode"], "B")
+        self.assertNotIn("url", first)
+        self.assertEqual(resource["url"], "https://are.na")
+        self.assertTrue(resource["arenaQueries"])
+        self.assertTrue(any("are" in query for query in resource["arenaQueries"]))
+        self.assertEqual(last["mode"], "B")
+        self.assertNotIn("url", last)
+        self.assertEqual(engine.validate(data, 3, "s_resources"), [])
+
+    def test_resource_validate_requires_real_urls(self):
+        data = {
+            "slides": [
+                {"mode": "B", "heading": "Для кого"},
+                {"mode": "A", "heading": "Сайт", "imagePrompt": "site screenshot", "url": "https://example.com"},
+                {"mode": "B", "heading": "Финал"},
+            ]
+        }
+        errors = engine.validate(data, 3, "s_resources")
+        self.assertTrue(any("https://" in error for error in errors))
+
+    def test_mockup_palette_changes_between_runs(self):
+        visual = {"palette": {"bg": "#F6F1E7", "text": "#1C1915", "accent": "#C4531A"}}
+        palettes = {
+            tuple(engine.shuffle_mockup_palette(visual, "s_resources", locked=False)["palette"].items())
+            for _ in range(24)
+        }
+        self.assertGreater(len(palettes), 1)
+        locked = engine.shuffle_mockup_palette(visual, "s_resources", locked=True)
+        self.assertEqual(locked["palette"], visual["palette"])

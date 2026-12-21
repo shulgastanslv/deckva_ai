@@ -78,6 +78,13 @@ def _slide_heading(slide: dict[str, Any]) -> str:
     return str(slide.get("heading") or slide.get("question") or "").strip()
 
 
+def _slide_url(slide: dict[str, Any]) -> str:
+    raw = str(slide.get("url") or "").strip()
+    if not raw:
+        return ""
+    return re.sub(r"^https?://", "", raw, flags=re.I).rstrip("/")
+
+
 def _slide_about(slide: dict[str, Any]) -> str:
     about = str(slide.get("about") or slide.get("answer") or "").strip()
     if about:
@@ -455,9 +462,12 @@ def _mockup_layers(meta: dict, slide: dict, index: int, total: int, objects: lis
     text_w = int((width - pad * 2) * (0.42 if wide else 1))
     heading = str(slide.get("heading") or "").strip()
     about = str(slide.get("about") or "").strip()
+    href = _slide_url(slide)
     blocks = [("heading", heading, sizes["heading"])]
     if about:
         blocks.append(("paragraph", about, sizes["about"]))
+    if href:
+        blocks.append(("url", href, sizes["meta"]))
     text_top = pad + 64
     footer = 52
     text_budget = (height - text_top - pad - footer) * (0.88 if not image else (0.30 if not wide else 0.62))
@@ -465,14 +475,18 @@ def _mockup_layers(meta: dict, slide: dict, index: int, total: int, objects: lis
     y = text_top if image else max(text_top, (height - block_h) / 2)
     heading_ink = accent if style == "s_dev_tools" else ink
     for role, value, size, advance in flow:
+        if role == "heading":
+            name, color, font, weight = "heading", heading_ink, display, "bold"
+        elif role == "url":
+            name, color, font, weight = "url", accent, body, "bold"
+        else:
+            name = "about"
+            color = pal["secondary"] if style != "s_dev_tools" else ink
+            font, weight = body, "normal"
         objects.append(_text_obj(
-            value, pad, y, size, heading_ink if role == "heading" else (pal["secondary"] if role == "paragraph" and style != "s_dev_tools" else ink),
-            display if role == "heading" else body,
-            name="heading" if role == "heading" else "about",
-            role="heading" if role == "heading" else "about",
-            object_id="heading" if role == "heading" else "about",
-            width=text_w,
-            weight="bold" if role == "heading" else "normal",
+            value, pad, y, size, color, font,
+            name=name, role=name, object_id=name,
+            width=text_w, weight=weight,
         ))
         y += advance
 

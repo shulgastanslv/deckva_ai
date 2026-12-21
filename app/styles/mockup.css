@@ -4,6 +4,15 @@ main { display: flex; flex-direction: column; gap: 28px; min-height: 0; }
 .copy { gap: calc(14px * var(--scale)); }
 .heading { font-size: var(--size-heading); }
 .about { max-width: 92%; }
+.url {
+  max-width: 92%;
+  color: var(--accent);
+  font-size: var(--size-meta);
+  font-weight: 600;
+  letter-spacing: -.02em;
+  overflow-wrap: anywhere;
+}
+.url:empty { display: none; }
 .device {
   position: relative;
   flex: 1 1 auto;

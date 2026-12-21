@@ -8,11 +8,18 @@
   },
   "slides": [
     {
+      "mode": "B",
+      "tag": "Для кого",
+      "heading": "Для авторов каруселей",
+      "about": "Короткий тур: тема, правка слайда и публикация на одном холсте."
+    },
+    {
       "mode": "A",
       "device": "phone",
       "tag": "Скрины",
       "heading": "Собери пост за минуту",
       "about": "Тема, стиль и слайды появляются на одном холсте.",
+      "url": "https://deckva.com",
       "imageUrl": "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=1200&q=80"
     },
     {
@@ -21,15 +28,8 @@
       "tag": "Скрины",
       "heading": "Правь только слайд",
       "about": "Выдели кадр и поменяй текст, не трогая остальные.",
+      "url": "https://deckva.com",
       "imageUrl": "https://images.unsplash.com/photo-1551650975-87deedd944c3?w=1200&q=80"
-    },
-    {
-      "mode": "A",
-      "device": "phone",
-      "tag": "Скрины",
-      "heading": "Опубликуй карусель",
-      "about": "Готовые карточки уходят в ленту одним набором.",
-      "imageUrl": "https://images.unsplash.com/photo-1611162616475-46b635cb6868?w=1200&q=80"
     },
     {
       "mode": "B",

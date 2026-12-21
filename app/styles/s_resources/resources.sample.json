@@ -8,12 +8,10 @@
   },
   "slides": [
     {
-      "mode": "A",
-      "device": "tablet",
-      "tag": "Подборка",
-      "heading": "Четыре ссылки, не сорок",
-      "about": "Короткая полка ресурсов, которые можно открыть сегодня.",
-      "imageUrl": "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=1400&q=80"
+      "mode": "B",
+      "tag": "Для кого",
+      "heading": "Для дизайнеров продукта",
+      "about": "Короткая полка ссылок, которые можно открыть сегодня перед макетом."
     },
     {
       "mode": "A",
@@ -21,14 +19,16 @@
       "tag": "01",
       "heading": "Are.na для референсов",
       "about": "Собирай визуальные каналы и возвращайся к ним перед генерацией.",
+      "url": "https://www.are.na",
       "imageUrl": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=1400&q=80"
     },
     {
       "mode": "A",
       "device": "laptop",
       "tag": "02",
-      "heading": "Документация рядом",
-      "about": "Держи спецификацию открытой, пока правишь слайд.",
+      "heading": "Figma для макетов",
+      "about": "Держи файл открытым, пока правишь слайд и сетку.",
+      "url": "https://www.figma.com",
       "imageUrl": "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=1400&q=80"
     },
     {

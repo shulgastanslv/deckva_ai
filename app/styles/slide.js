@@ -32,6 +32,10 @@ const deck = (() => {
     html.style.setProperty("--canvas-w", `${w}px`);
     html.style.setProperty("--canvas-h", `${h}px`);
     html.lang = meta.language || "ru";
+    const palette = meta.palette || {};
+    for (const key of ["bg", "text", "secondary", "accent", "surface"]) {
+      if (palette[key]) html.style.setProperty(`--${key}`, palette[key]);
+    }
     const image = slide.assetBg || clean(slide.mode).toUpperCase() === "A" ? clean(slide.imageUrl) : "";
     root.className = image ? "slide mode-a" : "slide mode-b";
     const photo = get(".photo");
