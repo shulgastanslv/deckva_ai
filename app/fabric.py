@@ -443,10 +443,11 @@ def _frame_labels(meta, slide, index, total, label, objects, accent, pad):
 def _mockup_layers(meta: dict, slide: dict, index: int, total: int, objects: list) -> None:
     """Threads 4:5 card: one claim, then a device mockup with the screenshot in the screen hole."""
     width, height = canvas_size(meta)
-    pad = 64
+    pad = 72 if height >= width else 64
     pal, sizes = meta["palette"], meta["sizes"]
     body, display = (_font(meta["fonts"][name]) for name in ("body", "display"))
     ink, accent = pal["text"], pal["accent"]
+    style = str(meta.get("style") or "")
     image = slide.get("imageUrl") if str(slide.get("mode")).upper() == "A" or slide.get("assetBg") else None
     if not isinstance(image, str) or not image.strip():
         image = None
@@ -457,30 +458,40 @@ def _mockup_layers(meta: dict, slide: dict, index: int, total: int, objects: lis
     blocks = [("heading", heading, sizes["heading"])]
     if about:
         blocks.append(("paragraph", about, sizes["about"]))
-    text_top = pad + 72
-    text_budget = (height - text_top - pad - 56) * (0.92 if not image else (0.34 if not wide else 0.7))
-    flow, block_h = _fit_blocks(blocks, text_w, text_budget, display)
-    y = text_top if image else (height - block_h) / 2
+    text_top = pad + 64
+    footer = 52
+    text_budget = (height - text_top - pad - footer) * (0.88 if not image else (0.30 if not wide else 0.62))
+    flow, block_h = _fit_blocks(blocks, text_w, max(120, text_budget), display)
+    y = text_top if image else max(text_top, (height - block_h) / 2)
+    heading_ink = accent if style == "s_dev_tools" else ink
     for role, value, size, advance in flow:
         objects.append(_text_obj(
-            value, pad, y, size, accent if role == "heading" and meta.get("style") == "s_dev_tools" else ink,
+            value, pad, y, size, heading_ink if role == "heading" else (pal["secondary"] if role == "paragraph" and style != "s_dev_tools" else ink),
             display if role == "heading" else body,
-            name=role, role=role, object_id=role, width=text_w,
+            name="heading" if role == "heading" else "about",
+            role="heading" if role == "heading" else "about",
+            object_id="heading" if role == "heading" else "about",
+            width=text_w,
             weight="bold" if role == "heading" else "normal",
         ))
         y += advance
 
     if image:
-        filename = mockups.device_file(str(meta.get("style") or ""), slide.get("device"))
+        filename = mockups.device_file(style, slide.get("device"))
         hole = mockups.screen_hole(filename) or {
             "x": 0.08, "y": 0.04, "width": 0.84, "height": 0.9,
             "naturalWidth": 900, "naturalHeight": 1800,
         }
         box_left = pad + text_w + 36 if wide else pad
-        box_top = pad + 48 if wide else y + 12
+        box_top = pad + 36 if wide else y + 28
         box_w = width - pad - box_left
-        box_h = height - pad - 48 - box_top
+        box_h = max(180, height - pad - footer - box_top)
         dev_w, dev_h = mockups.fit_contain(hole["naturalWidth"], hole["naturalHeight"], box_w, box_h)
+        portrait = hole["naturalHeight"] > hole["naturalWidth"]
+        if portrait and not wide:
+            dev_w, dev_h = mockups.fit_contain(
+                hole["naturalWidth"], hole["naturalHeight"], box_w * 0.78, box_h,
+            )
         dev_left = box_left + (box_w - dev_w) / 2
         dev_top = box_top + (box_h - dev_h) / 2
         shot_left = dev_left + hole["x"] * dev_w
@@ -510,15 +521,16 @@ def _mockup_layers(meta: dict, slide: dict, index: int, total: int, objects: lis
     counter = f"{index + 1:02} / {total:02}"
     brand = meta.get("brand") if _flag(meta, "showBrand", "show_brand") else ""
     small = sizes["meta"]
+    kicker_ink = accent if style == "s_resources" else pal["secondary"]
     if category:
-        objects.append(_text_obj(category, pad, pad, small, pal["secondary"], body,
+        objects.append(_text_obj(category, pad, pad, small, kicker_ink, body,
                                  name="category", role="category", object_id="category", width=width / 2))
     if brand:
         objects.append(_text_obj(str(brand), width / 2, pad, small, ink, body,
                                  name="brand", role="brand", object_id="brand", width=width / 2 - pad))
         objects[-1]["textAlign"] = "right"
     if _flag(meta, "showCounter", "show_counter"):
-        objects.append(_text_obj(counter, pad, height - pad - 36, small, pal["secondary"], body,
+        objects.append(_text_obj(counter, pad, height - pad - 28, small, pal["secondary"], body,
                                  name="page", role="page", object_id="page", width=width - pad * 2))
         objects[-1]["textAlign"] = "right"
 

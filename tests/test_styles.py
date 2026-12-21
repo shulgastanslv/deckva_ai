@@ -97,6 +97,20 @@ class StyleTests(unittest.TestCase):
         self.assertEqual(qa["paragraph"]["text"], data["slides"][1]["answer"])
         self.assertNotIn("image", layers(frames[-1]))
 
+    def test_mockup_styles_place_device_and_drop_it_on_the_end_card(self):
+        for name, device in (("s_resources", "ipad_mini__starlight_portrait.webp"),
+                             ("s_dev_tools", "macbook_air_13_m5__sky_blue_landscape.webp"),
+                             ("s_screenshots", "iphone_17_pro__deep_blue_portrait.webp")):
+            data = sample(name)
+            frames = fabric.build_fabric_doc(data)["slides"]
+            first, last = layers(frames[0]), layers(frames[-1])
+            self.assertIn("mockup", first)
+            self.assertIn("screenshot", first)
+            self.assertTrue(first["mockup"]["src"].endswith(device))
+            self.assertLess(first["screenshot"]["left"], first["mockup"]["left"] + first["mockup"]["width"])
+            self.assertNotIn("mockup", last)
+            self.assertNotIn("screenshot", last)
+
     def test_mood_photo_and_text_end_card(self):
         data = sample("s_mood")
         frames = fabric.build_fabric_doc(data)["slides"]

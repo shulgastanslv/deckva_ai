@@ -10,6 +10,7 @@
   --size-about: 30px;
   --size-meta: 22px;
 }
-.heading { letter-spacing: -.04em; }
+.heading { letter-spacing: -.045em; }
 .about { color: var(--secondary); }
-.kicker { color: var(--accent); }
+.kicker { color: var(--accent); font-weight: 600; }
+.device { align-items: center; }

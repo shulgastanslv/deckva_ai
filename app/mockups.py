@@ -17,6 +17,7 @@ DEVICES = {
     "phone": "iphone_17_pro__deep_blue_portrait.webp",
     "laptop": "macbook_air_13_m5__sky_blue_landscape.webp",
     "tablet": "ipad_pro_13_m4__silver_landscape.webp",
+    "tabletportrait": "ipad_mini__starlight_portrait.webp",
     "desktop": "studio_display__silver_landscape.webp",
 }
 
@@ -44,7 +45,9 @@ def catalog() -> list[dict[str, str]]:
 
 
 def device_file(style: str, requested: object = None) -> str:
-    key = str(requested or "").strip().lower()
+    key = str(requested or "").strip().lower().replace("-", "").replace("_", "")
+    if style == "s_resources" and key in {"", "tablet"}:
+        return DEVICES["tabletportrait"]
     if key in DEVICES:
         return DEVICES[key]
     if key.endswith(".webp") and (MOCKUPS_DIR / Path(key).name).exists():

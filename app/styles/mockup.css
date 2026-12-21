@@ -1,8 +1,9 @@
-.slide { gap: 28px; }
+.slide { gap: 24px; padding: 72px 64px 64px; }
 .kicker, .counter { color: var(--secondary); }
-main { display: flex; flex-direction: column; gap: 24px; min-height: 0; }
-.copy { gap: calc(16px * var(--scale)); }
+main { display: flex; flex-direction: column; gap: 28px; min-height: 0; }
+.copy { gap: calc(14px * var(--scale)); }
 .heading { font-size: var(--size-heading); }
+.about { max-width: 92%; }
 .device {
   position: relative;
   flex: 1 1 auto;
@@ -10,6 +11,7 @@ main { display: flex; flex-direction: column; gap: 24px; min-height: 0; }
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  padding-bottom: 8px;
 }
 .device img.frame {
   position: relative;

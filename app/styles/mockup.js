@@ -2,6 +2,7 @@ const MOCKUP_FILES = {
   phone: "iphone_17_pro__deep_blue_portrait.webp",
   laptop: "macbook_air_13_m5__sky_blue_landscape.webp",
   tablet: "ipad_pro_13_m4__silver_landscape.webp",
+  tabletportrait: "ipad_mini__starlight_portrait.webp",
   desktop: "studio_display__silver_landscape.webp",
 };
 
@@ -10,7 +11,8 @@ window.renderMockupSlide = function (meta = {}, slide = {}, index = 0, total = 1
   deck.text(".kicker", slide.tag || meta.theme || meta.category);
   deck.heading(slide.heading);
   deck.text(".about", slide.about);
-  const device = MOCKUP_FILES[String(slide.device || fallback).toLowerCase()] || MOCKUP_FILES[fallback];
+  const requested = String(slide.device || fallback).toLowerCase().replace(/[-_]/g, "");
+  const device = MOCKUP_FILES[requested] || MOCKUP_FILES[fallback] || MOCKUP_FILES.phone;
   const frame = deck.get(".frame");
   const screen = deck.get(".screen");
   const image = slide.assetBg || String(slide.mode || "").toUpperCase() === "A" ? String(slide.imageUrl || "") : "";
