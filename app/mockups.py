@@ -23,11 +23,13 @@ DEVICES = {
 
 STYLE_DEVICE = {
     "s_screenshots": "phone",
-    "s_dev_tools": "laptop",
-    "s_resources": "tablet",
+    "s_resources": "laptop",
 }
 
 MOCKUP_STYLES = frozenset(STYLE_DEVICE)
+LOGO_STYLES = frozenset({"s_dev_tools"})
+CARD_STYLES = MOCKUP_STYLES | LOGO_STYLES
+PHONE_LAPTOP_STYLES = frozenset({"s_screenshots", "s_resources"})
 
 
 def catalog() -> list[dict[str, str]]:
@@ -44,10 +46,21 @@ def catalog() -> list[dict[str, str]]:
     return items
 
 
+def phone_or_laptop(style: str, requested: object = None, index: int = 0) -> str:
+    key = str(requested or "").strip().lower().replace("-", "").replace("_", "")
+    if key in {"phone", "laptop"}:
+        return key
+    if style == "s_screenshots":
+        return "phone" if index % 2 == 0 else "laptop"
+    if style == "s_resources":
+        return "phone" if index % 2 else "laptop"
+    return STYLE_DEVICE.get(style, "phone")
+
+
 def device_file(style: str, requested: object = None) -> str:
     key = str(requested or "").strip().lower().replace("-", "").replace("_", "")
-    if style == "s_resources" and key in {"", "tablet"}:
-        return DEVICES["tabletportrait"]
+    if style in PHONE_LAPTOP_STYLES:
+        return DEVICES[phone_or_laptop(style, key)]
     if key in DEVICES:
         return DEVICES[key]
     if key.endswith(".webp") and (MOCKUPS_DIR / Path(key).name).exists():

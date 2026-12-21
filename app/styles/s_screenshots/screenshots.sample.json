@@ -8,22 +8,27 @@
   },
   "slides": [
     {
-      "mode": "B",
-      "tag": "Для кого",
-      "heading": "Для авторов каруселей",
-      "about": "Короткий тур: тема, правка слайда и публикация на одном холсте."
-    },
-    {
       "mode": "A",
       "device": "phone",
-      "tag": "Скрины",
-      "heading": "Собери пост за минуту",
-      "about": "Тема, стиль и слайды появляются на одном холсте.",
-      "url": "https://deckva.com",
+      "tag": "Для кого",
+      "heading": "Для авторов каруселей",
+      "about": "Короткий тур: тема, правка слайда и публикация на одном холсте.",
       "imagePrompt": "deckva carousel editor interface screenshot on a phone screen",
       "photoKind": "it",
       "arenaQueries": ["deckva website", "carousel editor", "app interface"],
       "imageUrl": "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=1200&q=80"
+    },
+    {
+      "mode": "A",
+      "device": "laptop",
+      "tag": "Скрины",
+      "heading": "Собери пост за минуту",
+      "about": "Тема, стиль и слайды появляются на одном холсте.",
+      "url": "https://deckva.com",
+      "imagePrompt": "deckva carousel editor interface screenshot on a laptop screen",
+      "photoKind": "it",
+      "arenaQueries": ["deckva website", "carousel editor", "app interface"],
+      "imageUrl": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=1400&q=80"
     },
     {
       "mode": "A",
@@ -38,10 +43,15 @@
       "imageUrl": "https://images.unsplash.com/photo-1551650975-87deedd944c3?w=1200&q=80"
     },
     {
-      "mode": "B",
+      "mode": "A",
+      "device": "laptop",
       "tag": "Скрины",
       "heading": "Какой экран показать следующим?",
-      "about": "Напиши в ответах, с чего ты обычно начинаешь пост."
+      "about": "Напиши в ответах, с чего ты обычно начинаешь пост.",
+      "imagePrompt": "deckva publish screen interface screenshot on a laptop screen",
+      "photoKind": "it",
+      "arenaQueries": ["deckva website", "publish screen", "app interface"],
+      "imageUrl": "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=1400&q=80"
     }
   ]
 }

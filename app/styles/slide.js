@@ -7,7 +7,7 @@ const deck = (() => {
 
   function text(selector, value) {
     const el = get(selector);
-    el.textContent = clean(value);
+    if (el) el.textContent = clean(value);
     return el;
   }
 

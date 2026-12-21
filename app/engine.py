@@ -20,6 +20,7 @@ import analyze as analyze_mod
 import config
 import formats as formats_mod
 import llm
+import logos
 import mockups
 from fabric import build_fabric_doc
 from orchestrator import orchestrate
@@ -51,6 +52,18 @@ _MOCKUP_PALETTES = (
     {"bg": "#F3F0E8", "text": "#1B2430", "secondary": "#667085", "accent": "#3D5AFE", "surface": "#E4E0D4"},
     {"bg": "#1C140E", "text": "#F7F0E6", "secondary": "#C0B09A", "accent": "#E8B86D", "surface": "#2A2018"},
     {"bg": "#F2F7F4", "text": "#102018", "secondary": "#4F6B5C", "accent": "#1B7A4E", "surface": "#DCE8E1"},
+)
+_DEV_TOOLS_PALETTES = (
+    {"bg": "#071018", "text": "#E7F6FF", "secondary": "#7FA0B5", "accent": "#3EE0C5", "surface": "#10202C"},
+    {"bg": "#F4F7FB", "text": "#102033", "secondary": "#5B6E82", "accent": "#0B6E4F", "surface": "#E3EAF2"},
+    {"bg": "#140E1C", "text": "#F6EEFF", "secondary": "#B39BC8", "accent": "#FF7A59", "surface": "#22182C"},
+    {"bg": "#F7F3EA", "text": "#1C1812", "secondary": "#6F6558", "accent": "#C2410C", "surface": "#EBE3D4"},
+    {"bg": "#0C1424", "text": "#EAF0FF", "secondary": "#8EA0C4", "accent": "#7C9CFF", "surface": "#162033"},
+    {"bg": "#F3F8F4", "text": "#122018", "secondary": "#587064", "accent": "#1D4ED8", "surface": "#E1EBE4"},
+    {"bg": "#1A120C", "text": "#FFF4E8", "secondary": "#C4A88A", "accent": "#F5C451", "surface": "#2A1E14"},
+    {"bg": "#F8F4F8", "text": "#241828", "secondary": "#746478", "accent": "#BE185D", "surface": "#EBE1EA"},
+    {"bg": "#101418", "text": "#F2F5F7", "secondary": "#93A0AA", "accent": "#F97316", "surface": "#1B2228"},
+    {"bg": "#EEF6F8", "text": "#102226", "secondary": "#547078", "accent": "#0F766E", "surface": "#DCE8EB"},
 )
 
 
@@ -249,9 +262,10 @@ def url_reachable(url: str) -> bool:
 
 
 def shuffle_mockup_palette(visual: dict[str, Any], style_name: str, *, locked: bool) -> dict[str, Any]:
-    if locked or style_name not in mockups.MOCKUP_STYLES:
+    if locked or style_name not in mockups.CARD_STYLES:
         return visual
-    return {**visual, "palette": dict(random.choice(_MOCKUP_PALETTES))}
+    palettes = _DEV_TOOLS_PALETTES if style_name == "s_dev_tools" else _MOCKUP_PALETTES
+    return {**visual, "palette": dict(random.choice(palettes))}
 
 
 def _slide_link(slide: dict) -> str:
@@ -284,6 +298,35 @@ def _ensure_screenshot_slide(slide: dict) -> None:
         image_prompt=str(slide.get("imagePrompt") or ""),
         queries=[*_host_queries(slide.get("url") or ""), *_as_list(slide.get("arenaQueries"))],
     )
+
+
+def _ensure_logo_slide(slide: dict) -> None:
+    slide["mode"] = "A"
+    heading = str(slide.get("heading") or "tool").strip() or "tool"
+    host = url_host(slide.get("url") or "")
+    prompt = str(slide.get("imagePrompt") or "").strip()
+    if not prompt:
+        subject = host or heading
+        slide["imagePrompt"] = f"{subject} official product logo"
+    slide["photoKind"] = "it"
+    slide["arenaQueries"] = build_arena_queries(
+        heading,
+        photo_kind="it",
+        image_prompt=str(slide.get("imagePrompt") or ""),
+        queries=[f"{heading} logo", f"{host} logo" if host else "", *_as_list(slide.get("arenaQueries"))],
+    )
+
+
+def _product_url(slides: list[dict]) -> str:
+    for slide in slides:
+        link = _slide_link(slide)
+        if link:
+            return link
+    return ""
+
+
+def _assign_phone_or_laptop(style: str, slide: dict, index: int) -> None:
+    slide["device"] = mockups.phone_or_laptop(style, slide.get("device"), index)
 
 
 def normalize(
@@ -345,7 +388,17 @@ def normalize(
             image_prompt=str(slide.get("imagePrompt") or ""),
             queries=[*_host_queries(slide.get("url") or ""), *_as_list(slide.get("arenaQueries"))],
         )
-    if style in mockups.MOCKUP_STYLES and slides:
+    if style == "s_screenshots" and slides:
+        product = _product_url(slides)
+        last = len(slides) - 1
+        for index, slide in enumerate(slides):
+            if product and not slide.get("url"):
+                slide["url"] = product
+            _ensure_screenshot_slide(slide)
+            _assign_phone_or_laptop(style, slide, index)
+            if index in {0, last}:
+                slide.pop("url", None)
+    elif style in mockups.CARD_STYLES and slides:
         first = slides[0]
         first.pop("url", None)
         _use_text_slide(first)
@@ -353,8 +406,12 @@ def normalize(
             last = slides[-1]
             last.pop("url", None)
             _use_text_slide(last)
-        for slide in slides[1:-1]:
-            _ensure_screenshot_slide(slide)
+        for index, slide in enumerate(slides[1:-1], 1):
+            if style in mockups.LOGO_STYLES:
+                _ensure_logo_slide(slide)
+            else:
+                _ensure_screenshot_slide(slide)
+                _assign_phone_or_laptop(style, slide, index)
     return data
 
 
@@ -375,10 +432,13 @@ def validate(data: dict, slides_count: int, style_name: str | None = None) -> li
             errors.append(f"slides[{i}]: пустой heading")
         if slide.get("mode") == "A" and not str(slide.get("imagePrompt") or "").strip():
             errors.append(f"slides[{i}]: mode A требует imagePrompt")
-        if style in mockups.MOCKUP_STYLES and 0 < i < last and slide.get("mode") != "A":
-            errors.append(f"slides[{i}]: слайд ресурса должен быть mode A со скрином")
+        if style == "s_screenshots" and slide.get("mode") != "A":
+            errors.append(f"slides[{i}]: слайд скриншота должен быть mode A с мокапом")
+        if style in {"s_resources", "s_dev_tools"} and 0 < i < last and slide.get("mode") != "A":
+            kind = "логотипом" if style == "s_dev_tools" else "скрином"
+            errors.append(f"slides[{i}]: слайд ресурса должен быть mode A с {kind}")
         url = str(slide.get("url") or "").strip()
-        if style in mockups.MOCKUP_STYLES and i in {0, last} and url:
+        if style in mockups.CARD_STYLES and i in {0, last} and url:
             errors.append(f"slides[{i}]: на первом и последнем слайде не должно быть url")
         if style in LINK_STYLES and 0 < i < last and not clean_url(url):
             errors.append(f"slides[{i}]: нужен реальный https:// адрес существующего сайта")
@@ -482,7 +542,7 @@ def generate(
             )
         if any("mode A" in err for err in retry_errors):
             user += (
-                "\nСлайды между обложкой и финалом должны быть mode A: imagePrompt, photoKind и arenaQueries обязательны."
+                "\nСлайды с мокапом или логотипом должны быть mode A: imagePrompt, photoKind и arenaQueries обязательны."
             )
     return llm.chat_json(
         system=_read(PROMPTS_DIR / "generate.txt"),
@@ -505,7 +565,7 @@ def attach_images(
         # User product photos become carousel backgrounds, cycling across slides.
         meta = data.get("meta") if isinstance(data.get("meta"), dict) else {}
         targets = slides
-        if meta.get("style") in mockups.MOCKUP_STYLES and len(slides) > 2:
+        if meta.get("style") in {"s_resources", "s_dev_tools"} and len(slides) > 2:
             targets = slides[1:-1]
         for index, slide in enumerate(targets):
             slide["mode"] = "A"
@@ -517,6 +577,18 @@ def attach_images(
     if not missing:
         return data
 
+    meta = data.get("meta") or {}
+    if meta.get("style") in mockups.LOGO_STYLES:
+        for index, slide in missing:
+            ink = str((meta.get("palette") or {}).get("text") or "")
+            logo = logos.fetch_logo(str(slide.get("url") or ""), color=ink)
+            if logo:
+                slide["imageUrl"] = logo
+                continue
+            _LOG.warning("Слайд %d без логотипа: %s.", index, slide.get("url") or "нет url")
+            _use_text_slide(slide)
+        return data
+
     token = config.optional_env("ARENA_TOKEN")
     if not token:
         _LOG.warning("ARENA_TOKEN не задан: слайдов без фото — %d.", len(missing))
@@ -524,9 +596,8 @@ def attach_images(
             _use_text_slide(slide)
         return data
 
-    meta = data.get("meta") or {}
     grid = meta.get("style") == "s_checklist"
-    allow_ui = meta.get("style") in {"s_dev_tools", "s_screenshots", "s_resources"}
+    allow_ui = meta.get("style") in {"s_screenshots", "s_resources"}
     used = {s["imageUrl"] for s in slides if s.get("imageUrl")}
     vision = analysis if isinstance(analysis, dict) else {}
     extra_queries = [q for q in (vision.get("photo_queries") or []) if isinstance(q, str)]
@@ -558,6 +629,13 @@ def attach_images(
         if grid:
             slide["imageUrls"] = urls[1:]
         used.update(urls)
+    if meta.get("style") == "s_screenshots":
+        found = [str(slide.get("imageUrl")) for slide in slides if slide.get("imageUrl")]
+        if found:
+            for slide in slides:
+                if slide.get("mode") == "A" and not slide.get("imageUrl"):
+                    slide["mode"] = "A"
+                    slide["imageUrl"] = found[0]
     return data
 
 

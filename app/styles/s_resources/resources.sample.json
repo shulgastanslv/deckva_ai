@@ -15,12 +15,12 @@
     },
     {
       "mode": "A",
-      "device": "tablet",
+      "device": "phone",
       "tag": "01",
       "heading": "Are.na для референсов",
       "about": "Собирай визуальные каналы и возвращайся к ним перед генерацией.",
       "url": "https://www.are.na",
-      "imagePrompt": "are.na website interface screenshot on a tablet screen",
+      "imagePrompt": "are.na website interface screenshot on a phone screen",
       "photoKind": "it",
       "arenaQueries": ["are.na website", "arena boards", "are.na interface"],
       "imageUrl": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=1400&q=80"

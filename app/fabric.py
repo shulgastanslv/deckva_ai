@@ -549,6 +549,78 @@ def _mockup_layers(meta: dict, slide: dict, index: int, total: int, objects: lis
         objects[-1]["textAlign"] = "right"
 
 
+def _logo_layers(meta: dict, slide: dict, index: int, total: int, objects: list) -> None:
+    """Tool card: claim plus the official logo, without a device frame."""
+    width, height = canvas_size(meta)
+    pad = 72 if height >= width else 64
+    pal, sizes = meta["palette"], meta["sizes"]
+    body, display = (_font(meta["fonts"][name]) for name in ("body", "display"))
+    ink, accent = pal["text"], pal["accent"]
+    image = slide.get("imageUrl") if str(slide.get("mode")).upper() == "A" or slide.get("assetBg") else None
+    if not isinstance(image, str) or not image.strip():
+        image = None
+    wide = width > height
+    text_w = int((width - pad * 2) * (0.42 if wide else 1))
+    heading = str(slide.get("heading") or "").strip()
+    about = str(slide.get("about") or "").strip()
+    href = _slide_url(slide)
+    blocks = [("heading", heading, sizes["heading"])]
+    if about:
+        blocks.append(("paragraph", about, sizes["about"]))
+    if href:
+        blocks.append(("url", href, sizes["meta"]))
+    text_top = pad + 64
+    footer = 52
+    text_budget = (height - text_top - pad - footer) * (0.88 if not image else (0.34 if not wide else 0.62))
+    flow, block_h = _fit_blocks(blocks, text_w, max(120, text_budget), display)
+    y = text_top if image else max(text_top, (height - block_h) / 2)
+    for role, value, size, advance in flow:
+        if role == "heading":
+            name, color, font, weight = "heading", accent, display, "bold"
+        elif role == "url":
+            name, color, font, weight = "url", accent, body, "bold"
+        else:
+            name, color, font, weight = "about", ink, body, "normal"
+        objects.append(_text_obj(
+            value, pad, y, size, color, font,
+            name=name, role=name, object_id=name,
+            width=text_w, weight=weight,
+        ))
+        y += advance
+
+    if image:
+        box_left = pad + text_w + 36 if wide else pad
+        box_top = pad + 36 if wide else y + 28
+        box_w = width - pad - box_left
+        box_h = max(180, height - pad - footer - box_top)
+        side = min(box_w, box_h, 420 if not wide else 380)
+        left = box_left + (box_w - side) / 2
+        top = box_top + (box_h - side) / 2
+        objects.append({
+            "type": "image", "version": "6.0.0", "src": image, "crossOrigin": "anonymous",
+            "left": round(left, 1), "top": round(top, 1),
+            "width": round(side, 1), "height": round(side, 1),
+            "id": "logo", "name": "logo", "infinityLayerRole": "image",
+            "infinityFitMode": "contain",
+        })
+
+    category = str(slide.get("tag") or meta.get("theme") or meta.get("category") or "").strip()
+    counter = f"{index + 1:02} / {total:02}"
+    brand = meta.get("brand") if _flag(meta, "showBrand", "show_brand") else ""
+    small = sizes["meta"]
+    if category:
+        objects.append(_text_obj(category, pad, pad, small, pal["secondary"], body,
+                                 name="category", role="category", object_id="category", width=width / 2))
+    if brand:
+        objects.append(_text_obj(str(brand), width / 2, pad, small, ink, body,
+                                 name="brand", role="brand", object_id="brand", width=width / 2 - pad))
+        objects[-1]["textAlign"] = "right"
+    if _flag(meta, "showCounter", "show_counter"):
+        objects.append(_text_obj(counter, pad, height - pad - 28, small, pal["secondary"], body,
+                                 name="page", role="page", object_id="page", width=width - pad * 2))
+        objects[-1]["textAlign"] = "right"
+
+
 def json_spec(filename: str, screenshot: str) -> str:
     return json.dumps({"mockupId": filename.removesuffix(".webp"), "screenshot": screenshot}, ensure_ascii=False)
 
@@ -573,7 +645,9 @@ def slide_to_fabric(meta: dict[str, Any], slide: dict[str, Any], index: int, tot
         }
     ]
 
-    if meta.get("style") in mockups.MOCKUP_STYLES:
+    if meta.get("style") in mockups.LOGO_STYLES:
+        _logo_layers(meta, slide, index, total, objects)
+    elif meta.get("style") in mockups.MOCKUP_STYLES:
         _mockup_layers(meta, slide, index, total, objects)
     else:
         _editorial_layers(meta, slide, index, total, objects)

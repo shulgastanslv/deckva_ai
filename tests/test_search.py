@@ -143,6 +143,22 @@ class SearchTests(unittest.TestCase):
                 self.assertNotIn("image", objects)
                 self.assertFalse({"imagePrompt", "photoKind", "arenaQueries"} & slides[i].keys())
 
+    @patch("engine.logos.fetch_logo", return_value="data:image/svg+xml;base64,aaa")
+    def test_dev_tools_attach_tool_logos(self, fetch):
+        data = {
+            "meta": {"style": "s_dev_tools", "palette": {"text": "#E7F6FF"}},
+            "slides": [
+                {"mode": "B", "heading": "Для кого"},
+                {"mode": "A", "heading": "GitHub", "url": "https://github.com"},
+                {"mode": "B", "heading": "Финал"},
+            ],
+        }
+        slides = engine.attach_images(data)["slides"]
+        fetch.assert_called_once_with("https://github.com", color="#E7F6FF")
+        self.assertEqual(slides[1]["imageUrl"], "data:image/svg+xml;base64,aaa")
+        self.assertEqual(slides[0]["mode"], "B")
+        self.assertEqual(slides[2]["mode"], "B")
+
     @patch("engine.config.optional_env", return_value=None)
     @patch("engine.search_arena_for_images")
     def test_missing_token_keeps_existing_photos_and_text(self, lookup, token):

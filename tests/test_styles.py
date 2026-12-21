@@ -100,24 +100,48 @@ class StyleTests(unittest.TestCase):
         self.assertEqual(qa["paragraph"]["text"], data["slides"][1]["answer"])
         self.assertNotIn("image", layers(frames[-1]))
 
-    def test_mockup_styles_place_device_and_drop_it_on_the_end_card(self):
-        for name, device in (("s_resources", "ipad_mini__starlight_portrait.webp"),
-                             ("s_dev_tools", "macbook_air_13_m5__sky_blue_landscape.webp"),
-                             ("s_screenshots", "iphone_17_pro__deep_blue_portrait.webp")):
-            data = sample(name)
-            frames = fabric.build_fabric_doc(data)["slides"]
-            first, resource, last = layers(frames[0]), layers(frames[1]), layers(frames[-1])
-            self.assertNotIn("mockup", first)
-            self.assertNotIn("url", first)
-            self.assertIn("mockup", resource)
-            self.assertIn("screenshot", resource)
-            self.assertTrue(resource["mockup"]["src"].endswith(device))
-            self.assertLess(resource["screenshot"]["left"], resource["mockup"]["left"] + resource["mockup"]["width"])
-            if data["slides"][1].get("url"):
-                self.assertIn("url", resource)
-            self.assertNotIn("mockup", last)
-            self.assertNotIn("screenshot", last)
-            self.assertNotIn("url", last)
+    def test_resources_use_phone_or_laptop_except_cover_and_cta(self):
+        data = sample("s_resources")
+        frames = fabric.build_fabric_doc(data)["slides"]
+        first, phone, laptop, last = (layers(frame) for frame in (frames[0], frames[1], frames[2], frames[-1]))
+        self.assertNotIn("mockup", first)
+        self.assertNotIn("url", first)
+        self.assertTrue(phone["mockup"]["src"].endswith("iphone_17_pro__deep_blue_portrait.webp"))
+        self.assertTrue(laptop["mockup"]["src"].endswith("macbook_air_13_m5__sky_blue_landscape.webp"))
+        self.assertIn("screenshot", phone)
+        self.assertIn("screenshot", laptop)
+        self.assertNotIn("mockup", last)
+        self.assertNotIn("screenshot", last)
+        self.assertNotIn("url", last)
+
+    def test_dev_tools_place_logo_on_tool_slides(self):
+        data = sample("s_dev_tools")
+        frames = fabric.build_fabric_doc(data)["slides"]
+        first, tool, last = layers(frames[0]), layers(frames[1]), layers(frames[-1])
+        self.assertNotIn("logo", first)
+        self.assertNotIn("mockup", first)
+        self.assertIn("logo", tool)
+        self.assertNotIn("logoCard", tool)
+        self.assertEqual(tool["logo"]["src"], data["slides"][1]["imageUrl"])
+        self.assertNotIn("logo", last)
+        self.assertNotIn("url", last)
+
+    def test_screenshots_place_phone_or_laptop_on_every_slide(self):
+        data = sample("s_screenshots")
+        frames = fabric.build_fabric_doc(data)["slides"]
+        devices = [
+            "iphone_17_pro__deep_blue_portrait.webp",
+            "macbook_air_13_m5__sky_blue_landscape.webp",
+            "iphone_17_pro__deep_blue_portrait.webp",
+            "macbook_air_13_m5__sky_blue_landscape.webp",
+        ]
+        for frame, device in zip(frames, devices):
+            objects = layers(frame)
+            self.assertIn("mockup", objects)
+            self.assertIn("screenshot", objects)
+            self.assertTrue(objects["mockup"]["src"].endswith(device))
+        self.assertNotIn("url", layers(frames[0]))
+        self.assertNotIn("url", layers(frames[-1]))
 
     def test_mood_photo_and_text_end_card(self):
         data = sample("s_mood")
@@ -195,6 +219,8 @@ class StyleTests(unittest.TestCase):
             self.assertEqual(slide["photoKind"], "it")
             self.assertTrue(slide["arenaQueries"])
         self.assertEqual(engine.validate(data, 4, "s_resources"), [])
+        self.assertEqual(arena["device"], "phone")
+        self.assertEqual(figma["device"], "laptop")
 
     def test_resource_validate_requires_real_urls(self):
         data = {
@@ -216,3 +242,65 @@ class StyleTests(unittest.TestCase):
         self.assertGreater(len(palettes), 1)
         locked = engine.shuffle_mockup_palette(visual, "s_resources", locked=True)
         self.assertEqual(locked["palette"], visual["palette"])
+        tools = {
+            tuple(engine.shuffle_mockup_palette(visual, "s_dev_tools", locked=False)["palette"].items())
+            for _ in range(24)
+        }
+        resources = {tuple(item.items()) for item in engine._MOCKUP_PALETTES}
+        self.assertGreater(len(tools), 1)
+        self.assertTrue(tools.isdisjoint(resources))
+
+    def test_screenshots_normalize_puts_mockups_on_cover_and_cta(self):
+        paths = engine.resolve_style("s_screenshots")
+        visual = engine.load_style_visual(paths["css"])
+        sample_data = engine.load_style_sample(paths["sample"])
+        data = engine.normalize(
+            {
+                "slides": [
+                    {"mode": "B", "heading": "Для авторов", "about": "Тур по экранам"},
+                    {"mode": "B", "heading": "Собери пост", "about": "Один холст", "url": "https://deckva.com"},
+                    {"mode": "A", "heading": "Какой экран дальше?", "about": "Напиши в ответах"},
+                ]
+            },
+            visual=visual,
+            sample=sample_data,
+            brand=None,
+            language="ru",
+            show_arrow=False,
+            style_name="s_screenshots",
+        )
+        first, middle, last = data["slides"]
+        for slide in (first, middle, last):
+            self.assertEqual(slide["mode"], "A")
+            self.assertIn(slide["device"], {"phone", "laptop"})
+            self.assertTrue(slide["imagePrompt"])
+        self.assertNotIn("url", first)
+        self.assertEqual(middle["url"], "https://deckva.com")
+        self.assertNotIn("url", last)
+        self.assertEqual(engine.validate(data, 3, "s_screenshots"), [])
+
+    def test_dev_tools_normalize_keeps_logo_slides(self):
+        paths = engine.resolve_style("s_dev_tools")
+        visual = engine.load_style_visual(paths["css"])
+        sample_data = engine.load_style_sample(paths["sample"])
+        data = engine.normalize(
+            {
+                "slides": [
+                    {"mode": "B", "heading": "Для фронтендеров", "about": "Стек на неделю"},
+                    {"mode": "B", "heading": "GitHub", "about": "Ревью патча", "url": "https://github.com"},
+                    {"mode": "B", "heading": "Что оставишь?", "about": "Напиши инструмент"},
+                ]
+            },
+            visual=visual,
+            sample=sample_data,
+            brand=None,
+            language="ru",
+            show_arrow=False,
+            style_name="s_dev_tools",
+        )
+        first, tool, last = data["slides"]
+        self.assertEqual(first["mode"], "B")
+        self.assertEqual(tool["mode"], "A")
+        self.assertEqual(tool["url"], "https://github.com")
+        self.assertEqual(last["mode"], "B")
+        self.assertEqual(engine.validate(data, 3, "s_dev_tools"), [])
