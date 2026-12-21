@@ -48,7 +48,9 @@ def _normalize(data: dict[str, Any], language: str, answers: list[str]) -> dict[
 
     field = str(data.get("field") or "").strip() or None
     suggestions = [str(item).strip() for item in (data.get("suggestions") or []) if str(item).strip()][:5]
-    questions = [str(item).strip() for item in (data.get("questions") or []) if str(item).strip()][:8]
+    questions = [str(item).strip() for item in (data.get("questions") or []) if str(item).strip()][:MAX_QUESTIONS]
+    if not field and not questions and not suggestions:
+        return _ready(language, answers, message)
     return {
         "message": message,
         "suggestions": suggestions,
@@ -108,8 +110,9 @@ def analyze(
     user = (
         f"Тема: {topic}\n"
         f"Язык: {language}\n"
-        f"Уже данные ответы ({len(cleaned)}):\n"
+        f"Уже данные ответы ({len(cleaned)} из {MAX_QUESTIONS}):\n"
         + ("\n".join(f"- {item}" for item in cleaned) if cleaned else "- пока нет")
+        + "\n\nЕсли по теме уже можно собрать конкретную карусель, не задавай вопрос."
     )
     if style_rules:
         user += f"\n\nПравила выбранного стиля:\n{style_rules.strip()}"
@@ -117,7 +120,7 @@ def analyze(
     data = llm.chat_json(
         system=prompt,
         user=user,
-        temperature=0.4,
+        temperature=0.2,
         timeout=60,
         title="carousel-analyze",
     )
