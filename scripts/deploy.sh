@@ -1,7 +1,7 @@
 #!/bin/bash
 set -uo pipefail
 
-ROOT="/root/server/deckva_ai"
+ROOT="/root/servers/deckva_ai"
 SERVICE="deckva-ai"
 WAIT_SECS=60
 
@@ -18,8 +18,8 @@ run() {
   fi
 }
 
-cd /root/server || {
-  echo "enter server failed" >&2
+cd /root/servers || {
+  echo "enter servers failed" >&2
   exit 1
 }
 
