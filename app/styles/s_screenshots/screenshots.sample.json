@@ -20,6 +20,9 @@
       "heading": "Собери пост за минуту",
       "about": "Тема, стиль и слайды появляются на одном холсте.",
       "url": "https://deckva.com",
+      "imagePrompt": "deckva carousel editor interface screenshot on a phone screen",
+      "photoKind": "it",
+      "arenaQueries": ["deckva website", "carousel editor", "app interface"],
       "imageUrl": "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=1200&q=80"
     },
     {
@@ -29,6 +32,9 @@
       "heading": "Правь только слайд",
       "about": "Выдели кадр и поменяй текст, не трогая остальные.",
       "url": "https://deckva.com",
+      "imagePrompt": "deckva slide editor interface screenshot on a phone screen",
+      "photoKind": "it",
+      "arenaQueries": ["deckva website", "slide editor", "app interface"],
       "imageUrl": "https://images.unsplash.com/photo-1551650975-87deedd944c3?w=1200&q=80"
     },
     {

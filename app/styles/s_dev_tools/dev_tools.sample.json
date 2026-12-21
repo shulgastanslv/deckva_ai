@@ -20,6 +20,9 @@
       "heading": "GitHub для ревью",
       "about": "Смотри дифф и комментарии до того, как вливать патч.",
       "url": "https://github.com",
+      "imagePrompt": "github pull request review interface screenshot on a laptop screen",
+      "photoKind": "it",
+      "arenaQueries": ["github website", "github interface", "code review"],
       "imageUrl": "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=1400&q=80"
     },
     {
@@ -29,6 +32,9 @@
       "heading": "MDN рядом с кодом",
       "about": "Открой спецификацию до запроса, а не после ошибки.",
       "url": "https://developer.mozilla.org",
+      "imagePrompt": "mdn documentation website screenshot on a laptop screen",
+      "photoKind": "it",
+      "arenaQueries": ["mdn website", "mozilla docs", "mdn interface"],
       "imageUrl": "https://images.unsplash.com/photo-1515879218367-8466d910aaa4?w=1400&q=80"
     },
     {

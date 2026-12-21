@@ -166,6 +166,36 @@ class StyleTests(unittest.TestCase):
         self.assertNotIn("url", last)
         self.assertEqual(engine.validate(data, 3, "s_resources"), [])
 
+    def test_resource_normalize_restores_screenshot_slides(self):
+        paths = engine.resolve_style("s_resources")
+        visual = engine.load_style_visual(paths["css"])
+        sample_data = engine.load_style_sample(paths["sample"])
+        data = engine.normalize(
+            {
+                "slides": [
+                    {"mode": "B", "heading": "Для дизайнеров", "about": "Полка ссылок"},
+                    {"mode": "B", "heading": "Are.na", "about": "Референсы", "url": "https://www.are.na"},
+                    {"mode": "A", "heading": "Figma", "about": "Макеты", "url": "https://www.figma.com"},
+                    {"mode": "B", "heading": "Что сохранишь?", "about": "Напиши ресурс"},
+                ]
+            },
+            visual=visual,
+            sample=sample_data,
+            brand=None,
+            language="ru",
+            show_arrow=False,
+            style_name="s_resources",
+        )
+        first, arena, figma, last = data["slides"]
+        self.assertEqual(first["mode"], "B")
+        self.assertEqual(last["mode"], "B")
+        for slide in (arena, figma):
+            self.assertEqual(slide["mode"], "A")
+            self.assertTrue(slide["imagePrompt"])
+            self.assertEqual(slide["photoKind"], "it")
+            self.assertTrue(slide["arenaQueries"])
+        self.assertEqual(engine.validate(data, 4, "s_resources"), [])
+
     def test_resource_validate_requires_real_urls(self):
         data = {
             "slides": [

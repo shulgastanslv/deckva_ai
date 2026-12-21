@@ -20,6 +20,9 @@
       "heading": "Are.na для референсов",
       "about": "Собирай визуальные каналы и возвращайся к ним перед генерацией.",
       "url": "https://www.are.na",
+      "imagePrompt": "are.na website interface screenshot on a tablet screen",
+      "photoKind": "it",
+      "arenaQueries": ["are.na website", "arena boards", "are.na interface"],
       "imageUrl": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=1400&q=80"
     },
     {
@@ -29,6 +32,9 @@
       "heading": "Figma для макетов",
       "about": "Держи файл открытым, пока правишь слайд и сетку.",
       "url": "https://www.figma.com",
+      "imagePrompt": "figma website interface screenshot on a laptop screen",
+      "photoKind": "it",
+      "arenaQueries": ["figma website", "figma editor", "figma interface"],
       "imageUrl": "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=1400&q=80"
     },
     {

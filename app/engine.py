@@ -6,6 +6,7 @@ import json
 import logging
 import random
 import re
+import socket
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
@@ -220,13 +221,25 @@ def url_host(value: object) -> str:
 
 
 def url_reachable(url: str) -> bool:
+    host = urlsplit(url).hostname or ""
+    if not host:
+        return False
+    try:
+        socket.getaddrinfo(host, 443)
+    except OSError:
+        return False
     try:
         response = requests.get(
             url,
             timeout=(3, 6),
             allow_redirects=True,
             stream=True,
-            headers={"User-Agent": "Mozilla/5.0 DeckvaCarousel/1.0"},
+            headers={
+                "User-Agent": (
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+                )
+            },
         )
         code = response.status_code
         response.close()
@@ -254,6 +267,23 @@ def _host_queries(url: str) -> list[str]:
     if not host:
         return []
     return [f"{host} website", f"{host} interface"]
+
+
+def _ensure_screenshot_slide(slide: dict) -> None:
+    slide["mode"] = "A"
+    heading = str(slide.get("heading") or "resource").strip() or "resource"
+    host = url_host(slide.get("url") or "")
+    prompt = str(slide.get("imagePrompt") or "").strip()
+    if not prompt:
+        subject = host or heading
+        slide["imagePrompt"] = f"{subject} website interface screenshot on a clean screen"
+    slide["photoKind"] = "it"
+    slide["arenaQueries"] = build_arena_queries(
+        heading,
+        photo_kind="it",
+        image_prompt=str(slide.get("imagePrompt") or ""),
+        queries=[*_host_queries(slide.get("url") or ""), *_as_list(slide.get("arenaQueries"))],
+    )
 
 
 def normalize(
@@ -323,6 +353,8 @@ def normalize(
             last = slides[-1]
             last.pop("url", None)
             _use_text_slide(last)
+        for slide in slides[1:-1]:
+            _ensure_screenshot_slide(slide)
     return data
 
 
@@ -443,6 +475,15 @@ def generate(
     )
     if retry_errors:
         user += "\n\nПредыдущий ответ не прошёл проверку:\n- " + "\n- ".join(retry_errors)
+        if any("url не открывается" in err or "реальный https://" in err for err in retry_errors):
+            user += (
+                "\nЗамени каждый ресурс с битым или выдуманным адресом на другой существующий сайт "
+                "с рабочим https:// доменом. Не повторяй мёртвые url и не сочиняй новые домены."
+            )
+        if any("mode A" in err for err in retry_errors):
+            user += (
+                "\nСлайды между обложкой и финалом должны быть mode A: imagePrompt, photoKind и arenaQueries обязательны."
+            )
     return llm.chat_json(
         system=_read(PROMPTS_DIR / "generate.txt"),
         user=user,
@@ -769,28 +810,9 @@ def run(
         merged_q = _uniq(list(merged_q) + revision_rules)
     arrow_on = show_arrow and bool(str((sample.get("meta") or {}).get("arrow") or ""))
 
-    data = generate(
-        topic.strip(),
-        style_name=style_name,
-        rules=rules,
-        sample=sample,
-        slides_count=slides_final,
-        brand=brand_final,
-        language=language,
-        questions=merged_q,
-        show_arrow=arrow_on,
-    )
-    data = normalize(
-        data,
-        visual=visual,
-        sample=sample,
-        brand=brand_final,
-        language=language,
-        show_arrow=arrow_on,
-        style_name=style_name,
-    )
-    errors = validate(data, slides_final, style_name) + unreachable_urls(data)
-    if errors:
+    errors: list[str] = []
+    data: dict = {}
+    for attempt in range(3):
         data = generate(
             topic.strip(),
             style_name=style_name,
@@ -801,7 +823,7 @@ def run(
             language=language,
             questions=merged_q,
             show_arrow=arrow_on,
-            retry_errors=errors,
+            retry_errors=errors or None,
         )
         data = normalize(
             data,
@@ -813,6 +835,8 @@ def run(
             style_name=style_name,
         )
         errors = validate(data, slides_final, style_name) + unreachable_urls(data)
+        if not errors:
+            break
     if errors:
         raise HTTPException(
             status_code=400,
