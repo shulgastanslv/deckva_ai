@@ -7,6 +7,7 @@ from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 import config
+import describe as describe_mod
 import engine
 import media
 import mockups
@@ -17,6 +18,10 @@ from schemas import (
     AnalyzeResponse,
     ApplyBrandRequest,
     ApplyBrandResponse,
+    DescribeItem,
+    DescribeOneRequest,
+    DescribeRequest,
+    DescribeResponse,
     GenerateRequest,
     GenerateResponse,
     MediaGenerateRequest,
@@ -210,6 +215,25 @@ def media_file(name: str) -> FileResponse:
     if not path.exists():
         raise HTTPException(status_code=404, detail="Видео не найдено.")
     return FileResponse(path, media_type="video/mp4", filename=path.name)
+
+
+@app.post("/describe", response_model=DescribeResponse)
+def describe_library_images(req: DescribeRequest) -> DescribeResponse:
+    items = describe_mod.describe_images(
+        [item.model_dump() for item in req.images],
+        language=req.language,
+    )
+    return DescribeResponse(items=items, count=len(items))
+
+
+@app.post("/describe/one", response_model=DescribeItem)
+def describe_one_image(req: DescribeOneRequest) -> DescribeItem:
+    copy = describe_mod.describe_image(
+        req.dataUrl,
+        name=req.name,
+        language=req.language,
+    )
+    return DescribeItem(name=req.name, dataUrl=req.dataUrl, **copy)
 
 
 @app.post("/analyze", response_model=AnalyzeResponse)

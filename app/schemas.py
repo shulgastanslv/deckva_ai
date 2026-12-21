@@ -170,6 +170,33 @@ class MediaModelsResponse(BaseModel):
     notes: dict[str, str]
 
 
+class DescribeImage(BaseModel):
+    name: str = Field("image", max_length=240)
+    dataUrl: str = Field(..., min_length=32, description="data-URL картинки")
+
+
+class DescribeRequest(BaseModel):
+    images: list[DescribeImage] = Field(..., min_length=1, max_length=8)
+    language: str = Field("ru", description="Язык title, description и details")
+
+
+class DescribeOneRequest(DescribeImage):
+    language: str = Field("ru", description="Язык title, description и details")
+
+
+class DescribeItem(BaseModel):
+    name: str
+    dataUrl: str
+    title: str
+    description: str
+    details: str
+
+
+class DescribeResponse(BaseModel):
+    items: list[DescribeItem]
+    count: int
+
+
 class MediaVideoStatusResponse(BaseModel):
     kind: str
     job_id: str
