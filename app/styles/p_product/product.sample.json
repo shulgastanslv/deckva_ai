@@ -1,0 +1,22 @@
+{
+  "meta": {
+    "title": "Product",
+    "theme": "Product",
+    "arrow": "→",
+    "canvas": {
+      "format": "wide"
+    }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "heading": "Product",
+      "about": "Продукт: что это, для кого, один сценарий использования."
+    },
+    {
+      "mode": "B",
+      "heading": "Следующий шаг",
+      "about": "Один конкретный вывод."
+    }
+  ]
+}

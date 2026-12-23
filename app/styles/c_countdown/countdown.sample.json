@@ -1,0 +1,22 @@
+{
+  "meta": {
+    "title": "Countdown",
+    "theme": "Countdown",
+    "arrow": "→",
+    "canvas": {
+      "format": "story"
+    }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "heading": "Countdown",
+      "about": "Срок только если он есть в брифе. Держи текст вне нижней safe zone сторис."
+    },
+    {
+      "mode": "B",
+      "heading": "Следующий шаг",
+      "about": "Один конкретный вывод."
+    }
+  ]
+}

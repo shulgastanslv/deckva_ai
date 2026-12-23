@@ -1,0 +1,22 @@
+{
+  "meta": {
+    "title": "Compare",
+    "theme": "Compare",
+    "arrow": "→",
+    "canvas": {
+      "format": "wide"
+    }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "heading": "Compare",
+      "about": "Сравнение двух сторон. Не называй конкурента без запроса пользователя."
+    },
+    {
+      "mode": "B",
+      "heading": "Следующий шаг",
+      "about": "Один конкретный вывод."
+    }
+  ]
+}

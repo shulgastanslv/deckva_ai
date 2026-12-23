@@ -648,7 +648,8 @@ def slide_to_fabric(meta: dict[str, Any], slide: dict[str, Any], index: int, tot
         }
     ]
 
-    if meta.get("frame") or str(meta.get("style") or "").startswith("g_"):
+    style_id = str(meta.get("style") or "")
+    if meta.get("frame") or style_id.startswith(("g_", "p_", "c_")):
         objects = frame_mod.slide_objects(meta, slide, index, total)
         frame_mod.assert_inside(objects, width, height)
     elif meta.get("style") in mockups.LOGO_STYLES:

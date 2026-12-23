@@ -16,6 +16,8 @@ import humanize
 import intent
 import language as language_mod
 import llm
+import looks
+import theory
 import media
 import params as params_mod
 import template as template_mod
@@ -128,7 +130,8 @@ def _plan(fmt: str, topic: str, answers: list[str], assets: list[str], language:
         f"Answers:\n" + ("\n".join(answers) if answers else "- none") + "\n"
         f"User images: {len(assets)}\n"
         f"Vision notes: {notes.get('notes') or '-'}\n"
-        f"Photo queries: {', '.join(notes.get('photo_queries') or []) or '-'}"
+        f"Photo queries: {', '.join(notes.get('photo_queries') or []) or '-'}\n"
+        f"Theory:\n{theory.notes_for('creative' if fmt == 'ad' else 'presentation' if fmt == 'presentation' else 'shared')}"
     )
     plan = llm.chat_json(
         system=_FORMAT_PROMPT,
@@ -149,17 +152,19 @@ def _presentation(
     payload: dict[str, Any],
 ) -> dict[str, Any]:
     slides_count = int(payload.get("slides_count") or 8)
+    look = looks.choose("presentation", topic, str(payload.get("style_name") or "") or None)
     result = engine.run(
         topic=topic,
-        style_name=payload.get("style_name") or ("s_base" if not assets else None),
+        style_name=look["id"] if not assets else (payload.get("style_name") or look["id"]),
         slides_count=slides_count,
         brand=payload.get("brand"),
         language=language,
+        questions=[theory.notes_for("presentation")],
         answers=answers or None,
         assets=assets or None,
         show_arrow=False,
         imperfect=bool(payload.get("imperfect")),
-        canvas_format=str(payload.get("canvas_format") or "wide"),
+        canvas_format=str(payload.get("canvas_format") or look.get("canvas") or "wide"),
         public_format="presentation",
     )
     result["format"] = "presentation"
@@ -267,17 +272,21 @@ def _media_format(
         )
     heading = str(content.get("headline") or content.get("hook") or content.get("title") or topic[:80])
     about = str(content.get("primary") or content.get("body") or content.get("caption") or "")
-    canvas = str(payload.get("canvas_format") or ("square" if fmt == "ad" else "pin"))
+    look = looks.choose("creative", topic, str(payload.get("style_name") or "") or None) if fmt == "ad" else None
+    canvas = str(payload.get("canvas_format") or (look or {}).get("canvas") or ("square" if fmt == "ad" else "pin"))
     framed = _post_frame(
         heading=heading,
         about=about[:280],
         image_url=str(image_info.get("url") or ""),
         language=language,
         brand=payload.get("brand"),
-        palette=payload.get("palette") if isinstance(payload.get("palette"), dict) else (created or {}).get("palette"),
-        layout=str((created or {}).get("layout") or "photo_top"),
+        palette=payload.get("palette") if isinstance(payload.get("palette"), dict) else ((look or {}).get("palette") or (created or {}).get("palette")),
+        layout=str((look or created or {}).get("layout") or "photo_top"),
         canvas=canvas if canvas in formats_mod.ids() else "pin",
     )
+    if look:
+        framed["content"]["meta"]["style"] = look["id"]
+        framed["content"]["meta"]["look"] = look["id"]
     media_result = None
     make_media = bool(payload.get("generate_media"))
     if fmt == "image" or (fmt == "ad" and make_media):

@@ -1,0 +1,22 @@
+{
+  "meta": {
+    "title": "Install",
+    "theme": "Install",
+    "arrow": "→",
+    "canvas": {
+      "format": "story"
+    }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "heading": "Install",
+      "about": "Установка приложения: польза в первой строке. Не рисуй фальшивую кнопку Download на фото."
+    },
+    {
+      "mode": "B",
+      "heading": "Следующий шаг",
+      "about": "Один конкретный вывод."
+    }
+  ]
+}

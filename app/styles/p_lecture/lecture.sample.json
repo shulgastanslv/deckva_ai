@@ -1,0 +1,22 @@
+{
+  "meta": {
+    "title": "Lecture",
+    "theme": "Lecture",
+    "arrow": "→",
+    "canvas": {
+      "format": "wide"
+    }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "heading": "Lecture",
+      "about": "Учебный слайд: тезис в заголовке, короткое пояснение, без стены текста."
+    },
+    {
+      "mode": "B",
+      "heading": "Следующий шаг",
+      "about": "Один конкретный вывод."
+    }
+  ]
+}

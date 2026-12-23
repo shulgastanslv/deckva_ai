@@ -1,0 +1,22 @@
+{
+  "meta": {
+    "title": "Offer",
+    "theme": "Offer",
+    "arrow": "→",
+    "canvas": {
+      "format": "square"
+    }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "heading": "Offer",
+      "about": "Оффер в заголовке, условие в одной строке, один CTA."
+    },
+    {
+      "mode": "B",
+      "heading": "Следующий шаг",
+      "about": "Один конкретный вывод."
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "meta": {
+    "title": "Agenda",
+    "theme": "Agenda",
+    "arrow": "→",
+    "canvas": {
+      "format": "wide"
+    }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "heading": "Agenda",
+      "about": "Повестка: 3-5 пунктов, дальше секции с тем же визуальным ритмом."
+    },
+    {
+      "mode": "B",
+      "heading": "Следующий шаг",
+      "about": "Один конкретный вывод."
+    }
+  ]
+}

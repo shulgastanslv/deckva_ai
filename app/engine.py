@@ -25,6 +25,7 @@ import intent
 import language as language_mod
 import llm
 import logos
+import looks
 import mockups
 import params as params_mod
 import template as template_mod
@@ -92,17 +93,23 @@ def _fill(template: str, **values: object) -> str:
 
 
 def style_label(name: str) -> str:
-    return str(name or "").removeprefix("s_").replace("_", " ").strip().title()
+    raw = str(name or "")
+    for prefix in ("s_", "p_", "c_", "g_"):
+        if raw.startswith(prefix):
+            raw = raw.removeprefix(prefix)
+            break
+    return raw.replace("_", " ").strip().title()
 
 
 def discover_styles() -> dict[str, dict[str, Path]]:
+    looks.ensure()
     styles: dict[str, dict[str, Path]] = {}
     if not STYLES_DIR.exists():
         return styles
     for entry in STYLES_DIR.iterdir():
-        if not entry.is_dir() or not entry.name.startswith("s_"):
+        if not entry.is_dir() or entry.name[:2] not in {"s_", "p_", "c_"}:
             continue
-        stem = entry.name.removeprefix("s_")
+        stem = entry.name.split("_", 1)[1]
         paths = {
             "html": entry / f"{stem}.html",
             "css": entry / f"{stem}.css",
@@ -971,8 +978,9 @@ def run(
         merged_q = _uniq(list(merged_q) + list(plan["rules"]))
     freeform = known_style is None and not plan.get("custom")
     if style_name is None:
-        style_name = "s_base" if "s_base" in styles else pick_style(
-            topic, styles, brand_final, language, slides_final
+        carousel_styles = {name: paths for name, paths in styles.items() if name.startswith("s_")}
+        style_name = "s_base" if "s_base" in carousel_styles else pick_style(
+            topic, carousel_styles or styles, brand_final, language, slides_final
         )
         freeform = True
 
@@ -980,6 +988,13 @@ def run(
     rules = load_style_rules(paths["md"])
     sample = load_style_sample(paths["sample"])
     visual = load_style_visual(paths["css"])
+    look = looks.by_id(style_name)
+    if look:
+        visual["palette"] = {**visual.get("palette", {}), **look["palette"]}
+        visual["fonts"] = {**visual.get("fonts", {}), **look["fonts"]}
+        if not canvas_format:
+            canvas_format = str(look.get("canvas") or canvas_format or "")
+        merged_q = _uniq(list(merged_q) + [str(look.get("rule") or "")])
     locked_palette = False
     if isinstance(plan.get("visual"), dict):
         custom_visual = plan["visual"]
@@ -1068,6 +1083,10 @@ def run(
     }
     if public_format:
         data["meta"]["format"] = public_format
+    if look:
+        data["meta"]["layout"] = look.get("layout") or "photo_top"
+        data["meta"]["frame"] = True
+        data["meta"]["look"] = look["id"]
     if str(style_name).startswith("g_"):
         record = next((item for item in template_mod.list_templates() if item.get("id") == style_name), {})
         data["meta"]["layout"] = record.get("layout") or "photo_top"

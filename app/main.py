@@ -12,7 +12,9 @@ import template as template_mod
 import describe as describe_mod
 import engine
 import jobs
+import looks
 import media
+import theory
 import mockups
 import brand as brand_mod
 import video_store
@@ -98,6 +100,22 @@ def get_styles() -> StylesResponse:
 def get_templates() -> dict:
     items = template_mod.list_templates()
     return {"templates": items, "count": len(items)}
+
+
+@app.get("/looks")
+def get_looks() -> dict:
+    looks.ensure()
+    items = looks.all_looks()
+    return {
+        "presentations": list(looks.PRESENTATIONS),
+        "creatives": list(looks.CREATIVES),
+        "count": len(items),
+    }
+
+
+@app.get("/theory")
+def get_theory() -> dict:
+    return theory.catalog()
 
 
 @app.post("/search", response_model=SearchResponse)

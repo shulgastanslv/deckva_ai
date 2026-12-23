@@ -1,0 +1,22 @@
+{
+  "meta": {
+    "title": "Stage",
+    "theme": "Stage",
+    "arrow": "→",
+    "canvas": {
+      "format": "wide"
+    }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "heading": "Stage",
+      "about": "Сцена: тёмный фон, светлый текст, одна сильная фраза."
+    },
+    {
+      "mode": "B",
+      "heading": "Следующий шаг",
+      "about": "Один конкретный вывод."
+    }
+  ]
+}
