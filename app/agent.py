@@ -114,6 +114,9 @@ def produce(payload: dict[str, Any]) -> dict[str, Any]:
         "facts": (merged.get("sources") or {}).get("facts") or [],
     }
     result["suggested_formats"] = merged.get("suggested_formats")
+    lock = ((result.get("content") or {}).get("meta") or {}).get("brief_lock")
+    if lock:
+        result["brief_lock"] = lock
     return result
 
 

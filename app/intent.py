@@ -85,6 +85,11 @@ def user_copy_rules(slides: list[dict[str, str]]) -> list[str]:
 
 
 def brief_is_complete(text: str, answers: list[str] | None, assets: list[str] | None) -> bool:
+    import brief as brief_mod
+
+    locked = brief_mod.lock(text)
+    if locked.get("slides"):
+        return True
     copy = parse_user_copy(text)
     if copy:
         return True

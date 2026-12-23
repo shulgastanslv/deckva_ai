@@ -17,6 +17,7 @@ import requests
 from fastapi import HTTPException
 
 import analyze as analyze_mod
+import brief as brief_mod
 import config
 import formats as formats_mod
 import guard
@@ -912,9 +913,13 @@ def run(
     language = language_mod.resolve_language(" ".join([topic, *answers_clean]), language)
     guard.enforce(topic, language=language)
     extracted = params_mod.extract(topic)
-    user_copy = intent.parse_user_copy(topic)
-    from_answers_count = extracted.get("slides_count") or analyze_mod.parse_slides_count(answers_clean)
-    slides_final = len(user_copy) or from_answers_count or slides_count
+    locked_brief = brief_mod.lock(topic, slides_count=slides_count)
+    user_copy = [
+        {"heading": item.get("heading") or "", "about": item.get("about") or ""}
+        for item in locked_brief.get("slides") or []
+    ] or intent.parse_user_copy(topic)
+    from_answers_count = locked_brief.get("slides_count") or extracted.get("slides_count") or analyze_mod.parse_slides_count(answers_clean)
+    slides_final = from_answers_count or len(user_copy) or slides_count
     slides_final = max(1, min(20, int(slides_final)))
     if extracted.get("brand") and not brand:
         brand = str(extracted["brand"])
@@ -1059,14 +1064,7 @@ def run(
                 _use_text_slide(slide)
     else:
         data = attach_images(data, assets=assets, analysis=plan.get("analysis"))
-    if user_copy:
-        slides = [slide for slide in (data.get("slides") or []) if isinstance(slide, dict)]
-        for index, item in enumerate(user_copy):
-            if index >= len(slides):
-                break
-            slides[index]["heading"] = item["heading"]
-            if item.get("about"):
-                slides[index]["about"] = item["about"]
+    data = brief_mod.apply(data, locked_brief)
     data = humanize.humanize_content(
         data,
         source_text=" ".join([topic, *answers_clean]),
@@ -1075,6 +1073,8 @@ def run(
         imperfect=imperfect,
         fmt=public_format or "carousel",
     )
+    data = brief_mod.apply(data, locked_brief)
+    data["meta"]["brief_lock"] = brief_mod.check(data, locked_brief)
     data["meta"]["answers"] = answers_clean
     canvas_id = canvas_format if canvas_format in formats_mod.ids() else formats_mod.default_id()
     data["meta"]["canvas"] = {
@@ -1111,5 +1111,5 @@ def run(
         "out_dir": str(run_dir),
         "fabric": fabric_doc,
         "fabric_path": str(fabric_path),
-        "brief": {"answers": answers_clean},
+        "brief": {"answers": answers_clean, "lock": data["meta"].get("brief_lock")},
     }
