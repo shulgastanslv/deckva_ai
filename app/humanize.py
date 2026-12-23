@@ -5,6 +5,7 @@ import json
 import re
 from typing import Any
 
+import hooks
 import llm
 
 _AI_MARKERS = re.compile(
@@ -138,16 +139,7 @@ def _plain_english(text: str) -> str:
     value = text
     for hard, easy in replacements.items():
         value = re.sub(rf"\b{hard}\b", easy, value, flags=re.IGNORECASE)
-    parts = re.split(r"(?<=[.!?])\s+", value)
-    short = []
-    for part in parts:
-        words = part.split()
-        if len(words) > 22:
-            cut = " ".join(words[:18]).rstrip(",;:")
-            short.append(cut + ".")
-        else:
-            short.append(part)
-    return " ".join(item for item in short if item).strip()
+    return value
 
 
 def plainify_content(content: dict[str, Any], language: str) -> dict[str, Any]:
@@ -188,6 +180,13 @@ def humanize_content(
         rewritten = _rewrite_slides(data, source_text=source_text, language=language)
         if rewritten:
             data = rewritten
+    data = hooks.apply_copy(
+        data,
+        topic=source_text,
+        language=language,
+        fmt=fmt,
+        lock_copy=lock_copy,
+    )
     if not lock_copy:
         data = plainify_content(data, language)
         texts = _texts_from_content(data)
@@ -233,12 +232,14 @@ def _rewrite_slides(content: dict[str, Any], *, source_text: str, language: str)
             system=(
                 "You are a human editor. Rewrite slide copy so it sounds like a person talking, not like literature. "
                 "Keep the same language and the same number of slides. "
-                "Use short sentences and simple words. If the language is English, write at B1-B2 level. "
+                "Use short sentences and simple words, but keep the meaning and the reason to keep reading. "
+                "Do not turn the copy into a dry outline. "
+                "If the language is English, write at B1-B2 level. "
                 "Do not use em dashes, en dashes, or quotation marks. Do not use complex clauses. "
                 "Remove AI cliches, official tone, identical sentence length and fake polish. "
                 "Add concrete scenes from the source brief only. "
                 "Never invent reviews, case studies, percentages or numbers that are not in the source. "
-                "Keep headings short. Return JSON: "
+                "The first heading is a hook: a real situation, one gap, one promise. Return JSON: "
                 '{"slides":[{"heading":"...","about":"...","question":"...","answer":"..."}]}'
             ),
             user=json.dumps(payload, ensure_ascii=False),
