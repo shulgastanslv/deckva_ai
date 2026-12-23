@@ -11,6 +11,7 @@ PROJECT_DIR = APP_DIR.parent
 STYLES_DIR = APP_DIR / "styles"
 PROMPTS_DIR = APP_DIR / "prompts"
 OUT_DIR = APP_DIR / "out"
+TEMPLATES_DIR = OUT_DIR / "templates"
 PREVIEW_DIR = APP_DIR / "preview"
 ENV_PATH = PROJECT_DIR / ".env"
 

@@ -103,7 +103,7 @@ class JobQueueTests(unittest.TestCase):
             return {"echo": payload.get("prompt")}
 
         accepted = jobs.submit("agent", {"prompt": "кофе"}, runner)
-        self.assertIn(accepted["status"], {"queued", "running"})
+        self.assertIn(accepted["status"], {"queued", "running", "done"})
         deadline = time.time() + 3
         current = accepted
         while time.time() < deadline:

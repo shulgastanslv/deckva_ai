@@ -6,15 +6,21 @@ from typing import Any
 from fastapi import HTTPException
 
 import analyze as analyze_mod
+import assist
 import config
 import engine
 import formats as formats_mod
+import frame as frame_mod
+import guard
 import humanize
 import intent
 import language as language_mod
 import llm
 import media
+import params as params_mod
+import template as template_mod
 import vision
+import visuals
 
 _FORMAT_PROMPT = (config.PROMPTS_DIR / "format.txt").read_text(encoding="utf-8")
 
@@ -23,22 +29,31 @@ def _prompt_text(payload: dict[str, Any]) -> str:
     return str(payload.get("prompt") or payload.get("topic") or "").strip()
 
 
-def analyze(payload: dict[str, Any]) -> dict[str, Any]:
+def _prepare(payload: dict[str, Any]) -> tuple[str, list[str], list[str], list[str], str, str, dict[str, Any]]:
     topic = _prompt_text(payload)
     if not topic:
         raise HTTPException(status_code=400, detail="Нужен текст запроса.")
     answers = [a.strip() for a in (payload.get("answers") or []) if isinstance(a, str) and a.strip()]
-    assets = [a for a in (payload.get("assets") or []) if isinstance(a, str) and a.strip()]
-    references = [a for a in (payload.get("references") or []) if isinstance(a, str) and a.strip()]
+    assets = [a.strip() for a in (payload.get("assets") or []) if isinstance(a, str) and a.strip()][:8]
+    references = [a.strip() for a in (payload.get("references") or []) if isinstance(a, str) and a.strip()][:8]
     language = language_mod.resolve_language(
         " ".join([topic, *answers]),
         str(payload.get("language") or "") or None,
     )
-    fmt = intent.guess_format(topic, str(payload.get("format") or "auto"))
-    if intent.brief_is_complete(topic, answers, assets) and not answers:
+    guard.enforce(topic, language=language)
+    merged = params_mod.merge(payload, params_mod.extract(" ".join([topic, *answers])))
+    fmt = intent.guess_format(topic, str(merged.get("format") or "auto"))
+    answers = [a.strip() for a in (merged.get("answers") or answers) if isinstance(a, str) and a.strip()]
+    return topic, answers, assets, references, language, fmt, merged
+
+
+def analyze(payload: dict[str, Any]) -> dict[str, Any]:
+    topic, answers, assets, references, language, fmt, merged = _prepare(payload)
+    if intent.brief_is_complete(topic, answers, assets) and not payload.get("answers"):
         ready = analyze_mod._ready(language, answers)
         ready["language"] = language
         ready["format"] = fmt
+        ready["extracted"] = merged.get("extracted")
         return ready
 
     style_rules = None
@@ -57,28 +72,24 @@ def analyze(payload: dict[str, Any]) -> dict[str, Any]:
     )
     result["language"] = language
     result["format"] = intent.guess_format(topic, str(result.get("format") or fmt))
+    result["extracted"] = merged.get("extracted")
     return result
 
 
 def produce(payload: dict[str, Any]) -> dict[str, Any]:
-    topic = _prompt_text(payload)
-    if not topic:
-        raise HTTPException(status_code=400, detail="Нужен текст запроса.")
-    answers = [a.strip() for a in (payload.get("answers") or []) if isinstance(a, str) and a.strip()]
-    assets = [a.strip() for a in (payload.get("assets") or []) if isinstance(a, str) and a.strip()][:8]
-    references = [a.strip() for a in (payload.get("references") or []) if isinstance(a, str) and a.strip()][:8]
-    language = language_mod.resolve_language(
-        " ".join([topic, *answers]),
-        str(payload.get("language") or "") or None,
-    )
-    fmt = intent.guess_format(topic, str(payload.get("format") or "auto"))
+    topic, answers, assets, references, language, fmt, merged = _prepare(payload)
     if fmt == "carousel":
-        return _carousel(payload, topic, answers, assets, references, language)
-    if fmt == "presentation":
-        return _presentation(topic, answers, assets, language, payload)
-    if fmt in {"text", "ad", "reel", "image", "video"}:
-        return _media_format(fmt, topic, answers, assets, language, payload)
-    return _carousel(payload, topic, answers, assets, references, language)
+        result = _carousel(merged, topic, answers, assets, references, language)
+    elif fmt == "presentation":
+        result = _presentation(topic, answers, assets, language, merged)
+    elif fmt in {"text", "ad", "reel", "image", "video"}:
+        result = _media_format(fmt, topic, answers, assets, language, merged)
+    else:
+        result = _carousel(merged, topic, answers, assets, references, language)
+    content = result.get("content") if isinstance(result.get("content"), dict) else {}
+    result["assist"] = assist.pack(content, language=language, fmt=str(result.get("format") or fmt))
+    result["extracted"] = merged.get("extracted")
+    return result
 
 
 def _carousel(
@@ -102,6 +113,7 @@ def _carousel(
         show_arrow=bool(payload.get("show_arrow", True)),
         selection=payload.get("selection"),
         imperfect=bool(payload.get("imperfect")),
+        canvas_format=payload.get("canvas_format"),
     )
     result["format"] = "carousel"
     result["language"] = language
@@ -139,7 +151,7 @@ def _presentation(
     slides_count = int(payload.get("slides_count") or 8)
     result = engine.run(
         topic=topic,
-        style_name="s_base",
+        style_name=payload.get("style_name") or ("s_base" if not assets else None),
         slides_count=slides_count,
         brand=payload.get("brand"),
         language=language,
@@ -147,12 +159,75 @@ def _presentation(
         assets=assets or None,
         show_arrow=False,
         imperfect=bool(payload.get("imperfect")),
-        canvas_format="wide",
+        canvas_format=str(payload.get("canvas_format") or "wide"),
         public_format="presentation",
     )
     result["format"] = "presentation"
     result["language"] = language
     return result
+
+
+def _post_frame(
+    *,
+    heading: str,
+    about: str,
+    image_url: str,
+    language: str,
+    brand: str | None,
+    palette: dict[str, str] | None,
+    layout: str,
+    canvas: str,
+) -> dict[str, Any]:
+    colors = palette or {
+        "bg": "#F7F5F0",
+        "text": "#171717",
+        "secondary": "#605D57",
+        "accent": "#D95D39",
+        "surface": "#EAE6DE",
+    }
+    content = {
+        "meta": {
+            "title": heading,
+            "theme": heading[:40],
+            "language": language,
+            "brand": brand or "",
+            "showBrand": bool(brand),
+            "showArrow": False,
+            "palette": colors,
+            "fonts": {"display": "Manrope", "body": "Manrope"},
+            "sizes": {"heading": 64, "about": 32, "meta": 24, "arrow": 36},
+            "layout": layout,
+            "frame": True,
+            "canvas": {"format": canvas, "formats": formats_mod.ids()},
+            "style": "g_frame",
+        },
+        "slides": [
+            {
+                "mode": "A" if image_url else "B",
+                "heading": heading,
+                "about": about,
+                "imageUrl": image_url,
+                "assetBg": bool(image_url),
+            }
+        ],
+    }
+    fabric = {
+        "meta": content["meta"],
+        "slides": [
+            {
+                "version": "6.0.0",
+                "objects": frame_mod.slide_objects(content["meta"], content["slides"][0], 0, 1),
+                "background": colors["bg"],
+                "width": formats_mod.size(canvas)[0],
+                "height": formats_mod.size(canvas)[1],
+                "slideIndex": 0,
+                "slideLabel": "Frame 1",
+            }
+        ],
+    }
+    width, height = formats_mod.size(canvas)
+    frame_mod.assert_inside(fabric["slides"][0]["objects"], width, height)
+    return {"content": content, "fabric": fabric}
 
 
 def _media_format(
@@ -177,6 +252,32 @@ def _media_format(
         imperfect=bool(payload.get("imperfect")),
         fmt=fmt,
     )
+    image_info = {"source": "user" if assets else "none", "url": assets[0] if assets else ""}
+    if fmt in {"text", "ad"} and not image_info["url"]:
+        image_info = visuals.pick_image(
+            topic,
+            heading=str(content.get("headline") or content.get("hook") or content.get("title") or ""),
+        )
+    created = None
+    if assets or image_info.get("url"):
+        created = template_mod.create_from_photos(
+            assets or [str(image_info.get("url"))],
+            topic=topic,
+            palette=payload.get("palette") if isinstance(payload.get("palette"), dict) else None,
+        )
+    heading = str(content.get("headline") or content.get("hook") or content.get("title") or topic[:80])
+    about = str(content.get("primary") or content.get("body") or content.get("caption") or "")
+    canvas = str(payload.get("canvas_format") or ("square" if fmt == "ad" else "pin"))
+    framed = _post_frame(
+        heading=heading,
+        about=about[:280],
+        image_url=str(image_info.get("url") or ""),
+        language=language,
+        brand=payload.get("brand"),
+        palette=payload.get("palette") if isinstance(payload.get("palette"), dict) else (created or {}).get("palette"),
+        layout=str((created or {}).get("layout") or "photo_top"),
+        canvas=canvas if canvas in formats_mod.ids() else "pin",
+    )
     media_result = None
     make_media = bool(payload.get("generate_media"))
     if fmt == "image" or (fmt == "ad" and make_media):
@@ -192,13 +293,17 @@ def _media_format(
             duration=int(payload.get("duration") or plan.get("duration") or 5),
             aspect_ratio=str(payload.get("aspect_ratio") or "9:16"),
         )
+    content["image"] = image_info
+    if created:
+        content["meta"]["generated_style"] = created["id"]
+        content["meta"]["layout"] = created["layout"]
     return {
         "format": fmt,
         "language": language,
-        "content": content,
+        "content": {**content, "slides": framed["content"]["slides"], "meta": {**content.get("meta", {}), **framed["content"]["meta"]}},
+        "fabric": framed["fabric"],
         "media": media_result,
-        "canvas": {
-            "format": "story" if fmt in {"reel", "video"} else formats_mod.default_id(),
-        },
+        "canvas": {"format": canvas},
         "brief": {"answers": answers},
+        "template": created,
     }

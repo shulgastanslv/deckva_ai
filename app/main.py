@@ -8,6 +8,7 @@ from fastapi.staticfiles import StaticFiles
 
 import agent
 import config
+import template as template_mod
 import describe as describe_mod
 import engine
 import jobs
@@ -46,6 +47,8 @@ STYLES_DIR = config.STYLES_DIR
 app = FastAPI(title="deckva", version="1.2.0")
 app.mount("/style-files", StaticFiles(directory=STYLES_DIR), name="style_files")
 app.mount("/mockups", StaticFiles(directory=mockups.MOCKUPS_DIR), name="mockups")
+template_mod.ensure_dir()
+app.mount("/generated-styles", StaticFiles(directory=template_mod.TEMPLATES_DIR), name="generated_styles")
 
 
 @app.get("/preview", include_in_schema=False)
@@ -89,6 +92,12 @@ def get_styles() -> StylesResponse:
             )
         )
     return StylesResponse(styles=items, count=len(items))
+
+
+@app.get("/templates")
+def get_templates() -> dict:
+    items = template_mod.list_templates()
+    return {"templates": items, "count": len(items)}
 
 
 @app.post("/search", response_model=SearchResponse)

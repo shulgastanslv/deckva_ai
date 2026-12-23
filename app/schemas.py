@@ -116,6 +116,7 @@ class AnalyzeResponse(BaseModel):
     ready_to_generate: bool
     language: str | None = None
     format: str | None = None
+    extracted: dict[str, Any] | None = None
 
 
 class GenerateResponse(BaseModel):

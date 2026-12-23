@@ -7,6 +7,7 @@ from typing import Any
 
 import config
 import formats as formats_mod
+import frame as frame_mod
 import mockups
 
 W, H = formats_mod.size()
@@ -647,7 +648,10 @@ def slide_to_fabric(meta: dict[str, Any], slide: dict[str, Any], index: int, tot
         }
     ]
 
-    if meta.get("style") in mockups.LOGO_STYLES:
+    if meta.get("frame") or str(meta.get("style") or "").startswith("g_"):
+        objects = frame_mod.slide_objects(meta, slide, index, total)
+        frame_mod.assert_inside(objects, width, height)
+    elif meta.get("style") in mockups.LOGO_STYLES:
         _logo_layers(meta, slide, index, total, objects)
     elif meta.get("style") in mockups.MOCKUP_STYLES:
         _mockup_layers(meta, slide, index, total, objects)

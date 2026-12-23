@@ -19,12 +19,15 @@ from fastapi import HTTPException
 import analyze as analyze_mod
 import config
 import formats as formats_mod
+import guard
 import humanize
 import intent
 import language as language_mod
 import llm
 import logos
 import mockups
+import params as params_mod
+import template as template_mod
 import vision
 from fabric import build_fabric_doc
 from orchestrator import orchestrate
@@ -108,6 +111,13 @@ def discover_styles() -> dict[str, dict[str, Path]]:
             "sample": entry / f"{stem}.sample.json",
         }
         if all(path.exists() for path in paths.values()):
+            styles[entry.name] = paths
+    generated = template_mod.ensure_dir()
+    for entry in generated.iterdir():
+        if not entry.is_dir() or not entry.name.startswith("g_"):
+            continue
+        paths = template_mod.style_paths(entry.name)
+        if paths:
             styles[entry.name] = paths
     return styles
 
@@ -893,10 +903,16 @@ def run(
 
     answers_clean = [a.strip() for a in (answers or []) if isinstance(a, str) and a.strip()]
     language = language_mod.resolve_language(" ".join([topic, *answers_clean]), language)
+    guard.enforce(topic, language=language)
+    extracted = params_mod.extract(topic)
     user_copy = intent.parse_user_copy(topic)
-    from_answers_count = analyze_mod.parse_slides_count(answers_clean)
+    from_answers_count = extracted.get("slides_count") or analyze_mod.parse_slides_count(answers_clean)
     slides_final = len(user_copy) or from_answers_count or slides_count
     slides_final = max(1, min(20, int(slides_final)))
+    if extracted.get("brand") and not brand:
+        brand = str(extracted["brand"])
+    if extracted.get("canvas") and not canvas_format:
+        canvas_format = str(extracted["canvas"])
 
     brand_from_answers = analyze_mod.parse_brand(answers_clean)
     if brand_from_answers is not None:
@@ -914,6 +930,16 @@ def run(
     if not styles:
         raise HTTPException(status_code=404, detail="Нет доступных стилей в styles/.")
     known_style = style_name if style_name in styles else None
+    if not known_style and (assets or references):
+        created = template_mod.create_from_photos(
+            [*(assets or []), *(references or [])],
+            topic=topic.strip(),
+            palette=extracted.get("palette") if isinstance(extracted.get("palette"), dict) else None,
+        )
+        if created:
+            style_name = str(created["id"])
+            styles = discover_styles()
+            known_style = style_name if style_name in styles else None
     image_notes = vision.inspect_images(
         [*(assets or []), *(references or [])],
         topic=topic.strip(),
@@ -965,6 +991,9 @@ def run(
         if isinstance(custom_visual.get("fontUrls"), dict):
             visual["fontUrls"] = {**visual["fontUrls"], **custom_visual["fontUrls"]}
     visual = shuffle_mockup_palette(visual, style_name, locked=locked_palette)
+    if isinstance(extracted.get("palette"), dict):
+        visual["palette"] = {**visual.get("palette", {}), **extracted["palette"]}
+        locked_palette = True
     visual, revision_rules = apply_revisions(visual, answers_clean, selection)
     if revision_rules:
         merged_q = _uniq(list(merged_q) + revision_rules)
@@ -1039,6 +1068,11 @@ def run(
     }
     if public_format:
         data["meta"]["format"] = public_format
+    if str(style_name).startswith("g_"):
+        record = next((item for item in template_mod.list_templates() if item.get("id") == style_name), {})
+        data["meta"]["layout"] = record.get("layout") or "photo_top"
+        data["meta"]["frame"] = True
+        data["meta"]["generated_style"] = style_name
 
     try:
         run_dir = make_run_dir(style_name, out_root)
