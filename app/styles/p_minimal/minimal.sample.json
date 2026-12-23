@@ -1,0 +1,22 @@
+{
+  "meta": {
+    "title": "Minimal",
+    "theme": "Minimal",
+    "arrow": "→",
+    "canvas": {
+      "format": "wide"
+    }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "heading": "Minimal",
+      "about": "Минимум: заголовок-предложение и одна строка поддержки."
+    },
+    {
+      "mode": "B",
+      "heading": "Следующий шаг",
+      "about": "Один конкретный вывод."
+    }
+  ]
+}

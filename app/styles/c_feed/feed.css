@@ -1,0 +1,17 @@
+:root {
+  --bg: #FFFFFF;
+  --text: #111111;
+  --secondary: #555555;
+  --accent: #111111;
+  --surface: #F2F2F2;
+  --font-display: "Inter", Arial, sans-serif;
+  --font-body: "Inter", Arial, sans-serif;
+  --size-heading: 68px;
+  --size-about: 32px;
+  --size-meta: 24px;
+  --size-arrow: 36px;
+}
+.spread { display: flex; flex-direction: column; gap: 28px; min-height: 0; }
+.photo { flex: 1 0 42%; border-radius: 18px; }
+.mode-b .photo { display: none; }
+.theme { color: var(--secondary); }

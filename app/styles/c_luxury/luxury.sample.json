@@ -1,0 +1,22 @@
+{
+  "meta": {
+    "title": "Luxury",
+    "theme": "Luxury",
+    "arrow": "→",
+    "canvas": {
+      "format": "pin"
+    }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "heading": "Luxury",
+      "about": "Сдержанный люкс: мало слов, спокойный кадр, без кричащей скидки."
+    },
+    {
+      "mode": "B",
+      "heading": "Следующий шаг",
+      "about": "Один конкретный вывод."
+    }
+  ]
+}

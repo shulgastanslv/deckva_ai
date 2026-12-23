@@ -58,7 +58,7 @@ class GenerateRequest(BaseModel):
         None,
         description="Короткий brand/ник на слайдах (@handle). Не передавайте dump colors/fonts.",
     )
-    language: str = Field("ru", description="Язык текстов (ru/en/...)")
+    language: str = Field("ru", description="Подсказка языка. Если текст запроса на другом языке, язык берётся из текста.")
     questions: list[str] = Field(
         default_factory=list,
         description="Доп. правила — миксуются в промпт генерации",
@@ -82,6 +82,8 @@ class GenerateRequest(BaseModel):
         max_length=2000,
         description="Какие выделенные слайды или объекты править. Пусто — обычная генерация.",
     )
+    imperfect: bool = Field(False, description="Намеренно неровная сетка и типографика.")
+    format: str | None = Field(None, description="carousel | presentation")
 
 
 class AnalyzeRequest(BaseModel):
@@ -93,6 +95,14 @@ class AnalyzeRequest(BaseModel):
     answers: list[str] = Field(
         default_factory=list,
         description="Уже данные ответы на вопросы модели",
+    )
+    assets: list[str] = Field(default_factory=list, max_length=8)
+    references: list[str] = Field(default_factory=list, max_length=8)
+    format: str | None = Field(None, description="auto | carousel | text | ad | reel | presentation | image | video")
+    files: list[dict[str, Any]] = Field(
+        default_factory=list,
+        description="Файлы: {name, text} или {name, dataUrl} для txt, csv, json, md, pdf, docx.",
+        max_length=6,
     )
 
 
@@ -109,6 +119,11 @@ class AnalyzeResponse(BaseModel):
         None, description="Собранные ответы, без фиксированного брифа"
     )
     ready_to_generate: bool
+    language: str | None = None
+    format: str | None = None
+    extracted: dict[str, Any] | None = None
+    sources: dict[str, Any] | None = None
+    suggested_formats: list[dict[str, str]] | None = None
 
 
 class GenerateResponse(BaseModel):
@@ -195,6 +210,50 @@ class DescribeItem(BaseModel):
 class DescribeResponse(BaseModel):
     items: list[DescribeItem]
     count: int
+
+
+class AgentRequest(BaseModel):
+    prompt: str = Field(..., min_length=1, description="Текст запроса, описание или готовые тексты слайдов")
+    format: str = Field("auto", description="auto | carousel | text | ad | reel | presentation | image | video")
+    language: str | None = None
+    answers: list[str] = Field(default_factory=list)
+    assets: list[str] = Field(default_factory=list, max_length=8)
+    references: list[str] = Field(default_factory=list, max_length=8)
+    style_name: str | None = None
+    slides_count: int = Field(6, ge=1, le=20)
+    brand: str | None = None
+    show_arrow: bool = True
+    imperfect: bool = False
+    generate_media: bool = Field(False, description="Для image/ad/reel/video сразу вызвать генерацию медиа.")
+    aspect_ratio: str | None = None
+    duration: int | None = Field(None, ge=1, le=30)
+    questions: list[str] = Field(default_factory=list)
+    selection: str | None = Field(None, max_length=2000)
+    files: list[dict[str, Any]] = Field(
+        default_factory=list,
+        description="Файлы: {name, text} или {name, dataUrl} для txt, csv, json, md, pdf, docx.",
+        max_length=6,
+    )
+
+
+class JobAccepted(BaseModel):
+    id: str
+    kind: str
+    status: str
+    result: dict[str, Any] | None = None
+    error: str | None = None
+    created_at: float | None = None
+    started_at: float | None = None
+    finished_at: float | None = None
+
+
+class JobStats(BaseModel):
+    workers: int
+    total: int
+    queued: int
+    running: int
+    done: int
+    error: int
 
 
 class MediaVideoStatusResponse(BaseModel):

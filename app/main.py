@@ -6,14 +6,21 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
+import agent
 import config
+import template as template_mod
 import describe as describe_mod
 import engine
+import jobs
+import looks
 import media
+import theory
 import mockups
+import models
 import brand as brand_mod
 import video_store
 from schemas import (
+    AgentRequest,
     AnalyzeRequest,
     AnalyzeResponse,
     ApplyBrandRequest,
@@ -24,6 +31,8 @@ from schemas import (
     DescribeResponse,
     GenerateRequest,
     GenerateResponse,
+    JobAccepted,
+    JobStats,
     MediaGenerateRequest,
     MediaGenerateResponse,
     MediaModelsResponse,
@@ -41,6 +50,8 @@ STYLES_DIR = config.STYLES_DIR
 app = FastAPI(title="deckva", version="1.2.0")
 app.mount("/style-files", StaticFiles(directory=STYLES_DIR), name="style_files")
 app.mount("/mockups", StaticFiles(directory=mockups.MOCKUPS_DIR), name="mockups")
+template_mod.ensure_dir()
+app.mount("/generated-styles", StaticFiles(directory=template_mod.TEMPLATES_DIR), name="generated_styles")
 
 
 @app.get("/preview", include_in_schema=False)
@@ -86,6 +97,33 @@ def get_styles() -> StylesResponse:
     return StylesResponse(styles=items, count=len(items))
 
 
+@app.get("/templates")
+def get_templates() -> dict:
+    items = template_mod.list_templates()
+    return {"templates": items, "count": len(items)}
+
+
+@app.get("/looks")
+def get_looks() -> dict:
+    looks.ensure()
+    items = looks.all_looks()
+    return {
+        "presentations": list(looks.PRESENTATIONS),
+        "creatives": list(looks.CREATIVES),
+        "count": len(items),
+    }
+
+
+@app.get("/theory")
+def get_theory() -> dict:
+    return theory.catalog()
+
+
+@app.get("/models")
+def get_models() -> dict:
+    return models.catalog()
+
+
 @app.post("/search", response_model=SearchResponse)
 def search(req: SearchRequest) -> SearchResponse:
     token = config.require_env("ARENA_TOKEN")
@@ -129,6 +167,9 @@ def generate_carousel(req: GenerateRequest) -> GenerateResponse:
         assets=req.assets or None,
         references=req.references or None,
         selection=req.selection,
+        imperfect=req.imperfect,
+        canvas_format="wide" if req.format == "presentation" else None,
+        public_format=req.format if req.format == "presentation" else None,
     )
     return GenerateResponse(**result)
 
@@ -241,10 +282,45 @@ def analyze_topic(req: AnalyzeRequest) -> AnalyzeResponse:
     topic = req.topic.strip()
     if not topic:
         raise HTTPException(status_code=400, detail="topic не задан.")
-    result = engine.analyze_topic(
-        topic=topic,
-        language=req.language,
-        answers=req.answers or None,
-        style_name=req.style_name,
+    result = agent.analyze(
+        {
+            "prompt": topic,
+            "language": req.language,
+            "answers": req.answers,
+            "style_name": req.style_name,
+            "assets": req.assets,
+            "references": req.references,
+            "format": req.format or "auto",
+            "files": req.files,
+        }
     )
     return AnalyzeResponse(**result)
+
+
+@app.post("/agent/analyze", response_model=AnalyzeResponse)
+def agent_analyze(req: AgentRequest) -> AnalyzeResponse:
+    return AnalyzeResponse(**agent.analyze(req.model_dump()))
+
+
+@app.post("/agent/generate")
+def agent_generate(req: AgentRequest) -> dict:
+    return agent.produce(req.model_dump())
+
+
+@app.post("/jobs", response_model=JobAccepted)
+def enqueue_job(req: AgentRequest) -> JobAccepted:
+    job = jobs.submit("agent", req.model_dump(), agent.produce)
+    return JobAccepted(**job)
+
+
+@app.get("/jobs/stats", response_model=JobStats)
+def job_stats() -> JobStats:
+    return JobStats(**jobs.stats())
+
+
+@app.get("/jobs/{job_id}", response_model=JobAccepted)
+def job_status(job_id: str) -> JobAccepted:
+    job = jobs.get(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Задача не найдена.")
+    return JobAccepted(**job)

@@ -1,0 +1,22 @@
+{
+  "meta": {
+    "title": "Feed",
+    "theme": "Feed",
+    "arrow": "→",
+    "canvas": {
+      "format": "pin"
+    }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "heading": "Feed",
+      "about": "Лента: кадр читается за секунду, заголовок короткий."
+    },
+    {
+      "mode": "B",
+      "heading": "Следующий шаг",
+      "about": "Один конкретный вывод."
+    }
+  ]
+}

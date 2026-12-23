@@ -17,11 +17,20 @@ import requests
 from fastapi import HTTPException
 
 import analyze as analyze_mod
+import brief as brief_mod
 import config
 import formats as formats_mod
+import guard
+import humanize
+import intent
+import language as language_mod
 import llm
 import logos
+import looks
 import mockups
+import params as params_mod
+import template as template_mod
+import vision
 from fabric import build_fabric_doc
 from orchestrator import orchestrate
 from search import build_arena_queries, normalize_photo_kind, search_arena_for_images
@@ -85,17 +94,23 @@ def _fill(template: str, **values: object) -> str:
 
 
 def style_label(name: str) -> str:
-    return str(name or "").removeprefix("s_").replace("_", " ").strip().title()
+    raw = str(name or "")
+    for prefix in ("s_", "p_", "c_", "g_"):
+        if raw.startswith(prefix):
+            raw = raw.removeprefix(prefix)
+            break
+    return raw.replace("_", " ").strip().title()
 
 
 def discover_styles() -> dict[str, dict[str, Path]]:
+    looks.ensure()
     styles: dict[str, dict[str, Path]] = {}
     if not STYLES_DIR.exists():
         return styles
     for entry in STYLES_DIR.iterdir():
-        if not entry.is_dir() or not entry.name.startswith("s_"):
+        if not entry.is_dir() or entry.name[:2] not in {"s_", "p_", "c_"}:
             continue
-        stem = entry.name.removeprefix("s_")
+        stem = entry.name.split("_", 1)[1]
         paths = {
             "html": entry / f"{stem}.html",
             "css": entry / f"{stem}.css",
@@ -104,6 +119,13 @@ def discover_styles() -> dict[str, dict[str, Path]]:
             "sample": entry / f"{stem}.sample.json",
         }
         if all(path.exists() for path in paths.values()):
+            styles[entry.name] = paths
+    generated = template_mod.ensure_dir()
+    for entry in generated.iterdir():
+        if not entry.is_dir() or not entry.name.startswith("g_"):
+            continue
+        paths = template_mod.style_paths(entry.name)
+        if paths:
             styles[entry.name] = paths
     return styles
 
@@ -519,6 +541,7 @@ def generate(
     questions: list[str] | None,
     show_arrow: bool,
     retry_errors: list[str] | None = None,
+    freeform: bool = False,
 ) -> dict:
     user = _fill(
         _read(PROMPTS_DIR / "generate_user.txt"),
@@ -544,8 +567,9 @@ def generate(
             user += (
                 "\nСлайды с мокапом или логотипом должны быть mode A: imagePrompt, photoKind и arenaQueries обязательны."
             )
+    system_name = "carousel.txt" if freeform else "generate.txt"
     return llm.chat_json(
-        system=_read(PROMPTS_DIR / "generate.txt"),
+        system=_read(PROMPTS_DIR / system_name),
         user=user,
         temperature=0.45,
         timeout=120,
@@ -561,16 +585,23 @@ def attach_images(
 ) -> dict:
     pending = [a.strip() for a in (assets or []) if isinstance(a, str) and a.strip()][:8]
     slides = [slide for slide in (data.get("slides") or []) if isinstance(slide, dict)]
+    vision = analysis if isinstance(analysis, dict) else {}
     if pending:
-        # User product photos become carousel backgrounds, cycling across slides.
         meta = data.get("meta") if isinstance(data.get("meta"), dict) else {}
         targets = slides
         if meta.get("style") in {"s_resources", "s_dev_tools"} and len(slides) > 2:
             targets = slides[1:-1]
         for index, slide in enumerate(targets):
+            if index >= len(pending):
+                break
             slide["mode"] = "A"
-            slide["imageUrl"] = pending[index % len(pending)]
+            slide["imageUrl"] = pending[index]
             slide["assetBg"] = True
+        leftover = [slide for slide in targets if not slide.get("imageUrl")]
+        for slide in leftover:
+            slide["mode"] = "A"
+        if leftover:
+            _fill_similar(data, leftover, vision)
         return data
 
     missing = [(i, s) for i, s in enumerate(slides, 1) if s.get("mode") == "A" and not s.get("imageUrl")]
@@ -599,9 +630,9 @@ def attach_images(
     grid = meta.get("style") == "s_checklist"
     allow_ui = meta.get("style") in {"s_screenshots", "s_resources"}
     used = {s["imageUrl"] for s in slides if s.get("imageUrl")}
-    vision = analysis if isinstance(analysis, dict) else {}
     extra_queries = [q for q in (vision.get("photo_queries") or []) if isinstance(q, str)]
     vision_kind = vision.get("photo_kind")
+    reference_images = [img for img in (vision.get("encoded") or []) if isinstance(img, str)]
     for index, slide in missing:
         queries = list(slide.get("arenaQueries") or [])
         queries.extend(extra_queries)
@@ -616,6 +647,7 @@ def attach_images(
                 image_prompt=str(slide.get("imagePrompt") or ""),
                 exclude_urls=used,
                 allow_ui=allow_ui,
+                reference_images=reference_images or None,
             )
         except Exception as exc:
             # Photo selection is optional; text generation and export errors still propagate.
@@ -639,6 +671,42 @@ def attach_images(
     return data
 
 
+def _fill_similar(data: dict, slides: list[dict], analysis: dict) -> None:
+    token = config.optional_env("ARENA_TOKEN")
+    if not token:
+        for slide in slides:
+            _use_text_slide(slide)
+        return
+    meta = data.get("meta") or {}
+    used = {s["imageUrl"] for s in (data.get("slides") or []) if isinstance(s, dict) and s.get("imageUrl")}
+    extra_queries = [q for q in (analysis.get("photo_queries") or []) if isinstance(q, str)]
+    reference_images = [img for img in (analysis.get("encoded") or []) if isinstance(img, str)]
+    for slide in slides:
+        queries = list(slide.get("arenaQueries") or [])
+        queries.extend(extra_queries)
+        try:
+            urls = search_arena_for_images(
+                topic=str(meta.get("title") or slide.get("heading") or ""),
+                count=1,
+                bearer_token=token,
+                queries=queries,
+                photo_kind=slide.get("photoKind") or analysis.get("photo_kind"),
+                heading=str(slide.get("heading") or ""),
+                image_prompt=str(slide.get("imagePrompt") or ""),
+                exclude_urls=used,
+                reference_images=reference_images or None,
+            )
+        except Exception as exc:
+            _LOG.warning("Похожее фото не найдено: %s", type(exc).__name__)
+            urls = []
+        if not urls:
+            _use_text_slide(slide)
+            continue
+        slide["mode"] = "A"
+        slide["imageUrl"] = urls[0]
+        used.update(urls)
+
+
 def make_run_dir(style_name: str, out_root: Path | None = None) -> Path:
     stamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     safe = "".join(c if c.isalnum() or c in "-_" else "_" for c in style_name)
@@ -656,9 +724,13 @@ def analyze_topic(
     if not topic or not str(topic).strip():
         raise HTTPException(status_code=400, detail="topic не задан.")
     style_rules = load_style_rules(resolve_style(style_name)["md"]) if style_name else None
+    resolved = language_mod.resolve_language(
+        " ".join([topic.strip(), *(answers or [])]),
+        language,
+    )
     return analyze_mod.analyze(
         topic.strip(),
-        language=language,
+        language=resolved,
         answers=answers,
         style_rules=style_rules,
     )
@@ -830,14 +902,29 @@ def run(
     out_root: Path | None = None,
     show_arrow: bool = True,
     selection: str | None = None,
+    imperfect: bool = False,
+    canvas_format: str | None = None,
+    public_format: str | None = None,
 ) -> dict:
     if not topic or not topic.strip():
         raise HTTPException(status_code=400, detail="topic не задан.")
 
     answers_clean = [a.strip() for a in (answers or []) if isinstance(a, str) and a.strip()]
-    from_answers_count = analyze_mod.parse_slides_count(answers_clean)
-    slides_final = from_answers_count or slides_count
+    language = language_mod.resolve_language(" ".join([topic, *answers_clean]), language)
+    guard.enforce(topic, language=language)
+    extracted = params_mod.extract(topic)
+    locked_brief = brief_mod.lock(topic, slides_count=slides_count)
+    user_copy = [
+        {"heading": item.get("heading") or "", "about": item.get("about") or ""}
+        for item in locked_brief.get("slides") or []
+    ] or intent.parse_user_copy(topic)
+    from_answers_count = locked_brief.get("slides_count") or extracted.get("slides_count") or analyze_mod.parse_slides_count(answers_clean)
+    slides_final = from_answers_count or len(user_copy) or slides_count
     slides_final = max(1, min(20, int(slides_final)))
+    if extracted.get("brand") and not brand:
+        brand = str(extracted["brand"])
+    if extracted.get("canvas") and not canvas_format:
+        canvas_format = str(extracted["canvas"])
 
     brand_from_answers = analyze_mod.parse_brand(answers_clean)
     if brand_from_answers is not None:
@@ -848,12 +935,30 @@ def run(
         _clean_questions(questions)
         + analyze_mod.answers_to_rules(answers_clean)
         + selection_rules(selection)
+        + intent.user_copy_rules(user_copy)
     )
 
     styles = discover_styles()
     if not styles:
         raise HTTPException(status_code=404, detail="Нет доступных стилей в styles/.")
     known_style = style_name if style_name in styles else None
+    if not known_style and (assets or references):
+        created = template_mod.create_from_photos(
+            [*(assets or []), *(references or [])],
+            topic=topic.strip(),
+            palette=extracted.get("palette") if isinstance(extracted.get("palette"), dict) else None,
+        )
+        if created:
+            style_name = str(created["id"])
+            styles = discover_styles()
+            known_style = style_name if style_name in styles else None
+    image_notes = vision.inspect_images(
+        [*(assets or []), *(references or [])],
+        topic=topic.strip(),
+        language=language,
+    ) if (assets or references) else {}
+    if image_notes.get("notes"):
+        merged_q = _uniq(list(merged_q) + [str(image_notes["notes"])])
     plan = orchestrate(
         topic=topic.strip(),
         references=None if known_style else references,
@@ -861,17 +966,40 @@ def run(
         style_name=known_style or style_name,
         language=language,
     )
+    if image_notes:
+        analysis = dict(plan.get("analysis") or {})
+        analysis["photo_queries"] = list(dict.fromkeys(
+            [*(analysis.get("photo_queries") or []), *(image_notes.get("photo_queries") or [])]
+        ))
+        analysis["photo_kind"] = analysis.get("photo_kind") or image_notes.get("photo_kind")
+        analysis["encoded"] = image_notes.get("encoded") or analysis.get("encoded")
+        if image_notes.get("palette") and not analysis.get("visual"):
+            analysis["visual"] = {"palette": image_notes["palette"]}
+        plan["analysis"] = analysis
+        plan["vision"] = True
     if plan.get("style_name"):
         style_name = str(plan["style_name"])
     if plan.get("rules"):
         merged_q = _uniq(list(merged_q) + list(plan["rules"]))
+    freeform = known_style is None and not plan.get("custom")
     if style_name is None:
-        style_name = pick_style(topic, styles, brand_final, language, slides_final)
+        carousel_styles = {name: paths for name, paths in styles.items() if name.startswith("s_")}
+        style_name = "s_base" if "s_base" in carousel_styles else pick_style(
+            topic, carousel_styles or styles, brand_final, language, slides_final
+        )
+        freeform = True
 
     paths = resolve_style(style_name)
     rules = load_style_rules(paths["md"])
     sample = load_style_sample(paths["sample"])
     visual = load_style_visual(paths["css"])
+    look = looks.by_id(style_name)
+    if look:
+        visual["palette"] = {**visual.get("palette", {}), **look["palette"]}
+        visual["fonts"] = {**visual.get("fonts", {}), **look["fonts"]}
+        if not canvas_format:
+            canvas_format = str(look.get("canvas") or canvas_format or "")
+        merged_q = _uniq(list(merged_q) + [str(look.get("rule") or "")])
     locked_palette = False
     if isinstance(plan.get("visual"), dict):
         custom_visual = plan["visual"]
@@ -883,6 +1011,9 @@ def run(
         if isinstance(custom_visual.get("fontUrls"), dict):
             visual["fontUrls"] = {**visual["fontUrls"], **custom_visual["fontUrls"]}
     visual = shuffle_mockup_palette(visual, style_name, locked=locked_palette)
+    if isinstance(extracted.get("palette"), dict):
+        visual["palette"] = {**visual.get("palette", {}), **extracted["palette"]}
+        locked_palette = True
     visual, revision_rules = apply_revisions(visual, answers_clean, selection)
     if revision_rules:
         merged_q = _uniq(list(merged_q) + revision_rules)
@@ -902,6 +1033,7 @@ def run(
             questions=merged_q,
             show_arrow=arrow_on,
             retry_errors=errors or None,
+            freeform=freeform,
         )
         data = normalize(
             data,
@@ -932,11 +1064,34 @@ def run(
                 _use_text_slide(slide)
     else:
         data = attach_images(data, assets=assets, analysis=plan.get("analysis"))
+    data = brief_mod.apply(data, locked_brief)
+    data = humanize.humanize_content(
+        data,
+        source_text=" ".join([topic, *answers_clean]),
+        language=language,
+        lock_copy=bool(user_copy),
+        imperfect=imperfect,
+        fmt=public_format or "carousel",
+    )
+    data = brief_mod.apply(data, locked_brief)
+    data["meta"]["brief_lock"] = brief_mod.check(data, locked_brief)
     data["meta"]["answers"] = answers_clean
+    canvas_id = canvas_format if canvas_format in formats_mod.ids() else formats_mod.default_id()
     data["meta"]["canvas"] = {
-        "format": formats_mod.default_id(),
+        "format": canvas_id,
         "formats": formats_mod.ids(),
     }
+    if public_format:
+        data["meta"]["format"] = public_format
+    if look:
+        data["meta"]["layout"] = look.get("layout") or "photo_top"
+        data["meta"]["frame"] = True
+        data["meta"]["look"] = look["id"]
+    if str(style_name).startswith("g_"):
+        record = next((item for item in template_mod.list_templates() if item.get("id") == style_name), {})
+        data["meta"]["layout"] = record.get("layout") or "photo_top"
+        data["meta"]["frame"] = True
+        data["meta"]["generated_style"] = style_name
 
     try:
         run_dir = make_run_dir(style_name, out_root)
@@ -956,5 +1111,5 @@ def run(
         "out_dir": str(run_dir),
         "fabric": fabric_doc,
         "fabric_path": str(fabric_path),
-        "brief": {"answers": answers_clean},
+        "brief": {"answers": answers_clean, "lock": data["meta"].get("brief_lock")},
     }

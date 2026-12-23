@@ -1,13 +1,16 @@
-"""Уточняющие вопросы перед генерацией карусели."""
+"""Уточняющие вопросы перед генерацией. Число вопросов решает модель."""
 from __future__ import annotations
 
 import re
 from typing import Any
 
+import brief as brief_mod
 import config
+import language as language_mod
 import llm
 
-MAX_QUESTIONS = 4
+# Safety ceiling only. The model may stop after zero questions.
+MAX_QUESTIONS = 8
 
 
 def _clean_answers(answers: list[str] | None) -> list[str]:
@@ -15,19 +18,19 @@ def _clean_answers(answers: list[str] | None) -> list[str]:
     for raw in answers or []:
         if isinstance(raw, str) and raw.strip():
             out.append(raw.strip())
-    return out[:12]
+    return out[:16]
 
 
-def _ready(language: str, answers: list[str], message: str | None = None) -> dict[str, Any]:
+def ready(language: str, answers: list[str], message: str | None = None) -> dict[str, Any]:
     text = (message or "").strip()
     if not text:
-        lang = str(language or "ru").lower()
-        if lang.startswith("en"):
-            text = "Ready to generate the carousel."
-        elif lang.startswith("ru"):
-            text = "Можно генерировать карусель."
+        lang = str(language or "en").lower()
+        if lang.startswith("ru"):
+            text = "Можно генерировать."
+        elif lang.startswith("uk"):
+            text = "Можна генерувати."
         else:
-            text = "Ready to generate the carousel."
+            text = "Ready to generate."
     return {
         "message": text,
         "suggestions": [],
@@ -40,17 +43,20 @@ def _ready(language: str, answers: list[str], message: str | None = None) -> dic
 
 def _normalize(data: dict[str, Any], language: str, answers: list[str]) -> dict[str, Any]:
     if bool(data.get("ready_to_generate")) or len(answers) >= MAX_QUESTIONS:
-        return _ready(language, answers, str(data.get("message") or ""))
+        ready_result = ready(language, answers, str(data.get("message") or ""))
+        if data.get("format"):
+            ready_result["format"] = data.get("format")
+        return ready_result
 
     message = str(data.get("message") or "").strip()
     if not message:
-        return _ready(language, answers)
+        return ready(language, answers)
 
     field = str(data.get("field") or "").strip() or None
     suggestions = [str(item).strip() for item in (data.get("suggestions") or []) if str(item).strip()][:5]
     questions = [str(item).strip() for item in (data.get("questions") or []) if str(item).strip()][:MAX_QUESTIONS]
     if not field and not questions and not suggestions:
-        return _ready(language, answers, message)
+        return ready(language, answers, message)
     return {
         "message": message,
         "suggestions": suggestions,
@@ -58,6 +64,7 @@ def _normalize(data: dict[str, Any], language: str, answers: list[str]) -> dict[
         "field": field,
         "brief": {"answers": answers},
         "ready_to_generate": False,
+        "format": data.get("format"),
     }
 
 
@@ -101,27 +108,33 @@ def analyze(
     language: str = "ru",
     answers: list[str] | None = None,
     style_rules: str | None = None,
+    context: str | None = None,
 ) -> dict[str, Any]:
     cleaned = _clean_answers(answers)
-    if len(cleaned) >= MAX_QUESTIONS:
-        return _ready(language, cleaned)
+    resolved = language_mod.resolve_language(" ".join([topic, *cleaned]), language)
+    if len(cleaned) >= MAX_QUESTIONS or (not cleaned and brief_mod.can_skip_questions(topic, cleaned, None)):
+        return ready(resolved, cleaned)
 
-    prompt = (config.PROMPTS_DIR / "analyze.txt").read_text(encoding="utf-8").replace("{max_q}", str(MAX_QUESTIONS))
+    prompt = (config.PROMPTS_DIR / "analyze.txt").read_text(encoding="utf-8")
     user = (
-        f"Тема: {topic}\n"
-        f"Язык: {language}\n"
-        f"Уже данные ответы ({len(cleaned)} из {MAX_QUESTIONS}):\n"
-        + ("\n".join(f"- {item}" for item in cleaned) if cleaned else "- пока нет")
-        + "\n\nЕсли по теме уже можно собрать конкретную карусель, не задавай вопрос."
+        f"Brief: {topic}\n"
+        f"Language: {resolved} ({language_mod.language_name(resolved)})\n"
+        f"Answers so far ({len(cleaned)}):\n"
+        + ("\n".join(f"- {item}" for item in cleaned) if cleaned else "- none")
+        + "\n\nIf the brief is already specific enough, do not ask a question."
     )
+    if context:
+        user += f"\n\nContext:\n{context}"
     if style_rules:
-        user += f"\n\nПравила выбранного стиля:\n{style_rules.strip()}"
+        user += f"\n\nSelected style rules:\n{style_rules.strip()}"
 
     data = llm.chat_json(
         system=prompt,
         user=user,
         temperature=0.2,
         timeout=60,
-        title="carousel-analyze",
+        title="design-analyze",
     )
-    return _normalize(data, language, cleaned)
+    result = _normalize(data, resolved, cleaned)
+    result["language"] = resolved
+    return result

@@ -1,0 +1,22 @@
+{
+  "meta": {
+    "title": "Versus",
+    "theme": "Versus",
+    "arrow": "→",
+    "canvas": {
+      "format": "square"
+    }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "heading": "Versus",
+      "about": "Сравнение категорий, не атака на чужой бренд."
+    },
+    {
+      "mode": "B",
+      "heading": "Следующий шаг",
+      "about": "Один конкретный вывод."
+    }
+  ]
+}

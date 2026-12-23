@@ -1,0 +1,17 @@
+:root {
+  --bg: #FFF4E8;
+  --text: #2A1408;
+  --secondary: #7A4A28;
+  --accent: #E24B1A;
+  --surface: #F6D7BE;
+  --font-display: "Unbounded", Arial, sans-serif;
+  --font-body: "Manrope", Arial, sans-serif;
+  --size-heading: 68px;
+  --size-about: 32px;
+  --size-meta: 24px;
+  --size-arrow: 36px;
+}
+.spread { display: flex; flex-direction: column; gap: 28px; min-height: 0; }
+.photo { flex: 1 0 42%; border-radius: 18px; }
+.mode-b .photo { display: none; }
+.theme { color: var(--secondary); }

@@ -1,0 +1,22 @@
+{
+  "meta": {
+    "title": "Workshop",
+    "theme": "Workshop",
+    "arrow": "→",
+    "canvas": {
+      "format": "wide"
+    }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "heading": "Workshop",
+      "about": "Воркшоп: шаг, задание, критерий готовности."
+    },
+    {
+      "mode": "B",
+      "heading": "Следующий шаг",
+      "about": "Один конкретный вывод."
+    }
+  ]
+}

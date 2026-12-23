@@ -6,30 +6,81 @@ import requests
 from fastapi import HTTPException
 
 import config
+import models
 
 OPENROUTER_BASE = config.OPENROUTER_BASE
-DEFAULT_IMAGE_MODEL = config.OPENROUTER_IMAGE_MODEL
-DEFAULT_VIDEO_MODEL = config.OPENROUTER_VIDEO_MODEL
+DEFAULT_IMAGE_MODEL = models.for_task("image")
+DEFAULT_VIDEO_MODEL = models.for_task("video")
 
 KNOWN_IMAGE_MODELS = (
-    "black-forest-labs/flux.2-klein-4b",
-    "black-forest-labs/flux-3-image-klein",
-    "openai/gpt-image-2",
-    "sourceful/riverflow-v2.5-fast",
-    "bytedance-seed/seedream-5-0-lite",
+    "google/gemini-nano-banana-3",
+    "google/gemini-nano-banana-2.1",
+    "google/gemini-3.1-flash-image",
+    "openai/gpt-image-2.6-flare",
+    "openai/gpt-image-2.6-sunburst",
+    "black-forest-labs/flux-3-image",
+    "bytedance-seed/seedream-5-5",
 )
 
 KNOWN_VIDEO_MODELS = (
+    "bytedance/seedance-2.6",
+    "bytedance/seedance-2.6-flash",
+    "bytedance/seedance-2.5",
     "bytedance/seedance-2.5-flash",
-    "bytedance/seedance-2.0-fast",
-    "google/gemini-omni-1.2-flash",
+    "meta/muse-video-2",
+    "google/veo-3.1",
     "google/veo-3.1-fast",
     "google/veo-3.1-lite",
-    "x-ai/grok-imagine-video-1.5-lite",
+    "alibaba/wan-3.0",
     "alibaba/wan-3.0-prime",
+    "google/gemini-omni-1.2-flash",
+    "x-ai/grok-imagine-video-1.5-lite",
 )
 
 VIDEO_CAPS: dict[str, dict[str, Any]] = {
+    "bytedance/seedance-2.6": {
+        "resolutions": ("720p", "1080p", "4K"),
+        "durations": tuple(range(4, 31)),
+        "aspects": ("16:9", "4:3", "1:1", "3:4", "9:16", "21:9"),
+        "default_resolution": "720p",
+        "default_duration": 5,
+    },
+    "bytedance/seedance-2.6-flash": {
+        "resolutions": ("720p", "1080p"),
+        "durations": tuple(range(4, 31)),
+        "aspects": ("16:9", "4:3", "1:1", "3:4", "9:16", "21:9"),
+        "default_resolution": "720p",
+        "default_duration": 5,
+    },
+    "bytedance/seedance-2.5": {
+        "resolutions": ("480p", "720p", "1080p"),
+        "durations": tuple(range(4, 31)),
+        "aspects": ("16:9", "4:3", "1:1", "3:4", "9:16", "21:9"),
+        "default_resolution": "720p",
+        "default_duration": 5,
+    },
+    "meta/muse-video-2": {
+        "resolutions": ("720p",),
+        "durations": tuple(range(4, 31)),
+        "aspects": ("16:9", "9:16", "1:1", "4:3", "3:4", "21:9"),
+        "default_resolution": "720p",
+        "default_duration": 5,
+        "audio_required": True,
+    },
+    "google/veo-3.1": {
+        "resolutions": ("720p", "1080p", "4K"),
+        "durations": (4, 6, 8),
+        "aspects": ("16:9", "9:16"),
+        "default_resolution": "1080p",
+        "default_duration": 8,
+    },
+    "alibaba/wan-3.0": {
+        "resolutions": ("480p", "720p", "1080p"),
+        "durations": tuple(range(2, 31)),
+        "aspects": ("16:9", "4:3", "1:1", "3:4", "9:16", "21:9"),
+        "default_resolution": "720p",
+        "default_duration": 5,
+    },
     "bytedance/seedance-2.5-flash": {
         "resolutions": ("480p", "720p"),
         "durations": tuple(range(4, 31)),
@@ -95,34 +146,6 @@ def _resolve_video_model(model: str | None) -> str:
     if requested in KNOWN_VIDEO_MODELS:
         return requested
     return DEFAULT_VIDEO_MODEL if DEFAULT_VIDEO_MODEL in KNOWN_VIDEO_MODELS else KNOWN_VIDEO_MODELS[0]
-
-
-def list_image_models() -> list[dict[str, Any]]:
-    try:
-        r = requests.get(
-            f"{OPENROUTER_BASE}/images/models",
-            headers=_headers(),
-            timeout=45,
-        )
-        r.raise_for_status()
-        return r.json().get("data") or []
-    except Exception as exc:  # noqa: BLE001
-        raise HTTPException(status_code=502, detail=f"OpenRouter: {exc}") from exc
-
-
-def list_video_models() -> list[dict[str, Any]]:
-    try:
-        r = requests.get(
-            f"{OPENROUTER_BASE}/videos/models",
-            headers=_headers(),
-            timeout=45,
-        )
-        r.raise_for_status()
-        data = r.json().get("data") or []
-        allowed = set(KNOWN_VIDEO_MODELS)
-        return [item for item in data if isinstance(item, dict) and item.get("id") in allowed]
-    except Exception as exc:  # noqa: BLE001
-        raise HTTPException(status_code=502, detail=f"OpenRouter: {exc}") from exc
 
 
 def generate_image(
@@ -201,7 +224,7 @@ def submit_video(
         "resolution": resolution,
         "aspect_ratio": aspect_ratio,
         "duration": duration_out,
-        "generate_audio": False,
+        "generate_audio": bool(caps.get("audio_required")),
     }
 
     try:

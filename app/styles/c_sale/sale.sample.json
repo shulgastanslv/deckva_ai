@@ -1,0 +1,22 @@
+{
+  "meta": {
+    "title": "Sale",
+    "theme": "Sale",
+    "arrow": "→",
+    "canvas": {
+      "format": "square"
+    }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "heading": "Sale",
+      "about": "Скидка и срок только из брифа. Один акцент, один CTA."
+    },
+    {
+      "mode": "B",
+      "heading": "Следующий шаг",
+      "about": "Один конкретный вывод."
+    }
+  ]
+}

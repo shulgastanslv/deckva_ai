@@ -1,0 +1,22 @@
+{
+  "meta": {
+    "title": "Manifesto",
+    "theme": "Manifesto",
+    "arrow": "→",
+    "canvas": {
+      "format": "wide"
+    }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "heading": "Manifesto",
+      "about": "Манифест: короткие утверждения, много воздуха, один акцент."
+    },
+    {
+      "mode": "B",
+      "heading": "Следующий шаг",
+      "about": "Один конкретный вывод."
+    }
+  ]
+}

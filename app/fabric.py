@@ -7,6 +7,7 @@ from typing import Any
 
 import config
 import formats as formats_mod
+import frame as frame_mod
 import mockups
 
 W, H = formats_mod.size()
@@ -360,6 +361,8 @@ def _editorial_layers(meta: dict, slide: dict, index: int, total: int, objects: 
         if full:
             layers.append({**objects[0], "id": "scrim", "name": "scrim", "opacity": .62})
         objects[1:1] = layers
+    nudge = int(slide.get("nudge") or 0) if slide.get("imperfect") or meta.get("imperfect") else 0
+    x += nudge
     for role, value, size, advance in flow:
         large = role in ("heading", "bigNumber")
         color = accent if role in ("question", "bigNumber") else ink
@@ -645,7 +648,11 @@ def slide_to_fabric(meta: dict[str, Any], slide: dict[str, Any], index: int, tot
         }
     ]
 
-    if meta.get("style") in mockups.LOGO_STYLES:
+    style_id = str(meta.get("style") or "")
+    if meta.get("frame") or style_id.startswith(("g_", "p_", "c_")):
+        objects = frame_mod.slide_objects(meta, slide, index, total)
+        frame_mod.assert_inside(objects, width, height)
+    elif meta.get("style") in mockups.LOGO_STYLES:
         _logo_layers(meta, slide, index, total, objects)
     elif meta.get("style") in mockups.MOCKUP_STYLES:
         _mockup_layers(meta, slide, index, total, objects)
