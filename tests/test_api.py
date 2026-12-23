@@ -1,0 +1,64 @@
+from __future__ import annotations
+
+import sys
+import time
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from fastapi.testclient import TestClient
+
+ROOT = Path(__file__).resolve().parents[1] / "app"
+sys.path.insert(0, str(ROOT))
+
+import main
+
+
+class ApiTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.client = TestClient(main.app)
+
+    def test_health(self) -> None:
+        response = self.client.get("/health")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], "ok")
+
+    def test_analyze_uses_request_language_and_can_be_ready(self) -> None:
+        with patch("agent.analyze_mod.analyze") as mocked:
+            mocked.return_value = {
+                "message": "Ready to generate.",
+                "suggestions": [],
+                "questions": [],
+                "field": None,
+                "brief": {"answers": []},
+                "ready_to_generate": True,
+                "language": "en",
+            }
+            response = self.client.post(
+                "/analyze",
+                json={"topic": "Make a carousel about home coffee storage", "language": "ru"},
+            )
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertTrue(body["ready_to_generate"])
+        self.assertEqual(body["language"], "en")
+
+    def test_job_queue_accepts_and_returns_result(self) -> None:
+        with patch("main.agent.produce", return_value={"format": "text", "language": "ru", "content": {"body": "ok"}}):
+            accepted = self.client.post("/jobs", json={"prompt": "Напиши пост про кофе", "format": "text"})
+            self.assertEqual(accepted.status_code, 200)
+            job_id = accepted.json()["id"]
+            deadline = time.time() + 3
+            payload = accepted.json()
+            while time.time() < deadline:
+                payload = self.client.get(f"/jobs/{job_id}").json()
+                if payload["status"] in {"done", "error"}:
+                    break
+                time.sleep(0.05)
+        self.assertEqual(payload["status"], "done")
+        self.assertEqual(payload["result"]["format"], "text")
+
+
+if __name__ == "__main__":
+    unittest.main()
