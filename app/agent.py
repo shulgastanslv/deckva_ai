@@ -9,11 +9,10 @@ import analyze as analyze_mod
 import assist
 import config
 import engine
-import files as files_mod
 import formats as formats_mod
 import frame as frame_mod
-import guard
 import humanize
+import intake
 import intent
 import language as language_mod
 import llm
@@ -21,7 +20,6 @@ import looks
 import theory
 import media
 import models
-import params as params_mod
 import template as template_mod
 import vision
 import visuals
@@ -29,50 +27,15 @@ import visuals
 _FORMAT_PROMPT = (config.PROMPTS_DIR / "format.txt").read_text(encoding="utf-8")
 
 
-def _prompt_text(payload: dict[str, Any]) -> str:
-    return str(payload.get("prompt") or payload.get("topic") or "").strip()
-
-
-def _prepare(payload: dict[str, Any]) -> tuple[str, list[str], list[str], list[str], str, str, dict[str, Any]]:
-    topic = _prompt_text(payload)
-    if not topic:
-        raise HTTPException(status_code=400, detail="Нужен текст запроса.")
-    answers = [a.strip() for a in (payload.get("answers") or []) if isinstance(a, str) and a.strip()]
-    assets = [a.strip() for a in (payload.get("assets") or []) if isinstance(a, str) and a.strip()][:8]
-    references = [a.strip() for a in (payload.get("references") or []) if isinstance(a, str) and a.strip()][:8]
-    digest = files_mod.read_files(payload.get("files") if isinstance(payload.get("files"), list) else [])
-    if digest.get("text"):
-        guard.enforce(str(digest["text"])[:2000], language=str(payload.get("language") or "ru"))
-    language = language_mod.resolve_language(
-        " ".join([topic, *answers, str(digest.get("text") or "")[:500]]),
-        str(payload.get("language") or "") or None,
-    )
-    guard.enforce(topic, language=language)
-    merged = params_mod.merge(payload, params_mod.extract(" ".join([topic, *answers])))
-    merged["sources"] = digest
-    merged["suggested_formats"] = files_mod.suggest_formats(digest, topic) if digest.get("files") else []
-    fmt = intent.guess_format(topic, str(merged.get("format") or "auto"))
-    if fmt == "carousel" and str(payload.get("format") or "auto") in {"", "auto"} and merged["suggested_formats"]:
-        named = intent.guess_format(topic, "auto")
-        if named == "carousel" and not any(word in topic.casefold() for word in ("карусел", "carousel")):
-            fmt = str(merged["suggested_formats"][0]["format"])
-    answers = [a.strip() for a in (merged.get("answers") or answers) if isinstance(a, str) and a.strip()]
-    if digest.get("brief"):
-        answers.append("File facts:\n" + str(digest["brief"]))
-        topic = topic + "\n\nFacts from files:\n" + str(digest["brief"])
-    return topic, answers, assets, references, language, fmt, merged
-
-
 def analyze(payload: dict[str, Any]) -> dict[str, Any]:
-    topic, answers, assets, references, language, fmt, merged = _prepare(payload)
-    has_file_facts = bool((merged.get("sources") or {}).get("facts"))
-    if (has_file_facts or intent.brief_is_complete(topic, answers, assets)) and not payload.get("answers"):
-        ready = analyze_mod._ready(language, answers)
-        ready["language"] = language
-        ready["format"] = fmt
-        ready["extracted"] = merged.get("extracted")
-        ready["sources"] = merged.get("sources")
-        ready["suggested_formats"] = merged.get("suggested_formats")
+    prepared = intake.prepare(payload)
+    if prepared.can_generate_now(payload.get("answers")):
+        ready = analyze_mod.ready(prepared.language, prepared.answers)
+        ready["language"] = prepared.language
+        ready["format"] = prepared.fmt
+        ready["extracted"] = prepared.payload.get("extracted")
+        ready["sources"] = prepared.payload.get("sources")
+        ready["suggested_formats"] = prepared.payload.get("suggested_formats")
         return ready
 
     style_rules = None
@@ -83,22 +46,35 @@ def analyze(payload: dict[str, Any]) -> dict[str, Any]:
         except HTTPException:
             style_rules = None
     result = analyze_mod.analyze(
-        topic,
-        language=language,
-        answers=answers,
+        prepared.topic,
+        language=prepared.language,
+        answers=prepared.answers,
         style_rules=style_rules,
-        context=intent.context_blob(topic, answers=answers, assets=assets, references=references, fmt=fmt),
+        context=intent.context_blob(
+            prepared.topic,
+            answers=prepared.answers,
+            assets=prepared.assets,
+            references=prepared.references,
+            fmt=prepared.fmt,
+        ),
     )
-    result["language"] = language
-    result["format"] = intent.guess_format(topic, str(result.get("format") or fmt))
-    result["extracted"] = merged.get("extracted")
-    result["sources"] = merged.get("sources")
-    result["suggested_formats"] = merged.get("suggested_formats")
+    result["language"] = prepared.language
+    result["format"] = intent.guess_format(prepared.topic, str(result.get("format") or prepared.fmt))
+    result["extracted"] = prepared.payload.get("extracted")
+    result["sources"] = prepared.payload.get("sources")
+    result["suggested_formats"] = prepared.payload.get("suggested_formats")
     return result
 
 
 def produce(payload: dict[str, Any]) -> dict[str, Any]:
-    topic, answers, assets, references, language, fmt, merged = _prepare(payload)
+    prepared = intake.prepare(payload)
+    topic = prepared.topic
+    answers = prepared.answers
+    assets = prepared.assets
+    references = prepared.references
+    language = prepared.language
+    fmt = prepared.fmt
+    merged = prepared.payload
     if fmt == "carousel":
         result = _carousel(merged, topic, answers, assets, references, language)
     elif fmt == "presentation":

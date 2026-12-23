@@ -1,4 +1,4 @@
-"""Read attached text and data files and turn them into a design brief."""
+"""Read attached files and turn them into facts for the design brief."""
 from __future__ import annotations
 
 import base64
@@ -10,8 +10,9 @@ from typing import Any
 
 from fastapi import HTTPException
 
+import documents
+
 _DATA_URL = re.compile(r"^data:([^;,]+)?(?:;charset=[^;,]+)?;base64,(.+)$", re.IGNORECASE | re.DOTALL)
-_TEXT_EXT = {".txt", ".md", ".csv", ".json", ".tsv"}
 _MAX_FILES = 6
 _MAX_CHARS = 20_000
 
@@ -72,26 +73,52 @@ def _summarize_json(text: str) -> dict[str, Any]:
     return {"kind": "json", "facts": facts, "preview": "\n".join(facts)[:1500]}
 
 
+def _summarize_document(kind: str, text: str, extracted: dict[str, Any] | None) -> dict[str, Any]:
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    headings = [str(item) for item in (extracted or {}).get("headings") or [] if str(item).strip()]
+    tables = [str(item) for item in (extracted or {}).get("tables") or [] if str(item).strip()]
+    facts: list[str] = []
+    for item in [*headings, *tables, *lines]:
+        if item not in facts:
+            facts.append(item[:240])
+        if len(facts) >= 12:
+            break
+    return {
+        "kind": kind,
+        "pages": (extracted or {}).get("pages"),
+        "headings": headings[:12],
+        "facts": facts,
+        "preview": "\n".join(lines[:20])[:1500],
+    }
+
+
 def read_one(item: dict[str, Any]) -> dict[str, Any]:
     name = str(item.get("name") or "file.txt").strip() or "file.txt"
     text = str(item.get("text") or "").strip()
     data_url = str(item.get("dataUrl") or item.get("data_url") or "").strip()
+    extracted: dict[str, Any] | None = None
     if not text and data_url:
         mime, raw = _decode_data_url(data_url)
         if mime.startswith("image/"):
             raise HTTPException(status_code=400, detail="Картинки передавайте в assets, не в files.")
-        text = _as_text(name, raw)
+        if documents.looks_like_document(name, mime, raw):
+            extracted = documents.extract(name, raw, mime)
+            text = str(extracted.get("text") or "")
+        else:
+            text = _as_text(name, raw)
     if not text:
         raise HTTPException(status_code=400, detail=f"В файле {name} нет текста.")
     if len(text) > _MAX_CHARS:
         text = text[:_MAX_CHARS]
     low = name.casefold()
-    summary: dict[str, Any]
     try:
         if low.endswith(".csv") or low.endswith(".tsv"):
             summary = _summarize_csv(text)
         elif low.endswith(".json"):
             summary = _summarize_json(text)
+        elif extracted or low.endswith((".pdf", ".docx", ".doc")):
+            kind = str((extracted or {}).get("kind") or ("pdf" if low.endswith(".pdf") else "docx"))
+            summary = _summarize_document(kind, text, extracted)
         else:
             lines = [line.strip() for line in text.splitlines() if line.strip()]
             summary = {"kind": "text", "facts": lines[:12], "preview": "\n".join(lines[:20])[:1500]}
@@ -113,7 +140,17 @@ def read_files(files: list[Any] | None) -> dict[str, Any]:
         facts.extend(str(fact) for fact in item.get("facts") or [])
     blob = "\n".join(f"{item['name']}: {item.get('preview') or ''}" for item in items)
     return {
-        "files": [{"name": item["name"], "kind": item.get("kind"), "rows": item.get("rows"), "columns": item.get("columns")} for item in items],
+        "files": [
+            {
+                "name": item["name"],
+                "kind": item.get("kind"),
+                "rows": item.get("rows"),
+                "columns": item.get("columns"),
+                "pages": item.get("pages"),
+                "headings": item.get("headings") or [],
+            }
+            for item in items
+        ],
         "facts": facts[:24],
         "brief": blob[:4000],
         "text": "\n\n".join(item["text"] for item in items)[:_MAX_CHARS],
@@ -125,7 +162,7 @@ def suggest_formats(digest: dict[str, Any], prompt: str = "") -> list[dict[str, 
     rows = sum(int(item.get("rows") or 0) for item in digest.get("files") or [])
     low = (prompt or "").casefold()
     suggestions = []
-    if "table" in kinds or rows >= 3 or any(word in low for word in ("отчет", "отчёт", "метрик", "data")):
+    if kinds & {"table", "pdf", "docx"} or rows >= 3 or any(word in low for word in ("отчет", "отчёт", "метрик", "data")):
         suggestions.append({"format": "presentation", "reason": "В файле есть таблица или несколько фактов, их удобно разложить по слайдам."})
     if any(word in low for word in ("реклам", "оффер", "скидк", "ad")) or "json" in kinds:
         suggestions.append({"format": "ad", "reason": "Короткий оффер или структурированные поля хорошо ложатся в креатив."})

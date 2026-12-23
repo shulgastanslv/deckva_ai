@@ -5,8 +5,8 @@ import json
 import re
 from typing import Any
 
-import humanize
 import llm
+import plain
 
 ARCHETYPES = (
     "problem",
@@ -183,8 +183,8 @@ def _rewrite(
         for original, item in zip(slides, fresh):
             slide = dict(original)
             if isinstance(item, dict):
-                heading = humanize.plainify(str(item.get("heading") or ""), language)
-                about = humanize.plainify(str(item.get("about") or ""), language)
+                heading = plain.plainify(str(item.get("heading") or ""), language)
+                about = plain.plainify(str(item.get("about") or ""), language)
                 if heading:
                     slide["heading"] = heading
                 if about:
@@ -194,5 +194,5 @@ def _rewrite(
     for key in ("hook", "headline", "body", "cta", "caption", "primary"):
         value = result.get(key)
         if isinstance(value, str) and value.strip():
-            data[key] = humanize.plainify(value, language)
+            data[key] = plain.plainify(value, language)
     return data

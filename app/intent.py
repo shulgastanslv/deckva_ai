@@ -84,23 +84,6 @@ def user_copy_rules(slides: list[dict[str, str]]) -> list[str]:
     return lines
 
 
-def brief_is_complete(text: str, answers: list[str] | None, assets: list[str] | None) -> bool:
-    import brief as brief_mod
-
-    locked = brief_mod.lock(text)
-    if locked.get("slides"):
-        return True
-    copy = parse_user_copy(text)
-    if copy:
-        return True
-    blob = " ".join([text or "", *(answers or [])]).strip()
-    if len(blob) >= 280:
-        return True
-    if assets and len(blob) >= 80:
-        return True
-    return False
-
-
 def context_blob(
     topic: str,
     *,

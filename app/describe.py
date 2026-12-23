@@ -6,7 +6,6 @@ from typing import Any
 
 from fastapi import HTTPException
 
-import config
 import llm
 
 _DATA_URL = re.compile(
@@ -53,7 +52,6 @@ def describe_image(data_url: str, *, name: str = "image", language: str = "ru") 
         temperature=0.2,
         timeout=60,
         title="deckva-describe",
-        model=config.OPENROUTER_VISION_MODEL,
     )
     fallback = re.sub(r"\.[A-Za-z0-9]+$", "", name).strip() or "Untitled image"
     title = _clip(payload.get("title"), 160, fallback)

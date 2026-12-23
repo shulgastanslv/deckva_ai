@@ -99,6 +99,11 @@ class AnalyzeRequest(BaseModel):
     assets: list[str] = Field(default_factory=list, max_length=8)
     references: list[str] = Field(default_factory=list, max_length=8)
     format: str | None = Field(None, description="auto | carousel | text | ad | reel | presentation | image | video")
+    files: list[dict[str, Any]] = Field(
+        default_factory=list,
+        description="Файлы: {name, text} или {name, dataUrl} для txt, csv, json, md, pdf, docx.",
+        max_length=6,
+    )
 
 
 class AnalyzeResponse(BaseModel):
@@ -226,7 +231,7 @@ class AgentRequest(BaseModel):
     selection: str | None = Field(None, max_length=2000)
     files: list[dict[str, Any]] = Field(
         default_factory=list,
-        description="Текстовые файлы: {name, text} или {name, dataUrl} для txt, csv, json, md.",
+        description="Файлы: {name, text} или {name, dataUrl} для txt, csv, json, md, pdf, docx.",
         max_length=6,
     )
 

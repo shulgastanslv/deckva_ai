@@ -4,7 +4,6 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-import config
 import llm
 from orchestrator import encode_references, load_reference_image, palette_from_pil
 
@@ -44,7 +43,6 @@ def inspect_images(
 
     try:
         result = llm.chat_json(
-            model=config.OPENROUTER_VISION_MODEL,
             title="user-image-vision",
             temperature=0.1,
             timeout=50,

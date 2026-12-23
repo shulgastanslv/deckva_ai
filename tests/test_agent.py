@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1] / "app"
 sys.path.insert(0, str(ROOT))
 
 import analyze
+import brief
 import humanize
 import intent
 import jobs
@@ -38,7 +39,7 @@ class IntentTests(unittest.TestCase):
         self.assertEqual(intent.guess_format("Сними рилс про обжарку"), "reel")
 
     def test_pasted_copy_is_complete(self) -> None:
-        self.assertTrue(intent.brief_is_complete("Слайд 1: Хук\nСлайд 2: Вывод", [], None))
+        self.assertTrue(brief.can_skip_questions("Слайд 1: Хук\nСлайд 2: Вывод", [], None))
 
 
 class AnalyzeTests(unittest.TestCase):

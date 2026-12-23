@@ -19,17 +19,7 @@ load_dotenv(ENV_PATH)
 load_dotenv()
 
 OPENROUTER_BASE = os.getenv("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1").rstrip("/")
-OPENROUTER_URL = os.getenv(
-    "OPENROUTER_URL", f"{OPENROUTER_BASE}/chat/completions"
-)
-OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", "anthropic/claude-sonnet-5.6")
-OPENROUTER_VISION_MODEL = os.getenv("OPENROUTER_VISION_MODEL", "google/gemini-3.8-flash")
-OPENROUTER_IMAGE_MODEL = os.getenv(
-    "OPENROUTER_IMAGE_MODEL", "google/gemini-nano-banana-3"
-)
-OPENROUTER_VIDEO_MODEL = os.getenv(
-    "OPENROUTER_VIDEO_MODEL", "bytedance/seedance-2.6"
-)
+OPENROUTER_URL = os.getenv("OPENROUTER_URL", f"{OPENROUTER_BASE}/chat/completions")
 
 SIZE_FLOOR = {"heading": 56, "about": 32, "meta": 24, "arrow": 36}
 

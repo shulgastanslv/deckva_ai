@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1] / "app"
 sys.path.insert(0, str(ROOT))
 
 import hooks
-import humanize
+import plain
 
 
 class HookScoreTests(unittest.TestCase):
@@ -29,7 +29,7 @@ class HookScoreTests(unittest.TestCase):
 class PlainMeaningTests(unittest.TestCase):
     def test_plainify_keeps_a_full_sentence(self) -> None:
         source = "If your cream stops working by lunch, check the layer under it before you buy a new one."
-        text = humanize.plainify(source, "en")
+        text = plain.plainify(source, "en")
         self.assertIn("check the layer", text)
         self.assertGreater(len(text.split()), 12)
 

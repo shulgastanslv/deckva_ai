@@ -67,6 +67,17 @@ def lock(text: str, *, slides_count: int | None = None) -> dict[str, Any]:
     }
 
 
+def can_skip_questions(text: str, answers: list[str] | None, assets: list[str] | None) -> bool:
+    if lock(text).get("slides"):
+        return True
+    blob = " ".join([text or "", *(answers or [])]).strip()
+    if len(blob) >= 280:
+        return True
+    if assets and len(blob) >= 80:
+        return True
+    return False
+
+
 def apply(data: dict[str, Any], brief: dict[str, Any]) -> dict[str, Any]:
     slides = [dict(slide) for slide in (data.get("slides") or []) if isinstance(slide, dict)]
     wanted = int(brief.get("slides_count") or len(slides) or 1)

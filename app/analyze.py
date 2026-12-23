@@ -4,8 +4,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
+import brief as brief_mod
 import config
-import intent
 import language as language_mod
 import llm
 
@@ -21,7 +21,7 @@ def _clean_answers(answers: list[str] | None) -> list[str]:
     return out[:16]
 
 
-def _ready(language: str, answers: list[str], message: str | None = None) -> dict[str, Any]:
+def ready(language: str, answers: list[str], message: str | None = None) -> dict[str, Any]:
     text = (message or "").strip()
     if not text:
         lang = str(language or "en").lower()
@@ -43,20 +43,20 @@ def _ready(language: str, answers: list[str], message: str | None = None) -> dic
 
 def _normalize(data: dict[str, Any], language: str, answers: list[str]) -> dict[str, Any]:
     if bool(data.get("ready_to_generate")) or len(answers) >= MAX_QUESTIONS:
-        ready = _ready(language, answers, str(data.get("message") or ""))
+        ready_result = ready(language, answers, str(data.get("message") or ""))
         if data.get("format"):
-            ready["format"] = data.get("format")
-        return ready
+            ready_result["format"] = data.get("format")
+        return ready_result
 
     message = str(data.get("message") or "").strip()
     if not message:
-        return _ready(language, answers)
+        return ready(language, answers)
 
     field = str(data.get("field") or "").strip() or None
     suggestions = [str(item).strip() for item in (data.get("suggestions") or []) if str(item).strip()][:5]
     questions = [str(item).strip() for item in (data.get("questions") or []) if str(item).strip()][:MAX_QUESTIONS]
     if not field and not questions and not suggestions:
-        return _ready(language, answers, message)
+        return ready(language, answers, message)
     return {
         "message": message,
         "suggestions": suggestions,
@@ -112,10 +112,8 @@ def analyze(
 ) -> dict[str, Any]:
     cleaned = _clean_answers(answers)
     resolved = language_mod.resolve_language(" ".join([topic, *cleaned]), language)
-    if intent.parse_user_copy(topic) or len(cleaned) >= MAX_QUESTIONS:
-        return _ready(resolved, cleaned)
-    if intent.brief_is_complete(topic, cleaned, None) and not cleaned:
-        return _ready(resolved, cleaned)
+    if len(cleaned) >= MAX_QUESTIONS or (not cleaned and brief_mod.can_skip_questions(topic, cleaned, None)):
+        return ready(resolved, cleaned)
 
     prompt = (config.PROMPTS_DIR / "analyze.txt").read_text(encoding="utf-8")
     user = (

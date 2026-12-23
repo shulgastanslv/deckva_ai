@@ -6,10 +6,11 @@ import requests
 from fastapi import HTTPException
 
 import config
+import models
 
 OPENROUTER_BASE = config.OPENROUTER_BASE
-DEFAULT_IMAGE_MODEL = config.OPENROUTER_IMAGE_MODEL
-DEFAULT_VIDEO_MODEL = config.OPENROUTER_VIDEO_MODEL
+DEFAULT_IMAGE_MODEL = models.for_task("image")
+DEFAULT_VIDEO_MODEL = models.for_task("video")
 
 KNOWN_IMAGE_MODELS = (
     "google/gemini-nano-banana-3",
@@ -145,34 +146,6 @@ def _resolve_video_model(model: str | None) -> str:
     if requested in KNOWN_VIDEO_MODELS:
         return requested
     return DEFAULT_VIDEO_MODEL if DEFAULT_VIDEO_MODEL in KNOWN_VIDEO_MODELS else KNOWN_VIDEO_MODELS[0]
-
-
-def list_image_models() -> list[dict[str, Any]]:
-    try:
-        r = requests.get(
-            f"{OPENROUTER_BASE}/images/models",
-            headers=_headers(),
-            timeout=45,
-        )
-        r.raise_for_status()
-        return r.json().get("data") or []
-    except Exception as exc:  # noqa: BLE001
-        raise HTTPException(status_code=502, detail=f"OpenRouter: {exc}") from exc
-
-
-def list_video_models() -> list[dict[str, Any]]:
-    try:
-        r = requests.get(
-            f"{OPENROUTER_BASE}/videos/models",
-            headers=_headers(),
-            timeout=45,
-        )
-        r.raise_for_status()
-        data = r.json().get("data") or []
-        allowed = set(KNOWN_VIDEO_MODELS)
-        return [item for item in data if isinstance(item, dict) and item.get("id") in allowed]
-    except Exception as exc:  # noqa: BLE001
-        raise HTTPException(status_code=502, detail=f"OpenRouter: {exc}") from exc
 
 
 def generate_image(

@@ -316,7 +316,6 @@ def analyze_references(
     style_names = ", ".join(sorted(styles))
     try:
         result = llm.chat_json(
-            model=config.OPENROUTER_VISION_MODEL,
             title="reference-orchestrator",
             temperature=0.15,
             timeout=50,

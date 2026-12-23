@@ -291,6 +291,7 @@ def analyze_topic(req: AnalyzeRequest) -> AnalyzeResponse:
             "assets": req.assets,
             "references": req.references,
             "format": req.format or "auto",
+            "files": req.files,
         }
     )
     return AnalyzeResponse(**result)
