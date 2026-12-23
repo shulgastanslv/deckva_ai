@@ -117,6 +117,8 @@ class AnalyzeResponse(BaseModel):
     language: str | None = None
     format: str | None = None
     extracted: dict[str, Any] | None = None
+    sources: dict[str, Any] | None = None
+    suggested_formats: list[dict[str, str]] | None = None
 
 
 class GenerateResponse(BaseModel):
@@ -222,6 +224,11 @@ class AgentRequest(BaseModel):
     duration: int | None = Field(None, ge=1, le=30)
     questions: list[str] = Field(default_factory=list)
     selection: str | None = Field(None, max_length=2000)
+    files: list[dict[str, Any]] = Field(
+        default_factory=list,
+        description="Текстовые файлы: {name, text} или {name, dataUrl} для txt, csv, json, md.",
+        max_length=6,
+    )
 
 
 class JobAccepted(BaseModel):

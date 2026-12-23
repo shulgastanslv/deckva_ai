@@ -107,6 +107,68 @@ def apply_imperfect(meta: dict[str, Any]) -> dict[str, Any]:
     return next_meta
 
 
+def plainify(text: str, language: str = "en") -> str:
+    value = str(text or "")
+    value = value.replace("—", ", ").replace("–", ", ").replace("−", "-")
+    for mark in ("«", "»", "“", "”", "„", "‟", '"'):
+        value = value.replace(mark, "")
+    value = re.sub(r"\s+,", ",", value)
+    value = re.sub(r",\s*,+", ",", value)
+    value = re.sub(r"\s{2,}", " ", value).strip(" ,")
+    if str(language or "").startswith("en"):
+        value = _plain_english(value)
+    return value
+
+
+def _plain_english(text: str) -> str:
+    replacements = {
+        "utilize": "use",
+        "utilise": "use",
+        "approximately": "about",
+        "therefore": "so",
+        "however": "but",
+        "in order to": "to",
+        "individuals": "people",
+        "assist": "help",
+        "purchase": "buy",
+        "commence": "start",
+        "demonstrate": "show",
+        "additional": "more",
+    }
+    value = text
+    for hard, easy in replacements.items():
+        value = re.sub(rf"\b{hard}\b", easy, value, flags=re.IGNORECASE)
+    parts = re.split(r"(?<=[.!?])\s+", value)
+    short = []
+    for part in parts:
+        words = part.split()
+        if len(words) > 22:
+            cut = " ".join(words[:18]).rstrip(",;:")
+            short.append(cut + ".")
+        else:
+            short.append(part)
+    return " ".join(item for item in short if item).strip()
+
+
+def plainify_content(content: dict[str, Any], language: str) -> dict[str, Any]:
+    data = dict(content)
+    slides = []
+    for slide in data.get("slides") or []:
+        if not isinstance(slide, dict):
+            continue
+        item = dict(slide)
+        for key in ("heading", "about", "question", "answer", "subheading"):
+            if item.get(key):
+                item[key] = plainify(str(item[key]), language)
+        slides.append(item)
+    if slides:
+        data["slides"] = slides
+    for key in ("caption", "headline", "primary", "cta", "script", "hook", "body", "title"):
+        if isinstance(data.get(key), str) and data.get(key):
+            data[key] = plainify(str(data[key]), language)
+    return data
+
+
 def humanize_content(
     content: dict[str, Any],
     *,
@@ -126,9 +188,13 @@ def humanize_content(
         rewritten = _rewrite_slides(data, source_text=source_text, language=language)
         if rewritten:
             data = rewritten
-            texts = _texts_from_content(data)
-            joined = "\n".join(texts)
-            report = scan_text(joined, source_text)
+    if not lock_copy:
+        data = plainify_content(data, language)
+        texts = _texts_from_content(data)
+        joined = "\n".join(texts)
+        report = scan_text(joined, source_text)
+        if "—" in joined or "–" in joined or '"' in joined:
+            report["flags"] = list(dict.fromkeys([*report["flags"], "literary_marks"]))
 
     meta = dict(data.get("meta") or {})
     if imperfect:
@@ -165,8 +231,10 @@ def _rewrite_slides(content: dict[str, Any], *, source_text: str, language: str)
     try:
         result = llm.chat_json(
             system=(
-                "You are a human editor. Rewrite slide copy so it sounds spoken, specific and uneven. "
+                "You are a human editor. Rewrite slide copy so it sounds like a person talking, not like literature. "
                 "Keep the same language and the same number of slides. "
+                "Use short sentences and simple words. If the language is English, write at B1-B2 level. "
+                "Do not use em dashes, en dashes, or quotation marks. Do not use complex clauses. "
                 "Remove AI cliches, official tone, identical sentence length and fake polish. "
                 "Add concrete scenes from the source brief only. "
                 "Never invent reviews, case studies, percentages or numbers that are not in the source. "

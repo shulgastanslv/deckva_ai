@@ -51,6 +51,21 @@ class ApiTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 400)
 
+    def test_analyze_reads_attached_table(self) -> None:
+        response = self.client.post(
+            "/agent/analyze",
+            json={
+                "prompt": "Сделай дизайн по этим данным",
+                "format": "auto",
+                "files": [{"name": "sales.csv", "text": "month,leads\nJan,12\nFeb,18\nMar,9"}],
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertTrue(body["ready_to_generate"])
+        self.assertEqual(body["suggested_formats"][0]["format"], "presentation")
+        self.assertTrue(body["sources"]["facts"])
+
     def test_job_queue_accepts_and_returns_result(self) -> None:
         with patch("main.agent.produce", return_value={"format": "text", "language": "ru", "content": {"body": "ok"}}):
             accepted = self.client.post("/jobs", json={"prompt": "Напиши пост про кофе", "format": "text"})

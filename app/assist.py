@@ -4,6 +4,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
+import humanize
+
 _WORD = re.compile(r"[^\W\d_]{4,}", re.UNICODE)
 
 
@@ -21,7 +23,7 @@ def pack(content: dict[str, Any], *, language: str, fmt: str) -> dict[str, Any]:
         if len(words) >= 6:
             break
     hashtags = [f"#{word}" for word in words[:5]]
-    caption = "\n\n".join(part for part in (heading, body[:280]) if part)
+    caption = humanize.plainify("\n\n".join(part for part in (heading, body[:280]) if part), language)
     alts = []
     for index, slide in enumerate(slides, 1):
         alts.append({

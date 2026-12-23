@@ -17,7 +17,8 @@ Rules:
 - Write every visible text in the request language.
 - One slide, one thought. First slide is a hook. Last slide is a concrete CTA.
 - heading up to 42 characters, about up to 120. Rewrite, do not cut words.
-- Sound like a person: uneven sentence length, specific scenes, no cliches, no official tone.
+- Sound like a person talking, not like literature. Short sentences, simple words. English copy stays at B1-B2.
+- Do not use long dashes or quotation marks. Do not use complex clauses.
 - Use only facts from the brief. Do not invent reviews, cases, percentages or numbers.
 - If the user pasted slide copy, keep that wording.
 - mode A needs imagePrompt, photoKind and arenaQueries in English. mode B omits those keys.
