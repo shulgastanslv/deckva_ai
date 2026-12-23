@@ -200,6 +200,7 @@ def apply_brand(req: ApplyBrandRequest) -> ApplyBrandResponse:
     return ApplyBrandResponse(content=updated, fabric=fabric, brand=brand_name)
 
 
+
 @app.get("/media/models", response_model=MediaModelsResponse)
 def media_models() -> MediaModelsResponse:
     return MediaModelsResponse(**media.cheap_catalog())
