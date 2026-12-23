@@ -16,6 +16,7 @@ import looks
 import media
 import theory
 import mockups
+import models
 import brand as brand_mod
 import video_store
 from schemas import (
@@ -116,6 +117,11 @@ def get_looks() -> dict:
 @app.get("/theory")
 def get_theory() -> dict:
     return theory.catalog()
+
+
+@app.get("/models")
+def get_models() -> dict:
+    return models.catalog()
 
 
 @app.post("/search", response_model=SearchResponse)

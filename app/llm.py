@@ -8,6 +8,7 @@ import requests
 from fastapi import HTTPException
 
 import config
+import models
 
 _FENCE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE)
 
@@ -36,7 +37,7 @@ def chat_json(
             config.OPENROUTER_URL,
             headers=config.openrouter_headers(title=title),
             json={
-                "model": model or config.OPENROUTER_MODEL,
+                "model": models.for_title(title, model),
                 "messages": [
                     {"role": "system", "content": system},
                     {"role": "user", "content": user},

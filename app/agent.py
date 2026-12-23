@@ -20,6 +20,7 @@ import llm
 import looks
 import theory
 import media
+import models
 import params as params_mod
 import template as template_mod
 import vision
@@ -319,12 +320,14 @@ def _media_format(
         prompt = str(plan.get("prompt") or plan.get("visual_prompt") or topic)
         media_result = media.generate_image(
             prompt,
+            model=models.image_for(fmt),
             aspect_ratio=str(payload.get("aspect_ratio") or ("1:1" if fmt == "ad" else "3:4")),
         )
     elif fmt in {"video", "reel"} and make_media:
         prompt = str(plan.get("video_prompt") or plan.get("prompt") or topic)
         media_result = media.submit_video(
             prompt,
+            model=models.for_task("video"),
             duration=int(payload.get("duration") or plan.get("duration") or 5),
             aspect_ratio=str(payload.get("aspect_ratio") or "9:16"),
         )
