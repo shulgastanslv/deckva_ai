@@ -73,6 +73,13 @@ class RouteTests(unittest.TestCase):
             ad = agent.produce(_prepared("ad", "Сделай рекламу кофе"))
         self.assertEqual(ad["format"], "ad")
         self.assertEqual(image.call_args.kwargs["model"], "openai/gpt-image-2.6-sunburst")
+        self.assertIn("Скидка", ad["html"][0])
+        self.assertIn("font: 800", ad["html"][0])
+        self.assertIn("white-space: nowrap", ad["html"][0])
+        self.assertNotIn("scrim", ad["html"][0])
+        ad_prompt = image.call_args.kwargs.get("prompt") or image.call_args.args[0]
+        self.assertIn("No text", ad_prompt)
+        self.assertNotIn("quiet", ad_prompt)
 
         reel_plan = {
             "title": "Рилс",
@@ -86,6 +93,21 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(reel["format"], "reel")
         self.assertEqual(image.call_count, 4)
         self.assertEqual(image.call_args.kwargs["aspect_ratio"], "9:16")
+
+    def test_ad_without_required_copy_stays_a_clean_image(self) -> None:
+        plan = {"title": "Свеча", "showText": False, "frames": [{"text": "Не класть", "about": "подпись", "prompt": "Candle still life"}]}
+        with patch("render.vision.inspect_images", return_value={}), patch("render.llm.chat_json", return_value=plan), patch(
+            "render.media.generate_image",
+            return_value={"images": [{"url": "https://example.com/candle.png"}]},
+        ) as image:
+            ad = agent.produce(_prepared("ad", "Сделай рекламный кадр свечи"))
+        page = ad["html"][0]
+        self.assertIn("https://example.com/candle.png", page)
+        self.assertNotIn("<h1>", page)
+        self.assertNotIn("Не класть", page)
+        prompt = image.call_args.kwargs.get("prompt") or image.call_args.args[0]
+        self.assertIn("Finished unique advertising image", prompt)
+        self.assertNotIn("quiet", prompt)
 
     def test_image_uses_seedream_and_video_uses_seedance(self) -> None:
         with patch("render.llm.chat_json", return_value={"prompt": "coffee bag", "caption": "Пачка"}), patch(

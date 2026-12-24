@@ -153,24 +153,7 @@ def _plan_frames(
     count = _frame_count(fmt, payload, locked)
     notes = vision.inspect_images(assets, topic=topic, language=language) if assets else {}
     data = llm.chat_json(
-        system=(
-            "You are a designer, not a template picker. Invent a unique visual direction for this brief. "
-            "Return JSON only: "
-            '{"title":"","artDirection":"","palette":{"bg":"#111111","text":"#F7F5F0","secondary":"#D9D3C7","accent":"#E8FF47","surface":"#1C1C1C"},'
-            '"displayFont":"","bodyFont":"","frames":[{"text":"","about":"","prompt":"",'
-            '"design":{"textX":0.08,"textY":0.62,"textW":0.7,"align":"left",'
-            '"image":{"x":0,"y":0,"w":1,"h":1},"panel":{"show":false,"x":0,"y":0.55,"w":1,"h":0.4,"opacity":0.7},'
-            '"scrim":0.3,"accentBar":true,"headingSize":56,"aboutSize":28}}]}. '
-            f"Return exactly {count} frames. "
-            "Keep one palette and one font pair for the whole set, but give each frame its own composition. "
-            "Do not repeat the same text position on every frame. "
-            "An ad, a presentation, and a reel must not share one layout. "
-            "text and about are HTML copy in the request language. "
-            "prompt is an English picture prompt with no letters. Say where the picture should leave empty space for the HTML text. "
-            f"displayFont and bodyFont must be chosen from: {', '.join(overlay.fonts_for(language))}. "
-            "Use only facts from the brief. If the user wrote slide text, keep that wording. "
-            "Do not use long dashes."
-        ),
+        system=_plan_system(fmt, count, language),
         user=(
             _brief_blob(topic, answers, assets, language, fmt)
             + f"\nFrames: {count}\n"
@@ -183,11 +166,71 @@ def _plan_frames(
         title="astra-frames",
         model=models.for_task("astra"),
     )
-    frames = _normalize_frames(data, count, locked, language)
+    frames = _normalize_frames(data, count, locked, language, fmt)
     return {"title": str(data.get("title") or "").strip(), "frames": frames}
 
 
-def _normalize_frames(plan: dict[str, Any], count: int, locked: dict[str, Any], language: str) -> list[dict[str, Any]]:
+def _plan_system(fmt: str, count: int, language: str) -> str:
+    fonts = ", ".join(overlay.fonts_for(language))
+    shared = (
+        "You are a designer, not a template picker. Invent a unique visual direction for this brief. "
+        f"Return exactly {count} frames. "
+        f"displayFont and bodyFont must be chosen from: {fonts}. "
+        "Use only facts from the brief. If the user wrote slide text, keep that wording. "
+        "Do not use long dashes. "
+    )
+    if fmt == "ad":
+        return shared + (
+            "Return JSON only: "
+            '{"title":"","artDirection":"","showText":false,'
+            '"palette":{"bg":"#111111","text":"#F7F5F0","secondary":"#D9D3C7","accent":"#E8FF47","surface":"#1C1C1C"},'
+            '"displayFont":"","bodyFont":"","kicker":"","cta":"","legal":"",'
+            '"frames":[{"text":"","about":"","prompt":"",'
+            '"design":{"textX":0.06,"textY":0.08,"textW":0.5,"align":"left","accentLine":1,'
+            '"image":{"x":0.42,"y":0.16,"w":0.58,"h":0.84},"headingSize":112,"aboutSize":28}}]}. '
+            "An ad is a unique campaign visual, not a photo with a caption laid on top. "
+            "showText is false when the brief is a product, atmosphere, or campaign image. "
+            "Then text, about, kicker, cta, and legal stay empty, and prompt is a finished unique ad image with no letters. "
+            "showText is true only when the brief needs words on the ad: an offer, a price, a written slogan, or a call to action. "
+            "Then the ad is a graphic poster like a designed campaign: huge stacked typography is the design, "
+            "and the picture is a product or a person in its own area beside the type. "
+            "text is a short poster headline in the request language. Use newline characters to stack the lines. "
+            "accentLine is the zero-based line that carries the offer. "
+            "about is one short supporting line or empty. cta is a short button label or empty. "
+            "legal is empty unless the brief itself contains a required legal line. Do not invent legal text. "
+            "kicker is the brand name from the brief or empty. "
+            "prompt draws only the product, person, or scene, with no letters, and does not reserve a caption area on the photo. "
+            "Do not describe a template, a repeated layout, or text sitting over the picture."
+        )
+    if fmt == "presentation":
+        return shared + (
+            "Return JSON only: "
+            '{"title":"","artDirection":"","palette":{"bg":"#111111","text":"#F7F5F0","secondary":"#D9D3C7","accent":"#E8FF47","surface":"#1C1C1C"},'
+            '"displayFont":"","bodyFont":"","frames":[{"text":"","about":"","prompt":"",'
+            '"design":{"textX":0.06,"textY":0.18,"textW":0.7,"align":"left",'
+            '"image":{"x":0,"y":0,"w":1,"h":1},"panel":{"show":false,"x":0,"y":0.55,"w":1,"h":0.4,"opacity":0.7},'
+            '"scrim":0.28,"accentBar":false,"headingSize":128,"aboutSize":36}}]}. '
+            "Keep one palette and one font pair for the whole set, but give each frame its own composition. "
+            "Do not repeat the same text position on every frame. "
+            "Presentation type is big size typography. headingSize is between 110 and 160. aboutSize is between 32 and 44. "
+            "text is a short headline in the request language. about is one short line or empty. "
+            "prompt is an English picture prompt with no letters. Leave a large quiet area for the big headline."
+        )
+    return shared + (
+        "Return JSON only: "
+        '{"title":"","artDirection":"","palette":{"bg":"#111111","text":"#F7F5F0","secondary":"#D9D3C7","accent":"#E8FF47","surface":"#1C1C1C"},'
+        '"displayFont":"","bodyFont":"","frames":[{"text":"","about":"","prompt":"",'
+        '"design":{"textX":0.08,"textY":0.62,"textW":0.7,"align":"left",'
+        '"image":{"x":0,"y":0,"w":1,"h":1},"panel":{"show":false,"x":0,"y":0.55,"w":1,"h":0.4,"opacity":0.7},'
+        '"scrim":0.3,"accentBar":true,"headingSize":56,"aboutSize":28}}]}. '
+        "Keep one palette and one font pair for the whole set, but give each frame its own composition. "
+        "Do not repeat the same text position on every frame. "
+        "text and about are HTML copy in the request language. "
+        "prompt is an English picture prompt with no letters. Say where the picture should leave empty space for the HTML text."
+    )
+
+
+def _normalize_frames(plan: dict[str, Any], count: int, locked: dict[str, Any], language: str, fmt: str) -> list[dict[str, Any]]:
     raw = plan.get("frames")
     items = [item for item in (raw or []) if isinstance(item, dict)]
     shared = {
@@ -195,9 +238,12 @@ def _normalize_frames(plan: dict[str, Any], count: int, locked: dict[str, Any], 
         "palette": plan.get("palette") if isinstance(plan.get("palette"), dict) else {},
         "displayFont": plan.get("displayFont") or "",
         "bodyFont": plan.get("bodyFont") or "",
+        "kicker": plan.get("kicker") or "",
+        "cta": plan.get("cta") or "",
+        "legal": plan.get("legal") or "",
     }
     locked_slides = list(locked.get("slides") or [])
-    frames: list[dict[str, str]] = []
+    frames: list[dict[str, Any]] = []
     for index in range(count):
         item = items[index] if index < len(items) else {}
         text = str(item.get("text") or item.get("heading") or "").strip()
@@ -207,19 +253,46 @@ def _normalize_frames(plan: dict[str, Any], count: int, locked: dict[str, Any], 
             text = str(locked_slides[index].get("heading") or text).strip()
             about = str(locked_slides[index].get("about") or about).strip()
         elif text or about:
-            text = plain.plainify(text, "ru")
+            if fmt == "ad":
+                text = "\n".join(plain.plainify(line, "ru") for line in text.splitlines() if line.strip())
+            else:
+                text = plain.plainify(text, "ru")
             about = plain.plainify(about, "ru")
         design_raw = item.get("design") if isinstance(item.get("design"), dict) else {}
-        design = overlay.normalize_design({**shared, **design_raw, "direction": shared["direction"]}, language)
+        design = overlay.normalize_design({**shared, **design_raw, "direction": shared["direction"]}, language, fmt=fmt)
         prompt = str(item.get("prompt") or "").strip() or "Editorial photograph composed around empty space."
-        side = "left" if design["textX"] < 0.34 else "right" if design["textX"] > 0.5 else "center"
-        vertical = "top" if design["textY"] < 0.34 else "bottom" if design["textY"] > 0.55 else "middle"
-        prompt = (
-            f"{prompt}\nArt direction: {design['direction'] or 'unique editorial design'}. "
-            f"Leave the {vertical} {side} area visually quiet for a headline. "
-            "No text, no letters, no words, no captions, no logos, no watermarks."
-        )
-        frames.append({"text": text[:180], "about": about[:400], "prompt": prompt[:2000], "design": design})
+        if fmt == "ad":
+            wants_text = locked_here or (
+                plan.get("showText") is not False and bool(text or about or design["cta"])
+            )
+            if plan.get("showText") is False and not locked_here:
+                wants_text = False
+            if not wants_text:
+                text = ""
+                about = ""
+                design = {**design, "mode": "visual", "cta": "", "legal": "", "kicker": ""}
+                prompt = (
+                    f"{prompt}\nArt direction: {design['direction'] or 'unique campaign visual'}. "
+                    "Finished unique advertising image. No text, no letters, no words, no captions, no logos, no watermarks. "
+                    "Do not leave an empty caption area."
+                )
+            else:
+                design = {**design, "mode": "poster"}
+                prompt = (
+                    f"{prompt}\nArt direction: {design['direction'] or 'unique campaign poster'}. "
+                    "Picture of the product, person, or scene only. No text, no letters, no words, no captions, no logos, no watermarks. "
+                    "Do not draw a poster layout and do not leave a headline band on the photo."
+                )
+        else:
+            side = "left" if design["textX"] < 0.34 else "right" if design["textX"] > 0.5 else "center"
+            vertical = "top" if design["textY"] < 0.34 else "bottom" if design["textY"] > 0.55 else "middle"
+            quiet = "large quiet area for a big headline" if fmt == "presentation" else f"visually quiet {vertical} {side} area for a headline"
+            prompt = (
+                f"{prompt}\nArt direction: {design['direction'] or 'unique editorial design'}. "
+                f"Leave the {quiet}. "
+                "No text, no letters, no words, no captions, no logos, no watermarks."
+            )
+        frames.append({"text": text[:180], "about": about[:220] if fmt == "ad" else about[:400], "prompt": prompt[:2000], "design": design})
     return frames
 
 
