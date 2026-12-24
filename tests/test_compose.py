@@ -109,9 +109,10 @@ class ComposeTests(unittest.TestCase):
         surfaces = [obj for obj in objects if obj.get("infinityLayerRole") == "surface"]
         self.assertEqual(len(surfaces), 3)
         self.assertTrue(all(obj["fill"] == "transparent" and obj["opacity"] == 0 for obj in surfaces))
-        self.assertTrue(all(obj["height"] < 1080 * 0.36 for obj in surfaces))
+        self.assertTrue(all(obj["height"] > 1080 * 0.5 for obj in surfaces))
         bottoms = [obj["top"] + obj["height"] for obj in surfaces]
-        self.assertLess(max(bottoms) - min(obj["top"] for obj in surfaces), 1080 * 0.4)
+        self.assertGreater(min(bottoms), 1080 * 0.82)
+        self.assertLess(max(bottoms) - min(obj["top"] for obj in surfaces), 1080 * 0.7)
 
     def test_kicker_stays_inside_when_copy_box_is_near_the_edge(self) -> None:
         slide = compose.normalize_slide(
@@ -145,6 +146,65 @@ class ComposeTests(unittest.TestCase):
         self.assertGreaterEqual(kicker["top"], 0)
         self.assertLessEqual(kicker["left"] + kicker["width"], width)
         self.assertLessEqual(kicker["top"] + kicker["height"], height)
+
+    def test_presentation_text_slide_fills_the_canvas(self) -> None:
+        slide = compose.normalize_slide(
+            {
+                "layout": "stack",
+                "groups": [
+                    {
+                        "id": "copy",
+                        "box": {"x": 0.08, "y": 0.12, "w": 0.5, "h": 0.24},
+                        "items": [
+                            {"kind": "kicker", "text": "07 / RULE", "size": 20},
+                            {"kind": "heading", "text": "If it is hard to undo, a human approves it.", "size": 48},
+                            {"kind": "body", "text": "Apply the same test to money, data, access and promises.", "size": 24},
+                        ],
+                    }
+                ],
+            },
+            0,
+            "presentation",
+        )
+        fabric = compose.build_fabric(
+            {
+                "format": "presentation",
+                "palette": {"bg": "#D7EFFF", "text": "#171717", "secondary": "#6B6560", "accent": "#C4531A"},
+                "fonts": {"display": "Manrope", "body": "Manrope"},
+            },
+            [slide],
+        )
+        texts = [obj for obj in fabric["slides"][0]["objects"] if obj["type"] == "textbox" and obj.get("infinityLayerRole") in {"heading", "body", "kicker"}]
+        heading = next(obj for obj in texts if obj.get("infinityLayerRole") == "heading")
+        self.assertGreaterEqual(heading["fontSize"], 72)
+        bottom = max(obj["top"] + obj["height"] for obj in texts)
+        self.assertGreater(bottom, 1080 * 0.42)
+        self.assertGreater(heading["width"], 1920 * 0.7)
+
+    def test_presentation_split_uses_full_height_photo(self) -> None:
+        slide = compose.normalize_slide(
+            {
+                "layout": "split",
+                "groups": [
+                    {"id": "media", "box": {"x": 0.05, "y": 0.14, "w": 0.44, "h": 0.4}, "items": [{"kind": "image", "src": "https://example.com/photo.png", "prompt": "workflow"}]},
+                    {"id": "copy", "box": {"x": 0.53, "y": 0.18, "w": 0.42, "h": 0.3}, "items": [{"kind": "heading", "text": "Start with one workflow", "size": 56}]},
+                ],
+            },
+            0,
+            "presentation",
+        )
+        fabric = compose.build_fabric(
+            {
+                "format": "presentation",
+                "palette": {"bg": "#D7EFFF", "text": "#171717", "secondary": "#6B6560", "accent": "#C4531A"},
+                "fonts": {"display": "Manrope", "body": "Manrope"},
+            },
+            [slide],
+        )
+        image = next(obj for obj in fabric["slides"][0]["objects"] if obj["type"] == "image")
+        heading = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("text") == "Start with one workflow")
+        self.assertGreaterEqual(image["height"], 1080 * 0.96)
+        self.assertGreater(heading["left"], image["left"])
 
     def test_palette_of_forbids_colored_blocks(self) -> None:
         palette = compose.palette_of({"bg": "#D7EFFF", "text": "#102033", "secondary": "#3D5A73", "accent": "#FF5C34", "surface": "#E8DFF2"})

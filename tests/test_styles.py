@@ -30,6 +30,14 @@ class StyleCatalogTests(unittest.TestCase):
         chosen = styles.choose("not-a-style", "presentation")
         self.assertIn(chosen["id"], {item["id"] for item in styles.for_format("presentation")})
 
+    def test_styles_use_only_cyrillic_fonts(self) -> None:
+        allowed = set(compose.FONTS)
+        self.assertNotIn("DM Sans", allowed)
+        self.assertNotIn("Fraunces", allowed)
+        for item in styles.STYLES:
+            self.assertIn(item["fonts"]["display"], allowed)
+            self.assertIn(item["fonts"]["body"], allowed)
+
 
 class StyleApplyTests(unittest.TestCase):
     def test_plan_design_keeps_model_style(self) -> None:
@@ -117,7 +125,7 @@ class StyleApplyTests(unittest.TestCase):
         )
         self.assertTrue(overlap)
         heading = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("text") == "Прыжок")
-        self.assertEqual(heading["fontFamily"], "Fraunces")
+        self.assertEqual(heading["fontFamily"], "Playfair Display")
 
 
 if __name__ == "__main__":

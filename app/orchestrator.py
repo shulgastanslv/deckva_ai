@@ -24,13 +24,14 @@ Rules:
 - Fonts come from the chosen style. Do not invent a font pair.
 - Each slide is a Gamma-like grid of groups. Groups sit next to each other. Collage, zine, and scrapbook may overlap photos.
 - layout must be one of: cover, split, stack, columns, cards, metrics, quote, close, fullbleed.
-- Vary layouts across the deck. A presentation is 16:9 and uses big type, short headlines, and one idea per slide.
+- Vary layouts across the deck. A presentation is a dense 16:9 pitch deck like a designed slide system: cover, split photo, cards, metrics, and a close. No sparse title-only slides.
+- Every presentation slide fills the canvas. Pair a large headline with a photo, a card grid, or metrics. Leave no empty half-slide.
 - A carousel is a vertical social card. An ad is one product composition. A reel is a vertical story frame.
 - Boxes are fractions of the canvas, from 0 to 1. Keep 6% margins except fullbleed media.
 - Fill the canvas. Groups hug their content. Do not stretch a card or column into a tall empty panel.
 - Cards and blocks are always transparent. Never fill a group with white, tint, or any color. Color belongs to the slide background, type, and a small accent.
 - Do not write the final marketing copy yet. Only decide structure: which groups the slide needs.
-- Every carousel slide includes a media group with a photo. Presentation and ad slides include a media group when the layout needs a picture.
+- Every carousel slide includes a media group with a photo. Every presentation slide except quote and metrics includes a media group. Ad slides include a media group when the layout needs a picture.
 - If the user asked for a style hint, treat it as mood, not as a locked HTML template.
 - For carousel and presentation choose exactly one style id from the shuffled list in the brief. Return that id in "style". Follow its rules for layouts, photo count, and type scale. Do not invent a style outside the list.
 """
@@ -65,7 +66,8 @@ Rules:
 - Card about text is two to four short lines, enough to fill the card without empty space.
 - Never ask for colored cards, tinted panels, or empty poster blocks.
 - Presentation and ad image prompts describe a photograph of the real subject, not a metaphor.
-- Keep headings short. Presentations use large type. Ads keep the product name, offer, and CTA as separate text blocks.
+- Keep headings short. Presentations use large type and enough body, cards, or metrics to fill the slide. Ads keep the product name, offer, and CTA as separate text blocks.
+- Every presentation slide except quote and metrics has an image item.
 """
 
 _PLACE_SYSTEM = """You are the Deckva orchestrator. Place every text block on the canvas after the groups and images exist.

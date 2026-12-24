@@ -96,7 +96,7 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
         design["slides"] = _ensure_images(design["slides"], prepared.topic, fmt, str(design.get("style") or ""))
         design["slides"] = _search_images(design["slides"], prepared.topic)
     else:
-        if fmt == "presentation" and str(design.get("style") or "") in {"collage", "zine", "scrapbook"}:
+        if fmt == "presentation":
             design["slides"] = _ensure_images(design["slides"], prepared.topic, fmt, str(design.get("style") or ""))
         design["slides"] = _render_images(design["slides"], fmt, prepared.assets)
     try:
@@ -315,6 +315,10 @@ def _ensure_images(slides: list[dict[str, Any]], topic: str, fmt: str, style_id:
     for index, slide in enumerate(slides):
         groups = [{**group, "items": [dict(item) for item in group.get("items") or []]} for group in slide.get("groups") or []]
         prompt = str(slide.get("imagePrompt") or slide.get("heading") or topic).strip() or topic
+        layout = str(slide.get("layout") or "")
+        if fmt == "presentation" and layout in {"quote", "metrics"}:
+            out.append(compose.normalize_slide({**slide, "groups": groups}, index, fmt))
+            continue
         has_image = False
         for group in groups:
             for item in group.get("items") or []:

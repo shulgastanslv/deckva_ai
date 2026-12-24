@@ -38,8 +38,6 @@ FONTS = (
     "Playfair Display",
     "Cormorant Garamond",
     "Literata",
-    "DM Sans",
-    "Fraunces",
 )
 LAYOUTS = (
     "cover",
@@ -335,7 +333,7 @@ def _rows(groups: list[dict[str, Any]]) -> list[list[dict[str, Any]]]:
 
 def _bump_type(groups: list[dict[str, Any]], scale: float, fmt: str) -> None:
     caps = {
-        "presentation": {"heading": 108, "quote": 72, "metric": 96, "card": 52, "body": 36},
+        "presentation": {"heading": 132, "quote": 88, "metric": 112, "card": 56, "body": 40},
         "carousel": {"heading": 76, "quote": 56, "metric": 84, "card": 48, "body": 34},
     }
     limits = caps.get(fmt) or caps["carousel"]
@@ -396,6 +394,63 @@ def _style_pack(slide: dict[str, Any], fmt: str, style: styles.Style) -> dict[st
             media[0]["box"] = {"x": 0.06, "y": 0.54, "w": 0.88, "h": 0.36 if fmt == "carousel" else 0.32}
         return {**slide, "groups": _fit_groups([*copy, *media])}
     return tighten_slide(slide, fmt, None)
+
+
+def _clone_groups(slide: dict[str, Any]) -> list[dict[str, Any]]:
+    return [{**group, "box": dict(group["box"]), "items": [dict(item) for item in group.get("items") or []]} for group in slide.get("groups") or []]
+
+
+def _has_cards(group: dict[str, Any]) -> bool:
+    return any(item.get("kind") in {"card", "metric"} for item in group.get("items") or [])
+
+
+def pack_presentation(slide: dict[str, Any]) -> dict[str, Any]:
+    groups = _clone_groups(slide)
+    if not any(group.get("items") for group in groups):
+        return slide
+    media = [group for group in groups if _is_media(group)]
+    cards = [group for group in groups if _has_cards(group)]
+    copy = [group for group in groups if group not in media and group not in cards]
+    layout = str(slide.get("layout") or "")
+    if cards:
+        if copy:
+            copy[0]["box"] = {"x": 0.06, "y": 0.08, "w": 0.88, "h": 0.18}
+            _bump_type(copy[:1], 1.15, "presentation")
+        count = len(cards)
+        gap = 0.02
+        width = (0.88 - gap * (count - 1)) / count
+        for index, card in enumerate(cards):
+            card["box"] = {"x": 0.06 + index * (width + gap), "y": 0.30, "w": width, "h": 0.60}
+        _bump_type(cards, 1.1, "presentation")
+        return {**slide, "groups": _fit_groups([*copy, *cards, *media])}
+    if media:
+        photo_left = layout == "split" or (copy and media[0]["box"]["x"] <= copy[0]["box"]["x"])
+        if len(media) == 1:
+            media[0]["box"] = {"x": 0.0, "y": 0.0, "w": 0.48, "h": 1.0} if photo_left else {"x": 0.52, "y": 0.0, "w": 0.48, "h": 1.0}
+        else:
+            cols = 2
+            for index, frame in enumerate(media):
+                col = index % cols
+                row = index // cols
+                frame["box"] = {
+                    "x": (0.0 if photo_left else 0.52) + col * 0.23,
+                    "y": 0.08 + row * 0.44,
+                    "w": 0.22,
+                    "h": 0.40,
+                }
+        if copy:
+            copy[0]["box"] = {"x": 0.54, "y": 0.16, "w": 0.40, "h": 0.68} if photo_left else {"x": 0.06, "y": 0.16, "w": 0.42, "h": 0.68}
+            _bump_type(copy, 1.2, "presentation")
+        return {**slide, "groups": _fit_groups([*media, *copy])}
+    if copy:
+        copy[0]["box"] = {"x": 0.07, "y": 0.14, "w": 0.86, "h": 0.72}
+        _bump_type(copy, 1.35, "presentation")
+        for item in copy[0].get("items") or []:
+            if item.get("kind") in {"heading", "quote"}:
+                item["size"] = max(int(item.get("size") or 72), 108)
+            elif item.get("kind") == "body":
+                item["size"] = max(int(item.get("size") or 28), 34)
+    return {**slide, "groups": _fit_groups(copy or groups)}
 
 
 def tighten_slide(slide: dict[str, Any], fmt: str, style: styles.Style | None = None) -> dict[str, Any]:
@@ -475,7 +530,7 @@ def _fit_groups(groups: list[dict[str, Any]]) -> list[dict[str, Any]]:
         box["y"] = min(max(0.0, float(box["y"])), 1.0 - box["h"])
     top = min(group["box"]["y"] for group in groups)
     bottom = max(group["box"]["y"] + group["box"]["h"] for group in groups)
-    if bottom <= 0.96 and top >= 0.04:
+    if bottom <= 1.0 and top >= 0.0:
         return groups
     span = max(0.12, bottom - min(top, 0.08))
     scale = min(1.0, 0.88 / span)
@@ -703,8 +758,10 @@ def build_fabric(meta: dict[str, Any], slides: list[dict[str, Any]]) -> dict[str
     slides = [normalize_slide(slide, index, fmt) for index, slide in enumerate(slides)]
     if style:
         slides = [styles.dress_slide(slide, style) for slide in slides]
-        meta = {**meta, "fonts": dict(style["fonts"])}
-    if fmt in _TIGHT_FORMATS:
+        meta = {**meta, "fonts": fonts_of(style["fonts"])}
+    if fmt == "presentation":
+        slides = [pack_presentation(slide) for slide in slides]
+    elif fmt in _TIGHT_FORMATS:
         slides = [tighten_slide(slide, fmt, style) for slide in slides]
     fabric_slides = []
     for index, slide in enumerate(slides):
