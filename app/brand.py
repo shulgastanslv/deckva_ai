@@ -1,27 +1,14 @@
-"""Применение brand kit к уже сгенерированной карусели."""
+"""Apply a brand kit to layered Fabric slides."""
 from __future__ import annotations
 
 from typing import Any
 
+import compose
 import config
-from fabric import build_fabric_doc
 
 
 def _hex(value: object, fallback: str) -> str:
-    raw = str(value or "").strip()
-    if not raw:
-        return fallback
-    if not raw.startswith("#"):
-        raw = f"#{raw}"
-    if len(raw) == 4:
-        raw = f"#{raw[1]*2}{raw[2]*2}{raw[3]*2}"
-    if len(raw) != 7:
-        return fallback
-    try:
-        int(raw[1:], 16)
-    except ValueError:
-        return fallback
-    return raw.upper()
+    return compose.hex_color(value, fallback)
 
 
 def normalize_brand_kit(raw: dict[str, Any] | None) -> dict[str, Any] | None:
@@ -30,15 +17,12 @@ def normalize_brand_kit(raw: dict[str, Any] | None) -> dict[str, Any] | None:
     name = str(raw.get("name") or "").strip()[:80]
     colors_in = raw.get("colors") if isinstance(raw.get("colors"), dict) else {}
     fonts_in = raw.get("fonts") if isinstance(raw.get("fonts"), dict) else {}
-
     bg = _hex(colors_in.get("bg"), "#F4F6FB")
     text = _hex(colors_in.get("text"), "#0B1220")
     accent = _hex(colors_in.get("accent"), "#2F5BFF")
     surface = _hex(colors_in.get("surface"), "#FFFFFF")
-
-    display = config.font_family_name(fonts_in.get("display") or "Manrope")
-    body = config.font_family_name(fonts_in.get("body") or display)
-
+    display = compose.font_name(fonts_in.get("display") or "Manrope", "Manrope")
+    body = compose.font_name(fonts_in.get("body") or display, display)
     return {
         "name": name or "Brand",
         "colors": {
@@ -56,20 +40,17 @@ def apply_brand_kit(content: dict[str, Any], brand_kit: dict[str, Any]) -> dict[
     kit = normalize_brand_kit(brand_kit)
     if kit is None:
         return content
-
     data = dict(content)
     meta = dict(data.get("meta") or {})
-    palette = dict(meta.get("palette") or {})
     colors = kit["colors"]
     fonts = kit["fonts"]
-
-    palette["bg"] = colors["bg"]
-    palette["text"] = colors["text"]
-    palette["accent"] = colors["accent"]
-    palette["surface"] = colors["surface"]
-    palette["secondary"] = colors.get("secondary") or colors["text"]
-
-    meta["palette"] = palette
+    meta["palette"] = {
+        "bg": colors["bg"],
+        "text": colors["text"],
+        "secondary": colors.get("secondary") or colors["text"],
+        "accent": colors["accent"],
+        "surface": colors["surface"],
+    }
     meta["fonts"] = fonts
     meta["fontUrls"] = {
         "display": config.google_font_url(fonts["display"]),
@@ -88,7 +69,6 @@ def apply_brand_kit(content: dict[str, Any], brand_kit: dict[str, Any]) -> dict[
         },
         "fonts": fonts,
     }
-
     data["meta"] = meta
     return data
 
@@ -97,5 +77,10 @@ def apply_and_build_fabric(
     content: dict[str, Any], brand_kit: dict[str, Any]
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     updated = apply_brand_kit(content, brand_kit)
-    fabric = build_fabric_doc(updated)
+    slides = [
+        compose.normalize_slide(slide, index, str((updated.get("meta") or {}).get("format") or "carousel"))
+        for index, slide in enumerate(updated.get("slides") or [])
+        if isinstance(slide, dict)
+    ]
+    fabric = compose.build_fabric(updated.get("meta") or {}, slides)
     return updated, fabric

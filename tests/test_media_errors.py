@@ -29,12 +29,12 @@ class ImageErrorTests(unittest.TestCase):
             "media.requests.post", return_value=response
         ):
             with self.assertRaises(HTTPException) as raised:
-                media.generate_image("coffee cup", model="bytedance-seed/seedream-5-5")
+                media.generate_image("coffee cup", model="google/gemini-nano-banana-3")
         self.assertIn("Key limit exceeded", str(raised.exception.detail))
         self.assertIn("openrouter_key_limit", str(raised.exception.detail))
         self.assertNotIn("403 Client Error", str(raised.exception.detail))
 
-    def test_region_block_retries_seedream(self) -> None:
+    def test_region_block_retries_nano_banana_fast(self) -> None:
         blocked = Mock()
         blocked.status_code = 403
         blocked.reason = "Forbidden"
@@ -45,9 +45,9 @@ class ImageErrorTests(unittest.TestCase):
         with patch("media.config.openrouter_headers", return_value={}), patch(
             "media.requests.post", side_effect=[blocked, ok]
         ) as posted:
-            result = media.generate_image("ad frame", model="openai/gpt-image-2.6-sunburst", quality="high")
-        self.assertEqual(result["model"], "bytedance-seed/seedream-5-5")
-        self.assertEqual(posted.call_args_list[1].kwargs["json"]["model"], "bytedance-seed/seedream-5-5")
+            result = media.generate_image("ad frame", model="google/gemini-nano-banana-3", quality="high")
+        self.assertEqual(result["model"], "google/gemini-nano-banana-2.1")
+        self.assertEqual(posted.call_args_list[1].kwargs["json"]["model"], "google/gemini-nano-banana-2.1")
         self.assertNotIn("quality", posted.call_args_list[1].kwargs["json"])
 
 

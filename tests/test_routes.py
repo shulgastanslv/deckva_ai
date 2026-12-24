@@ -20,120 +20,126 @@ def _prepared(fmt: str, prompt: str = "Сделай материал про ко
     }
 
 
+def _design() -> dict:
+    return {
+        "title": "Кофе",
+        "direction": "editorial",
+        "palette": {"bg": "#F4F1EA", "text": "#171717", "secondary": "#6B6560", "accent": "#C4531A", "surface": "#E7E0D4"},
+        "fonts": {"display": "Manrope", "body": "Manrope"},
+        "slides": [
+            {
+                "layout": "split",
+                "heading": "Первый",
+                "about": "Мысль",
+                "groups": [
+                    {"id": "media", "box": {"x": 0.05, "y": 0.14, "w": 0.44, "h": 0.72}, "items": [{"kind": "image", "prompt": "coffee beans", "src": ""}]},
+                    {"id": "copy", "box": {"x": 0.53, "y": 0.18, "w": 0.42, "h": 0.66}, "items": [{"kind": "heading", "text": "Первый", "size": 84}, {"kind": "body", "text": "Мысль", "size": 28}]},
+                ],
+            },
+            {
+                "layout": "stack",
+                "heading": "Второй",
+                "about": "",
+                "groups": [
+                    {"id": "copy", "box": {"x": 0.08, "y": 0.16, "w": 0.84, "h": 0.68}, "items": [{"kind": "heading", "text": "Второй", "size": 72}]},
+                ],
+            },
+        ],
+    }
+
+
 class RouteTests(unittest.TestCase):
     def test_text_stays_text(self) -> None:
         with patch("agent.llm.chat_json", return_value={"title": "Кофе", "hook": "Зерно дома", "body": "Храни пачку закрытой.", "cta": "Попробуй", "hashtags": []}), patch(
-            "agent.humanize.humanize_content", side_effect=lambda content, **kwargs: content
-        ), patch("agent.render.visual") as visual, patch("render.media.generate_image") as image:
+            "agent.orchestrator.plan_design"
+        ) as plan, patch("agent.media.generate_image") as image:
             result = agent.produce(_prepared("text", "Напиши пост про хранение кофе"))
-        visual.assert_not_called()
+        plan.assert_not_called()
         image.assert_not_called()
         self.assertEqual(result["format"], "text")
         self.assertIn("body", result["content"])
         self.assertNotIn("fabric", result)
 
-    def test_carousel_still_uses_formats(self) -> None:
-        with patch("agent.engine.run", return_value={"style": "s_base", "content": {"slides": []}, "fabric": {}}) as engine_run, patch(
-            "agent.render.visual"
-        ) as visual:
-            result = agent.produce(_prepared("carousel", "Сделай карусель про кофе"))
-        engine_run.assert_called_once()
-        visual.assert_not_called()
-        self.assertEqual(result["format"], "carousel")
-
-    def test_presentation_uses_astra_and_gpt_image(self) -> None:
-        plan = {
-            "title": "Кофе",
-            "frames": [
-                {"text": "Первый", "about": "", "prompt": "Slide one"},
-                {"text": "Второй", "about": "", "prompt": "Slide two"},
-            ],
-        }
-        with patch("render.vision.inspect_images", return_value={}), patch("render.llm.chat_json", return_value=plan) as chat, patch(
-            "render.media.generate_image",
+    def test_presentation_builds_fabric_layers(self) -> None:
+        design = _design()
+        with patch("agent.orchestrator.plan_design", return_value=design) as plan, patch(
+            "agent.orchestrator.write_groups", return_value=design
+        ) as copy, patch("agent.orchestrator.place_text", return_value=design) as place, patch(
+            "agent.media.generate_image",
             return_value={"images": [{"url": "https://example.com/slide.png"}]},
         ) as image:
             result = agent.produce(_prepared("presentation", "Сделай презентацию про кофе"))
-        self.assertEqual(chat.call_args.kwargs["model"], "openai/gpt-6.3-astra")
-        self.assertEqual(image.call_count, 2)
-        self.assertEqual(image.call_args.kwargs["model"], "openai/gpt-image-2.6-sunburst")
+        plan.assert_called_once()
+        copy.assert_called_once()
+        place.assert_called_once()
+        self.assertEqual(image.call_count, 1)
+        self.assertEqual(image.call_args.kwargs["model"], "google/gemini-nano-banana-3")
         self.assertEqual(result["format"], "presentation")
-        self.assertEqual(len(result["content"]["frames"]), 2)
+        self.assertEqual(len(result["content"]["slides"]), 2)
         self.assertIn("fabric", result)
-        self.assertIn("Первый", result["html"][0])
-        slide_prompt = image.call_args.kwargs.get("prompt") or image.call_args.args[0]
-        self.assertIn("No text", slide_prompt)
-        self.assertIn("кофе", slide_prompt)
-        self.assertIn("strictly about this topic", slide_prompt)
-        self.assertNotIn("Render this exact text", slide_prompt)
+        objects = result["fabric"]["slides"][0]["objects"]
+        self.assertTrue(any(obj.get("text") == "Первый" for obj in objects))
+        prompt = image.call_args.kwargs.get("prompt") or image.call_args.args[0]
+        self.assertIn("No text", prompt)
+        self.assertNotIn("Первый", prompt)
 
-    def test_ad_and_reel_use_gpt_image(self) -> None:
-        plan = {"title": "Оффер", "frames": [{"text": "Скидка", "about": "", "prompt": "Ad frame"}]}
-        with patch("render.vision.inspect_images", return_value={}), patch("render.llm.chat_json", return_value=plan), patch(
-            "render.media.generate_image",
+    def test_ad_and_reel_use_nano_banana(self) -> None:
+        ad_design = {
+            **_design(),
+            "slides": [{
+                "layout": "cover",
+                "heading": "Скидка",
+                "about": "",
+                "groups": [
+                    {"id": "media", "box": {"x": 0.08, "y": 0.08, "w": 0.84, "h": 0.5}, "items": [{"kind": "image", "prompt": "green candle"}]},
+                    {"id": "copy", "box": {"x": 0.08, "y": 0.62, "w": 0.84, "h": 0.3}, "items": [{"kind": "heading", "text": "Скидка", "size": 48}]},
+                ],
+            }],
+        }
+        with patch("agent.orchestrator.plan_design", return_value=ad_design), patch(
+            "agent.orchestrator.write_groups", return_value=ad_design
+        ), patch("agent.orchestrator.place_text", return_value=ad_design), patch(
+            "agent.media.generate_image",
             return_value={"images": [{"url": "https://example.com/ad.png"}]},
         ) as image:
             ad = agent.produce(_prepared("ad", "Сделай рекламу кофе"))
         self.assertEqual(ad["format"], "ad")
-        self.assertEqual(image.call_args.kwargs["model"], "openai/gpt-image-2.6-sunburst")
-        self.assertIn("Скидка", ad["html"][0])
-        self.assertIn("class=\"card\"", ad["html"][0])
-        self.assertIn("#CB11AB", ad["html"][0])
-        self.assertNotIn("scrim", ad["html"][0])
-        self.assertEqual(image.call_args.kwargs["aspect_ratio"], "3:4")
-        ad_prompt = image.call_args.kwargs.get("prompt") or image.call_args.args[0]
-        self.assertIn("кофе", ad_prompt)
-        self.assertIn("strictly about this topic", ad_prompt)
-        self.assertIn("no text", ad_prompt)
+        self.assertEqual(image.call_args.kwargs["model"], "google/gemini-nano-banana-3")
+        self.assertEqual(ad["canvas"]["format"], "square")
+        self.assertTrue(any(obj.get("text") == "Скидка" for obj in ad["fabric"]["slides"][0]["objects"]))
 
-        reel_plan = {
-            "title": "Рилс",
-            "frames": [{"text": f"Кадр {index}", "about": "", "prompt": f"Frame {index}"} for index in range(1, 5)],
+        reel_design = {
+            **_design(),
+            "slides": [
+                {
+                    "layout": "stack",
+                    "heading": f"Кадр {index}",
+                    "groups": [{"id": "copy", "items": [{"kind": "heading", "text": f"Кадр {index}", "size": 56}]}],
+                }
+                for index in range(1, 5)
+            ],
         }
-        with patch("render.vision.inspect_images", return_value={}), patch("render.llm.chat_json", return_value=reel_plan), patch(
-            "render.media.generate_image",
-            return_value={"images": [{"url": "https://example.com/reel.png"}]},
+        with patch("agent.orchestrator.plan_design", return_value=reel_design), patch(
+            "agent.orchestrator.write_groups", return_value=reel_design
+        ), patch("agent.orchestrator.place_text", return_value=reel_design), patch(
+            "agent.media.generate_image"
         ) as image:
             reel = agent.produce(_prepared("reel", "Сделай рилс про кофе"))
         self.assertEqual(reel["format"], "reel")
-        self.assertEqual(image.call_count, 4)
-        self.assertEqual(image.call_args.kwargs["aspect_ratio"], "9:16")
+        self.assertEqual(len(reel["fabric"]["slides"]), 4)
+        image.assert_not_called()
 
-    def test_ad_card_keeps_price_only_from_the_brief(self) -> None:
-        plan = {
-            "title": "Свеча",
-            "kicker": "VEDARI",
-            "price": "1 290 ₽",
-            "oldPrice": "1 990 ₽",
-            "discount": "-35%",
-            "rating": "4,8",
-            "reviews": "126 оценок",
-            "frames": [{"text": "Ароматическая свеча", "about": "Лесной аромат", "prompt": "Green candle on gray"}],
-        }
-        with patch("render.vision.inspect_images", return_value={}), patch("render.llm.chat_json", return_value=plan), patch(
-            "render.media.generate_image",
-            return_value={"images": [{"url": "https://example.com/candle.png"}]},
-        ):
-            ad = agent.produce(_prepared("ad", "Сделай карточку свечи VEDARI за 1 290 ₽"))
-        page = ad["html"][0]
-        self.assertIn("Ароматическая свеча", page)
-        self.assertIn("VEDARI", page)
-        self.assertIn("1 290 ₽", page)
-        self.assertIn("-35%", page)
-        self.assertIn("4,8", page)
-        self.assertEqual(ad["canvas"]["format"], "pin")
-
-    def test_image_uses_seedream_and_video_uses_seedance(self) -> None:
-        with patch("render.llm.chat_json", return_value={"prompt": "coffee bag", "caption": "Пачка"}), patch(
-            "render.media.generate_image",
-            return_value={"kind": "image", "model": "bytedance-seed/seedream-5-5", "images": [{"url": "https://example.com/photo.png"}]},
+    def test_image_uses_nano_banana_and_video_uses_seedance(self) -> None:
+        with patch("agent.llm.chat_json", return_value={"prompt": "coffee bag", "caption": "Пачка"}), patch(
+            "agent.media.generate_image",
+            return_value={"kind": "image", "model": "google/gemini-nano-banana-3", "images": [{"url": "https://example.com/photo.png"}]},
         ) as image:
             photo = agent.produce(_prepared("image", "Сделай картинку пачки кофе"))
-        self.assertEqual(image.call_args.kwargs["model"], "bytedance-seed/seedream-5-5")
-        self.assertEqual(photo["media"]["model"], "bytedance-seed/seedream-5-5")
+        self.assertEqual(image.call_args.kwargs["model"], "google/gemini-nano-banana-3")
+        self.assertEqual(photo["media"]["model"], "google/gemini-nano-banana-3")
 
-        with patch("render.llm.chat_json", return_value={"prompt": "coffee pour", "caption": "Налив", "duration": 5}), patch(
-            "render.media.submit_video",
+        with patch("agent.llm.chat_json", return_value={"prompt": "coffee pour", "caption": "Налив", "duration": 5}), patch(
+            "agent.media.submit_video",
             return_value={"kind": "video", "model": "bytedance/seedance-2.6", "job_id": "job-1"},
         ) as video:
             clip = agent.produce(_prepared("video", "Сделай видео про кофе"))

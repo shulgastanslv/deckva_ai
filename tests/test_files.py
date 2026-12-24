@@ -8,22 +8,6 @@ ROOT = Path(__file__).resolve().parents[1] / "app"
 sys.path.insert(0, str(ROOT))
 
 import files
-import plain
-
-
-class PlainifyTests(unittest.TestCase):
-    def test_strips_dashes_and_quotes(self) -> None:
-        text = plain.plainify('We use "simple" words — and short lines.', "en")
-        self.assertNotIn("—", text)
-        self.assertNotIn('"', text)
-        self.assertIn("simple", text)
-
-    def test_plain_english_replaces_hard_words(self) -> None:
-        text = plain.plainify("Utilize this method in order to assist people.", "en")
-        self.assertIn("use", text.lower())
-        self.assertIn("to", text.lower())
-        self.assertNotIn("utilize", text.lower())
-        self.assertNotIn("assist", text.lower())
 
 
 class FileBriefTests(unittest.TestCase):

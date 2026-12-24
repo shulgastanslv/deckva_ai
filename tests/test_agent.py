@@ -11,7 +11,6 @@ sys.path.insert(0, str(ROOT))
 
 import analyze
 import brief
-import humanize
 import intent
 import jobs
 import language
@@ -70,32 +69,6 @@ class AnalyzeTests(unittest.TestCase):
             result = analyze.analyze("1. Первый слайд\n2. Второй слайд", language="ru")
         mocked.assert_not_called()
         self.assertTrue(result["ready_to_generate"])
-
-
-class HumanizeTests(unittest.TestCase):
-    def test_flags_ai_voice_and_review(self) -> None:
-        report = humanize.scan_text(
-            "В современном мире этот крем лучше чем у конкурентов и лечит кожу на 90%",
-            source="крем для рук",
-        )
-        self.assertIn("ai_voice", report["flags"])
-        self.assertIn("unverified_numbers", report["flags"])
-        self.assertIn("medical", report["human_review"])
-        self.assertIn("competitor", report["human_review"])
-
-    def test_locked_copy_is_not_rewritten(self) -> None:
-        content = {"meta": {}, "slides": [{"heading": "Мой текст", "about": "Как есть"}]}
-        with patch("humanize.llm.chat_json") as mocked:
-            result = humanize.humanize_content(
-                content,
-                source_text="Мой текст",
-                language="ru",
-                lock_copy=True,
-            )
-        mocked.assert_not_called()
-        self.assertEqual(result["slides"][0]["heading"], "Мой текст")
-        self.assertTrue(result["meta"]["humanize"]["locked_copy"])
-        self.assertTrue(result["meta"]["humanize"]["slots"])
 
 
 class JobQueueTests(unittest.TestCase):

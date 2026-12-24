@@ -5,7 +5,6 @@ import re
 from typing import Any
 
 import brief as brief_mod
-import config
 import language as language_mod
 import llm
 
@@ -115,7 +114,15 @@ def analyze(
     if len(cleaned) >= MAX_QUESTIONS or (not cleaned and brief_mod.can_skip_questions(topic, cleaned, None)):
         return ready(resolved, cleaned)
 
-    prompt = (config.PROMPTS_DIR / "analyze.txt").read_text(encoding="utf-8")
+    prompt = (
+        "You brief a social design job. Ask at most one next question, and only if the missing fact would make the result generic. "
+        "Zero questions is normal. Ask about audience, angle, offer, facts, constraints, or CTA. "
+        "Do not ask slide count, brand handle, fonts, colors, or canvas format. "
+        "If the user already pasted slide copy or enough facts, set ready_to_generate=true. "
+        "Return JSON only: "
+        '{"message":"","suggestions":[],"field":"","questions":[],"ready_to_generate":false,"format":""}. '
+        "message and suggestions use the request language."
+    )
     user = (
         f"Brief: {topic}\n"
         f"Language: {resolved} ({language_mod.language_name(resolved)})\n"

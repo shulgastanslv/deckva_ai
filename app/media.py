@@ -11,15 +11,13 @@ import models
 OPENROUTER_BASE = config.OPENROUTER_BASE
 DEFAULT_IMAGE_MODEL = models.for_task("image")
 DEFAULT_VIDEO_MODEL = models.for_task("video")
+FALLBACK_IMAGE_MODEL = models.for_task("image_fast")
 
 KNOWN_IMAGE_MODELS = (
     "google/gemini-nano-banana-3",
     "google/gemini-nano-banana-2.1",
     "google/gemini-3.1-flash-image",
-    "openai/gpt-image-2.6-flare",
-    "openai/gpt-image-2.6-sunburst",
-    "black-forest-labs/flux-3-image",
-    "bytedance-seed/seedream-5-5",
+    "google/gemini-3.1-flash-lite-image",
 )
 
 KNOWN_VIDEO_MODELS = (
@@ -27,14 +25,6 @@ KNOWN_VIDEO_MODELS = (
     "bytedance/seedance-2.6-flash",
     "bytedance/seedance-2.5",
     "bytedance/seedance-2.5-flash",
-    "meta/muse-video-2",
-    "google/veo-3.1",
-    "google/veo-3.1-fast",
-    "google/veo-3.1-lite",
-    "alibaba/wan-3.0",
-    "alibaba/wan-3.0-prime",
-    "google/gemini-omni-1.2-flash",
-    "x-ai/grok-imagine-video-1.5-lite",
 )
 
 VIDEO_CAPS: dict[str, dict[str, Any]] = {
@@ -59,73 +49,9 @@ VIDEO_CAPS: dict[str, dict[str, Any]] = {
         "default_resolution": "720p",
         "default_duration": 5,
     },
-    "meta/muse-video-2": {
-        "resolutions": ("720p",),
-        "durations": tuple(range(4, 31)),
-        "aspects": ("16:9", "9:16", "1:1", "4:3", "3:4", "21:9"),
-        "default_resolution": "720p",
-        "default_duration": 5,
-        "audio_required": True,
-    },
-    "google/veo-3.1": {
-        "resolutions": ("720p", "1080p", "4K"),
-        "durations": (4, 6, 8),
-        "aspects": ("16:9", "9:16"),
-        "default_resolution": "1080p",
-        "default_duration": 8,
-    },
-    "alibaba/wan-3.0": {
-        "resolutions": ("480p", "720p", "1080p"),
-        "durations": tuple(range(2, 31)),
-        "aspects": ("16:9", "4:3", "1:1", "3:4", "9:16", "21:9"),
-        "default_resolution": "720p",
-        "default_duration": 5,
-    },
     "bytedance/seedance-2.5-flash": {
         "resolutions": ("480p", "720p"),
         "durations": tuple(range(4, 31)),
-        "aspects": ("16:9", "4:3", "1:1", "3:4", "9:16", "21:9"),
-        "default_resolution": "480p",
-        "default_duration": 5,
-    },
-    "bytedance/seedance-2.0-fast": {
-        "resolutions": ("480p", "720p"),
-        "durations": tuple(range(4, 16)),
-        "aspects": ("1:1", "3:4", "9:16", "4:3", "16:9", "21:9"),
-        "default_resolution": "480p",
-        "default_duration": 5,
-    },
-    "google/gemini-omni-1.2-flash": {
-        "resolutions": ("360p", "720p", "1080p", "4K"),
-        "durations": tuple(range(3, 16)),
-        "aspects": ("16:9", "9:16"),
-        "default_resolution": "360p",
-        "default_duration": 5,
-    },
-    "google/veo-3.1-fast": {
-        "resolutions": ("720p", "1080p", "4K"),
-        "durations": (4, 6, 8),
-        "aspects": ("16:9", "9:16"),
-        "default_resolution": "720p",
-        "default_duration": 4,
-    },
-    "google/veo-3.1-lite": {
-        "resolutions": ("720p", "1080p"),
-        "durations": (4, 6, 8),
-        "aspects": ("16:9", "9:16"),
-        "default_resolution": "720p",
-        "default_duration": 4,
-    },
-    "x-ai/grok-imagine-video-1.5-lite": {
-        "resolutions": ("480p", "720p", "1080p"),
-        "durations": tuple(range(1, 16)),
-        "aspects": ("16:9", "9:16", "1:1", "4:3", "3:4"),
-        "default_resolution": "480p",
-        "default_duration": 5,
-    },
-    "alibaba/wan-3.0-prime": {
-        "resolutions": ("480p", "720p", "1080p"),
-        "durations": tuple(range(2, 31)),
         "aspects": ("16:9", "4:3", "1:1", "3:4", "9:16", "21:9"),
         "default_resolution": "480p",
         "default_duration": 5,
@@ -209,7 +135,7 @@ def generate_image(
     try:
         payload = _post_image(body)
     except HTTPException as exc:
-        fallback = models.for_task("image")
+        fallback = FALLBACK_IMAGE_MODEL
         if not _region_blocked(str(exc.detail)) or fallback == model:
             raise
         retry = dict(body)
@@ -374,7 +300,7 @@ def generate_media(
             prompt,
             model=model,
             duration=duration if duration is not None else 5,
-            resolution=resolution or "480p",
+            resolution=resolution or "720p",
             aspect_ratio=aspect_ratio or "9:16",
         )
     raise HTTPException(status_code=400, detail="kind должен быть 'image' или 'video'.")
@@ -386,7 +312,7 @@ def cheap_catalog() -> dict[str, Any]:
         "image_models": list(KNOWN_IMAGE_MODELS),
         "video_models": list(KNOWN_VIDEO_MODELS),
         "notes": {
-            "image": "POST /media → kind=image → OpenRouter POST /images",
-            "video": "POST /media → kind=video → fast models only; poll GET /media/video/{job_id}",
+            "image": "POST /media → kind=image → Nano Banana via OpenRouter POST /images",
+            "video": "POST /media → kind=video → Seedance; poll GET /media/video/{job_id}",
         },
     }
