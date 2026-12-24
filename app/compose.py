@@ -140,12 +140,10 @@ def box_of(raw: object, fallback: tuple[float, float, float, float]) -> dict[str
     data = raw if isinstance(raw, dict) else {}
     x = _frac(data.get("x"), fallback[0])
     y = _frac(data.get("y"), fallback[1])
-    w = max(0.12, _frac(data.get("w"), fallback[2]))
-    h = max(0.08, _frac(data.get("h"), fallback[3]))
-    if x + w > 1:
-        w = max(0.12, 1 - x)
-    if y + h > 1:
-        h = max(0.08, 1 - y)
+    w = min(1.0, max(0.12, _frac(data.get("w"), fallback[2])))
+    h = min(1.0, max(0.08, _frac(data.get("h"), fallback[3])))
+    x = min(x, max(0.0, 1.0 - w))
+    y = min(y, max(0.0, 1.0 - h))
     return {"x": x, "y": y, "w": w, "h": h}
 
 
@@ -388,7 +386,7 @@ def tighten_slide(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
         for group in media:
             group["box"]["h"] = min(0.78, group["box"]["h"] + grow)
         placed, _y = _stack_rows(placed, fmt)
-        return {**slide, "groups": placed}
+        return {**slide, "groups": _fit_groups(placed)}
     for _pass in range(2):
         leftover = 0.92 - y
         if leftover <= 0.08:
@@ -429,7 +427,31 @@ def tighten_slide(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
                     needed = _group_content_px(group, fmt, width, height) / height
                     group["box"]["h"] = max(group["box"]["h"], min(0.36, needed))
                 placed, _y = _stack_rows(placed, fmt)
-    return {**slide, "groups": placed}
+    return {**slide, "groups": _fit_groups(placed)}
+
+
+def _fit_groups(groups: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    if not groups:
+        return groups
+    for group in groups:
+        box = group["box"]
+        box["w"] = min(1.0, max(0.08, float(box["w"])))
+        box["h"] = min(1.0, max(0.06, float(box["h"])))
+        box["x"] = min(max(0.0, float(box["x"])), 1.0 - box["w"])
+        box["y"] = min(max(0.0, float(box["y"])), 1.0 - box["h"])
+    top = min(group["box"]["y"] for group in groups)
+    bottom = max(group["box"]["y"] + group["box"]["h"] for group in groups)
+    if bottom <= 0.96 and top >= 0.04:
+        return groups
+    span = max(0.12, bottom - min(top, 0.08))
+    scale = min(1.0, 0.88 / span)
+    origin = 0.08
+    for group in groups:
+        box = group["box"]
+        box["y"] = origin + (box["y"] - min(top, 0.08)) * scale
+        box["h"] = max(0.06, box["h"] * scale)
+        box["y"] = min(box["y"], 0.96 - box["h"])
+    return groups
 
 
 def normalize_design(raw: object, fmt: str) -> dict[str, Any]:
@@ -447,14 +469,10 @@ def normalize_design(raw: object, fmt: str) -> dict[str, Any]:
 
 
 def _px(box: dict[str, float], width: int, height: int) -> tuple[float, float, float, float]:
-    x = round(box["x"] * width, 1)
-    y = round(box["y"] * height, 1)
-    w = round(max(24.0, box["w"] * width), 1)
-    h = round(max(24.0, box["h"] * height), 1)
-    if x + w > width:
-        w = max(24.0, width - x)
-    if y + h > height:
-        h = max(24.0, height - y)
+    w = round(min(float(width), max(24.0, box["w"] * width)), 1)
+    h = round(min(float(height), max(24.0, box["h"] * height)), 1)
+    x = round(min(max(0.0, box["x"] * width), width - w), 1)
+    y = round(min(max(0.0, box["y"] * height), height - h), 1)
     return x, y, w, h
 
 
@@ -577,9 +595,10 @@ def slide_objects(meta: dict[str, Any], slide: dict[str, Any], index: int, total
         on_block = bool(has_card or (items and not media_only and group["id"] != "copy"))
         if on_block:
             objects.append(_rect(gx, gy, gw, gh, _BLOCK, "surface", f"{group_id}-surface", group_id, opacity=0))
-        cursor = gy + (0 if media_only else pad)
-        inner_x = gx + (0 if media_only else pad)
-        inner_w = gw if media_only else max(40.0, gw - pad * 2)
+        inset = 0.0 if media_only else min(float(pad), max(0.0, (gw - 40.0) / 2), max(0.0, (gh - 28.0) / 2))
+        cursor = gy + inset
+        inner_x = gx + inset
+        inner_w = gw if media_only else max(24.0, min(gw - inset * 2, width - inner_x))
         for offset, item in enumerate(items):
             object_id = f"{group_id}-{offset}-{item['kind']}"
             if item["kind"] == "image" and item.get("src"):
@@ -604,10 +623,11 @@ def slide_objects(meta: dict[str, Any], slide: dict[str, Any], index: int, total
                     cursor += body_h + 12
                 continue
             font = fonts["display"] if item.get("font") == "display" or item.get("kind") in {"heading", "metric", "quote"} else fonts["body"]
-            remain = max(28.0, gy + gh - cursor - pad)
-            size = _fit_size(item["text"], item["size"], inner_w, remain)
+            remain = max(16.0, min(height - cursor, gy + gh - cursor - inset))
+            size = min(item["size"], max(14, int(remain)))
+            size = _fit_size(item["text"], size, inner_w, remain)
             text_h = min(remain, _text_height(item["text"], size, inner_w))
-            objects.append(_text(item["text"], inner_x, cursor, inner_w, text_h, size, _color_for(item, palette), font, item["kind"], object_id, group_id, align=item["align"], weight=item["weight"]))
+            objects.append(_text(item["text"], inner_x, min(cursor, height - text_h), inner_w, text_h, size, _color_for(item, palette), font, item["kind"], object_id, group_id, align=item["align"], weight=item["weight"]))
             cursor += text_h + 10
     brand = str(meta.get("brand") or "").strip()
     footer_id = f"s{index}-footer"
@@ -616,6 +636,19 @@ def slide_objects(meta: dict[str, Any], slide: dict[str, Any], index: int, total
     if fmt != "ad":
         objects.append(_text(f"{index + 1:02} / {total:02}", width - 176, 28, 128, 28, 20, palette["secondary"], fonts["body"], "page", f"{footer_id}-page", footer_id, align="right", weight="normal"))
     return objects
+
+
+def _clamp_object(obj: dict[str, Any], width: int, height: int) -> dict[str, Any]:
+    next_obj = dict(obj)
+    box_w = min(float(next_obj.get("width") or 0), float(width))
+    box_h = min(float(next_obj.get("height") or 0), float(height))
+    left = min(max(0.0, float(next_obj.get("left") or 0)), max(0.0, width - box_w))
+    top = min(max(0.0, float(next_obj.get("top") or 0)), max(0.0, height - box_h))
+    next_obj["left"] = left
+    next_obj["top"] = top
+    next_obj["width"] = box_w
+    next_obj["height"] = box_h
+    return next_obj
 
 
 def assert_inside(objects: list[dict[str, Any]], width: int, height: int) -> None:
@@ -636,7 +669,7 @@ def build_fabric(meta: dict[str, Any], slides: list[dict[str, Any]]) -> dict[str
         slides = [tighten_slide(slide, fmt) for slide in slides]
     fabric_slides = []
     for index, slide in enumerate(slides):
-        objects = slide_objects(meta, slide, index, len(slides))
+        objects = [_clamp_object(obj, width, height) for obj in slide_objects(meta, slide, index, len(slides))]
         assert_inside(objects, width, height)
         fabric_slides.append({
             "version": "6.0.0",

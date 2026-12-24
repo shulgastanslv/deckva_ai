@@ -113,6 +113,39 @@ class ComposeTests(unittest.TestCase):
         bottoms = [obj["top"] + obj["height"] for obj in surfaces]
         self.assertLess(max(bottoms) - min(obj["top"] for obj in surfaces), 1080 * 0.4)
 
+    def test_kicker_stays_inside_when_copy_box_is_near_the_edge(self) -> None:
+        slide = compose.normalize_slide(
+            {
+                "layout": "stack",
+                "groups": [
+                    {
+                        "id": "copy",
+                        "box": {"x": 0.95, "y": 0.1, "w": 0.2, "h": 0.5},
+                        "items": [
+                            {"kind": "kicker", "text": "УРОВЕНЬ 04 / ПРОВЕРКА", "size": 22},
+                            {"kind": "heading", "text": "Дай другу поиграть", "size": 56},
+                        ],
+                    }
+                ],
+            },
+            0,
+            "carousel",
+        )
+        fabric = compose.build_fabric(
+            {
+                "format": "carousel",
+                "palette": {"bg": "#F4F1EA", "text": "#171717", "secondary": "#6B6560", "accent": "#C4531A"},
+                "fonts": {"display": "Manrope", "body": "Manrope"},
+            },
+            [slide],
+        )
+        width, height = compose.canvas_size("carousel")
+        kicker = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("id") == "s0-copy-0-kicker")
+        self.assertGreaterEqual(kicker["left"], 0)
+        self.assertGreaterEqual(kicker["top"], 0)
+        self.assertLessEqual(kicker["left"] + kicker["width"], width)
+        self.assertLessEqual(kicker["top"] + kicker["height"], height)
+
     def test_palette_of_forbids_colored_blocks(self) -> None:
         palette = compose.palette_of({"bg": "#D7EFFF", "text": "#102033", "secondary": "#3D5A73", "accent": "#FF5C34", "surface": "#E8DFF2"})
         self.assertEqual(palette["surface"], "transparent")
