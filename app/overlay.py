@@ -1,8 +1,9 @@
-"""Put separately generated copy on top of a text-free image with HTML."""
+"""Render an AI design spec as HTML text over a text-free image."""
 from __future__ import annotations
 
 import html
 import random
+import re
 from typing import Any
 
 import config
@@ -38,17 +39,14 @@ _CANVAS = {
     "ad": "square",
     "reel": "story",
 }
-_RECIPES = {
-    "presentation": ("split", "bottom", "top", "band", "card"),
-    "ad": ("bottom", "band", "card", "top"),
-    "reel": ("bottom", "top", "band"),
+_HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
+_FALLBACK_PALETTE = {
+    "bg": "#141414",
+    "text": "#F7F5F0",
+    "secondary": "#D9D3C7",
+    "accent": "#E8FF47",
+    "surface": "#1C1C1C",
 }
-_PALETTES = (
-    {"bg": "#111111", "text": "#F7F5F0", "secondary": "#C8C2B8", "accent": "#E8FF47", "surface": "#1C1C1C"},
-    {"bg": "#F6F1E7", "text": "#1C1915", "secondary": "#6D6458", "accent": "#C4531A", "surface": "#E7DFD0"},
-    {"bg": "#F4F7FB", "text": "#102033", "secondary": "#5B6E82", "accent": "#1F6FEB", "surface": "#E3EAF2"},
-    {"bg": "#14201A", "text": "#F3F7F4", "secondary": "#A9B8B0", "accent": "#7DCEA0", "surface": "#1C2C24"},
-)
 
 
 def fonts_for(language: str) -> tuple[str, ...]:
@@ -63,9 +61,57 @@ def pick_fonts(language: str, rng: random.Random | None = None) -> dict[str, str
     return {"display": display, "body": picker.choice(body_pool)}
 
 
+def normalize_design(raw: Any, language: str, rng: random.Random | None = None) -> dict[str, Any]:
+    data = raw if isinstance(raw, dict) else {}
+    picker = rng or random.Random()
+    fonts = pick_fonts(language, picker)
+    display = str(data.get("displayFont") or data.get("display_font") or "").strip()
+    body = str(data.get("bodyFont") or data.get("body_font") or "").strip()
+    allowed = set(fonts_for(language))
+    if display in allowed:
+        fonts["display"] = display
+    if body in allowed:
+        fonts["body"] = body
+    palette_in = data.get("palette") if isinstance(data.get("palette"), dict) else {}
+    palette = dict(_FALLBACK_PALETTE)
+    for key in palette:
+        value = str(palette_in.get(key) or "").strip()
+        if _HEX.match(value):
+            palette[key] = value
+    image = data.get("image") if isinstance(data.get("image"), dict) else {}
+    panel = data.get("panel") if isinstance(data.get("panel"), dict) else {}
+    return {
+        "direction": str(data.get("direction") or "").strip()[:180],
+        "palette": palette,
+        "fonts": fonts,
+        "textX": _frac(data.get("textX"), 0.08),
+        "textY": _frac(data.get("textY"), 0.62),
+        "textW": max(0.28, _frac(data.get("textW"), 0.78)),
+        "align": "center" if str(data.get("align") or "") == "center" else "left",
+        "image": {
+            "x": _frac(image.get("x"), 0),
+            "y": _frac(image.get("y"), 0),
+            "w": max(0.2, _frac(image.get("w"), 1)),
+            "h": max(0.2, _frac(image.get("h"), 1)),
+        },
+        "panel": {
+            "show": bool(panel.get("show")),
+            "x": _frac(panel.get("x"), 0),
+            "y": _frac(panel.get("y"), 0.55),
+            "w": max(0.2, _frac(panel.get("w"), 1)),
+            "h": max(0.12, _frac(panel.get("h"), 0.45)),
+            "opacity": min(0.92, max(0.2, _frac(panel.get("opacity"), 0.72))),
+        },
+        "scrim": min(0.7, max(0.0, _frac(data.get("scrim"), 0.35))),
+        "accentBar": bool(data.get("accentBar")),
+        "headingSize": int(min(92, max(36, _num(data.get("headingSize"), 56)))),
+        "aboutSize": int(min(40, max(18, _num(data.get("aboutSize"), 28)))),
+    }
+
+
 def compose(
     fmt: str,
-    frames: list[dict[str, str]],
+    frames: list[dict[str, Any]],
     *,
     title: str,
     language: str,
@@ -78,31 +124,28 @@ def compose(
     slides = []
     rendered = []
     fabric_slides = []
-    recipes = _RECIPES.get(fmt, ("bottom", "split"))
     for index, frame in enumerate(frames):
         heading = str(frame.get("text") or "").strip()
         about = str(frame.get("about") or "").strip()
         image = str(frame.get("url") or "").strip()
-        recipe = recipes[index % len(recipes)]
-        palette = dict(_PALETTES[index % len(_PALETTES)])
-        fonts = pick_fonts(language, picker)
+        design = normalize_design(frame.get("design"), language, picker)
         slide = {
             "mode": "A" if image else "B",
             "heading": heading,
             "about": about,
             "imageUrl": image,
             "assetBg": bool(image),
-            "layout": recipe,
-            "fonts": fonts,
-            "palette": palette,
+            "design": design,
+            "fonts": design["fonts"],
+            "palette": design["palette"],
         }
         slides.append(slide)
-        objects = _layers(recipe, slide, index, len(frames), width, height, palette, fonts, brand)
+        objects = _layers(slide, design, index, len(frames), width, height, brand)
         assert_inside(objects, width, height)
         fabric_slides.append({
             "version": "6.0.0",
             "objects": objects,
-            "background": palette["bg"],
+            "background": design["palette"]["bg"],
             "width": width,
             "height": height,
             "slideIndex": index,
@@ -110,11 +153,11 @@ def compose(
         })
         rendered.append({
             **frame,
-            "layout": recipe,
-            "fonts": fonts,
-            "html": frame_html(fmt, heading, about, image, width, height, recipe=recipe, fonts=fonts, palette=palette),
+            "design": design,
+            "fonts": design["fonts"],
+            "html": frame_html(heading, about, image, width, height, design),
         })
-    first = slides[0] if slides else {"fonts": pick_fonts(language, picker), "palette": dict(_PALETTES[0])}
+    first = slides[0]["design"] if slides else normalize_design({}, language, picker)
     meta = {
         "title": title,
         "theme": title[:40],
@@ -122,71 +165,81 @@ def compose(
         "brand": brand or "",
         "showBrand": bool(brand),
         "showArrow": False,
-        "palette": first.get("palette") or dict(_PALETTES[0]),
-        "fonts": first.get("fonts") or pick_fonts(language, picker),
+        "palette": first["palette"],
+        "fonts": first["fonts"],
         "fontUrls": {
-            "display": config.google_font_url(str((first.get("fonts") or {}).get("display") or "Manrope")),
-            "body": config.google_font_url(str((first.get("fonts") or {}).get("body") or "Manrope")),
+            "display": config.google_font_url(first["fonts"]["display"]),
+            "body": config.google_font_url(first["fonts"]["body"]),
         },
-        "sizes": {"heading": 56, "about": 28, "meta": 20, "arrow": 32},
-        "layout": slides[0]["layout"] if slides else "bottom",
+        "sizes": {"heading": first["headingSize"], "about": first["aboutSize"], "meta": 20, "arrow": 32},
         "frame": True,
         "canvas": {"format": canvas, "formats": formats_mod.ids()},
         "style": "g_overlay",
         "format": fmt,
         "render": "html-overlay",
+        "direction": first.get("direction") or "",
     }
-    fabric = {"meta": meta, "slides": fabric_slides}
-    return {"slides": slides, "frames": rendered, "fabric": fabric, "meta": meta, "canvas": canvas}
+    return {
+        "slides": slides,
+        "frames": rendered,
+        "fabric": {"meta": meta, "slides": fabric_slides},
+        "meta": meta,
+        "canvas": canvas,
+    }
 
 
-def frame_html(
-    fmt: str,
-    heading: str,
-    about: str,
-    image: str,
-    width: int,
-    height: int,
-    *,
-    recipe: str = "bottom",
-    fonts: dict[str, str] | None = None,
-    palette: dict[str, str] | None = None,
-) -> str:
-    colors = palette or _PALETTES[0]
-    pair = fonts or {"display": "Manrope", "body": "Manrope"}
-    photo = (
-        f'<img class="photo" src="{html.escape(image, quote=True)}" alt="">'
-        if image
-        else '<div class="photo empty"></div>'
-    )
+def frame_html(heading: str, about: str, image: str, width: int, height: int, design: dict[str, Any]) -> str:
+    palette = design["palette"]
+    fonts = design["fonts"]
+    box = _geometry(design, heading, about, width, height)
+    photo = ""
+    if image:
+        img = box["image"]
+        photo = (
+            f'<img class="photo" src="{html.escape(image, quote=True)}" alt="" '
+            f'style="left:{img[0]}px;top:{img[1]}px;width:{img[2]}px;height:{img[3]}px">'
+        )
+    panel = ""
+    if design["panel"]["show"]:
+        panel_box = box["panel"]
+        panel = (
+            f'<div class="panel" style="left:{panel_box[0]}px;top:{panel_box[1]}px;'
+            f'width:{panel_box[2]}px;height:{panel_box[3]}px;opacity:{design["panel"]["opacity"]};'
+            f'background:{palette["surface"]}"></div>'
+        )
+    accent = ""
+    if design["accentBar"]:
+        accent = (
+            f'<div class="accent" style="left:{box["text"][0]}px;top:{max(0, box["text"][1] - 18)}px;'
+            f'background:{palette["accent"]}"></div>'
+        )
     about_html = f"<p>{html.escape(about)}</p>" if about else ""
-    display_url = config.google_font_url(pair["display"])
-    body_url = config.google_font_url(pair["body"])
+    align = design["align"]
     return f"""<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<link rel="stylesheet" href="{html.escape(display_url, quote=True)}">
-<link rel="stylesheet" href="{html.escape(body_url, quote=True)}">
+<link rel="stylesheet" href="{html.escape(config.google_font_url(fonts["display"]), quote=True)}">
+<link rel="stylesheet" href="{html.escape(config.google_font_url(fonts["body"]), quote=True)}">
 <style>
-html, body {{ margin: 0; width: {width}px; height: {height}px; background: {colors["bg"]}; }}
-.frame {{ position: relative; width: {width}px; height: {height}px; overflow: hidden; color: {_ink(recipe, colors)[0]}; }}
+html, body {{ margin: 0; width: {width}px; height: {height}px; background: {palette["bg"]}; }}
+.frame {{ position: relative; width: {width}px; height: {height}px; overflow: hidden; }}
 .photo {{ position: absolute; object-fit: cover; }}
-.photo.empty {{ background: {colors["surface"]}; }}
-.copy {{ position: absolute; display: grid; gap: 8px; }}
-h1 {{ margin: 0; font: 700 56px/1.02 "{html.escape(pair["display"])}", Arial, sans-serif; }}
-p {{ margin: 0; font: 500 28px/1.15 "{html.escape(pair["body"])}", Arial, sans-serif; color: {_ink(recipe, colors)[1]}; }}
-.scrim, .panel, .band {{ position: absolute; }}
-{_recipe_css(recipe, width, height, colors)}
+.scrim {{ position: absolute; inset: 0; background: #000; opacity: {design["scrim"]}; }}
+.panel, .accent {{ position: absolute; }}
+.accent {{ width: 72px; height: 6px; }}
+.copy {{ position: absolute; display: grid; gap: 8px; text-align: {align}; color: {palette["text"]}; }}
+h1 {{ margin: 0; font: 700 {design["headingSize"]}px/1.02 "{html.escape(fonts["display"])}", Arial, sans-serif; }}
+p {{ margin: 0; font: 500 {design["aboutSize"]}px/1.15 "{html.escape(fonts["body"])}", Arial, sans-serif; color: {palette["secondary"]}; }}
 </style>
 </head>
 <body>
-<section class="frame {html.escape(fmt)} {html.escape(recipe)}">
+<section class="frame">
 {photo}
 <div class="scrim"></div>
-<div class="panel"></div>
-<div class="band"></div>
-<div class="copy">
+{panel}
+{accent}
+<div class="copy" style="left:{box["text"][0]}px;top:{box["text"][1]}px;width:{box["text"][2]}px">
 <h1>{html.escape(heading)}</h1>
 {about_html}
 </div>
@@ -196,115 +249,88 @@ p {{ margin: 0; font: 500 28px/1.15 "{html.escape(pair["body"])}", Arial, sans-s
 """
 
 
-def _recipe_css(recipe: str, width: int, height: int, colors: dict[str, str]) -> str:
-    if recipe == "split":
-        return f"""
-.photo {{ left: 48px; top: 48px; width: {int(width * 0.42)}px; height: {height - 96}px; }}
-.scrim, .band {{ display: none; }}
-.panel {{ left: {int(width * 0.46)}px; top: 0; right: 0; bottom: 0; background: {colors["bg"]}; }}
-.copy {{ left: {int(width * 0.50)}px; right: 56px; top: 50%; transform: translateY(-50%); }}
-"""
-    if recipe == "top":
-        return f"""
-.photo {{ inset: 0; width: 100%; height: 100%; }}
-.band, .panel {{ display: none; }}
-.scrim {{ inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.62), rgba(0,0,0,.05)); }}
-.copy {{ left: 56px; right: 56px; top: 64px; }}
-"""
-    if recipe == "band":
-        return f"""
-.photo {{ inset: 0; width: 100%; height: 100%; }}
-.scrim, .panel {{ display: none; }}
-.band {{ left: 0; right: 0; bottom: 0; height: 280px; background: {colors["bg"]}; }}
-.copy {{ left: 56px; right: 56px; bottom: 56px; }}
-"""
-    if recipe == "card":
-        return f"""
-.photo {{ left: 48px; top: 48px; width: {width - 96}px; height: {int(height * 0.52)}px; }}
-.scrim, .band {{ display: none; }}
-.panel {{ left: 0; right: 0; bottom: 0; height: {int(height * 0.42)}px; background: {colors["bg"]}; }}
-.copy {{ left: 56px; right: 56px; bottom: 56px; }}
-"""
-    return f"""
-.photo {{ inset: 0; width: 100%; height: 100%; }}
-.panel, .band {{ display: none; }}
-.scrim {{ inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.05), rgba(0,0,0,.68)); }}
-.copy {{ left: 56px; right: 56px; bottom: 64px; }}
-"""
-
-
 def _layers(
-    recipe: str,
     slide: dict[str, Any],
+    design: dict[str, Any],
     index: int,
     total: int,
     width: int,
     height: int,
-    palette: dict[str, str],
-    fonts: dict[str, str],
     brand: str | None,
 ) -> list[dict[str, Any]]:
+    box = _geometry(design, str(slide.get("heading") or ""), str(slide.get("about") or ""), width, height)
+    palette = design["palette"]
+    fonts = design["fonts"]
+    objects = [_rect(0, 0, width, height, palette["bg"], "bg")]
+    image = str(slide.get("imageUrl") or "")
+    if image:
+        objects.append(_image(image, *box["image"]))
+    if design["scrim"] > 0:
+        objects.append(_rect(0, 0, width, height, "#000000", "scrim", design["scrim"]))
+    if design["panel"]["show"]:
+        objects.append(_rect(*box["panel"], palette["surface"], "panel", design["panel"]["opacity"]))
+    if design["accentBar"]:
+        objects.append(_rect(box["text"][0], max(0, box["text"][1] - 18), 72, 6, palette["accent"], "accent"))
     heading = str(slide.get("heading") or "")
     about = str(slide.get("about") or "")
-    image = str(slide.get("imageUrl") or "")
-    objects = [_rect(0, 0, width, height, palette["bg"], "bg")]
-    text_x, text_w, text_top = 56, width - 112, height - 280
-    if recipe == "split" and image:
-        photo_w = int(width * 0.42)
-        objects.append(_image(image, 48, 48, photo_w, height - 96))
-        objects.append(_rect(int(width * 0.46), 0, width - int(width * 0.46), height, palette["bg"], "panel"))
-        text_x = int(width * 0.50)
-        text_w = width - text_x - 56
-        text_top = 0
-    elif recipe == "card" and image:
-        objects.append(_image(image, 48, 48, width - 96, int(height * 0.52)))
-        objects.append(_rect(0, int(height * 0.58), width, height - int(height * 0.58), palette["bg"], "panel"))
-        text_top = int(height * 0.62)
-    elif recipe == "band" and image:
-        objects.append(_image(image, 0, 0, width, height))
-        objects.append(_rect(0, height - 280, width, 280, palette["bg"], "band"))
-        text_top = height - 236
-    elif recipe == "top" and image:
-        objects.append(_image(image, 0, 0, width, height))
-        objects.append(_rect(0, 0, width, height, "#000000", "scrim", opacity=0.28))
-        text_top = 64
-    elif image:
-        objects.append(_image(image, 0, 0, width, height))
-        objects.append(_rect(0, 0, width, height, "#000000", "scrim", opacity=0.38))
-        text_top = height - 280
-    else:
-        text_top = 120
-
-    heading_h = _text_height(heading, 56, text_w)
-    about_h = _text_height(about, 28, text_w) if about else 0
-    block_h = heading_h + ((8 + about_h) if about else 0)
-    if recipe == "split":
-        text_top = max(72, int((height - block_h) / 2))
-    if text_top + block_h > height - 36:
-        text_top = max(36, height - 36 - block_h)
-    ink, muted = _ink(recipe, palette)
-    objects.append(_text(heading, text_x, text_top, text_w, heading_h, 56, ink, fonts["display"], "heading", "bold"))
+    objects.append(_text(heading, box["text"][0], box["text"][1], box["text"][2], box["headingH"], design["headingSize"], palette["text"], fonts["display"], "heading", design["align"]))
     if about:
-        objects.append(_text(about, text_x, text_top + heading_h + 8, text_w, about_h, 28, muted, fonts["body"], "about"))
-    ink, muted = _ink(recipe, palette)
+        objects.append(_text(about, box["text"][0], box["text"][1] + box["headingH"] + 8, box["text"][2], box["aboutH"], design["aboutSize"], palette["secondary"], fonts["body"], "about", design["align"]))
     if brand:
-        objects.append(_text(brand, 56, 28, width * 0.4, 28, 20, muted, fonts["body"], "brand"))
-    objects.append(_text(f"{index + 1:02} / {total:02}", width - 180, 28, 124, 28, 20, muted, fonts["body"], "page"))
+        objects.append(_text(brand, 40, 28, width * 0.4, 28, 20, palette["secondary"], fonts["body"], "brand", "left"))
+    objects.append(_text(f"{index + 1:02} / {total:02}", width - 168, 28, 128, 28, 20, palette["secondary"], fonts["body"], "page", "right"))
     return objects
 
 
-def _ink(recipe: str, palette: dict[str, str]) -> tuple[str, str]:
-    if recipe in {"bottom", "top"}:
-        return "#F7F5F0", "#E7E1D6"
-    return palette["text"], palette["secondary"]
+def _geometry(design: dict[str, Any], heading: str, about: str, width: int, height: int) -> dict[str, Any]:
+    image = design["image"]
+    image_box = _box(image["x"] * width, image["y"] * height, image["w"] * width, image["h"] * height, width, height)
+    panel = design["panel"]
+    panel_box = _box(panel["x"] * width, panel["y"] * height, panel["w"] * width, panel["h"] * height, width, height)
+    text_w = min(width - 48, max(180, design["textW"] * width))
+    text_x = min(width - text_w - 24, max(24, design["textX"] * width))
+    heading_h = _text_height(heading, design["headingSize"], text_w)
+    about_h = _text_height(about, design["aboutSize"], text_w) if about else 0
+    block_h = heading_h + ((8 + about_h) if about else 0)
+    text_y = min(height - block_h - 28, max(28, design["textY"] * height))
+    return {
+        "image": image_box,
+        "panel": panel_box,
+        "text": (round(text_x, 1), round(text_y, 1), round(text_w, 1)),
+        "headingH": heading_h,
+        "aboutH": about_h,
+    }
 
 
-def _text_height(text: str, size: int, width: int) -> int:
+def _text_height(text: str, size: int, width: float) -> int:
     if not text:
         return size
     chars = max(8, int(width / (size * 0.52)))
     lines = max(1, (len(text) + chars - 1) // chars)
     return int(lines * size * 1.08) + 4
+
+
+def _box(x: float, y: float, w: float, h: float, width: int, height: int) -> tuple[float, float, float, float]:
+    x = max(0.0, min(float(width - 1), x))
+    y = max(0.0, min(float(height - 1), y))
+    w = max(1.0, min(float(width) - x, w))
+    h = max(1.0, min(float(height) - y, h))
+    return round(x, 1), round(y, 1), round(w, 1), round(h, 1)
+
+
+def _frac(value: Any, fallback: float) -> float:
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return fallback
+    return min(1.0, max(0.0, number))
+
+
+def _num(value: Any, fallback: float) -> float:
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return fallback
 
 
 def _rect(x: float, y: float, w: float, h: float, fill: str, role: str, opacity: float = 1) -> dict[str, Any]:
@@ -350,7 +376,7 @@ def _text(
     color: str,
     font: str,
     role: str,
-    weight: str = "normal",
+    align: str,
 ) -> dict[str, Any]:
     return {
         "type": "textbox",
@@ -363,8 +389,8 @@ def _text(
         "fontSize": size,
         "fill": color,
         "fontFamily": font,
-        "fontWeight": weight,
-        "textAlign": "left",
+        "fontWeight": "bold" if role == "heading" else "normal",
+        "textAlign": align if align in {"left", "center", "right"} else "left",
         "lineHeight": 1.05,
         "id": role,
         "name": role,
