@@ -1,13 +1,24 @@
 from __future__ import annotations
 
+import base64
+import io
 import sys
 import unittest
 from pathlib import Path
+
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1] / "app"
 sys.path.insert(0, str(ROOT))
 
 import compose
+
+
+def _png_data_url(color: tuple[int, int, int]) -> str:
+    image = Image.new("RGB", (80, 100), color)
+    buffer = io.BytesIO()
+    image.save(buffer, format="PNG")
+    return "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode("ascii")
 
 
 class ComposeTests(unittest.TestCase):
@@ -463,6 +474,169 @@ class ComposeTests(unittest.TestCase):
             [slide],
         )
         self.assertTrue(any(obj.get("infinityLayerRole") == "page" for obj in numbered["slides"][0]["objects"]))
+
+    def test_empty_text_layers_are_dropped(self) -> None:
+        slide = compose.normalize_slide(
+            {
+                "layout": "cover",
+                "heading": "Стол",
+                "about": "Тёплое дерево и спокойный свет.",
+                "groups": [
+                    {"id": "media", "box": {"x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0}, "items": [{"kind": "image", "src": "https://example.com/table.png", "prompt": "table"}]},
+                    {"id": "heading", "box": {"x": 0.08, "y": 0.08, "w": 0.84, "h": 0.12}, "items": [{"kind": "heading", "text": "", "size": 40}]},
+                    {"id": "paragraph", "box": {"x": 0.08, "y": 0.22, "w": 0.84, "h": 0.12}, "items": [{"kind": "body", "text": "   ", "size": 42}]},
+                    {"id": "list", "box": {"x": 0.08, "y": 0.36, "w": 0.84, "h": 0.12}, "items": [{"kind": "list", "text": "", "size": 42}]},
+                ],
+            },
+            0,
+            "carousel",
+        )
+        fabric = compose.build_fabric(
+            {
+                "format": "carousel",
+                "from_pins": True,
+                "palette": {"bg": "#111111", "text": "#F7F5F0", "secondary": "#DDDDDD", "accent": "#FF00AA"},
+                "fonts": {"display": "Playfair Display", "body": "Manrope"},
+            },
+            [slide],
+        )
+        texts = [obj for obj in fabric["slides"][0]["objects"] if obj["type"] == "textbox"]
+        self.assertTrue(texts)
+        self.assertTrue(all(str(obj.get("text") or "").strip() for obj in texts))
+        self.assertTrue(any(obj.get("text") == "Стол" for obj in texts))
+        self.assertTrue(any("Тёплое дерево" in str(obj.get("text") or "") for obj in texts))
+
+    def test_tight_copy_box_does_not_overlap_text(self) -> None:
+        slide = compose.normalize_slide(
+            {
+                "layout": "cover",
+                "groups": [
+                    {"id": "media", "box": {"x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0}, "items": [{"kind": "image", "src": "https://example.com/bust.png", "prompt": "bust"}]},
+                    {
+                        "id": "copy",
+                        "box": {"x": 0.42, "y": 0.18, "w": 0.46, "h": 0.16},
+                        "items": [
+                            {"kind": "heading", "text": "Spend shows cost", "size": 42},
+                            {"kind": "body", "text": "Week 1 notes how a habit starts and what the finished tasks show.", "size": 42},
+                            {"kind": "list", "text": "• value\n• a bill that grows\n• closer look", "size": 42},
+                        ],
+                    },
+                ],
+            },
+            0,
+            "carousel",
+        )
+        fabric = compose.build_fabric(
+            {
+                "format": "carousel",
+                "from_pins": True,
+                "palette": {"bg": "#3A2A22", "text": "#F7F5F0", "secondary": "#DDDDDD", "accent": "#FF00AA"},
+                "fonts": {"display": "Manrope", "body": "Manrope"},
+            },
+            [slide],
+        )
+        texts = [obj for obj in fabric["slides"][0]["objects"] if obj["type"] == "textbox"]
+        self.assertGreaterEqual(len(texts), 3)
+        for index, current in enumerate(texts):
+            for previous in texts[:index]:
+                overlap = not (
+                    previous["left"] + previous["width"] <= current["left"]
+                    or current["left"] + current["width"] <= previous["left"]
+                    or previous["top"] + previous["height"] <= current["top"]
+                    or current["top"] + current["height"] <= previous["top"]
+                )
+                self.assertFalse(overlap)
+
+        presentation = compose.normalize_slide(
+            {
+                "layout": "split",
+                "groups": [
+                    {"id": "media", "box": {"x": 0.54, "y": 0.16, "w": 0.40, "h": 0.68}, "items": [{"kind": "image", "src": "https://example.com/photo.png", "prompt": "coffee"}]},
+                    {
+                        "id": "copy",
+                        "box": {"x": 0.06, "y": 0.14, "w": 0.44, "h": 0.18},
+                        "items": [
+                            {"kind": "heading", "text": "Spend shows cost", "size": 64},
+                            {"kind": "body", "text": "A finished habit needs a closer look when the bill keeps growing.", "size": 48},
+                        ],
+                    },
+                ],
+            },
+            0,
+            "presentation",
+        )
+        deck = compose.build_fabric(
+            {
+                "format": "presentation",
+                "layer_direction": "photo-right",
+                "palette": {"bg": "#F4F1EA", "text": "#171717", "secondary": "#6B6560", "accent": "#C4531A"},
+                "fonts": {"display": "Manrope", "body": "Manrope"},
+            },
+            [presentation],
+        )
+        blocks = [obj for obj in deck["slides"][0]["objects"] if obj["type"] == "textbox"]
+        heading = next(obj for obj in blocks if obj.get("infinityLayerRole") == "heading")
+        body = next(obj for obj in blocks if obj.get("infinityLayerRole") == "body")
+        self.assertGreaterEqual(body["top"], heading["top"] + heading["height"])
+
+    def test_text_over_photo_gets_contrasting_fill(self) -> None:
+        light = compose.build_fabric(
+            {
+                "format": "carousel",
+                "from_pins": True,
+                "palette": {"bg": "#111111", "text": "#F7F5F0", "secondary": "#DDDDDD", "accent": "#FF00AA"},
+                "fonts": {"display": "Playfair Display", "body": "Manrope"},
+            },
+            [
+                compose.normalize_slide(
+                    {
+                        "layout": "cover",
+                        "groups": [
+                            {"id": "media", "box": {"x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0}, "items": [{"kind": "image", "src": _png_data_url((245, 242, 236)), "prompt": "table"}]},
+                            {"id": "copy", "box": {"x": 0.08, "y": 0.08, "w": 0.84, "h": 0.24}, "items": [{"kind": "heading", "text": "Стол", "size": 64}]},
+                        ],
+                    },
+                    0,
+                    "carousel",
+                )
+            ],
+        )
+        heading = next(obj for obj in light["slides"][0]["objects"] if obj.get("text") == "Стол")
+        self.assertEqual(heading["fill"], "#171717")
+
+        dark = compose.build_fabric(
+            {
+                "format": "presentation",
+                "layer_direction": "photo-right",
+                "palette": {"bg": "#F4F1EA", "text": "#171717", "secondary": "#6B6560", "accent": "#C4531A"},
+                "fonts": {"display": "Manrope", "body": "Manrope"},
+            },
+            [
+                compose.normalize_slide(
+                    {
+                        "layout": "split",
+                        "groups": [
+                            {"id": "media", "box": {"x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0}, "items": [{"kind": "image", "src": _png_data_url((18, 18, 18)), "prompt": "night"}]},
+                            {"id": "copy", "box": {"x": 0.08, "y": 0.2, "w": 0.4, "h": 0.4}, "items": [{"kind": "heading", "text": "Ночь", "size": 72}]},
+                        ],
+                    },
+                    0,
+                    "presentation",
+                )
+            ],
+        )
+        title = next(obj for obj in dark["slides"][0]["objects"] if obj.get("text") == "Ночь")
+        image = next(obj for obj in dark["slides"][0]["objects"] if obj["type"] == "image")
+        overlaps = not (
+            title["left"] + title["width"] <= image["left"]
+            or image["left"] + image["width"] <= title["left"]
+            or title["top"] + title["height"] <= image["top"]
+            or image["top"] + image["height"] <= title["top"]
+        )
+        if overlaps:
+            self.assertEqual(title["fill"], "#F7F5F0")
+        else:
+            self.assertEqual(title["fill"], "#171717")
 
 
 if __name__ == "__main__":

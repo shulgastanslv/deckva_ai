@@ -112,6 +112,38 @@ class PinFilterTests(unittest.TestCase):
         self.assertGreaterEqual(image["width"], 1080 * 0.95)
         self.assertGreaterEqual(image["height"], 1350 * 0.95)
 
+    def test_convert_pin_restores_empty_copy(self) -> None:
+        slide = compose.normalize_slide(
+            {
+                "layout": "cover",
+                "heading": "Кролик у забора",
+                "about": "Он смотрит спокойно и никуда не спешит.",
+                "imageUrl": "https://example.com/pin.png",
+                "groups": [
+                    {"id": "media", "box": {"x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0}, "items": [{"kind": "image", "src": "https://example.com/pin.png", "prompt": "rabbit"}]},
+                    {"id": "heading", "box": {"x": 0.08, "y": 0.1, "w": 0.84, "h": 0.16}, "items": [{"kind": "heading", "text": "Кролик у забора", "size": 64}]},
+                    {"id": "paragraph", "box": {"x": 0.08, "y": 0.28, "w": 0.84, "h": 0.16}, "items": [{"kind": "body", "text": "Он смотрит спокойно и никуда не спешит.", "size": 42}]},
+                ],
+            },
+            0,
+            "carousel",
+        )
+        with patch(
+            "pins.llm.chat_json",
+            return_value={
+                "layout": "cover",
+                "groups": [
+                    {"id": "media", "box": {"x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0}, "items": [{"kind": "image"}]},
+                    {"id": "heading", "box": {"x": 0.08, "y": 0.08, "w": 0.84, "h": 0.12}, "items": [{"kind": "heading", "text": "", "size": 40}]},
+                    {"id": "paragraph", "box": {"x": 0.08, "y": 0.22, "w": 0.84, "h": 0.12}, "items": [{"kind": "body", "text": "", "size": 42}]},
+                ],
+            },
+        ):
+            converted = __import__("pins").convert_pin(slide, language="ru", index=0, total=4)
+        texts = [item.get("text") for group in converted["groups"] for item in group.get("items") or [] if item.get("kind") != "image"]
+        self.assertIn("Кролик у забора", texts)
+        self.assertIn("Он смотрит спокойно и никуда не спешит.", texts)
+
 
 if __name__ == "__main__":
     unittest.main()

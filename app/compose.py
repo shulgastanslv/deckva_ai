@@ -1,8 +1,14 @@
 """Turn planned groups into editable Fabric layers."""
 from __future__ import annotations
 
+import base64
+import io
 import re
+from functools import lru_cache
 from typing import Any
+
+import requests
+from PIL import Image
 
 import config
 import styles
@@ -284,7 +290,7 @@ def normalize_slide(raw: object, index: int, fmt: str) -> dict[str, Any]:
         group_id = str(group.get("id") or f"group-{offset + 1}").strip() or f"group-{offset + 1}"
         fallback = presets.get(group_id) or next(iter(presets.values()), {"x": 0.08, "y": 0.16, "w": 0.84, "h": 0.68})
         items = [item for item in (_item(entry, fmt) for entry in (group.get("items") or [])) if item]
-        if not items and not group.get("box"):
+        if not items:
             continue
         groups.append({
             "id": group_id,
@@ -598,6 +604,65 @@ def _stack_groups(groups: list[dict[str, Any]], box: dict[str, float]) -> list[d
         placed.append({**group, "box": {"x": box["x"], "y": y, "w": box["w"], "h": height}})
         y += height + gap
     return placed
+
+
+def ensure_slide_copy(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
+    groups = _clone_groups(slide)
+    heading = str(slide.get("heading") or "").strip()
+    about = str(slide.get("about") or "").strip()
+    has_heading = any(item.get("kind") == "heading" and str(item.get("text") or "").strip() for group in groups for item in group.get("items") or [])
+    has_thought = any(item.get("kind") in {"body", "list", "quote", "card"} and str(item.get("text") or item.get("about") or "").strip() for group in groups for item in group.get("items") or [])
+    target = next((group for group in groups if group.get("id") in _COPY_GROUP_IDS or not _is_media(group)), None)
+    if heading and not has_heading:
+        item = _item({"kind": "heading", "text": heading, "size": 72 if fmt == "presentation" else 64}, fmt)
+        if item:
+            if target:
+                target["items"].insert(0, item)
+            else:
+                groups.append({"id": "heading", "box": _text_box(fmt), "items": [item]})
+                target = groups[-1]
+    if about and not has_thought:
+        kind = "list" if _looks_like_list(about) else "body"
+        item = _item({"kind": kind, "text": about, "size": 48 if fmt == "presentation" else 42}, fmt)
+        if item:
+            if target:
+                target["items"].append(item)
+            else:
+                groups.append({"id": "paragraph" if kind == "body" else "list", "box": _text_box(fmt), "items": [item]})
+    return {**slide, "groups": groups}
+
+
+def fit_copy_stack(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
+    groups = _clone_groups(slide)
+    media = [group for group in groups if _is_media(group)]
+    cards = [group for group in groups if _has_cards(group) and group not in media]
+    texts = [group for group in groups if group not in media and group not in cards and group.get("items")]
+    if not texts:
+        return slide
+    width, height = canvas_size(fmt)
+    x = min(float(group["box"]["x"]) for group in texts)
+    y = min(float(group["box"]["y"]) for group in texts)
+    right = max(float(group["box"]["x"]) + float(group["box"]["w"]) for group in texts)
+    box_w = max(0.18, right - x)
+    gap = 0.016
+    needed = [max(0.07, _group_content_px(group, fmt, width, height) / height) for group in texts]
+    total = sum(needed) + gap * (len(texts) - 1)
+    floor = 0.94
+    if cards:
+        floor = min(floor, min(float(card["box"]["y"]) for card in cards) - gap)
+    if y + total > floor:
+        y = max(0.06, floor - total)
+    if y + total > floor:
+        scale = max(0.72, (floor - y) / total)
+        needed = [max(0.06, value * scale) for value in needed]
+        total = sum(needed) + gap * (len(texts) - 1)
+        y = max(0.06, min(y, floor - total))
+    cursor = y
+    for group, group_h in zip(texts, needed):
+        height_fit = min(group_h, max(0.06, floor - cursor))
+        group["box"] = {"x": x, "y": cursor, "w": box_w, "h": height_fit}
+        cursor += height_fit + gap
+    return {**slide, "groups": [*texts, *cards, *media]}
 
 
 def split_copy_groups(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
@@ -991,6 +1056,8 @@ def slide_objects(meta: dict[str, Any], slide: dict[str, Any], index: int, total
             if item["kind"] == "image" and item.get("src"):
                 objects.append(_image(item["src"], gx, gy, gw, gh, object_id, group_id))
                 continue
+            if item["kind"] in _TEXT_KINDS and not str(item.get("text") or "").strip():
+                continue
             if item["kind"] == "shape":
                 objects.append(_rect(inner_x, cursor, 72, 6, palette["accent"], "accent", object_id, group_id))
                 cursor += 18
@@ -1074,9 +1141,93 @@ def separate_text(objects: list[dict[str, Any]], height: int) -> list[dict[str, 
             if not _text_overlap(previous, current):
                 continue
             current["top"] = float(previous["top"]) + float(previous["height"]) + 12
-        overflow = float(current["top"]) + float(current["height"]) - height
-        if overflow > 0:
-            current["top"] = max(0.0, float(current["top"]) - overflow)
+    if not texts:
+        return objects
+    overflow = max(float(obj["top"]) + float(obj["height"]) for obj in texts) - (height - 16)
+    if overflow > 0:
+        top = min(float(obj["top"]) for obj in texts)
+        shift = min(overflow, max(0.0, top - 16))
+        for obj in texts:
+            obj["top"] = float(obj["top"]) - shift
+    return objects
+
+
+@lru_cache(maxsize=64)
+def _load_image(src: str) -> Image.Image | None:
+    raw = b""
+    try:
+        if src.startswith("data:image") and "," in src:
+            raw = base64.b64decode(src.split(",", 1)[1])
+        elif src.startswith("http://") or src.startswith("https://"):
+            response = requests.get(src, timeout=8)
+            response.raise_for_status()
+            raw = response.content
+        else:
+            return None
+        image = Image.open(io.BytesIO(raw))
+        image.load()
+        return image.convert("RGB")
+    except Exception:
+        return None
+
+
+def _cover_luma(image: Image.Image, image_box: dict[str, Any], text_box: dict[str, Any]) -> float | None:
+    ix, iy = float(image_box["left"]), float(image_box["top"])
+    iw, ih = float(image_box["width"]), float(image_box["height"])
+    tx, ty = float(text_box["left"]), float(text_box["top"])
+    tw, th = float(text_box["width"]), float(text_box["height"])
+    left = max(ix, tx)
+    top = max(iy, ty)
+    right = min(ix + iw, tx + tw)
+    bottom = min(iy + ih, ty + th)
+    if right - left < 4 or bottom - top < 4 or iw <= 0 or ih <= 0:
+        return None
+    img_w, img_h = image.size
+    scale = max(iw / img_w, ih / img_h)
+    drawn_w = img_w * scale
+    drawn_h = img_h * scale
+    origin_x = ix + (iw - drawn_w) / 2
+    origin_y = iy + (ih - drawn_h) / 2
+    crop = (
+        max(0, int((left - origin_x) / scale)),
+        max(0, int((top - origin_y) / scale)),
+        min(img_w, int((right - origin_x) / scale) + 1),
+        min(img_h, int((bottom - origin_y) / scale) + 1),
+    )
+    if crop[2] <= crop[0] or crop[3] <= crop[1]:
+        return None
+    sample = image.crop(crop).resize((24, 24))
+    raw = sample.tobytes()
+    if len(raw) < 3:
+        return None
+    total = 0.0
+    count = 0
+    for index in range(0, len(raw), 3):
+        total += 0.2126 * raw[index] + 0.7152 * raw[index + 1] + 0.0722 * raw[index + 2]
+        count += 1
+    return total / count
+
+
+def contrast_text_on_photos(objects: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    images = [obj for obj in objects if obj.get("type") == "image" and obj.get("src")]
+    if not images:
+        return objects
+    for obj in objects:
+        if obj.get("type") != "textbox" or obj.get("infinityLayerRole") in {"page", "brand"}:
+            continue
+        luma = None
+        for image in images:
+            if not _text_overlap(obj, image):
+                continue
+            loaded = _load_image(str(image.get("src") or ""))
+            if loaded is None:
+                continue
+            luma = _cover_luma(loaded, image, obj)
+            if luma is not None:
+                break
+        if luma is None:
+            continue
+        obj["fill"] = "#171717" if luma >= 140 else "#F7F5F0"
     return objects
 
 
@@ -1098,6 +1249,7 @@ def build_fabric(meta: dict[str, Any], slides: list[dict[str, Any]]) -> dict[str
     slides = [normalize_slide(slide, index, fmt) for index, slide in enumerate(slides)]
     if fmt in _TIGHT_FORMATS:
         slides = [drop_noise_slide(slide) for slide in slides]
+        slides = [ensure_slide_copy(slide, fmt) for slide in slides]
         slides = [split_copy_groups(slide, fmt) for slide in slides]
     if style:
         slides = [styles.dress_slide(slide, style) for slide in slides]
@@ -1110,11 +1262,15 @@ def build_fabric(meta: dict[str, Any], slides: list[dict[str, Any]]) -> dict[str
         slides = [tighten_slide(slide, fmt, style) for slide in slides]
     if fmt == "carousel" and not from_pins:
         slides = [separate_columns(slide, fmt) for slide in slides]
+    if fmt in _TIGHT_FORMATS:
+        slides = [fit_copy_stack(slide, fmt) for slide in slides]
     fabric_slides = []
     for index, slide in enumerate(slides):
         objects = [_clamp_object(obj, width, height) for obj in slide_objects(meta, slide, index, len(slides))]
-        if fmt == "presentation":
+        if fmt in _TIGHT_FORMATS:
             objects = [_clamp_object(obj, width, height) for obj in separate_text(objects, height)]
+            objects = contrast_text_on_photos(objects)
+        objects = [obj for obj in objects if obj.get("type") != "textbox" or str(obj.get("text") or "").strip()]
         assert_inside(objects, width, height)
         fabric_slides.append({
             "version": "6.0.0",

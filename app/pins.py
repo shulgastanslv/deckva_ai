@@ -28,13 +28,13 @@ Return JSON only:
   "groups": [
     {"id":"media","box":{"x":0.0,"y":0.0,"w":1.0,"h":1.0},"items":[{"kind":"image"}]},
     {"id":"copy","box":{"x":0.08,"y":0.62,"w":0.84,"h":0.28},"items":[
-      {"kind":"heading","text":"","size":64,"align":"left"},
-      {"kind":"body","text":"","size":42,"align":"left"}
+      {"kind":"heading","text":"<exact heading>","size":64,"align":"left"},
+      {"kind":"body","text":"<exact body>","size":42,"align":"left"}
     ]}
   ]
 }
 Rules:
-- Keep the exact heading and body given in the brief. Do not rewrite, translate, or shorten them.
+- Keep the exact heading and body given in the brief. Do not rewrite, translate, or shorten them. Never return an empty text item.
 - The generated image is one media layer. Do not invent extra photos.
 - Place the copy group only in the quiet area of this image. Never cover the face, product, or focal subject.
 - Match THIS pin. Do not reuse the same text box on every slide.
@@ -238,19 +238,25 @@ def convert_pin(slide: dict[str, Any], *, language: str, index: int, total: int)
             groups.append({"id": group.get("id") or f"group-{len(groups) + 1}", "box": group.get("box"), "items": items})
     if not any(item.get("kind") == "image" for group in groups for item in group.get("items") or []):
         groups.insert(0, {"id": "media", "box": {"x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0}, "items": [{"kind": "image", "src": url, "prompt": slide.get("imagePrompt") or ""}]})
-    copy = next((group for group in groups if group.get("id") == "copy"), None)
-    if copy:
-        texts = [item for item in copy.get("items") or [] if item.get("kind") != "image"]
-        if heading and not any(item.get("kind") == "heading" for item in texts):
-            texts.insert(0, {"kind": "heading", "text": heading, "size": 64})
-        if about and not any(item.get("kind") == "body" for item in texts):
-            texts.append({"kind": "body", "text": about, "size": 42})
-        for item in texts:
-            if item.get("kind") == "heading" and heading:
-                item["text"] = heading
-            if item.get("kind") == "body" and about:
-                item["text"] = about
-        copy["items"] = texts
+    text_groups = [group for group in groups if group.get("id") != "media"]
+    texts = [item for group in text_groups for item in group.get("items") or [] if item.get("kind") != "image"]
+    if heading:
+        heading_item = next((item for item in texts if item.get("kind") == "heading"), None)
+        if heading_item:
+            heading_item["text"] = heading
+        elif text_groups:
+            text_groups[0].setdefault("items", []).insert(0, {"kind": "heading", "text": heading, "size": 64})
+        else:
+            groups.append({"id": "heading", "box": {"x": 0.08, "y": 0.62, "w": 0.84, "h": 0.28}, "items": [{"kind": "heading", "text": heading, "size": 64}]})
+            text_groups = [groups[-1]]
+    if about:
+        body_item = next((item for item in texts if item.get("kind") in {"body", "list", "quote"}), None)
+        if body_item:
+            body_item["text"] = about
+        elif text_groups:
+            text_groups[-1].setdefault("items", []).append({"kind": "body", "text": about, "size": 42})
+        else:
+            groups.append({"id": "paragraph", "box": {"x": 0.08, "y": 0.72, "w": 0.84, "h": 0.2}, "items": [{"kind": "body", "text": about, "size": 42}]})
     converted = compose.normalize_slide(
         {**slide, "layout": raw.get("layout") or slide.get("layout") or "cover", "groups": groups or slide.get("groups"), "imageUrl": url},
         index,
