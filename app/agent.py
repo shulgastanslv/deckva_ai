@@ -7,11 +7,13 @@ from typing import Any
 import analyze as analyze_mod
 import brief as brief_mod
 import compose
+import config
 import intake
 import llm
 import media
 import models
 import orchestrator
+from search import search_arena_for_images
 
 _MAX_SLIDES = 12
 
@@ -43,6 +45,14 @@ def produce(payload: dict[str, Any]) -> dict[str, Any]:
         result = _image(prepared)
     elif fmt == "video":
         result = _video(prepared)
+    elif fmt == "reel":
+        result = _video(prepared)
+        result["format"] = "reel"
+        content = result.get("content")
+        if isinstance(content, dict):
+            meta = dict(content.get("meta") or {})
+            meta["format"] = "reel"
+            content["meta"] = meta
     else:
         result = _visual(prepared, "carousel" if fmt not in compose.CANVAS_FOR else fmt)
     result["extracted"] = prepared.payload.get("extracted")
@@ -82,7 +92,13 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
     )
     design["slides"] = _lock_copy(design["slides"], locked, fmt)
     design["slides"] = _attach_user_images(design["slides"], prepared.assets)
-    design["slides"] = _render_images(design["slides"], fmt, prepared.assets)
+    if fmt == "carousel":
+        design["slides"] = _ensure_images(design["slides"], prepared.topic, fmt, str(design.get("style") or ""))
+        design["slides"] = _search_images(design["slides"], prepared.topic)
+    else:
+        if fmt == "presentation" and str(design.get("style") or "") in {"collage", "zine", "scrapbook"}:
+            design["slides"] = _ensure_images(design["slides"], prepared.topic, fmt, str(design.get("style") or ""))
+        design["slides"] = _render_images(design["slides"], fmt, prepared.assets)
     try:
         design = orchestrator.place_text(design, language=prepared.language, fmt=fmt)
     except Exception:
@@ -96,9 +112,9 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
         "palette": design["palette"],
         "fonts": design["fonts"],
         "format": fmt,
-        "style": style_name or "custom",
+        "style": str(design.get("style") or style_name or "custom"),
         "direction": design.get("direction") or "",
-        "model": models.image_for(fmt),
+        "model": "are.na" if fmt == "carousel" else models.image_for(fmt),
     }
     fabric = compose.build_fabric(meta, design["slides"])
     slides = [
@@ -122,7 +138,7 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
         "canvas": {"format": compose.canvas_id(fmt)},
         "media": {
             "kind": "image",
-            "model": models.image_for(fmt),
+            "model": "are.na" if fmt == "carousel" else models.image_for(fmt),
             "images": [{"url": slide.get("imageUrl"), "prompt": slide.get("imagePrompt")} for slide in slides if slide.get("imageUrl")],
         },
         "brief": {"answers": prepared.answers},
@@ -291,6 +307,56 @@ def _attach_user_images(slides: list[dict[str, Any]], assets: list[str]) -> list
             groups.append({**group, "items": items})
         image = next((item.get("src") for group in groups for item in group.get("items") or [] if item.get("kind") == "image" and item.get("src")), "")
         out.append({**slide, "groups": groups, "imageUrl": image or slide.get("imageUrl") or ""})
+    return out
+
+
+def _ensure_images(slides: list[dict[str, Any]], topic: str, fmt: str, style_id: str = "") -> list[dict[str, Any]]:
+    out = []
+    for index, slide in enumerate(slides):
+        groups = [{**group, "items": [dict(item) for item in group.get("items") or []]} for group in slide.get("groups") or []]
+        prompt = str(slide.get("imagePrompt") or slide.get("heading") or topic).strip() or topic
+        has_image = False
+        for group in groups:
+            for item in group.get("items") or []:
+                if item.get("kind") != "image":
+                    continue
+                has_image = True
+                if not str(item.get("prompt") or "").strip():
+                    item["prompt"] = prompt
+        if not has_image:
+            media_box = next((preset["box"] for preset in compose.preset_groups(str(slide.get("layout") or "cover"), fmt) if preset["id"] == "media"), {"x": 0.08, "y": 0.52, "w": 0.84, "h": 0.36})
+            groups.append({"id": "media", "box": media_box, "items": [{"kind": "image", "prompt": prompt, "src": "", "text": "", "about": "", "size": 28, "align": "left", "weight": "normal", "font": "body", "color": ""}]})
+        image_count = sum(1 for group in groups for item in group.get("items") or [] if item.get("kind") == "image")
+        if style_id in {"collage", "zine", "scrapbook"} and image_count < 2:
+            groups.append({"id": "media-2", "box": {"x": 0.48, "y": 0.28, "w": 0.44, "h": 0.34}, "items": [{"kind": "image", "prompt": prompt, "src": "", "text": "", "about": "", "size": 28, "align": "left", "weight": "normal", "font": "body", "color": ""}]})
+        out.append(compose.normalize_slide({**slide, "groups": groups}, index, fmt))
+    return out
+
+
+def _search_images(slides: list[dict[str, Any]], topic: str) -> list[dict[str, Any]]:
+    jobs = compose.image_jobs(slides)
+    if not jobs:
+        return slides
+    token = config.require_env("ARENA_TOKEN")
+    used: set[str] = set()
+    out = [{**slide, "groups": [{**group, "items": [dict(item) for item in group.get("items") or []]} for group in slide.get("groups") or []]} for slide in slides]
+    for slide_index, group_index, item_index, item in jobs:
+        prompt = str(item.get("prompt") or item.get("text") or topic)
+        found = search_arena_for_images(
+            topic,
+            1,
+            bearer_token=token,
+            image_prompt=prompt,
+            heading=str(out[slide_index].get("heading") or ""),
+            exclude_urls=used,
+        )
+        if not found:
+            continue
+        url = found[0]
+        used.add(url)
+        out[slide_index]["groups"][group_index]["items"][item_index]["src"] = url
+        if not out[slide_index].get("imageUrl"):
+            out[slide_index]["imageUrl"] = url
     return out
 
 

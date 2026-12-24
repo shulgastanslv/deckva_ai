@@ -5,6 +5,7 @@ import re
 from typing import Any
 
 import config
+import styles
 
 FORMATS = {
     "pin": {"label": "Pin 4:5", "width": 1080, "height": 1350},
@@ -366,9 +367,42 @@ def _stack_rows(groups: list[dict[str, Any]], fmt: str) -> tuple[list[dict[str, 
     return placed, y
 
 
-def tighten_slide(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
+def _style_pack(slide: dict[str, Any], fmt: str, style: styles.Style) -> dict[str, Any]:
+    groups = [{**group, "box": dict(group["box"]), "items": [dict(item) for item in group.get("items") or []]} for group in slide.get("groups") or []]
+    media = [group for group in groups if _is_media(group)]
+    copy = [group for group in groups if group not in media]
+    pack = style["pack"]
+    if pack == "bleed" and media:
+        media[0]["box"] = {"x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0}
+        for extra in media[1:]:
+            extra["box"] = {"x": 0.62, "y": 0.12, "w": 0.3, "h": 0.28}
+        if copy:
+            copy[0]["box"] = {"x": 0.07, "y": 0.58 if fmt == "carousel" else 0.62, "w": 0.86, "h": 0.32}
+        return {**slide, "groups": _fit_groups([*media, *copy])}
+    if pack == "collage":
+        if media:
+            media[0]["box"] = {"x": 0.06, "y": 0.1, "w": 0.7, "h": 0.52 if fmt == "carousel" else 0.72}
+        if len(media) > 1:
+            media[1]["box"] = {"x": 0.48, "y": 0.28, "w": 0.44, "h": 0.34 if fmt == "carousel" else 0.42}
+        if len(media) > 2:
+            media[2]["box"] = {"x": 0.1, "y": 0.48, "w": 0.36, "h": 0.24}
+        if copy:
+            copy[0]["box"] = {"x": 0.08, "y": 0.64 if fmt == "carousel" else 0.7, "w": 0.84, "h": 0.26}
+        return {**slide, "groups": _fit_groups([*media, *copy])}
+    if pack == "poster":
+        if copy:
+            copy[0]["box"] = {"x": 0.06, "y": 0.1, "w": 0.88, "h": 0.42 if media else 0.78}
+        if media:
+            media[0]["box"] = {"x": 0.06, "y": 0.54, "w": 0.88, "h": 0.36 if fmt == "carousel" else 0.32}
+        return {**slide, "groups": _fit_groups([*copy, *media])}
+    return tighten_slide(slide, fmt, None)
+
+
+def tighten_slide(slide: dict[str, Any], fmt: str, style: styles.Style | None = None) -> dict[str, Any]:
     if fmt not in _TIGHT_FORMATS:
         return slide
+    if style and style["pack"] != "grid":
+        return _style_pack(slide, fmt, style)
     groups = [{**group, "box": dict(group["box"]), "items": [dict(item) for item in group.get("items") or []]} for group in slide.get("groups") or []]
     if not any(group.get("items") for group in groups):
         return slide
@@ -462,6 +496,7 @@ def normalize_design(raw: object, fmt: str) -> dict[str, Any]:
     return {
         "title": str(data.get("title") or "").strip()[:80],
         "direction": str(data.get("direction") or data.get("artDirection") or "").strip()[:240],
+        "style": str(data.get("style") or "").strip()[:40],
         "palette": palette_of(data.get("palette")),
         "fonts": fonts,
         "slides": slides,
@@ -664,9 +699,13 @@ def assert_inside(objects: list[dict[str, Any]], width: int, height: int) -> Non
 def build_fabric(meta: dict[str, Any], slides: list[dict[str, Any]]) -> dict[str, Any]:
     fmt = str(meta.get("format") or "carousel")
     width, height = canvas_size(fmt)
+    style = styles.get(str(meta.get("style") or "")) if fmt in {"carousel", "presentation"} else None
     slides = [normalize_slide(slide, index, fmt) for index, slide in enumerate(slides)]
+    if style:
+        slides = [styles.dress_slide(slide, style) for slide in slides]
+        meta = {**meta, "fonts": dict(style["fonts"])}
     if fmt in _TIGHT_FORMATS:
-        slides = [tighten_slide(slide, fmt) for slide in slides]
+        slides = [tighten_slide(slide, fmt, style) for slide in slides]
     fabric_slides = []
     for index, slide in enumerate(slides):
         objects = [_clamp_object(obj, width, height) for obj in slide_objects(meta, slide, index, len(slides))]

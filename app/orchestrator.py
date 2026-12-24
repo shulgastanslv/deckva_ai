@@ -8,19 +8,21 @@ import compose
 import llm
 import models
 import palettes
+import styles
 
 _DESIGN_SYSTEM = """You are the Deckva design orchestrator. Decide the visual system before any image is drawn.
 Return JSON only:
 {
   "title": "",
   "direction": "",
+  "style": "",
   "fonts": {"display":"Manrope","body":"Manrope"},
   "slides": [{"layout":"cover","groups":[{"id":"copy","box":{"x":0.06,"y":0.18,"w":0.5,"h":0.64}},{"id":"media","box":{"x":0.58,"y":0.12,"w":0.36,"h":0.76}}]}]
 }
 Rules:
 - Palette is assigned separately. Do not invent colors.
-- One font pair for the whole set. display and body must be chosen from: {fonts}.
-- Each slide is a Gamma-like grid of groups. Groups sit next to each other. Do not overlap groups.
+- Fonts come from the chosen style. Do not invent a font pair.
+- Each slide is a Gamma-like grid of groups. Groups sit next to each other. Collage, zine, and scrapbook may overlap photos.
 - layout must be one of: cover, split, stack, columns, cards, metrics, quote, close, fullbleed.
 - Vary layouts across the deck. A presentation is 16:9 and uses big type, short headlines, and one idea per slide.
 - A carousel is a vertical social card. An ad is one product composition. A reel is a vertical story frame.
@@ -28,7 +30,9 @@ Rules:
 - Fill the canvas. Groups hug their content. Do not stretch a card or column into a tall empty panel.
 - Cards and blocks are always transparent. Never fill a group with white, tint, or any color. Color belongs to the slide background, type, and a small accent.
 - Do not write the final marketing copy yet. Only decide structure: which groups the slide needs.
+- Every carousel slide includes a media group with a photo. Presentation and ad slides include a media group when the layout needs a picture.
 - If the user asked for a style hint, treat it as mood, not as a locked HTML template.
+- For carousel and presentation choose exactly one style id from the shuffled list in the brief. Return that id in "style". Follow its rules for layouts, photo count, and type scale. Do not invent a style outside the list.
 """
 
 _COPY_SYSTEM = """You are Astra, the Deckva writer and art director. Fill the planned groups with real content.
@@ -52,13 +56,15 @@ Return JSON only:
 }
 Rules:
 - Write copy in the request language. Image prompts are English and must not ask for letters, captions, logos, or UI text.
+- Follow the chosen style rules: poster and brutalism keep headlines short; editorial and newspaper can use denser body text.
+- Every carousel slide has an image item. Its prompt is a short English Are.na search query for the real subject of that slide.
 - Use only facts from the brief. If the user pasted slide text, keep that wording.
 - Do not invent prices, ratings, discounts, or statistics.
 - kind is one of: kicker, heading, body, caption, metric, label, cta, quote, card, image, shape.
 - A group stacks items from top to bottom. Cards and metrics belong in their own groups, side by side.
 - Card about text is two to four short lines, enough to fill the card without empty space.
 - Never ask for colored cards, tinted panels, or empty poster blocks.
-- Every image prompt shows the real subject of this slide, not a metaphor.
+- Presentation and ad image prompts describe a photograph of the real subject, not a metaphor.
 - Keep headings short. Presentations use large type. Ads keep the product name, offer, and CTA as separate text blocks.
 """
 
@@ -86,9 +92,13 @@ Rules:
 
 
 def _brief(topic: str, answers: list[str], assets: list[str], language: str, fmt: str, slides_count: int, style_name: str | None, brand: str | None) -> str:
+    style_block = ""
+    if fmt in {"carousel", "presentation"}:
+        style_block = "Choose one visual style id from this shuffled list:\n" + styles.catalog_prompt(fmt) + "\n"
     return (
         f"Format: {fmt}\nLanguage: {language}\nSlides: {slides_count}\n"
         f"Brand: {brand or '-'}\nStyle hint: {style_name or '-'}\n"
+        f"{style_block}"
         f"User images: {len(assets)}\nBrief:\n{topic}\n"
         f"Answers:\n" + ("\n".join(answers) if answers else "- none")
     )
@@ -108,13 +118,20 @@ def plan_design(
     raw = llm.chat_json(
         system=_DESIGN_SYSTEM.replace("{fonts}", ", ".join(compose.FONTS)),
         user=_brief(topic, answers, assets, language, fmt, slides_count, style_name, brand),
-        temperature=0.35,
+        temperature=0.7,
         timeout=90,
         title="orchestrator-design",
         model=models.for_task("orchestrator"),
     )
     design = compose.normalize_design(raw, fmt)
-    picked = palettes.pick()
+    if fmt in {"carousel", "presentation"}:
+        chosen = styles.choose(raw.get("style") or design.get("style"), fmt, style_name)
+        design["style"] = chosen["id"]
+        design["fonts"] = dict(chosen["fonts"])
+        design["direction"] = design.get("direction") or chosen["label"]
+        picked = palettes.pick(chosen.get("palette_family"))
+    else:
+        picked = palettes.pick()
     design["palette"] = {key: picked[key] for key in ("bg", "text", "secondary", "accent", "surface")}
     if len(design["slides"]) < slides_count:
         for index in range(len(design["slides"]), slides_count):
@@ -143,6 +160,8 @@ def write_groups(
             + json.dumps({
                 "title": design.get("title"),
                 "direction": design.get("direction"),
+                "style": design.get("style"),
+                "style_rules": (styles.get(str(design.get("style") or "")) or {}).get("rules"),
                 "palette": design.get("palette"),
                 "fonts": design.get("fonts"),
                 "slides": [
@@ -181,6 +200,7 @@ def place_text(design: dict[str, Any], *, language: str, fmt: str) -> dict[str, 
         system=_PLACE_SYSTEM,
         user=(
             f"Format: {fmt}\nLanguage: {language}\n"
+            f"Style: {design.get('style')}\n"
             f"Palette: {design.get('palette')}\nFonts: {design.get('fonts')}\n"
             f"Slides: {json.dumps(design.get('slides'), ensure_ascii=False)}"
         ),

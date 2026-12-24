@@ -60,6 +60,25 @@ class RouteTests(unittest.TestCase):
         self.assertIn("body", result["content"])
         self.assertNotIn("fabric", result)
 
+    def test_carousel_searches_arena_instead_of_generating(self) -> None:
+        design = _design()
+        with patch("agent.config.require_env", return_value="arena-token"), patch(
+            "agent.orchestrator.plan_design", return_value=design
+        ), patch(
+            "agent.orchestrator.write_groups", return_value=design
+        ), patch("agent.orchestrator.place_text", return_value=design), patch(
+            "agent.media.generate_image"
+        ) as image, patch(
+            "agent.search_arena_for_images",
+            return_value=["https://images.are.na/rabbit.jpg"],
+        ) as search:
+            result = agent.produce(_prepared("carousel", "Сделай карусель про кролика"))
+        image.assert_not_called()
+        self.assertGreaterEqual(search.call_count, 1)
+        self.assertEqual(result["format"], "carousel")
+        self.assertEqual(result["media"]["model"], "are.na")
+        self.assertEqual(result["content"]["slides"][0]["imageUrl"], "https://images.are.na/rabbit.jpg")
+
     def test_presentation_builds_fabric_layers(self) -> None:
         design = _design()
         with patch("agent.orchestrator.plan_design", return_value=design) as plan, patch(
@@ -83,7 +102,7 @@ class RouteTests(unittest.TestCase):
         self.assertIn("No text", prompt)
         self.assertNotIn("Первый", prompt)
 
-    def test_ad_and_reel_use_nano_banana(self) -> None:
+    def test_ad_uses_nano_banana_and_reel_uses_seedance(self) -> None:
         ad_design = {
             **_design(),
             "slides": [{
@@ -108,26 +127,20 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(ad["canvas"]["format"], "square")
         self.assertTrue(any(obj.get("text") == "Скидка" for obj in ad["fabric"]["slides"][0]["objects"]))
 
-        reel_design = {
-            **_design(),
-            "slides": [
-                {
-                    "layout": "stack",
-                    "heading": f"Кадр {index}",
-                    "groups": [{"id": "copy", "items": [{"kind": "heading", "text": f"Кадр {index}", "size": 56}]}],
-                }
-                for index in range(1, 5)
-            ],
-        }
-        with patch("agent.orchestrator.plan_design", return_value=reel_design), patch(
-            "agent.orchestrator.write_groups", return_value=reel_design
-        ), patch("agent.orchestrator.place_text", return_value=reel_design), patch(
+        with patch("agent.llm.chat_json", return_value={"prompt": "rabbit jumps a fence", "caption": "Прыжок", "duration": 5}), patch(
             "agent.media.generate_image"
-        ) as image:
-            reel = agent.produce(_prepared("reel", "Сделай рилс про кофе"))
-        self.assertEqual(reel["format"], "reel")
-        self.assertEqual(len(reel["fabric"]["slides"]), 4)
+        ) as image, patch(
+            "agent.media.submit_video",
+            return_value={"kind": "video", "model": "bytedance/seedance-2.6", "job_id": "reel-1"},
+        ) as video:
+            reel = agent.produce(_prepared("reel", "Сделай рилс про кролика"))
         image.assert_not_called()
+        self.assertEqual(reel["format"], "reel")
+        self.assertEqual(video.call_args.kwargs["model"], "bytedance/seedance-2.6")
+        self.assertEqual(video.call_args.kwargs["aspect_ratio"], "9:16")
+        self.assertEqual(reel["media"]["kind"], "video")
+        self.assertEqual(reel["media"]["job_id"], "reel-1")
+        self.assertNotIn("fabric", reel)
 
     def test_image_uses_nano_banana_and_video_uses_seedance(self) -> None:
         with patch("agent.llm.chat_json", return_value={"prompt": "coffee bag", "caption": "Пачка"}), patch(
