@@ -122,6 +122,7 @@ class RouteTests(unittest.TestCase):
         objects = result["fabric"]["slides"][0]["objects"]
         self.assertTrue(any(obj.get("text") == "Первый" for obj in objects))
         self.assertEqual({slide["background"] for slide in result["fabric"]["slides"]}, {"#F4F1EA"})
+        self.assertFalse(any(obj.get("infinityLayerRole") == "page" for obj in objects))
         prompt = image.call_args.kwargs.get("prompt") or image.call_args.args[0]
         self.assertIn("No text", prompt)
         self.assertNotIn("Второй", prompt)

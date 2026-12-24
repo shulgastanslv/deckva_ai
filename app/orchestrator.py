@@ -49,9 +49,8 @@ Return JSON only:
     "groups": [{
       "id": "copy",
       "items": [
-        {"kind":"kicker","text":""},
         {"kind":"heading","text":"","size":72,"align":"left"},
-        {"kind":"body","text":"","size":28},
+        {"kind":"body","text":"","size":32},
         {"kind":"card","text":"","about":""},
         {"kind":"metric","text":"","about":""},
         {"kind":"image","prompt":""}
@@ -65,7 +64,8 @@ Rules:
 - Every carousel slide has an image item. Its prompt is a short English Are.na search query for the real subject of that slide.
 - Use only facts from the brief. If the user pasted slide text, keep that wording.
 - Do not invent prices, ratings, discounts, or statistics.
-- kind is one of: kicker, heading, body, caption, metric, label, cta, quote, card, image, shape, code.
+- kind is one of: heading, body, metric, cta, quote, card, image, shape, code. Presentations do not use kickers, captions, or tiny labels.
+- Presentation type stays large: heading at least 64, body at least 32. Never stack two text blocks on the same pixels.
 - Put commands, snippets, and fenced code into a separate code item. Do not mix code into a body paragraph.
 - A group stacks items from top to bottom. Cards and metrics belong in their own groups, side by side.
 - Card about text is two to four short lines, enough to fill the card without empty space.
@@ -94,6 +94,7 @@ Rules:
 - Fill the canvas. Do not leave tall empty card bodies. A card box ends just below its text.
 - Blocks stay transparent. Never paint a group with white, tint, or any fill.
 - heading size: presentation 72-140, carousel 44-72, reel 48-80.
+- Presentation body size stays 32 or larger. Text blocks stack with a clear gap and never overlap.
 - Use the given palette colors only.
 - Presentation photos stay inset with margins. Keep text in the opposite column from the photo.
 """

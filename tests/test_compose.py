@@ -180,7 +180,11 @@ class ComposeTests(unittest.TestCase):
         )
         texts = [obj for obj in fabric["slides"][0]["objects"] if obj["type"] == "textbox" and obj.get("infinityLayerRole") in {"heading", "body", "kicker"}]
         heading = next(obj for obj in texts if obj.get("infinityLayerRole") == "heading")
+        body = next(obj for obj in texts if obj.get("infinityLayerRole") == "body")
+        self.assertFalse(any(obj.get("infinityLayerRole") == "kicker" for obj in texts))
         self.assertGreaterEqual(heading["fontSize"], 72)
+        self.assertGreaterEqual(body["fontSize"], 32)
+        self.assertGreaterEqual(body["top"], heading["top"] + heading["height"])
         bottom = max(obj["top"] + obj["height"] for obj in texts)
         self.assertGreater(bottom, 1080 * 0.42)
         self.assertGreater(heading["width"], 1920 * 0.7)
@@ -364,6 +368,56 @@ class ComposeTests(unittest.TestCase):
             self.assertGreater(image["top"], 1080 * 0.08)
             self.assertLess(image["width"], 1920 * 0.5)
         self.assertGreaterEqual(photo_slides, 1)
+
+    def test_presentation_drops_tiny_kicker_and_keeps_text_apart(self) -> None:
+        slide = compose.normalize_slide(
+            {
+                "layout": "split",
+                "groups": [
+                    {"id": "media", "box": {"x": 0.54, "y": 0.16, "w": 0.40, "h": 0.68}, "items": [{"kind": "image", "src": "https://example.com/photo.png", "prompt": "crowd"}]},
+                    {
+                        "id": "copy",
+                        "box": {"x": 0.06, "y": 0.14, "w": 0.44, "h": 0.72},
+                        "items": [
+                            {"kind": "kicker", "text": "should", "size": 18},
+                            {"kind": "heading", "text": "rewards in 2026", "size": 96},
+                            {"kind": "body", "text": "A algorithm brand should post this week.", "size": 18},
+                        ],
+                    },
+                ],
+            },
+            0,
+            "presentation",
+        )
+        fabric = compose.build_fabric(
+            {
+                "format": "presentation",
+                "layer_direction": "photo-right",
+                "palette": {"bg": "#E31C3D", "text": "#FFFFFF", "secondary": "#FFD6DC", "accent": "#FFFFFF"},
+                "fonts": {"display": "Manrope", "body": "Manrope"},
+            },
+            [slide],
+        )
+        objects = fabric["slides"][0]["objects"]
+        texts = [obj for obj in objects if obj["type"] == "textbox"]
+        self.assertFalse(any(obj.get("text") == "should" for obj in texts))
+        self.assertFalse(any(obj.get("infinityLayerRole") == "page" for obj in objects))
+        heading = next(obj for obj in texts if obj.get("infinityLayerRole") == "heading")
+        body = next(obj for obj in texts if obj.get("infinityLayerRole") == "body")
+        self.assertGreaterEqual(heading["fontSize"], 64)
+        self.assertGreaterEqual(body["fontSize"], 32)
+        self.assertGreaterEqual(body["top"], heading["top"] + heading["height"])
+        numbered = compose.build_fabric(
+            {
+                "format": "presentation",
+                "showNumbers": True,
+                "layer_direction": "photo-right",
+                "palette": {"bg": "#E31C3D", "text": "#FFFFFF", "secondary": "#FFD6DC", "accent": "#FFFFFF"},
+                "fonts": {"display": "Manrope", "body": "Manrope"},
+            },
+            [slide],
+        )
+        self.assertTrue(any(obj.get("infinityLayerRole") == "page" for obj in numbered["slides"][0]["objects"]))
 
 
 if __name__ == "__main__":

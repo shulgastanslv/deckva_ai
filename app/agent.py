@@ -73,6 +73,7 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
     count = _slide_count(fmt, {**payload, "answers": prepared.answers}, locked)
     brand = str(payload.get("brand") or "").strip() or None
     style_name = str(payload.get("style_name") or "").strip() or None
+    show_numbers = analyze_mod.parse_numbering(prepared.answers) is True
     design = orchestrator.plan_design(
         topic=prepared.topic,
         answers=prepared.answers,
@@ -113,6 +114,7 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
         "language": prepared.language,
         "brand": brand or "",
         "showBrand": bool(brand),
+        "showNumbers": show_numbers,
         "palette": design["palette"],
         "fonts": design["fonts"],
         "layer_direction": design.get("layer_direction") or "",

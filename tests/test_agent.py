@@ -66,19 +66,34 @@ class AnalyzeTests(unittest.TestCase):
         self.assertEqual(result["field"], "slides_count")
         self.assertIn("6", result["suggestions"])
 
+    def test_asks_numbering_and_defaults_to_off(self) -> None:
+        with patch("analyze.llm.chat_json") as mocked:
+            asked = analyze.analyze(
+                "Сделай презентацию про кофе",
+                language="ru",
+                answers=["language=Русский", "slides_count=8"],
+                fmt="presentation",
+            )
+        mocked.assert_not_called()
+        self.assertEqual(asked["field"], "numbering")
+        self.assertIn("Да", asked["suggestions"])
+        self.assertIsNone(analyze.parse_numbering(["language=Русский", "slides_count=8"]))
+        self.assertFalse(analyze.parse_numbering(["numbering=Нет"]))
+        self.assertTrue(analyze.parse_numbering(["numbering=Да"]))
+
     def test_model_can_skip_questions(self) -> None:
         with patch("analyze.llm.chat_json", return_value={"ready_to_generate": True, "message": "ok"}):
             result = analyze.analyze(
                 "Кофе дома для новичков: хранение и помол",
                 language="ru",
-                answers=["language=Русский", "slides_count=6"],
+                answers=["language=Русский", "slides_count=6", "numbering=Нет"],
                 fmt="carousel",
             )
         self.assertTrue(result["ready_to_generate"])
         self.assertEqual(result["questions"], [])
 
     def test_does_not_stop_after_four_answers(self) -> None:
-        answers = ["language=Русский", "slides_count=6", "a1", "a2", "a3", "a4"]
+        answers = ["language=Русский", "slides_count=6", "numbering=Нет", "a1", "a2", "a3", "a4"]
         with patch(
             "analyze.llm.chat_json",
             return_value={
@@ -96,14 +111,21 @@ class AnalyzeTests(unittest.TestCase):
     def test_pasted_copy_asks_language_then_skips_llm(self) -> None:
         with patch("analyze.llm.chat_json") as mocked:
             first = analyze.analyze("1. Первый слайд\n2. Второй слайд", language="ru", fmt="carousel")
-            ready = analyze.analyze(
+            numbering = analyze.analyze(
                 "1. Первый слайд\n2. Второй слайд",
                 language="ru",
                 answers=["language=Русский"],
                 fmt="carousel",
             )
+            ready = analyze.analyze(
+                "1. Первый слайд\n2. Второй слайд",
+                language="ru",
+                answers=["language=Русский", "numbering=Нет"],
+                fmt="carousel",
+            )
         mocked.assert_not_called()
         self.assertEqual(first["field"], "language")
+        self.assertEqual(numbering["field"], "numbering")
         self.assertTrue(ready["ready_to_generate"])
 
 

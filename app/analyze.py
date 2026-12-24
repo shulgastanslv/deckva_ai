@@ -12,6 +12,8 @@ import params as params_mod
 # Safety ceiling only. The model may stop after zero extra questions.
 MAX_QUESTIONS = 8
 _SLIDE_FORMATS = {"carousel", "presentation"}
+_YES = {"да", "yes", "так", "y", "true", "1", "ставь", "нужна", "нужно", "с нумерацией", "with numbering"}
+_NO = {"нет", "no", "ні", "n", "false", "0", "без", "не надо", "не нужно", "без нумерации", "without numbering"}
 
 
 def _clean_answers(answers: list[str] | None) -> list[str]:
@@ -113,6 +115,24 @@ def required_question(topic: str, answers: list[str], fmt: str, ask_language: st
             ),
             suggestions=suggestions,
         )
+    if fmt in _SLIDE_FORMATS and parse_numbering(answers) is None:
+        return _ask(
+            ask_language,
+            answers,
+            field="numbering",
+            message=_copy(
+                ask_language,
+                "Ставить нумерацию слайдов?",
+                "Ставити нумерацію слайдів?",
+                "Should the slides be numbered?",
+            ),
+            suggestions=_copy_list(
+                ask_language,
+                ["Да", "Нет"],
+                ["Так", "Ні"],
+                ["Yes", "No"],
+            ),
+        )
     return None
 
 
@@ -126,7 +146,7 @@ def _copy_list(language: str, ru: list[str], uk: list[str], en: list[str]) -> li
 
 
 def _normalize(data: dict[str, Any], language: str, answers: list[str]) -> dict[str, Any]:
-    extra_answers = [item for item in answers if not re.match(r"^(language|slides[_-]?count)\s*=", item, re.I)]
+    extra_answers = [item for item in answers if not re.match(r"^(language|slides[_-]?count|numbering)\s*=", item, re.I)]
     if bool(data.get("ready_to_generate")) or len(extra_answers) >= MAX_QUESTIONS:
         ready_result = ready(language, answers, str(data.get("message") or ""))
         if data.get("format"):
@@ -140,7 +160,7 @@ def _normalize(data: dict[str, Any], language: str, answers: list[str]) -> dict[
     field = str(data.get("field") or "").strip() or None
     suggestions = [str(item).strip() for item in (data.get("suggestions") or []) if str(item).strip()][:5]
     questions = [str(item).strip() for item in (data.get("questions") or []) if str(item).strip()][:MAX_QUESTIONS]
-    if field in {"language", "slides_count", "slides-count"}:
+    if field in {"language", "slides_count", "slides-count", "numbering"}:
         field = "detail"
     if not field and not questions and not suggestions:
         return ready(language, answers, message)
@@ -176,6 +196,20 @@ def parse_slides_count(answers: list[str] | None) -> int | None:
     return None
 
 
+def parse_numbering(answers: list[str] | None) -> bool | None:
+    """True/False from numbering=Да. None = вопрос ещё не закрыт."""
+    for raw in reversed(_clean_answers(answers)):
+        match = re.match(r"^numbering\s*=\s*(.+)$", raw, re.I)
+        if not match:
+            continue
+        value = match.group(1).strip().casefold()
+        if value in _YES or value.startswith("да") or value.startswith("yes") or value.startswith("так"):
+            return True
+        if value in _NO or value.startswith("нет") or value.startswith("no") or value.startswith("ні"):
+            return False
+    return None
+
+
 def parse_brand(answers: list[str] | None) -> str | None:
     """Достаёт бренд/ник; None = без бренда / не задано."""
     for raw in reversed(_clean_answers(answers)):
@@ -208,7 +242,7 @@ def analyze(
         return required
 
     pasted = bool(brief_mod.lock(topic).get("slides"))
-    extra_answers = [item for item in cleaned if not re.match(r"^(language|slides[_-]?count)\s*=", item, re.I)]
+    extra_answers = [item for item in cleaned if not re.match(r"^(language|slides[_-]?count|numbering)\s*=", item, re.I)]
     if pasted or len(extra_answers) >= MAX_QUESTIONS:
         result = ready(resolved, cleaned)
         result["language"] = resolved
@@ -219,7 +253,7 @@ def analyze(
         "You brief a social design job. Language and slide count are already known. "
         "Ask one next question that makes the result more accurate: audience, goal, offer, key facts, tone, constraints, CTA, or what must not appear. "
         "Ask at least one such question unless the brief already has those facts. "
-        "Do not ask language, slide count, brand handle, fonts, colors, or canvas format. "
+        "Do not ask language, slide count, numbering, brand handle, fonts, colors, or canvas format. "
         "If the brief is already specific, set ready_to_generate=true. "
         "Return JSON only: "
         '{"message":"","suggestions":[],"field":"","questions":[],"ready_to_generate":false,"format":""}. '
