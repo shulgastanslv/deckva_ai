@@ -290,7 +290,7 @@ def normalize_slide(raw: object, index: int, fmt: str) -> dict[str, Any]:
         group_id = str(group.get("id") or f"group-{offset + 1}").strip() or f"group-{offset + 1}"
         fallback = presets.get(group_id) or next(iter(presets.values()), {"x": 0.08, "y": 0.16, "w": 0.84, "h": 0.68})
         items = [item for item in (_item(entry, fmt) for entry in (group.get("items") or [])) if item]
-        if not items:
+        if not items and not group_id.startswith("media"):
             continue
         groups.append({
             "id": group_id,
@@ -1027,6 +1027,14 @@ def _color_for(item: dict[str, Any], palette: dict[str, str]) -> str:
     return palette["text"]
 
 
+def slide_has_image(slide: dict[str, Any]) -> bool:
+    return any(
+        item.get("kind") == "image" and str(item.get("src") or "").strip()
+        for group in slide.get("groups") or []
+        for item in group.get("items") or []
+    )
+
+
 def slide_objects(meta: dict[str, Any], slide: dict[str, Any], index: int, total: int) -> list[dict[str, Any]]:
     fmt = str(meta.get("format") or "carousel")
     width, height = canvas_size(fmt)
@@ -1245,23 +1253,30 @@ def build_fabric(meta: dict[str, Any], slides: list[dict[str, Any]]) -> dict[str
     fmt = str(meta.get("format") or "carousel")
     width, height = canvas_size(fmt)
     from_pins = fmt == "carousel" and bool(meta.get("from_pins"))
-    style = None if from_pins else styles.get(str(meta.get("style") or "")) if fmt in {"carousel", "presentation"} else None
+    style = styles.get(str(meta.get("style") or "")) if fmt in {"carousel", "presentation"} else None
     slides = [normalize_slide(slide, index, fmt) for index, slide in enumerate(slides)]
     if fmt in _TIGHT_FORMATS:
         slides = [drop_noise_slide(slide) for slide in slides]
         slides = [ensure_slide_copy(slide, fmt) for slide in slides]
         slides = [split_copy_groups(slide, fmt) for slide in slides]
-    if style:
+    if style and not from_pins:
         slides = [styles.dress_slide(slide, style) for slide in slides]
         meta = {**meta, "fonts": fonts_of(style["fonts"])}
     if fmt == "presentation":
         slides = vary_presentation_layouts(slides)
         direction = str(meta.get("layer_direction") or "photo-right")
         slides = [pack_presentation(slide, direction) for slide in slides]
-    elif fmt in _TIGHT_FORMATS and not from_pins:
+    elif fmt == "carousel":
+        laid = []
+        for slide in slides:
+            if from_pins and slide_has_image(slide):
+                laid.append(slide)
+                continue
+            current = tighten_slide(slide, fmt, style)
+            laid.append(separate_columns(current, fmt))
+        slides = laid
+    elif fmt in _TIGHT_FORMATS:
         slides = [tighten_slide(slide, fmt, style) for slide in slides]
-    if fmt == "carousel" and not from_pins:
-        slides = [separate_columns(slide, fmt) for slide in slides]
     if fmt in _TIGHT_FORMATS:
         slides = [fit_copy_stack(slide, fmt) for slide in slides]
     fabric_slides = []

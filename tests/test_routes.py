@@ -104,9 +104,8 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(result["format"], "carousel")
         self.assertEqual(result["media"]["model"], "are.na")
         self.assertEqual(len(result["content"]["slides"]), 4)
-        urls = [str(slide.get("imageUrl") or "") for slide in result["content"]["slides"]]
-        self.assertTrue(all(url.startswith("https://images.are.na/rabbit-") for url in urls))
-        self.assertEqual(len(set(urls)), 4)
+        self.assertTrue(str(result["content"]["slides"][0].get("imageUrl") or "").startswith("https://images.are.na/rabbit-"))
+        self.assertFalse(result["content"]["slides"][1].get("imageUrl"))
         self.assertEqual(result["fabric"]["meta"]["palette"]["bg"], design["palette"]["bg"])
         self.assertEqual(result["fabric"]["meta"]["photo_filter"], "street")
         self.assertTrue(result["fabric"]["meta"]["from_pins"])
@@ -153,9 +152,10 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(result["format"], "presentation")
         self.assertEqual(result["media"]["model"], "mixed")
         self.assertEqual(len(result["content"]["slides"]), 4)
-        self.assertTrue(all(slide.get("imageUrl") for slide in result["content"]["slides"]))
         self.assertTrue(str(result["content"]["slides"][0]["imageUrl"]).startswith("https://images.are.na/coffee-"))
         self.assertEqual(result["content"]["slides"][1]["imageUrl"], "https://example.com/slide.png")
+        self.assertFalse(result["content"]["slides"][2].get("imageUrl"))
+        self.assertFalse(any(obj.get("type") == "image" for obj in result["fabric"]["slides"][2]["objects"]))
         self.assertIn("fabric", result)
         objects = result["fabric"]["slides"][0]["objects"]
         self.assertTrue(any(obj.get("text") == "Первый" for obj in objects))

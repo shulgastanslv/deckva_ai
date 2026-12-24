@@ -36,7 +36,10 @@ class PinFilterTests(unittest.TestCase):
                 {
                     "layout": "cover",
                     "heading": "Кролик",
-                    "groups": [{"id": "copy", "items": [{"kind": "heading", "text": "Кролик", "size": 64}]}],
+                    "groups": [
+                        {"id": "copy", "items": [{"kind": "heading", "text": "Кролик", "size": 64}]},
+                        {"id": "media", "items": [{"kind": "image", "prompt": "rabbit", "src": ""}]},
+                    ],
                 },
                 0,
                 "carousel",
@@ -60,7 +63,7 @@ class PinFilterTests(unittest.TestCase):
     def test_search_pins_fills_every_slide(self) -> None:
         slides = [
             compose.normalize_slide(
-                {"layout": "cover", "heading": f"Слайд {index + 1}", "groups": [{"id": "copy", "items": [{"kind": "heading", "text": f"Слайд {index + 1}", "size": 64}]}]},
+                {"layout": "cover", "heading": f"Слайд {index + 1}", "groups": [{"id": "copy", "items": [{"kind": "heading", "text": f"Слайд {index + 1}", "size": 64}]}, {"id": "media", "items": [{"kind": "image", "prompt": "rabbit", "src": ""}]}]},
                 index,
                 "carousel",
             )
@@ -82,6 +85,30 @@ class PinFilterTests(unittest.TestCase):
         self.assertEqual(chosen["id"], "street")
         self.assertEqual(len(found), 4)
         self.assertEqual({slide["imageUrl"] for slide in found}, set(urls))
+
+    def test_search_pins_skips_slides_without_images(self) -> None:
+        slides = [
+            compose.normalize_slide(
+                {"layout": "cover", "heading": "С фото", "groups": [{"id": "copy", "items": [{"kind": "heading", "text": "С фото", "size": 64}]}, {"id": "media", "items": [{"kind": "image", "prompt": "rabbit", "src": ""}]}]},
+                0,
+                "carousel",
+            ),
+            compose.normalize_slide(
+                {"layout": "stack", "heading": "Без фото", "groups": [{"id": "copy", "items": [{"kind": "heading", "text": "Без фото", "size": 64}, {"kind": "body", "text": "Только мысль.", "size": 42}]}]},
+                1,
+                "carousel",
+            ),
+        ]
+        with patch("pins.config.require_env", return_value="token"), patch(
+            "pins.search.pick_photo_filter", return_value={"id": "street", "query": "street photography"}
+        ), patch("pins.search_arena_for_images", return_value=["https://images.are.na/rabbit.jpg"]), patch(
+            "pins.background_ok", return_value=True
+        ), patch("pins.media.generate_image") as image:
+            found, _chosen = __import__("pins").search_pins(slides, topic="кролик")
+        image.assert_not_called()
+        self.assertEqual(found[0]["imageUrl"], "https://images.are.na/rabbit.jpg")
+        self.assertFalse(found[1].get("imageUrl"))
+        self.assertFalse(any(item.get("kind") == "image" for group in found[1].get("groups") or [] for item in group.get("items") or []))
 
     def test_from_pins_keeps_vision_boxes_and_tight_leading(self) -> None:
         slide = compose.normalize_slide(

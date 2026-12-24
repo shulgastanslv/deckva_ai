@@ -131,6 +131,16 @@ def _pin_slide(slide: dict[str, Any], index: int, url: str, prompt: str, chosen:
     return compose.normalize_slide({**slide, "layout": slide.get("layout") or "cover", "groups": groups, "imageUrl": url, "imagePrompt": prompt}, index, "carousel")
 
 
+def wants_image(slide: dict[str, Any]) -> bool:
+    if str(slide.get("imageUrl") or slide.get("imagePrompt") or "").strip():
+        return True
+    return any(
+        str(group.get("id") or "").startswith("media")
+        or any(item.get("kind") == "image" for item in group.get("items") or [])
+        for group in slide.get("groups") or []
+    )
+
+
 def search_pins(
     slides: list[dict[str, Any]],
     *,
@@ -139,6 +149,8 @@ def search_pins(
     assets: list[str] | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, str]]:
     chosen = search.pick_photo_filter(photo_filter)
+    if not any(wants_image(slide) for slide in slides):
+        return slides, chosen
     token = config.require_env("ARENA_TOKEN")
     used: set[str] = set()
     lock = threading.Lock()
@@ -167,6 +179,8 @@ def search_pins(
 
     def one(pair: tuple[int, dict[str, Any]]) -> dict[str, Any]:
         index, slide = pair
+        if not wants_image(slide):
+            return slide
         prompt = str(slide.get("imagePrompt") or slide.get("heading") or topic).strip() or topic
         url = pick(prompt, str(slide.get("heading") or ""))
         if not url:
@@ -272,6 +286,8 @@ def convert_pins(slides: list[dict[str, Any]], *, language: str) -> tuple[list[d
 
     def one(pair: tuple[int, dict[str, Any]]) -> dict[str, Any]:
         index, slide = pair
+        if not str(slide.get("imageUrl") or "").strip():
+            return slide
         return convert_pin(slide, language=language, index=index, total=total)
 
     workers = min(6, max(1, total))

@@ -34,7 +34,7 @@ Rules:
 - Fill the canvas. Groups hug their content. Do not stretch a card or column into a tall empty panel.
 - Cards and blocks are always transparent. Never fill a group with white, tint, or any color. Color belongs to the slide background, type, and a small accent.
 - Do not write the final marketing copy yet. Only decide structure: which groups the slide needs.
-- Every carousel slide and every presentation slide includes a media group with a photo. Never leave a slide without an image.
+- Decide per slide whether a photo helps the thought. Add a media group only where the slide needs an image. Text-only slides are allowed. Do not put a photo on every slide by default.
 - A carousel or presentation has at least 4 slides. Each slide finishes one complete thought, and the last slide closes the idea.
 - If style references are attached, design from those references first. Keep the requested style and the reference layout logic.
 - If the user asked for a style hint, treat it as mood, not as a locked HTML template.
@@ -66,7 +66,7 @@ Return JSON only:
 Rules:
 - Write copy in the request language. Image prompts are English and must not ask for letters, captions, logos, or UI text.
 - Follow the chosen style rules: poster and brutalism keep headlines short; editorial and newspaper can use denser body text.
-- Every carousel slide and every presentation slide has an image item. Its prompt is a short English query for the real subject of that slide.
+- Add an image item only on slides where the design plan asked for a photo. Its prompt is a short English query for the real subject of that slide. Leave text-only slides without a media group.
 - The deck has at least 4 slides. Each slide states one finished thought in a full paragraph or a short list. The last slide closes the idea. Do not leave a slide with only a heading.
 - Use only facts from the brief. If the user pasted slide text, keep that wording.
 - Do not invent prices, ratings, discounts, or statistics.
@@ -79,7 +79,7 @@ Rules:
 - Never ask for colored cards, tinted panels, or empty poster blocks.
 - Presentation image prompts are a short English query for the real subject, usable both as an Are.na search and as a photo generation prompt. They are not metaphors.
 - Keep headings short. Presentations use large type. Fill a slide with the planned layout: photo, statement, columns, or metrics. Do not add cards to a slide that was not planned as cards, columns, or metrics.
-- A presentation image item belongs on every slide, inset, never full bleed.
+- If a presentation slide has an image, keep it inset, never full bleed. Do not add an image to a slide that does not need one.
 """
 
 _PLACE_SYSTEM = """You are the Deckva orchestrator. Place every text block on the canvas after the groups and images exist.
@@ -104,7 +104,7 @@ Rules:
 - Presentation body size stays 48 or larger. Carousel body size stays 42 or larger. Text blocks stack with a clear gap and never overlap.
 - Do not place kickers, captions, or a single stray word as slide numbering.
 - Use the given palette colors only.
-- Presentation photos stay inset with margins on every slide. Keep text in the opposite column from the photo.
+- If a presentation slide has a photo, keep it inset with margins and put text in the opposite column.
 - Keep heading, paragraph, and list in separate groups.
 """
 
@@ -251,6 +251,16 @@ def write_groups(
             })
         if not any(group.get("items") for group in groups):
             groups = planned.get("groups") or groups
+        planned_media = [
+            group for group in planned.get("groups") or []
+            if any(item.get("kind") == "image" for item in group.get("items") or []) or str(group.get("id") or "").startswith("media")
+        ]
+        has_media = any(
+            any(item.get("kind") == "image" for item in group.get("items") or []) or str(group.get("id") or "").startswith("media")
+            for group in groups
+        )
+        if planned_media and not has_media:
+            groups.extend(planned_media)
         slides.append(compose.normalize_slide({**current, "layout": planned.get("layout"), "groups": groups}, index, fmt))
     return {**design, "slides": slides}
 

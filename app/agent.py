@@ -214,9 +214,8 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
             design["fonts"] = {**design["fonts"], **{key: pin_fonts[key] for key in ("display", "body") if pin_fonts.get(key)}}
     else:
         if fmt == "presentation":
-            design["slides"] = _ensure_images(design["slides"], prepared.topic, fmt, str(design.get("style") or ""))
+            design["slides"] = _ensure_images(design["slides"], prepared.topic, fmt)
             design["slides"] = _mix_presentation_images(design["slides"], prepared.topic, prepared.assets)
-            design["slides"] = _ensure_images(design["slides"], prepared.topic, fmt, str(design.get("style") or ""))
             design["slides"] = _fill_missing_images(design["slides"], "presentation", prepared.assets, prepared.topic)
         else:
             design["slides"] = _render_images(design["slides"], fmt, prepared.assets)
@@ -507,17 +506,16 @@ def _fill_missing_images(slides: list[dict[str, Any]], fmt: str, assets: list[st
     def one(pair: tuple[int, dict[str, Any]]) -> tuple[int, dict[str, Any]]:
         index, slide = pair
         image = next((item for group in slide.get("groups") or [] for item in group.get("items") or [] if item.get("kind") == "image"), None)
-        if image and image.get("src"):
+        if not image:
+            return index, slide
+        if image.get("src"):
             slide["imageUrl"] = image.get("src")
             return index, slide
-        prompt = str((image or {}).get("prompt") or slide.get("imagePrompt") or slide.get("heading") or topic)
+        prompt = str(image.get("prompt") or slide.get("imagePrompt") or slide.get("heading") or topic)
         url = _generate_one({"prompt": prompt}, fmt, assets, topic) or _search_one(topic, str(slide.get("heading") or ""), prompt, used, lock)
         if not url:
             return index, slide
-        if image:
-            image["src"] = url
-        else:
-            slide["groups"].append({"id": "media", "box": {"x": 0.54, "y": 0.16, "w": 0.40, "h": 0.68}, "items": [{"kind": "image", "src": url, "prompt": prompt}]})
+        image["src"] = url
         slide["imageUrl"] = url
         return index, compose.normalize_slide(slide, index, fmt)
 
@@ -602,7 +600,7 @@ def _attach_user_images(slides: list[dict[str, Any]], assets: list[str]) -> list
     return out
 
 
-def _ensure_images(slides: list[dict[str, Any]], topic: str, fmt: str, style_id: str = "") -> list[dict[str, Any]]:
+def _ensure_images(slides: list[dict[str, Any]], topic: str, fmt: str) -> list[dict[str, Any]]:
     out = []
     for index, slide in enumerate(slides):
         groups = [{**group, "items": [dict(item) for item in group.get("items") or []]} for group in slide.get("groups") or []]
@@ -611,20 +609,16 @@ def _ensure_images(slides: list[dict[str, Any]], topic: str, fmt: str, style_id:
         if layout == "fullbleed":
             layout = "split"
             slide = {**slide, "layout": layout}
-        has_image = False
         for group in groups:
-            for item in group.get("items") or []:
+            items = list(group.get("items") or [])
+            if str(group.get("id") or "").startswith("media") and not any(item.get("kind") == "image" for item in items):
+                items.append({"kind": "image", "prompt": prompt, "src": "", "text": "", "about": "", "size": 28, "align": "left", "weight": "normal", "font": "body", "color": ""})
+            for item in items:
                 if item.get("kind") != "image":
                     continue
-                has_image = True
                 if not str(item.get("prompt") or "").strip():
                     item["prompt"] = prompt
-        if not has_image:
-            media_box = next((preset["box"] for preset in compose.preset_groups(str(slide.get("layout") or "cover"), fmt) if preset["id"] == "media"), {"x": 0.08, "y": 0.52, "w": 0.84, "h": 0.36})
-            groups.append({"id": "media", "box": media_box, "items": [{"kind": "image", "prompt": prompt, "src": "", "text": "", "about": "", "size": 28, "align": "left", "weight": "normal", "font": "body", "color": ""}]})
-        image_count = sum(1 for group in groups for item in group.get("items") or [] if item.get("kind") == "image")
-        if style_id in {"collage", "zine", "scrapbook"} and image_count < 2:
-            groups.append({"id": "media-2", "box": {"x": 0.48, "y": 0.28, "w": 0.44, "h": 0.34}, "items": [{"kind": "image", "prompt": prompt, "src": "", "text": "", "about": "", "size": 28, "align": "left", "weight": "normal", "font": "body", "color": ""}]})
+            group["items"] = items
         out.append(compose.normalize_slide({**slide, "groups": groups}, index, fmt))
     return out
 
