@@ -27,6 +27,16 @@ class ChatRegionTests(unittest.TestCase):
         self.assertEqual(result["title"], "ok")
         self.assertEqual(posted.call_args_list[1].kwargs["json"]["model"], "google/gemini-3.8-flash")
 
+    def test_json_parser_keeps_first_object_when_model_adds_extra_data(self) -> None:
+        payload = '{"title":"Кофе","slides":[{"layout":"cover"}]} leftover notes'
+        parsed = llm._parse_json_object(payload)
+        self.assertEqual(parsed["title"], "Кофе")
+        self.assertEqual(parsed["slides"][0]["layout"], "cover")
+
+    def test_json_parser_reads_object_after_prose(self) -> None:
+        parsed = llm._parse_json_object('Here is the plan:\n{"title":"Deck","style":"swiss"}')
+        self.assertEqual(parsed["style"], "swiss")
+
 
 if __name__ == "__main__":
     unittest.main()

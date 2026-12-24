@@ -130,10 +130,6 @@ class RouteTests(unittest.TestCase):
         with patch(
             "agent.llm.chat_json",
             return_value={
-                "headline": "Скидка 20%",
-                "line": "Свежая обжарка",
-                "cta": "Заказать",
-                "brand": "Deckva",
                 "subject": "coffee bag",
                 "prompt": "studio coffee bag on a cobalt field",
                 "caption": "Реклама кофе",
@@ -151,8 +147,10 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(ad["content"]["slides"][0]["imageUrl"], "https://example.com/ad.png")
         prompt = image.call_args.kwargs.get("prompt") or image.call_args.args[0]
         self.assertIn("finished square advertising creative", prompt)
-        self.assertIn("Exact headline: Скидка 20%", prompt)
-        self.assertIn("Spell every word correctly, including Cyrillic", prompt)
+        self.assertIn("STRICTLY NO TEXT", prompt)
+        self.assertIn("No text, no letters, no words", prompt)
+        self.assertNotIn("Exact headline", prompt)
+        self.assertNotIn("Скидка 20%", prompt)
         self.assertGreater(len(prompt), 1800)
 
         with patch("agent.llm.chat_json", return_value={"prompt": "rabbit jumps a fence", "caption": "Прыжок", "duration": 5}), patch(

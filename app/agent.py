@@ -175,16 +175,13 @@ def _text(prepared: intake.Prepared) -> dict[str, Any]:
 
 _AD_PLAN_SYSTEM = """You write one finished advertising creative for an image model.
 Return JSON only:
-{"headline":"","line":"","cta":"","brand":"","subject":"","prompt":"","caption":""}
+{"subject":"","prompt":"","caption":""}
 Rules:
-- headline, line, cta, and caption use the request language.
-- headline is the offer: 1 to 6 words, concrete, no slogan soup.
-- line is optional and at most 8 words. cta is optional and at most 3 words.
-- brand is the brand name if the brief has one, otherwise empty.
+- caption uses the request language and is one sentence for the chat.
 - subject is the real product, person, or object of the ad, in English.
-- prompt is an English scene description for the picture: hero subject, color field, camera, light. Do not put the final headline inside prompt; the renderer will place the exact copy.
+- prompt is an English scene description for the picture: hero subject, color field, camera, light.
+- The picture itself has no words. Do not put a headline, CTA, brand name, slogan, or any letters into prompt.
 - Use only facts from the brief. Do not invent prices, discounts, ratings, or statistics.
-- caption is one sentence for the chat, in the request language.
 """
 
 _AD_IMAGE_RULES = """Create one finished square advertising creative, not a raw photo and not a slide mockup.
@@ -192,61 +189,39 @@ Canvas: 1:1 paid-social ad, edge to edge, print-sharp, campaign quality.
 Look: contemporary designer poster, the kind a brand would run as a target ad. Clean, expensive, minimal.
 Do not make a 2000s banner, a flyer collage, a website screenshot, a UI mockup, a presentation slide, or a stock photo with a caption bar.
 
+STRICTLY NO TEXT:
+- The image contains zero text. No headline, no supporting line, no CTA, no brand word, no slogan, no caption, no price, no hashtag, no URL, no QR code.
+- No letters, no numbers used as copy, no Cyrillic, no Latin, no fake alphabet, no handwriting, no neon sign, no packaging copy, no label, no logo wordmark.
+- No typography of any kind. The offer is communicated only by the subject, color field, crop, and light.
+- If a product would normally show a readable label, turn the label away, crop it out, or keep it blank and unreadable.
+
 Composition:
 - One hero subject only. The product, person, or object is the visual center and occupies about 40 to 60 percent of the frame.
 - Keep a clear focal point. No secondary scenes, no grid of products, no before/after split, no inset photos.
 - Leave quiet margins, about 6 to 8 percent on every side. Nothing important touches the edge.
-- Align type to a simple poster grid: top, center, or lower third. Do not scatter words around the frame.
-- Text may sit near the subject, but never cover the face, logo mark of the product, or the key silhouette.
 - If the subject is a person, show a real gesture and a readable face. If it is a product, show the real object, not a metaphor.
 
 Background and color:
 - Use one dominant color field or a very simple two-stop gradient in that same hue.
 - Prefer a saturated campaign color: cobalt, persimmon, cherry, wasabi, plum, black, or clean white.
 - The field must stay calm. No busy scenery, no patterned wallpaper, no lens-flare soup, no particles explosion.
-- Keep strong contrast between type and the field. Dark type on a light field, or light type on a dark field.
-- Use at most one accent color, and only for a single word, a small rule, or the CTA.
+- Use at most one accent color in the set, lighting, or a small graphic shape. Never use type as the accent.
 
 Hero treatment:
 - Studio or controlled advertising light. Soft shadow under the subject is allowed.
-- The subject is sharp, tactile, and photographic. No plastic CGI skin, no extra fingers, no warped logos on the product.
+- The subject is sharp, tactile, and photographic. No plastic CGI skin, no extra fingers, no warped product marks.
 - Isolate the subject cleanly against the color field. No room interior unless the brief is explicitly about a place.
 - Crop with intent: full product, three-quarter product, or a confident portrait. No random extreme macro unless the brief asks for it.
 
-Typography and copy:
-- Render the exact headline, supporting line, CTA, and brand given below. Do not rewrite, translate, or invent extra claims.
-- Headline is huge, bold, geometric sans-serif, tight leading, and instantly readable at thumbnail size.
-- Supporting line is small and quiet. CTA is smaller still, or omitted if none is given.
-- Brand or logo word sits small in a corner. It never competes with the headline.
-- Spell every word correctly, including Cyrillic. No melted letters, no extra glyphs, no mirrored text, no fake alphabet.
-- Do not add lorem ipsum, hashtags, URLs, QR codes, app-store badges, star ratings, or legal paragraphs unless the brief contains them.
-- Do not add a second headline, a paragraph, or a list of benefits.
-
 Hierarchy:
-- The eye reads: headline or offer, then hero subject, then brand or CTA.
-- One message only. The ad must be understandable in one glance.
-- Prefer the offer as type and the product as image. Do not repeat the same sentence three times.
+- The eye reads the hero subject first. One visual message only. The ad must be understandable in one glance without any words.
+- Do not add badges, stickers, price tags, rating stars, app-store marks, or legal paragraphs.
 
 Finish:
 - No watermark, no mockup frame, no phone bezel, no drop-shadow card, no torn paper, no sticker bomb, no 3D chrome type.
-- No extra logos besides the given brand. No social-network UI.
-- Keep the image self-contained: a viewer should recognize it as an advertisement without surrounding interface.
+- No logos, no social-network UI, no buttons that look like a CTA.
+- Keep the image self-contained: a viewer should recognize it as an advertisement without surrounding interface and without reading anything.
 """
-
-
-def _ad_copy_block(plan: dict[str, Any], brand: str | None, language: str) -> str:
-    headline = str(plan.get("headline") or "").strip()
-    line = str(plan.get("line") or "").strip()
-    cta = str(plan.get("cta") or "").strip()
-    name = str(plan.get("brand") or brand or "").strip()
-    rows = [
-        f"On-image language: {language}.",
-        f"Exact headline: {headline or '-'}",
-        f"Exact supporting line: {line or '-'}",
-        f"Exact CTA: {cta or '-'}",
-        f"Exact brand: {name or '-'}",
-    ]
-    return "\n".join(rows)
 
 
 def _ad(prepared: intake.Prepared) -> dict[str, Any]:
@@ -264,7 +239,8 @@ def _ad(prepared: intake.Prepared) -> dict[str, Any]:
     scene = str(plan.get("prompt") or plan.get("subject") or prepared.topic).strip()
     prompt = (
         f"{scene}\nSubject: {plan.get('subject') or prepared.topic}.\n"
-        f"{_ad_copy_block(plan, brand, prepared.language)}\n\n{_AD_IMAGE_RULES}"
+        "No text, no letters, no words, no captions, no logos, no watermarks.\n\n"
+        f"{_AD_IMAGE_RULES}"
     )
     media_result = media.generate_image(
         prompt,
@@ -278,8 +254,7 @@ def _ad(prepared: intake.Prepared) -> dict[str, Any]:
     url = str(first.get("url") or "")
     if not url and first.get("b64_json"):
         url = "data:image/png;base64," + str(first.get("b64_json"))
-    headline = str(plan.get("headline") or "").strip()
-    caption = str(plan.get("caption") or headline or prepared.topic[:80]).strip()
+    caption = str(plan.get("caption") or prepared.topic[:80]).strip()
     return {
         "format": "ad",
         "language": prepared.language,
@@ -291,8 +266,8 @@ def _ad(prepared: intake.Prepared) -> dict[str, Any]:
             "prompt": prompt,
             "caption": caption,
             "slides": [{
-                "heading": headline,
-                "about": str(plan.get("line") or "").strip(),
+                "heading": caption,
+                "about": "",
                 "imageUrl": url or None,
                 "imagePrompt": prompt,
             }],

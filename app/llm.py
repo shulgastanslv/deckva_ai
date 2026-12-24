@@ -13,11 +13,28 @@ import models
 _FENCE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE)
 
 
-def _parse_json_object(content: str) -> dict[str, Any]:
-    text = str(content or "").strip()
+def _message_text(content: object) -> str:
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        parts: list[str] = []
+        for item in content:
+            if isinstance(item, str):
+                parts.append(item)
+            elif isinstance(item, dict) and item.get("text"):
+                parts.append(str(item.get("text") or ""))
+        return "".join(parts)
+    return str(content or "")
+
+
+def _parse_json_object(content: object) -> dict[str, Any]:
+    text = _message_text(content).strip()
     if text.startswith("```"):
         text = _FENCE.sub("", text).strip()
-    data = json.loads(text)
+    start = text.find("{")
+    if start < 0:
+        raise ValueError("JSON is not an object")
+    data, _end = json.JSONDecoder().raw_decode(text, start)
     if not isinstance(data, dict):
         raise ValueError("JSON is not an object")
     return data
