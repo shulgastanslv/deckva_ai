@@ -154,14 +154,21 @@ def _plan_frames(
     notes = vision.inspect_images(assets, topic=topic, language=language) if assets else {}
     data = llm.chat_json(
         system=(
-            "You plan visual frames for a design agent. Return JSON only: "
-            '{"title":"","frames":[{"text":"","about":"","prompt":""}]}. '
+            "You are a designer, not a template picker. Invent a unique visual direction for this brief. "
+            "Return JSON only: "
+            '{"title":"","artDirection":"","palette":{"bg":"#111111","text":"#F7F5F0","secondary":"#D9D3C7","accent":"#E8FF47","surface":"#1C1C1C"},'
+            '"displayFont":"","bodyFont":"","frames":[{"text":"","about":"","prompt":"",'
+            '"design":{"textX":0.08,"textY":0.62,"textW":0.7,"align":"left",'
+            '"image":{"x":0,"y":0,"w":1,"h":1},"panel":{"show":false,"x":0,"y":0.55,"w":1,"h":0.4,"opacity":0.7},'
+            '"scrim":0.3,"accentBar":true,"headingSize":56,"aboutSize":28}}]}. '
             f"Return exactly {count} frames. "
-            "text and about are the visible copy in the request language. They will be placed later as HTML text. "
-            "prompt is an English image prompt for the picture only. "
-            "The picture must have empty space for the text and must not contain letters, words, captions, logos, or watermarks. "
-            "Use only facts from the brief and attached files. "
-            "If the user already wrote slide text, keep that wording. "
+            "Keep one palette and one font pair for the whole set, but give each frame its own composition. "
+            "Do not repeat the same text position on every frame. "
+            "An ad, a presentation, and a reel must not share one layout. "
+            "text and about are HTML copy in the request language. "
+            "prompt is an English picture prompt with no letters. Say where the picture should leave empty space for the HTML text. "
+            f"displayFont and bodyFont must be chosen from: {', '.join(overlay.fonts_for(language))}. "
+            "Use only facts from the brief. If the user wrote slide text, keep that wording. "
             "Do not use long dashes."
         ),
         user=(
@@ -176,12 +183,19 @@ def _plan_frames(
         title="astra-frames",
         model=models.for_task("astra"),
     )
-    frames = _normalize_frames(data.get("frames"), count, locked)
+    frames = _normalize_frames(data, count, locked, language)
     return {"title": str(data.get("title") or "").strip(), "frames": frames}
 
 
-def _normalize_frames(raw: Any, count: int, locked: dict[str, Any]) -> list[dict[str, str]]:
+def _normalize_frames(plan: dict[str, Any], count: int, locked: dict[str, Any], language: str) -> list[dict[str, Any]]:
+    raw = plan.get("frames")
     items = [item for item in (raw or []) if isinstance(item, dict)]
+    shared = {
+        "direction": plan.get("artDirection") or "",
+        "palette": plan.get("palette") if isinstance(plan.get("palette"), dict) else {},
+        "displayFont": plan.get("displayFont") or "",
+        "bodyFont": plan.get("bodyFont") or "",
+    }
     locked_slides = list(locked.get("slides") or [])
     frames: list[dict[str, str]] = []
     for index in range(count):
@@ -195,13 +209,17 @@ def _normalize_frames(raw: Any, count: int, locked: dict[str, Any]) -> list[dict
         elif text or about:
             text = plain.plainify(text, "ru")
             about = plain.plainify(about, "ru")
-        prompt = str(item.get("prompt") or "").strip() or "Clean editorial photograph with empty space for a headline."
+        design_raw = item.get("design") if isinstance(item.get("design"), dict) else {}
+        design = overlay.normalize_design({**shared, **design_raw, "direction": shared["direction"]}, language)
+        prompt = str(item.get("prompt") or "").strip() or "Editorial photograph composed around empty space."
+        side = "left" if design["textX"] < 0.34 else "right" if design["textX"] > 0.5 else "center"
+        vertical = "top" if design["textY"] < 0.34 else "bottom" if design["textY"] > 0.55 else "middle"
         prompt = (
-            f"{prompt}\n"
-            "No text, no letters, no words, no captions, no logos, no watermarks. "
-            "Leave clear empty space where a headline can be placed later."
+            f"{prompt}\nArt direction: {design['direction'] or 'unique editorial design'}. "
+            f"Leave the {vertical} {side} area visually quiet for a headline. "
+            "No text, no letters, no words, no captions, no logos, no watermarks."
         )
-        frames.append({"text": text[:180], "about": about[:400], "prompt": prompt[:2000]})
+        frames.append({"text": text[:180], "about": about[:400], "prompt": prompt[:2000], "design": design})
     return frames
 
 
