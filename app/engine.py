@@ -26,7 +26,6 @@ import intent
 import language as language_mod
 import llm
 import logos
-import looks
 import mockups
 import params as params_mod
 import template as template_mod
@@ -95,7 +94,7 @@ def _fill(template: str, **values: object) -> str:
 
 def style_label(name: str) -> str:
     raw = str(name or "")
-    for prefix in ("s_", "p_", "c_", "g_"):
+    for prefix in ("s_", "g_"):
         if raw.startswith(prefix):
             raw = raw.removeprefix(prefix)
             break
@@ -103,12 +102,11 @@ def style_label(name: str) -> str:
 
 
 def discover_styles() -> dict[str, dict[str, Path]]:
-    looks.ensure()
     styles: dict[str, dict[str, Path]] = {}
     if not STYLES_DIR.exists():
         return styles
     for entry in STYLES_DIR.iterdir():
-        if not entry.is_dir() or entry.name[:2] not in {"s_", "p_", "c_"}:
+        if not entry.is_dir() or not entry.name.startswith("s_"):
             continue
         stem = entry.name.split("_", 1)[1]
         paths = {
@@ -904,7 +902,6 @@ def run(
     selection: str | None = None,
     imperfect: bool = False,
     canvas_format: str | None = None,
-    public_format: str | None = None,
 ) -> dict:
     if not topic or not topic.strip():
         raise HTTPException(status_code=400, detail="topic не задан.")
@@ -993,13 +990,6 @@ def run(
     rules = load_style_rules(paths["md"])
     sample = load_style_sample(paths["sample"])
     visual = load_style_visual(paths["css"])
-    look = looks.by_id(style_name)
-    if look:
-        visual["palette"] = {**visual.get("palette", {}), **look["palette"]}
-        visual["fonts"] = {**visual.get("fonts", {}), **look["fonts"]}
-        if not canvas_format:
-            canvas_format = str(look.get("canvas") or canvas_format or "")
-        merged_q = _uniq(list(merged_q) + [str(look.get("rule") or "")])
     locked_palette = False
     if isinstance(plan.get("visual"), dict):
         custom_visual = plan["visual"]
@@ -1071,7 +1061,7 @@ def run(
         language=language,
         lock_copy=bool(user_copy),
         imperfect=imperfect,
-        fmt=public_format or "carousel",
+        fmt="carousel",
     )
     data = brief_mod.apply(data, locked_brief)
     data["meta"]["brief_lock"] = brief_mod.check(data, locked_brief)
@@ -1081,12 +1071,6 @@ def run(
         "format": canvas_id,
         "formats": formats_mod.ids(),
     }
-    if public_format:
-        data["meta"]["format"] = public_format
-    if look:
-        data["meta"]["layout"] = look.get("layout") or "photo_top"
-        data["meta"]["frame"] = True
-        data["meta"]["look"] = look["id"]
     if str(style_name).startswith("g_"):
         record = next((item for item in template_mod.list_templates() if item.get("id") == style_name), {})
         data["meta"]["layout"] = record.get("layout") or "photo_top"

@@ -8,28 +8,15 @@ ROOT = Path(__file__).resolve().parents[1] / "app"
 sys.path.insert(0, str(ROOT))
 
 import engine
-import looks
 import theory
 
 
-class LooksTests(unittest.TestCase):
-    def test_fifteen_presentation_and_creative_styles(self) -> None:
-        looks.ensure()
-        self.assertEqual(len(looks.PRESENTATIONS), 15)
-        self.assertEqual(len(looks.CREATIVES), 15)
+class StyleCatalogTests(unittest.TestCase):
+    def test_styles_are_carousel_formats_only(self) -> None:
         styles = engine.discover_styles()
-        for style_id in looks.ids("presentation") + looks.ids("creative"):
-            self.assertIn(style_id, styles)
-            paths = styles[style_id]
-            self.assertTrue(paths["html"].exists())
-            self.assertTrue(paths["css"].exists())
-            self.assertTrue(paths["js"].exists())
-            self.assertTrue(paths["md"].exists())
-            self.assertTrue(paths["sample"].exists())
-
-    def test_choose_pitch_and_sale(self) -> None:
-        self.assertEqual(looks.choose("presentation", "сделай питч для инвесторов")["id"], "p_pitch")
-        self.assertEqual(looks.choose("creative", "креатив со скидкой на выходные")["id"], "c_sale")
+        self.assertTrue(styles)
+        self.assertTrue(all(name.startswith(("s_", "g_")) for name in styles))
+        self.assertFalse(any(name.startswith(("p_", "c_")) for name in styles))
 
     def test_theory_has_public_sources(self) -> None:
         catalog = theory.catalog()
