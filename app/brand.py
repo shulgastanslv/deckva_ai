@@ -56,9 +56,8 @@ def apply_brand_kit(content: dict[str, Any], brand_kit: dict[str, Any]) -> dict[
         "display": config.google_font_url(fonts["display"]),
         "body": config.google_font_url(fonts["body"]),
     }
-    if kit["name"]:
-        meta["brand"] = kit["name"]
-        meta["showBrand"] = True
+    meta.pop("brand", None)
+    meta.pop("showBrand", None)
     meta["brandKit"] = {
         "name": kit["name"],
         "colors": {
@@ -77,10 +76,21 @@ def apply_and_build_fabric(
     content: dict[str, Any], brand_kit: dict[str, Any]
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     updated = apply_brand_kit(content, brand_kit)
+    meta = updated.get("meta") if isinstance(updated.get("meta"), dict) else {}
+    fmt = str(meta.get("format") or "carousel")
+    if fmt == "text":
+        return updated, compose.build_post_fabric(meta, updated)
+    if fmt == "ad":
+        url = ""
+        for slide in updated.get("slides") or []:
+            if isinstance(slide, dict) and str(slide.get("imageUrl") or "").strip():
+                url = str(slide.get("imageUrl")).strip()
+                break
+        return updated, compose.build_ad_fabric(meta, url)
     slides = [
-        compose.normalize_slide(slide, index, str((updated.get("meta") or {}).get("format") or "carousel"))
+        compose.normalize_slide(slide, index, fmt)
         for index, slide in enumerate(updated.get("slides") or [])
         if isinstance(slide, dict)
     ]
-    fabric = compose.build_fabric(updated.get("meta") or {}, slides)
+    fabric = compose.build_fabric(meta, slides)
     return updated, fabric

@@ -53,6 +53,11 @@ class PaletteCatalogTests(unittest.TestCase):
         source = next(item for item in palettes.PALETTES if item["id"] == chosen["id"])
         self.assertIn("purple", source["tags"])
 
+    def test_pick_cycles_through_the_catalog_before_repeating(self) -> None:
+        palettes._BAGS.clear()
+        chosen = [palettes.pick()["id"] for _ in range(50)]
+        self.assertEqual(len(set(chosen)), 50)
+
 
 if __name__ == "__main__":
     unittest.main()

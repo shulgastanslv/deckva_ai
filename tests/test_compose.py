@@ -59,6 +59,7 @@ class ComposeTests(unittest.TestCase):
         self.assertIn("image", kinds)
         texts = [obj for obj in objects if obj["type"] == "textbox"]
         self.assertTrue(any(obj["text"] == "Домашний кофе" for obj in texts))
+        self.assertFalse(any(obj.get("infinityLayerRole") == "brand" or obj.get("text") == "Deckva" for obj in objects))
         self.assertTrue(all(obj.get("selectable") is not False for obj in texts))
         heading = next(obj for obj in texts if obj["text"] == "Домашний кофе")
         self.assertEqual(heading["fontFamily"], "Unbounded")
@@ -162,7 +163,9 @@ class ComposeTests(unittest.TestCase):
         self.assertFalse(any(obj.get("text") == "ранних" for obj in objects))
         heading = next(obj for obj in objects if obj.get("infinityLayerRole") == "heading")
         body = next(obj for obj in objects if obj.get("infinityLayerRole") == "body")
-        self.assertGreaterEqual(body["fontSize"], 42)
+        self.assertGreaterEqual(body["fontSize"], 28)
+        self.assertEqual(body["fontWeight"], "normal")
+        self.assertLess(body["fontSize"], heading["fontSize"])
         self.assertGreaterEqual(heading["left"], 0)
         self.assertGreaterEqual(heading["top"], 0)
         self.assertLessEqual(heading["left"] + heading["width"], width)
@@ -200,7 +203,9 @@ class ComposeTests(unittest.TestCase):
         body = next(obj for obj in texts if obj.get("infinityLayerRole") == "body")
         self.assertFalse(any(obj.get("infinityLayerRole") == "kicker" for obj in texts))
         self.assertGreaterEqual(heading["fontSize"], 72)
-        self.assertGreaterEqual(body["fontSize"], 48)
+        self.assertGreaterEqual(body["fontSize"], 28)
+        self.assertLessEqual(body["fontSize"], 36)
+        self.assertEqual(body["fontWeight"], "normal")
         self.assertGreaterEqual(body["top"], heading["top"] + heading["height"])
         bottom = max(obj["top"] + obj["height"] for obj in texts)
         self.assertGreater(bottom, 1080 * 0.42)
@@ -302,6 +307,8 @@ class ComposeTests(unittest.TestCase):
         self.assertIn("rustc --version", code["text"])
         self.assertGreaterEqual(code["left"], block["left"])
         self.assertGreaterEqual(code["top"], block["top"])
+        self.assertGreater(block["height"], code["height"] + 40)
+        self.assertGreaterEqual(block["top"] + block["height"], 1350 * 0.86)
 
     def test_palette_of_forbids_colored_blocks(self) -> None:
         palette = compose.palette_of({"bg": "#D7EFFF", "text": "#102033", "secondary": "#3D5A73", "accent": "#FF5C34", "surface": "#E8DFF2"})
@@ -461,7 +468,8 @@ class ComposeTests(unittest.TestCase):
         heading = next(obj for obj in texts if obj.get("infinityLayerRole") == "heading")
         body = next(obj for obj in texts if obj.get("infinityLayerRole") == "body")
         self.assertGreaterEqual(heading["fontSize"], 64)
-        self.assertGreaterEqual(body["fontSize"], 48)
+        self.assertGreaterEqual(body["fontSize"], 28)
+        self.assertEqual(body["fontWeight"], "normal")
         self.assertGreaterEqual(body["top"], heading["top"] + heading["height"])
         numbered = compose.build_fabric(
             {

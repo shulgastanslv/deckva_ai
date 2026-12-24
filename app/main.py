@@ -148,8 +148,9 @@ def apply_brand(req: ApplyBrandRequest) -> ApplyBrandResponse:
     content = req.content
     if not isinstance(content, dict) or not isinstance(content.get("meta"), dict):
         raise HTTPException(status_code=400, detail="content должен содержать meta и slides.")
+    fmt = str((content.get("meta") or {}).get("format") or "carousel")
     slides = content.get("slides")
-    if not isinstance(slides, list) or not slides:
+    if fmt != "text" and (not isinstance(slides, list) or not slides):
         raise HTTPException(status_code=400, detail="content.slides пуст.")
     try:
         updated, fabric = brand_mod.apply_and_build_fabric(content, req.brand_kit.model_dump())

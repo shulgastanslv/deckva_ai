@@ -111,6 +111,52 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(payload["status"], "done")
         self.assertEqual(payload["result"]["format"], "text")
 
+    def test_brand_apply_keeps_posts_and_ads_unframed(self) -> None:
+        kit = {
+            "name": "Deckva",
+            "colors": {"bg": "#111111", "text": "#F7F5F0", "accent": "#FF5A1F", "surface": "transparent"},
+            "fonts": {"display": "Manrope", "body": "Manrope"},
+        }
+        post = self.client.post(
+            "/brand/apply",
+            json={
+                "content": {
+                    "meta": {"title": "Кофе", "language": "ru", "format": "text"},
+                    "title": "Кофе",
+                    "hook": "Зерно дома",
+                    "body": "Храни пачку закрытой.",
+                    "cta": "Попробуй",
+                    "hashtags": ["#кофе"],
+                },
+                "brand_kit": kit,
+            },
+        )
+        self.assertEqual(post.status_code, 200)
+        post_objects = post.json()["fabric"]["slides"][0]["objects"]
+        self.assertEqual(len(post_objects), 1)
+        self.assertEqual(post_objects[0].get("type"), "textbox")
+        self.assertIn("Храни пачку", str(post_objects[0].get("text") or ""))
+        self.assertFalse(any(obj.get("type") == "rect" for obj in post_objects))
+        self.assertFalse(any(obj.get("infinityLayerRole") == "brand" for obj in post_objects))
+        self.assertNotIn("brand", post.json()["content"]["meta"])
+        self.assertNotIn("showBrand", post.json()["content"]["meta"])
+
+        ad = self.client.post(
+            "/brand/apply",
+            json={
+                "content": {
+                    "meta": {"title": "Реклама", "language": "ru", "format": "ad"},
+                    "slides": [{"heading": "Реклама", "imageUrl": "https://example.com/ad.png"}],
+                },
+                "brand_kit": kit,
+            },
+        )
+        self.assertEqual(ad.status_code, 200)
+        ad_objects = ad.json()["fabric"]["slides"][0]["objects"]
+        self.assertEqual([obj.get("type") for obj in ad_objects], ["image"])
+        self.assertFalse(any(obj.get("type") == "rect" for obj in ad_objects))
+        self.assertFalse(any(obj.get("infinityLayerRole") == "brand" for obj in ad_objects))
+
 
 if __name__ == "__main__":
     unittest.main()

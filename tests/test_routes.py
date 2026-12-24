@@ -70,7 +70,12 @@ class RouteTests(unittest.TestCase):
         image.assert_not_called()
         self.assertEqual(result["format"], "text")
         self.assertIn("body", result["content"])
-        self.assertNotIn("fabric", result)
+        objects = result["fabric"]["slides"][0]["objects"]
+        self.assertEqual(len(objects), 1)
+        self.assertEqual(objects[0].get("type"), "textbox")
+        self.assertIn("Храни пачку", str(objects[0].get("text") or ""))
+        self.assertFalse(any(obj.get("type") == "rect" for obj in objects))
+        self.assertFalse(any(obj.get("infinityLayerRole") == "brand" for obj in objects))
 
     def test_carousel_searches_filtered_arena_then_fabric(self) -> None:
         design = _design()
@@ -218,7 +223,10 @@ class RouteTests(unittest.TestCase):
             ad = agent.produce(_prepared("ad", "Сделай рекламу кофе"))
         plan.assert_not_called()
         self.assertEqual(ad["format"], "ad")
-        self.assertNotIn("fabric", ad)
+        ad_objects = ad["fabric"]["slides"][0]["objects"]
+        self.assertEqual([obj.get("type") for obj in ad_objects], ["image"])
+        self.assertEqual(ad_objects[0]["src"], "https://example.com/ad.png")
+        self.assertFalse(any(obj.get("type") == "rect" for obj in ad_objects))
         self.assertEqual(image.call_args.kwargs["model"], "google/gemini-nano-banana-3")
         self.assertEqual(image.call_args.kwargs["aspect_ratio"], "1:1")
         self.assertEqual(ad["content"]["slides"][0]["imageUrl"], "https://example.com/ad.png")

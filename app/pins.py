@@ -40,7 +40,7 @@ Rules:
 - Match THIS pin. Do not reuse the same text box on every slide.
 - Boxes are fractions of the canvas, from 0 to 1. Keep text inside 6% margins.
 - Fonts must be chosen from the allowed list. Display and body may differ.
-- Heading size 52-76. Body size 42-48. Text blocks stack and never overlap.
+- Heading size 52-76. Body size 26-34, regular weight, never bold. Text blocks stack and never overlap.
 - Do not add kickers, captions, or a lone leftover word. Keep the given heading and body only.
 - Palette comes from the pin: background, type, secondary, accent. Type must contrast the area behind it.
 - layout is one of: cover, split, stack, quote, close.
@@ -126,7 +126,7 @@ def _pin_slide(slide: dict[str, Any], index: int, url: str, prompt: str, chosen:
         if heading:
             items.append({"kind": "heading", "text": heading, "size": 64, "align": "left", "weight": "bold", "font": "display", "prompt": "", "src": "", "about": "", "color": ""})
         if about:
-            items.append({"kind": "body", "text": about, "size": 42, "align": "left", "weight": "normal", "font": "body", "prompt": "", "src": "", "about": "", "color": ""})
+            items.append({"kind": "body", "text": about, "size": 28, "align": "left", "weight": "normal", "font": "body", "prompt": "", "src": "", "about": "", "color": ""})
         groups[1]["items"] = items
     return compose.normalize_slide({**slide, "layout": slide.get("layout") or "cover", "groups": groups, "imageUrl": url, "imagePrompt": prompt}, index, "carousel")
 

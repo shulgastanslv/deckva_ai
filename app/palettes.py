@@ -96,13 +96,23 @@ def colors(item: dict[str, Any]) -> dict[str, str]:
     }
 
 
+_BAGS: dict[str, list[dict[str, Any]]] = {}
+
+
 def pick(family: str | None = None) -> dict[str, str]:
-    pool = PALETTES
-    if family:
-        matched = tuple(item for item in PALETTES if family in item["tags"])
-        if matched:
-            pool = matched
-    return colors(random.choice(pool))
+    key = family or "*"
+    bag = _BAGS.get(key) or []
+    if not bag:
+        pool = list(PALETTES)
+        if family:
+            matched = [item for item in PALETTES if family in item["tags"]]
+            if matched:
+                pool = matched
+        random.shuffle(pool)
+        bag = pool
+    chosen = bag.pop()
+    _BAGS[key] = bag
+    return colors(chosen)
 
 
 def catalog() -> list[dict[str, str]]:
