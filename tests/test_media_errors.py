@@ -34,6 +34,22 @@ class ImageErrorTests(unittest.TestCase):
         self.assertIn("openrouter_key_limit", str(raised.exception.detail))
         self.assertNotIn("403 Client Error", str(raised.exception.detail))
 
+    def test_region_block_retries_seedream(self) -> None:
+        blocked = Mock()
+        blocked.status_code = 403
+        blocked.reason = "Forbidden"
+        blocked.json.return_value = {"error": {"message": "Country, region, or territory not supported"}}
+        ok = Mock()
+        ok.status_code = 200
+        ok.json.return_value = {"data": [{"url": "https://example.com/frame.png"}]}
+        with patch("media.config.openrouter_headers", return_value={}), patch(
+            "media.requests.post", side_effect=[blocked, ok]
+        ) as posted:
+            result = media.generate_image("ad frame", model="openai/gpt-image-2.6-sunburst", quality="high")
+        self.assertEqual(result["model"], "bytedance-seed/seedream-5-5")
+        self.assertEqual(posted.call_args_list[1].kwargs["json"]["model"], "bytedance-seed/seedream-5-5")
+        self.assertNotIn("quality", posted.call_args_list[1].kwargs["json"])
+
 
 if __name__ == "__main__":
     unittest.main()
