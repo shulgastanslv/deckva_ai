@@ -1,10 +1,9 @@
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 import agent
@@ -48,37 +47,7 @@ PREVIEW_DIR = config.PREVIEW_DIR
 STYLES_DIR = config.STYLES_DIR
 
 app = FastAPI(title="deckva", version="1.2.0")
-_STYLE_TYPES = {
-    ".css": "text/css; charset=utf-8",
-    ".js": "application/javascript; charset=utf-8",
-    ".html": "text/html; charset=utf-8",
-    ".json": "application/json; charset=utf-8",
-    ".md": "text/markdown; charset=utf-8",
-}
-
-
-@app.get("/style-files/{asset_path:path}", include_in_schema=False)
-def style_file(asset_path: str) -> Response:
-    relative = Path(asset_path)
-    if relative.is_absolute() or ".." in relative.parts:
-        raise HTTPException(status_code=404, detail="Файл стиля не найден.")
-    shared = STYLES_DIR / relative
-    if shared.is_file():
-        media = _STYLE_TYPES.get(shared.suffix, "image/svg+xml" if shared.suffix == ".svg" else "application/octet-stream")
-        return Response(shared.read_bytes(), media_type=media)
-    if len(relative.parts) != 2:
-        raise HTTPException(status_code=404, detail="Файл стиля не найден.")
-    style_name, filename = relative.parts
-    style = engine.discover_styles().get(style_name)
-    if not style:
-        raise HTTPException(status_code=404, detail="Файл стиля не найден.")
-    stem = style_name.split("_", 1)[1]
-    key = {f"{stem}.html": "html", f"{stem}.css": "css", f"{stem}.js": "js", f"{stem}.md": "md", f"{stem}.sample.json": "sample"}.get(filename)
-    if not key or key not in style:
-        raise HTTPException(status_code=404, detail="Файл стиля не найден.")
-    payload = style[key]
-    body = json.dumps(payload, ensure_ascii=False) if key == "sample" else str(payload)
-    return Response(body, media_type=_STYLE_TYPES.get(Path(filename).suffix, "text/plain; charset=utf-8"))
+app.mount("/style-files", StaticFiles(directory=STYLES_DIR), name="style_files")
 app.mount("/mockups", StaticFiles(directory=mockups.MOCKUPS_DIR), name="mockups")
 template_mod.ensure_dir()
 app.mount("/generated-styles", StaticFiles(directory=template_mod.TEMPLATES_DIR), name="generated_styles")

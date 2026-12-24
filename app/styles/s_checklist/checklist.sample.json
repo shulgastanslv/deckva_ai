@@ -1,0 +1,43 @@
+{
+  "meta": {
+    "title": "Чек-лист на день в горах",
+    "category": "Чек-лист",
+    "brand": "@deckva",
+    "theme": "Пешие маршруты",
+    "arrow": "",
+    "canvas": { "format": "pin" }
+  },
+  "slides": [
+    {
+      "mode": "A",
+      "slideKind": "cover",
+      "heading": "Чек-лист на день в горах",
+      "about": "Чтобы не забыть важное перед выходом",
+      "paragraph": "Открой вечером, пока собираешь рюкзак.",
+      "imageUrl": "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1400&q=85",
+      "imageUrls": [
+        "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1400&q=85",
+        "https://images.unsplash.com/photo-1551632811-561732d1e306?w=1400&q=85",
+        "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1400&q=85"
+      ]
+    },
+    {
+      "mode": "A",
+      "slideKind": "list",
+      "heading": "Проверь маршрут",
+      "about": "Уточни прогноз на перевале\nПроверь, открыта ли тропа\nСкачай карту для работы офлайн\nОтметь точку разворота\nСообщи близким время возвращения",
+      "paragraph": "План готов, если ты найдёшь путь обратно и без связи.",
+      "imageUrl": "https://images.unsplash.com/photo-1454496522488-7a8e488e8606?w=1400&q=85",
+      "imageUrls": [
+        "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=1400&q=85"
+      ]
+    },
+    {
+      "mode": "B",
+      "slideKind": "cta",
+      "heading": "Сохрани чек-лист",
+      "about": "Отмечай каждый пункт по мере готовности.",
+      "paragraph": "Открой ещё раз утром перед выходом."
+    }
+  ]
+}

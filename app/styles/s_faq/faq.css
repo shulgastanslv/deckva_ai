@@ -1,0 +1,59 @@
+:root {
+  --bg: #141210;
+  --surface: #352d28;
+  --text: #fffaf4;
+  --secondary: #f1eae1;
+  --accent: #ffcca3;
+  --font-display: "Onest", Arial, sans-serif;
+  --font-body: var(--font-display);
+  --size-heading: 94px;
+  --size-about: 39px;
+  --size-meta: 27px;
+}
+.photo, .mode-a::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.photo { z-index: -2; filter: saturate(.85); }
+.mode-a::before {
+  content: "";
+  background: linear-gradient(#100d09d9, #100d091a 28%, #100d0933 48%, #100d09b3);
+}
+header { gap: 20px; font-weight: 600; }
+header svg, .part, .arrow { color: var(--accent); }
+.eyebrow { letter-spacing: .045em; text-transform: uppercase; }
+.part { font-variant-numeric: tabular-nums; }
+.eyebrow:not(:empty) + .part::before { content: "//"; margin-right: 20px; }
+header span:empty, .counter:empty { display: none; }
+.mode-a .slot { justify-content: flex-end; }
+.mode-a .copy { position: relative; }
+.mode-a .copy::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-image: linear-gradient(transparent, #100d09a6 230px, #100d09b3) fill 0 / 0 / 240px var(--pad);
+  z-index: -1;
+}
+.heading { font-weight: 800; letter-spacing: -.045em; }
+.question {
+  border-top: 2px solid #fffaf46b;
+  padding-top: calc(28px * var(--scale));
+  color: var(--accent);
+  font-size: calc(48px * var(--scale));
+  line-height: 1.17;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+  white-space: pre-line;
+}
+.question:not(:empty) + .about { margin-top: calc(-14px * var(--scale)); }
+footer { min-height: 40px; }
+.arrow { font-size: 42px; line-height: 1; }
+[data-format="story"] .slide { --size-heading: 104px; --size-about: 43px; }
+[data-format="wide"] .copy { max-width: 1130px; }
+[data-format="wide"] .mode-a .copy::before { display: none; }
+[data-format="wide"] .mode-a::before {
+  background: linear-gradient(90deg, #100d09ed, #100d09ad 60%, transparent 92%),
+              linear-gradient(#100d09ad, transparent 26%, transparent 72%, #100d09bf);
+}

@@ -1,0 +1,61 @@
+:root {
+  --bg: #171511;
+  --surface: #39342a;
+  --text: #fffaf0;
+  --secondary: #eee9df;
+  --accent: #ffdb91;
+  --font-display: "Onest", Arial, sans-serif;
+  --font-body: var(--font-display);
+  --size-heading: 90px;
+  --size-about: 38px;
+  --size-meta: 27px;
+}
+.photo {
+  position: absolute;
+  inset: 0 0 18%;
+  z-index: -1;
+  filter: saturate(.8);
+  mask-image: linear-gradient(#0004, #000e 26%, #0004 57%, transparent);
+}
+header { gap: 20px; font-weight: 600; }
+header svg, .question { color: var(--accent); }
+.eyebrow { letter-spacing: .04em; text-transform: uppercase; }
+.part {
+  padding: 5px 14px;
+  border-radius: 24px;
+  background: var(--accent);
+  color: var(--bg);
+  font-variant-numeric: tabular-nums;
+}
+header span:empty, .counter:empty, .counter:empty + .progress { display: none; }
+.mode-a .slot { justify-content: flex-end; }
+.heading { font-weight: 800; letter-spacing: -.045em; }
+.question {
+  font-size: calc(46px * var(--scale));
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -.02em;
+  white-space: pre-line;
+  text-wrap: balance;
+}
+.question, .question:not(:empty) + .about {
+  border-left: 5px solid var(--accent);
+  padding-left: calc(26px * var(--scale));
+}
+.question:not(:empty) + .about {
+  margin-top: calc(-30px * var(--scale));
+  padding-top: calc(12px * var(--scale));
+}
+footer { min-height: 40px; gap: 32px; }
+.progress { flex: 1; height: 4px; background: #fff5; }
+.progress::before { content: ""; display: block; width: var(--progress); height: 100%; background: var(--accent); }
+.arrow { font-size: 42px; line-height: 1; }
+[data-format="square"] .photo { mask-image: linear-gradient(#0004, #000c 20%, #0004 40%, transparent); }
+[data-format="story"] .slide { --size-heading: 100px; --size-about: 42px; }
+[data-format="wide"] .copy { max-width: 1080px; }
+[data-format="wide"] .photo {
+  inset: 0 0 0 30%;
+  mask-image: linear-gradient(90deg, transparent, #0004 43%, #000 82%),
+              linear-gradient(#0004, #000 27%, #000 72%, #0004);
+  mask-composite: intersect;
+}

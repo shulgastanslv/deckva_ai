@@ -1,0 +1,14 @@
+:root {
+  --bg: #f4f6f8;
+  --text: #121417;
+  --secondary: #5c6570;
+  --accent: #1f6feb;
+  --surface: #e4e9ee;
+  --font-display: "Inter", Arial, sans-serif;
+  --font-body: "Inter", Arial, sans-serif;
+  --size-heading: 64px;
+  --size-about: 30px;
+  --size-meta: 22px;
+}
+.heading { letter-spacing: -.04em; }
+.about { color: var(--secondary); }

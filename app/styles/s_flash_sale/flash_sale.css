@@ -1,0 +1,24 @@
+:root {
+  --bg: #151312;
+  --surface: #292724;
+  --text: #fff6e8;
+  --secondary: #f4eee4;
+  --accent: #ffe3b9;
+  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-body: "Montserrat", "Segoe UI", Arial, sans-serif;
+  --size-heading: 116px;
+  --size-sub: 30px;
+  --size-about: 34px;
+  --size-meta: 25px;
+  --size-arrow: 40px;
+  --scrim: linear-gradient(#130f0bb0, #130f0b61 20%, #130f0bab 52%, #130f0b73 82%, #130f0bc4);
+}
+.heading { font-weight: 700; }
+.subheading {
+  padding: .55em .35em;
+  color: var(--accent);
+  border-block: 1px solid #ffe3b988;
+}
+.about { font-weight: 500; }
+[data-format="wide"] .heading { font-size: 134px; }
+[data-format="story"] .copy { gap: calc(44px * var(--scale)); }

@@ -1,0 +1,22 @@
+:root {
+  --bg: #2b2118;
+  --text: #fff1d3;
+  --secondary: #f5e7c9;
+  --accent: #fff1d3;
+  --surface: #3a2c20;
+  --font-display: "Unbounded", "Segoe UI", Arial, sans-serif;
+  --font-body: "Manrope", "Segoe UI", Arial, sans-serif;
+  --size-heading: 96px;
+  --size-about: 36px;
+  --size-meta: 28px;
+  --scrim: linear-gradient(#201208ab, #20120824 24%, #20120824 76%, #201208ad),
+           linear-gradient(95deg, #180d07a8, #180d075c 74%, #180d070d);
+}
+.photo { filter: sepia(.18) saturate(.92) brightness(.93); }
+header, footer { color: var(--secondary); }
+footer > .theme { margin-left: 0; text-align: left; }
+.heading { font-weight: 800; letter-spacing: -.03em; line-height: 1.08; }
+.about { max-width: 21em; }
+[data-format="wide"] .copy { max-width: 1160px; }
+[data-format="wide"] .heading { font-size: 108px; }
+[data-format="story"] .copy { gap: calc(40px * var(--scale)); }
