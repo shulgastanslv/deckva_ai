@@ -9,6 +9,8 @@ import language as language_mod
 import llm
 import media
 import models
+import overlay
+import plain
 import theory
 import vision
 
@@ -29,35 +31,30 @@ def visual(
     aspect = _aspect(fmt, payload)
     model = models.image_for(fmt)
     rendered = _draw(frames, model=model, aspect=aspect, references=_refs(assets, payload))
-    slides = [
-        {
-            "heading": item.get("text") or "",
-            "about": item.get("about") or "",
-            "imageUrl": item.get("url") or "",
-            "mode": "A",
-        }
-        for item in rendered
-    ]
+    composed = overlay.compose(
+        fmt,
+        rendered,
+        title=str(plan.get("title") or topic[:80]),
+        language=language,
+        brand=str(payload.get("brand") or "") or None,
+    )
     return {
         "format": fmt,
         "language": language,
         "content": {
-            "meta": {
-                "title": plan.get("title") or topic[:80],
-                "language": language,
-                "format": fmt,
-                "render": "astra-image",
-                "model": model,
-            },
+            "meta": {**composed["meta"], "model": model},
             "title": plan.get("title") or "",
-            "frames": rendered,
-            "slides": slides,
+            "frames": composed["frames"],
+            "slides": composed["slides"],
         },
+        "fabric": composed["fabric"],
+        "html": [item.get("html") or "" for item in composed["frames"]],
         "media": {
             "kind": "image",
             "model": model,
             "images": [{"url": item.get("url"), "prompt": item.get("prompt")} for item in rendered],
         },
+        "canvas": {"format": composed["canvas"]},
         "brief": {"answers": answers},
     }
 
@@ -157,12 +154,12 @@ def _plan_frames(
     notes = vision.inspect_images(assets, topic=topic, language=language) if assets else {}
     data = llm.chat_json(
         system=(
-            "You plan finished visual frames for a design agent. Return JSON only: "
+            "You plan visual frames for a design agent. Return JSON only: "
             '{"title":"","frames":[{"text":"","about":"","prompt":""}]}. '
             f"Return exactly {count} frames. "
-            "text is the visible copy in the request language. "
-            "prompt is an English image prompt that tells the image model to render that exact text, "
-            "with a clear layout, readable type, and no extra claims. "
+            "text and about are the visible copy in the request language. They will be placed later as HTML text. "
+            "prompt is an English image prompt for the picture only. "
+            "The picture must have empty space for the text and must not contain letters, words, captions, logos, or watermarks. "
             "Use only facts from the brief and attached files. "
             "If the user already wrote slide text, keep that wording. "
             "Do not use long dashes."
@@ -191,14 +188,19 @@ def _normalize_frames(raw: Any, count: int, locked: dict[str, Any]) -> list[dict
         item = items[index] if index < len(items) else {}
         text = str(item.get("text") or item.get("heading") or "").strip()
         about = str(item.get("about") or "").strip()
-        if index < len(locked_slides):
+        locked_here = index < len(locked_slides)
+        if locked_here:
             text = str(locked_slides[index].get("heading") or text).strip()
             about = str(locked_slides[index].get("about") or about).strip()
-        prompt = str(item.get("prompt") or "").strip()
-        if not prompt:
-            prompt = f"Design a clean social frame. Render this exact text: {text or about}"
-        elif text and text not in prompt:
-            prompt = f"{prompt}\nRender this exact text: {text}"
+        elif text or about:
+            text = plain.plainify(text, "ru")
+            about = plain.plainify(about, "ru")
+        prompt = str(item.get("prompt") or "").strip() or "Clean editorial photograph with empty space for a headline."
+        prompt = (
+            f"{prompt}\n"
+            "No text, no letters, no words, no captions, no logos, no watermarks. "
+            "Leave clear empty space where a headline can be placed later."
+        )
         frames.append({"text": text[:180], "about": about[:400], "prompt": prompt[:2000]})
     return frames
 
