@@ -54,7 +54,11 @@ class ComposeTests(unittest.TestCase):
         self.assertEqual(heading["infinityGroupId"], "s0-copy")
         image = next(obj for obj in objects if obj["type"] == "image")
         self.assertEqual(image["infinityGroupId"], "s0-media")
-        self.assertGreater(heading["left"], image["left"])
+        self.assertLess(heading["left"], image["left"])
+        self.assertGreater(image["left"], 1920 * 0.05)
+        self.assertLess(image["left"] + image["width"], 1920 * 0.96)
+        self.assertLess(image["height"], 1080 * 0.78)
+        self.assertGreater(image["top"], 1080 * 0.08)
 
     def test_text_is_not_baked_into_the_picture_prompt_path(self) -> None:
         jobs = compose.image_jobs([
@@ -181,7 +185,7 @@ class ComposeTests(unittest.TestCase):
         self.assertGreater(bottom, 1080 * 0.42)
         self.assertGreater(heading["width"], 1920 * 0.7)
 
-    def test_presentation_split_uses_full_height_photo(self) -> None:
+    def test_presentation_split_keeps_inset_photo(self) -> None:
         slide = compose.normalize_slide(
             {
                 "layout": "split",
@@ -203,8 +207,11 @@ class ComposeTests(unittest.TestCase):
         )
         image = next(obj for obj in fabric["slides"][0]["objects"] if obj["type"] == "image")
         heading = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("text") == "Start with one workflow")
-        self.assertGreaterEqual(image["height"], 1080 * 0.7)
-        self.assertGreater(heading["left"], image["left"] + image["width"])
+        self.assertLess(image["height"], 1080 * 0.78)
+        self.assertGreater(image["top"], 1080 * 0.08)
+        self.assertGreater(image["left"], heading["left"] + heading["width"] - 8)
+        self.assertGreater(heading["left"], 1920 * 0.04)
+        self.assertLess(image["left"] + image["width"], 1920 * 0.96)
 
     def test_columns_keep_image_off_the_text(self) -> None:
         slide = compose.normalize_slide(
@@ -320,46 +327,43 @@ class ComposeTests(unittest.TestCase):
                 card_slides += 1
         self.assertLessEqual(card_slides, 2)
 
-    def test_ad_is_a_poster_with_hero_and_offer(self) -> None:
-        slide = compose.normalize_slide(
-            {
-                "layout": "cover",
-                "groups": [
-                    {"id": "media", "box": {"x": 0.08, "y": 0.4, "w": 0.84, "h": 0.4}, "items": [{"kind": "image", "src": "https://example.com/hero.png", "prompt": "badminton racket"}]},
-                    {"id": "copy", "box": {"x": 0.08, "y": 0.08, "w": 0.84, "h": 0.28}, "items": [
-                        {"kind": "kicker", "text": "WISH", "size": 18},
-                        {"kind": "heading", "text": "Love for the Game", "size": 48},
-                        {"kind": "cta", "text": "Play harder", "size": 22},
-                    ]},
-                ],
-            },
-            0,
-            "ad",
-        )
+    def test_presentation_deck_keeps_one_palette_and_no_fullbleed(self) -> None:
+        slides = [
+            compose.normalize_slide(
+                {
+                    "layout": "fullbleed" if index == 1 else "split",
+                    "groups": [
+                        {"id": "media", "box": {"x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0}, "items": [{"kind": "image", "src": "https://example.com/photo.png", "prompt": "coffee"}]},
+                        {"id": "copy", "box": {"x": 0.08, "y": 0.6, "w": 0.8, "h": 0.3}, "items": [{"kind": "heading", "text": f"Слайд {index + 1}", "size": 56}]},
+                    ],
+                },
+                index,
+                "presentation",
+            )
+            for index in range(4)
+        ]
         fabric = compose.build_fabric(
             {
-                "format": "ad",
-                "palette": {"bg": "#1F4BFF", "text": "#F7FBFF", "secondary": "#D7EFFF", "accent": "#E9F056", "surface": "transparent"},
+                "format": "presentation",
+                "layer_direction": "photo-right",
+                "palette": {"bg": "#D7EFFF", "text": "#171717", "secondary": "#6B6560", "accent": "#C4531A"},
                 "fonts": {"display": "Manrope", "body": "Manrope"},
-                "brand": "WISH",
             },
-            [slide],
+            slides,
         )
-        objects = fabric["slides"][0]["objects"]
-        image = next(obj for obj in objects if obj["type"] == "image")
-        heading = next(obj for obj in objects if obj.get("text") == "Love for the Game")
-        cta = next(obj for obj in objects if obj.get("text") == "Play harder")
-        brand = next(obj for obj in objects if obj.get("infinityLayerRole") == "brand")
-        self.assertEqual(heading["fontFamily"], "Unbounded")
-        self.assertGreaterEqual(heading["fontSize"], 72)
-        self.assertEqual(heading["textAlign"], "center")
-        self.assertEqual(image["infinityFitMode"], "contain")
-        self.assertGreaterEqual(image["width"], 1080 * 0.7)
-        self.assertGreaterEqual(image["height"], 1080 * 0.4)
-        self.assertGreaterEqual(image["top"], heading["top"] + heading["height"])
-        self.assertGreaterEqual(cta["top"], image["top"] + image["height"])
-        self.assertEqual(brand["text"], "WISH")
-        self.assertFalse(any(obj.get("infinityLayerRole") == "page" for obj in objects))
+        self.assertEqual({slide["background"] for slide in fabric["slides"]}, {"#D7EFFF"})
+        photo_slides = 0
+        for slide in fabric["slides"]:
+            images = [obj for obj in slide["objects"] if obj["type"] == "image"]
+            if not images:
+                continue
+            photo_slides += 1
+            image = images[0]
+            self.assertLess(image["height"], 1080 * 0.78)
+            self.assertGreater(image["left"], 1920 * 0.5)
+            self.assertGreater(image["top"], 1080 * 0.08)
+            self.assertLess(image["width"], 1920 * 0.5)
+        self.assertGreaterEqual(photo_slides, 1)
 
 
 if __name__ == "__main__":

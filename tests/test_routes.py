@@ -81,58 +81,79 @@ class RouteTests(unittest.TestCase):
 
     def test_presentation_builds_fabric_layers(self) -> None:
         design = _design()
+        design["layer_direction"] = "photo-right"
+        design["slides"] = [
+            design["slides"][0],
+            {
+                "layout": "split",
+                "heading": "Второй",
+                "about": "Мысль",
+                "groups": [
+                    {"id": "media", "box": {"x": 0.05, "y": 0.14, "w": 0.44, "h": 0.72}, "items": [{"kind": "image", "prompt": "coffee cup", "src": ""}]},
+                    {"id": "copy", "box": {"x": 0.53, "y": 0.18, "w": 0.42, "h": 0.66}, "items": [{"kind": "heading", "text": "Второй", "size": 84}, {"kind": "body", "text": "Мысль", "size": 28}]},
+                ],
+            },
+            design["slides"][1],
+        ]
         with patch("agent.orchestrator.plan_design", return_value=design) as plan, patch(
             "agent.orchestrator.write_groups", return_value=design
         ) as copy, patch("agent.orchestrator.place_text", return_value=design) as place, patch(
+            "agent.config.optional_env", return_value="arena-token"
+        ), patch(
+            "agent.search_arena_for_images",
+            return_value=["https://images.are.na/coffee.jpg"],
+        ) as search, patch(
             "agent.media.generate_image",
             return_value={"images": [{"url": "https://example.com/slide.png"}]},
         ) as image:
-            result = agent.produce(_prepared("presentation", "Сделай презентацию про кофе"))
+            result = agent.produce({**_prepared("presentation", "Сделай презентацию про кофе"), "slides_count": 3})
         plan.assert_called_once()
         copy.assert_called_once()
         place.assert_called_once()
+        self.assertGreaterEqual(search.call_count, 1)
         self.assertEqual(image.call_count, 1)
         self.assertEqual(image.call_args.kwargs["model"], "google/gemini-nano-banana-3")
         self.assertEqual(result["format"], "presentation")
-        self.assertEqual(len(result["content"]["slides"]), 2)
+        self.assertEqual(result["media"]["model"], "mixed")
+        self.assertEqual(len(result["content"]["slides"]), 3)
+        self.assertEqual(result["content"]["slides"][0]["imageUrl"], "https://images.are.na/coffee.jpg")
+        self.assertEqual(result["content"]["slides"][1]["imageUrl"], "https://example.com/slide.png")
         self.assertIn("fabric", result)
         objects = result["fabric"]["slides"][0]["objects"]
         self.assertTrue(any(obj.get("text") == "Первый" for obj in objects))
+        self.assertEqual({slide["background"] for slide in result["fabric"]["slides"]}, {"#F4F1EA"})
         prompt = image.call_args.kwargs.get("prompt") or image.call_args.args[0]
         self.assertIn("No text", prompt)
-        self.assertNotIn("Первый", prompt)
+        self.assertNotIn("Второй", prompt)
 
     def test_ad_uses_nano_banana_and_reel_uses_seedance(self) -> None:
-        ad_design = {
-            **_design(),
-            "slides": [{
-                "layout": "cover",
-                "heading": "Скидка",
-                "about": "",
-                "groups": [
-                    {"id": "media", "box": {"x": 0.08, "y": 0.08, "w": 0.84, "h": 0.5}, "items": [{"kind": "image", "prompt": "green candle"}]},
-                    {"id": "copy", "box": {"x": 0.08, "y": 0.62, "w": 0.84, "h": 0.3}, "items": [{"kind": "heading", "text": "Скидка", "size": 48}]},
-                ],
-            }],
-        }
-        with patch("agent.orchestrator.plan_design", return_value=ad_design), patch(
-            "agent.orchestrator.write_groups", return_value=ad_design
-        ), patch("agent.orchestrator.place_text", return_value=ad_design), patch(
+        with patch(
+            "agent.llm.chat_json",
+            return_value={
+                "headline": "Скидка 20%",
+                "line": "Свежая обжарка",
+                "cta": "Заказать",
+                "brand": "Deckva",
+                "subject": "coffee bag",
+                "prompt": "studio coffee bag on a cobalt field",
+                "caption": "Реклама кофе",
+            },
+        ), patch("agent.orchestrator.plan_design") as plan, patch(
             "agent.media.generate_image",
-            return_value={"images": [{"url": "https://example.com/ad.png"}]},
+            return_value={"kind": "image", "images": [{"url": "https://example.com/ad.png"}]},
         ) as image:
             ad = agent.produce(_prepared("ad", "Сделай рекламу кофе"))
+        plan.assert_not_called()
         self.assertEqual(ad["format"], "ad")
+        self.assertNotIn("fabric", ad)
         self.assertEqual(image.call_args.kwargs["model"], "google/gemini-nano-banana-3")
-        self.assertEqual(ad["canvas"]["format"], "square")
-        self.assertTrue(any(obj.get("text") == "Скидка" for obj in ad["fabric"]["slides"][0]["objects"]))
+        self.assertEqual(image.call_args.kwargs["aspect_ratio"], "1:1")
+        self.assertEqual(ad["content"]["slides"][0]["imageUrl"], "https://example.com/ad.png")
         prompt = image.call_args.kwargs.get("prompt") or image.call_args.args[0]
-        self.assertIn("No text", prompt)
-        self.assertIn("solid background", prompt)
-        self.assertNotIn("Скидка", prompt)
-        heading = next(obj for obj in ad["fabric"]["slides"][0]["objects"] if obj.get("text") == "Скидка")
-        self.assertEqual(heading["fontFamily"], "Unbounded")
-        self.assertGreaterEqual(heading["fontSize"], 72)
+        self.assertIn("finished square advertising creative", prompt)
+        self.assertIn("Exact headline: Скидка 20%", prompt)
+        self.assertIn("Spell every word correctly, including Cyrillic", prompt)
+        self.assertGreater(len(prompt), 1800)
 
         with patch("agent.llm.chat_json", return_value={"prompt": "rabbit jumps a fence", "caption": "Прыжок", "duration": 5}), patch(
             "agent.media.generate_image"

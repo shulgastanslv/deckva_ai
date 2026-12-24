@@ -62,6 +62,35 @@ class StyleApplyTests(unittest.TestCase):
         self.assertEqual(design["style"], "minimalism")
         self.assertEqual(design["fonts"]["display"], "Manrope")
 
+    def test_presentation_uses_one_free_palette_and_photo_right(self) -> None:
+        raw = {
+            "title": "Кофе",
+            "style": "aesthetic",
+            "direction": "quiet",
+            "fonts": {"display": "Playfair Display", "body": "Manrope"},
+            "slides": [
+                {"layout": "cover", "groups": [{"id": "copy", "items": [{"kind": "heading", "text": "Кофе"}]}]},
+                {"layout": "fullbleed", "groups": [{"id": "copy", "items": [{"kind": "heading", "text": "Зерно"}]}]},
+                {"layout": "close", "groups": [{"id": "copy", "items": [{"kind": "heading", "text": "Итог"}]}]},
+            ],
+        }
+        palette = {"id": "cool-blue-ink", "bg": "#D7EFFF", "text": "#102033", "secondary": "#34506A", "accent": "#1B4F8A", "surface": "transparent"}
+        with patch("orchestrator.llm.chat_json", return_value=raw), patch("orchestrator.palettes.pick", return_value=palette) as pick:
+            design = orchestrator.plan_design(
+                topic="Сделай презентацию про кофе",
+                answers=[],
+                assets=[],
+                language="ru",
+                fmt="presentation",
+                slides_count=3,
+                style_name=None,
+                brand=None,
+            )
+        pick.assert_called_once_with()
+        self.assertEqual(design["palette"]["bg"], "#D7EFFF")
+        self.assertEqual(design["layer_direction"], "photo-right")
+        self.assertEqual(design["slides"][1]["layout"], "split")
+
     def test_brutalism_forces_unbounded_and_stays_on_canvas(self) -> None:
         slide = compose.normalize_slide(
             {

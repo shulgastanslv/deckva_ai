@@ -43,6 +43,8 @@ def produce(payload: dict[str, Any]) -> dict[str, Any]:
         result = _text(prepared)
     elif fmt == "image":
         result = _image(prepared)
+    elif fmt == "ad":
+        result = _ad(prepared)
     elif fmt == "video":
         result = _video(prepared)
     elif fmt == "reel":
@@ -96,9 +98,11 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
         design["slides"] = _ensure_images(design["slides"], prepared.topic, fmt, str(design.get("style") or ""))
         design["slides"] = _search_images(design["slides"], prepared.topic)
     else:
-        if fmt in {"presentation", "ad"}:
+        if fmt == "presentation":
             design["slides"] = _ensure_images(design["slides"], prepared.topic, fmt, str(design.get("style") or ""))
-        design["slides"] = _render_images(design["slides"], fmt, prepared.assets, design.get("palette"))
+            design["slides"] = _mix_presentation_images(design["slides"], prepared.topic, prepared.assets)
+        else:
+            design["slides"] = _render_images(design["slides"], fmt, prepared.assets)
     try:
         design = orchestrator.place_text(design, language=prepared.language, fmt=fmt)
     except Exception:
@@ -111,10 +115,11 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
         "showBrand": bool(brand),
         "palette": design["palette"],
         "fonts": design["fonts"],
+        "layer_direction": design.get("layer_direction") or "",
         "format": fmt,
         "style": str(design.get("style") or style_name or "custom"),
         "direction": design.get("direction") or "",
-        "model": "are.na" if fmt == "carousel" else models.image_for(fmt),
+        "model": "are.na" if fmt == "carousel" else "mixed" if fmt == "presentation" else models.image_for(fmt),
     }
     fabric = compose.build_fabric(meta, design["slides"])
     slides = [
@@ -138,7 +143,7 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
         "canvas": {"format": compose.canvas_id(fmt)},
         "media": {
             "kind": "image",
-            "model": "are.na" if fmt == "carousel" else models.image_for(fmt),
+            "model": "are.na" if fmt == "carousel" else "mixed" if fmt == "presentation" else models.image_for(fmt),
             "images": [{"url": slide.get("imageUrl"), "prompt": slide.get("imagePrompt")} for slide in slides if slide.get("imageUrl")],
         },
         "brief": {"answers": prepared.answers},
@@ -166,6 +171,135 @@ def _text(prepared: intake.Prepared) -> dict[str, Any]:
         "hashtags": plan.get("hashtags") or [],
     }
     return {"format": "text", "language": prepared.language, "content": content, "brief": {"answers": prepared.answers}}
+
+
+_AD_PLAN_SYSTEM = """You write one finished advertising creative for an image model.
+Return JSON only:
+{"headline":"","line":"","cta":"","brand":"","subject":"","prompt":"","caption":""}
+Rules:
+- headline, line, cta, and caption use the request language.
+- headline is the offer: 1 to 6 words, concrete, no slogan soup.
+- line is optional and at most 8 words. cta is optional and at most 3 words.
+- brand is the brand name if the brief has one, otherwise empty.
+- subject is the real product, person, or object of the ad, in English.
+- prompt is an English scene description for the picture: hero subject, color field, camera, light. Do not put the final headline inside prompt; the renderer will place the exact copy.
+- Use only facts from the brief. Do not invent prices, discounts, ratings, or statistics.
+- caption is one sentence for the chat, in the request language.
+"""
+
+_AD_IMAGE_RULES = """Create one finished square advertising creative, not a raw photo and not a slide mockup.
+Canvas: 1:1 paid-social ad, edge to edge, print-sharp, campaign quality.
+Look: contemporary designer poster, the kind a brand would run as a target ad. Clean, expensive, minimal.
+Do not make a 2000s banner, a flyer collage, a website screenshot, a UI mockup, a presentation slide, or a stock photo with a caption bar.
+
+Composition:
+- One hero subject only. The product, person, or object is the visual center and occupies about 40 to 60 percent of the frame.
+- Keep a clear focal point. No secondary scenes, no grid of products, no before/after split, no inset photos.
+- Leave quiet margins, about 6 to 8 percent on every side. Nothing important touches the edge.
+- Align type to a simple poster grid: top, center, or lower third. Do not scatter words around the frame.
+- Text may sit near the subject, but never cover the face, logo mark of the product, or the key silhouette.
+- If the subject is a person, show a real gesture and a readable face. If it is a product, show the real object, not a metaphor.
+
+Background and color:
+- Use one dominant color field or a very simple two-stop gradient in that same hue.
+- Prefer a saturated campaign color: cobalt, persimmon, cherry, wasabi, plum, black, or clean white.
+- The field must stay calm. No busy scenery, no patterned wallpaper, no lens-flare soup, no particles explosion.
+- Keep strong contrast between type and the field. Dark type on a light field, or light type on a dark field.
+- Use at most one accent color, and only for a single word, a small rule, or the CTA.
+
+Hero treatment:
+- Studio or controlled advertising light. Soft shadow under the subject is allowed.
+- The subject is sharp, tactile, and photographic. No plastic CGI skin, no extra fingers, no warped logos on the product.
+- Isolate the subject cleanly against the color field. No room interior unless the brief is explicitly about a place.
+- Crop with intent: full product, three-quarter product, or a confident portrait. No random extreme macro unless the brief asks for it.
+
+Typography and copy:
+- Render the exact headline, supporting line, CTA, and brand given below. Do not rewrite, translate, or invent extra claims.
+- Headline is huge, bold, geometric sans-serif, tight leading, and instantly readable at thumbnail size.
+- Supporting line is small and quiet. CTA is smaller still, or omitted if none is given.
+- Brand or logo word sits small in a corner. It never competes with the headline.
+- Spell every word correctly, including Cyrillic. No melted letters, no extra glyphs, no mirrored text, no fake alphabet.
+- Do not add lorem ipsum, hashtags, URLs, QR codes, app-store badges, star ratings, or legal paragraphs unless the brief contains them.
+- Do not add a second headline, a paragraph, or a list of benefits.
+
+Hierarchy:
+- The eye reads: headline or offer, then hero subject, then brand or CTA.
+- One message only. The ad must be understandable in one glance.
+- Prefer the offer as type and the product as image. Do not repeat the same sentence three times.
+
+Finish:
+- No watermark, no mockup frame, no phone bezel, no drop-shadow card, no torn paper, no sticker bomb, no 3D chrome type.
+- No extra logos besides the given brand. No social-network UI.
+- Keep the image self-contained: a viewer should recognize it as an advertisement without surrounding interface.
+"""
+
+
+def _ad_copy_block(plan: dict[str, Any], brand: str | None, language: str) -> str:
+    headline = str(plan.get("headline") or "").strip()
+    line = str(plan.get("line") or "").strip()
+    cta = str(plan.get("cta") or "").strip()
+    name = str(plan.get("brand") or brand or "").strip()
+    rows = [
+        f"On-image language: {language}.",
+        f"Exact headline: {headline or '-'}",
+        f"Exact supporting line: {line or '-'}",
+        f"Exact CTA: {cta or '-'}",
+        f"Exact brand: {name or '-'}",
+    ]
+    return "\n".join(rows)
+
+
+def _ad(prepared: intake.Prepared) -> dict[str, Any]:
+    brand = str(prepared.payload.get("brand") or "").strip() or None
+    plan = llm.chat_json(
+        system=_AD_PLAN_SYSTEM,
+        user=(
+            f"Language: {prepared.language}\nBrand: {brand or '-'}\n"
+            f"Brief:\n{prepared.topic}\nAnswers:\n" + ("\n".join(prepared.answers) or "- none")
+        ),
+        temperature=0.45,
+        timeout=60,
+        title="agent-ad",
+    )
+    scene = str(plan.get("prompt") or plan.get("subject") or prepared.topic).strip()
+    prompt = (
+        f"{scene}\nSubject: {plan.get('subject') or prepared.topic}.\n"
+        f"{_ad_copy_block(plan, brand, prepared.language)}\n\n{_AD_IMAGE_RULES}"
+    )
+    media_result = media.generate_image(
+        prompt,
+        model=models.image_for("ad"),
+        aspect_ratio="1:1",
+        resolution="2K",
+        references=_refs(prepared),
+    )
+    images = media_result.get("images") or []
+    first = images[0] if images and isinstance(images[0], dict) else {}
+    url = str(first.get("url") or "")
+    if not url and first.get("b64_json"):
+        url = "data:image/png;base64," + str(first.get("b64_json"))
+    headline = str(plan.get("headline") or "").strip()
+    caption = str(plan.get("caption") or headline or prepared.topic[:80]).strip()
+    return {
+        "format": "ad",
+        "language": prepared.language,
+        "style": "poster",
+        "brand": brand,
+        "content": {
+            "meta": {"title": caption[:80], "language": prepared.language, "format": "ad"},
+            "title": caption[:80],
+            "prompt": prompt,
+            "caption": caption,
+            "slides": [{
+                "heading": headline,
+                "about": str(plan.get("line") or "").strip(),
+                "imageUrl": url or None,
+                "imagePrompt": prompt,
+            }],
+        },
+        "media": media_result,
+        "brief": {"answers": prepared.answers},
+    }
 
 
 def _image(prepared: intake.Prepared) -> dict[str, Any]:
@@ -237,8 +371,6 @@ def _video(prepared: intake.Prepared) -> dict[str, Any]:
 
 
 def _slide_count(fmt: str, payload: dict[str, Any], locked: dict[str, Any]) -> int:
-    if fmt == "ad":
-        return 1
     if fmt == "reel":
         return 4
     wanted = (
@@ -316,7 +448,10 @@ def _ensure_images(slides: list[dict[str, Any]], topic: str, fmt: str, style_id:
         groups = [{**group, "items": [dict(item) for item in group.get("items") or []]} for group in slide.get("groups") or []]
         prompt = str(slide.get("imagePrompt") or slide.get("heading") or topic).strip() or topic
         layout = str(slide.get("layout") or "")
-        if fmt == "presentation" and layout not in {"cover", "split", "fullbleed"}:
+        if layout == "fullbleed":
+            layout = "split"
+            slide = {**slide, "layout": layout}
+        if fmt == "presentation" and layout not in {"cover", "split"}:
             out.append(compose.normalize_slide({**slide, "groups": groups}, index, fmt))
             continue
         has_image = False
@@ -334,6 +469,75 @@ def _ensure_images(slides: list[dict[str, Any]], topic: str, fmt: str, style_id:
         if style_id in {"collage", "zine", "scrapbook"} and image_count < 2:
             groups.append({"id": "media-2", "box": {"x": 0.48, "y": 0.28, "w": 0.44, "h": 0.34}, "items": [{"kind": "image", "prompt": prompt, "src": "", "text": "", "about": "", "size": 28, "align": "left", "weight": "normal", "font": "body", "color": ""}]})
         out.append(compose.normalize_slide({**slide, "groups": groups}, index, fmt))
+    return out
+
+
+def _clone_slides(slides: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [{**slide, "groups": [{**group, "items": [dict(item) for item in group.get("items") or []]} for group in slide.get("groups") or []]} for slide in slides]
+
+
+def _search_one(topic: str, heading: str, prompt: str, used: set[str]) -> str:
+    token = config.optional_env("ARENA_TOKEN")
+    if not token:
+        return ""
+    try:
+        found = search_arena_for_images(
+            topic,
+            1,
+            bearer_token=token,
+            image_prompt=prompt,
+            heading=heading,
+            exclude_urls=used,
+        )
+    except Exception:
+        return ""
+    return found[0] if found else ""
+
+
+def _generate_one(item: dict[str, Any], fmt: str, assets: list[str], topic: str) -> str:
+    prompt = _photo_prompt(str(item.get("prompt") or ""), topic or str(item.get("text") or ""))
+    try:
+        result = media.generate_image(
+            prompt,
+            model=models.image_for(fmt),
+            aspect_ratio=compose.aspect_for(fmt),
+            references=[asset for asset in assets if asset][:4],
+            resolution="2K",
+        )
+    except Exception:
+        return ""
+    images = result.get("images") or []
+    first = images[0] if images and isinstance(images[0], dict) else {}
+    url = str(first.get("url") or "")
+    if not url and first.get("b64_json"):
+        url = "data:image/png;base64," + str(first.get("b64_json"))
+    return url
+
+
+def _mix_presentation_images(slides: list[dict[str, Any]], topic: str, assets: list[str]) -> list[dict[str, Any]]:
+    jobs = compose.image_jobs(slides)
+    if not jobs:
+        return slides
+    out = _clone_slides(slides)
+    used: set[str] = set()
+    for slide_index, group_index, item_index, item in jobs:
+        current = out[slide_index]["groups"][group_index]["items"][item_index]
+        if current.get("src"):
+            continue
+        prompt = str(item.get("prompt") or item.get("text") or topic)
+        heading = str(out[slide_index].get("heading") or "")
+        prefer_search = slide_index % 2 == 0
+        url = ""
+        if prefer_search:
+            url = _search_one(topic, heading, prompt, used) or _generate_one(item, "presentation", assets, topic)
+        else:
+            url = _generate_one(item, "presentation", assets, topic) or _search_one(topic, heading, prompt, used)
+        if not url:
+            continue
+        current["src"] = url
+        used.add(url)
+        if not out[slide_index].get("imageUrl"):
+            out[slide_index]["imageUrl"] = url
     return out
 
 
@@ -364,19 +568,16 @@ def _search_images(slides: list[dict[str, Any]], topic: str) -> list[dict[str, A
     return out
 
 
-def _render_images(slides: list[dict[str, Any]], fmt: str, assets: list[str], palette: object = None) -> list[dict[str, Any]]:
+def _render_images(slides: list[dict[str, Any]], fmt: str, assets: list[str]) -> list[dict[str, Any]]:
     jobs = compose.image_jobs(slides)
     if not jobs:
         return slides
     aspect = compose.aspect_for(fmt)
     refs = [item for item in assets if item][:4]
-    bg = ""
-    if isinstance(palette, dict):
-        bg = str(palette.get("bg") or "")
 
     def one(job: tuple[int, int, int, dict[str, Any]]) -> tuple[int, int, int, str]:
         slide_index, group_index, item_index, item = job
-        prompt = _photo_prompt(str(item.get("prompt") or ""), str(item.get("text") or ""), fmt, bg)
+        prompt = _photo_prompt(str(item.get("prompt") or ""), str(item.get("text") or ""))
         try:
             result = media.generate_image(prompt, model=models.image_for(fmt), aspect_ratio=aspect, references=refs, resolution="2K")
         except Exception:
@@ -401,16 +602,8 @@ def _render_images(slides: list[dict[str, Any]], fmt: str, assets: list[str], pa
     return out
 
 
-def _photo_prompt(prompt: str, topic: str, fmt: str = "presentation", bg: str = "") -> str:
+def _photo_prompt(prompt: str, topic: str) -> str:
     subject = prompt.strip() or topic
-    if fmt == "ad":
-        field = bg.strip() or "the campaign color"
-        return (
-            f"{subject}. Commercial studio poster photograph of the real subject: {topic}. "
-            f"Single hero subject centered, sharp, premium advertising light. "
-            f"Seamless solid background exactly {field}, no scenery, no collage, no extra props. "
-            "No text, no letters, no words, no captions, no logos, no watermarks."
-        )[:1800]
     return (
         f"{subject}. Photograph or clean visual strictly about: {topic}. "
         "Leave a quiet area for a headline. "
