@@ -37,6 +37,9 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(sample.status_code, 200)
         self.assertTrue(sample.json()["slides"])
         self.assertEqual(shared.status_code, 200)
+        logo = self.client.get("/style-files/s_dev_tools/github.svg")
+        self.assertEqual(logo.status_code, 200)
+        self.assertIn("<svg", logo.text)
 
     def test_analyze_uses_request_language_and_can_be_ready(self) -> None:
         with patch("agent.analyze_mod.analyze") as mocked:

@@ -63,8 +63,9 @@ def style_file(asset_path: str) -> Response:
     if relative.is_absolute() or ".." in relative.parts:
         raise HTTPException(status_code=404, detail="Файл стиля не найден.")
     shared = STYLES_DIR / relative
-    if len(relative.parts) == 1 and shared.is_file():
-        return Response(shared.read_bytes(), media_type=_STYLE_TYPES.get(shared.suffix, "application/octet-stream"))
+    if shared.is_file():
+        media = _STYLE_TYPES.get(shared.suffix, "image/svg+xml" if shared.suffix == ".svg" else "application/octet-stream")
+        return Response(shared.read_bytes(), media_type=media)
     if len(relative.parts) != 2:
         raise HTTPException(status_code=404, detail="Файл стиля не найден.")
     style_name, filename = relative.parts
