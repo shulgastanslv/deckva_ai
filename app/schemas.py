@@ -224,7 +224,7 @@ class AgentRequest(BaseModel):
     brand: str | None = None
     show_arrow: bool = True
     imperfect: bool = False
-    generate_media: bool = Field(False, description="Для image/ad/reel/video сразу вызвать генерацию медиа.")
+    generate_media: bool = Field(False, description="Оставлено для совместимости. Картинка, видео, реклама, презентация и рилс генерируются сразу.")
     aspect_ratio: str | None = None
     duration: int | None = Field(None, ge=1, le=30)
     questions: list[str] = Field(default_factory=list)

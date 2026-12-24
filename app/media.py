@@ -156,6 +156,8 @@ def generate_image(
     resolution: str | None = None,
     n: int = 1,
     response_format: str = "url",
+    references: list[str] | None = None,
+    quality: str | None = None,
 ) -> dict[str, Any]:
     prompt = (prompt or "").strip()
     if not prompt:
@@ -170,6 +172,15 @@ def generate_image(
     }
     if resolution:
         body["resolution"] = resolution
+    if quality:
+        body["quality"] = quality
+    refs = [
+        {"type": "image_url", "image_url": {"url": item}}
+        for item in (references or [])
+        if isinstance(item, str) and item.strip()
+    ][:8]
+    if refs:
+        body["input_references"] = refs
 
     try:
         r = requests.post(
