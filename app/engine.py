@@ -101,42 +101,48 @@ def style_label(name: str) -> str:
     return raw.replace("_", " ").strip().title()
 
 
-def discover_styles() -> dict[str, dict[str, Path]]:
-    styles: dict[str, dict[str, Path]] = {}
-    if not STYLES_DIR.exists():
-        return styles
-    for entry in STYLES_DIR.iterdir():
-        if not entry.is_dir() or not entry.name.startswith("s_"):
-            continue
-        stem = entry.name.split("_", 1)[1]
-        paths = {
-            "html": entry / f"{stem}.html",
-            "css": entry / f"{stem}.css",
-            "js": entry / f"{stem}.js",
-            "md": entry / f"{stem}.md",
-            "sample": entry / f"{stem}.sample.json",
-        }
-        if all(path.exists() for path in paths.values()):
-            styles[entry.name] = paths
+def discover_styles() -> dict[str, dict[str, Any]]:
+    styles: dict[str, dict[str, Any]] = {}
+    catalog_path = STYLES_DIR / "catalog.json"
+    if catalog_path.exists():
+        try:
+            catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            raise HTTPException(status_code=500, detail="Не удалось прочитать catalog.json.") from exc
+        if isinstance(catalog, dict):
+            for name, item in catalog.items():
+                if str(name).startswith("s_") and isinstance(item, dict) and item.get("md") and item.get("css") and item.get("sample"):
+                    styles[str(name)] = item
     generated = template_mod.ensure_dir()
     for entry in generated.iterdir():
         if not entry.is_dir() or not entry.name.startswith("g_"):
             continue
         paths = template_mod.style_paths(entry.name)
         if paths:
-            styles[entry.name] = paths
+            styles[entry.name] = {
+                "html": paths["html"].read_text(encoding="utf-8"),
+                "css": paths["css"].read_text(encoding="utf-8"),
+                "js": paths["js"].read_text(encoding="utf-8"),
+                "md": _read(paths["md"]),
+                "sample": load_style_sample(paths["sample"]),
+            }
     return styles
 
 
-def resolve_style(style_name: str) -> dict[str, Path]:
+def resolve_style(style_name: str) -> dict[str, Any]:
     styles = discover_styles()
     if style_name not in styles:
         raise HTTPException(status_code=404, detail=f"Стиль '{style_name}' не найден.")
     return styles[style_name]
 
 
-def load_style_rules(md_path: Path) -> str:
-    return _read(md_path)
+def load_style_rules(md_path: Path | str) -> str:
+    if isinstance(md_path, Path):
+        return _read(md_path)
+    text = str(md_path or "").strip()
+    if not text:
+        raise HTTPException(status_code=400, detail="Пустые правила стиля.")
+    return text
 
 
 def style_description(rules: str) -> str:
@@ -167,8 +173,10 @@ def _css_size(value: str, fallback: int) -> int:
     return int(match.group(1)) if match else fallback
 
 
-def load_style_visual(css_path: Path) -> dict[str, Any]:
-    css = _read(css_path)
+def load_style_visual(css_path: Path | str) -> dict[str, Any]:
+    css = _read(css_path) if isinstance(css_path, Path) else str(css_path or "").strip()
+    if not css:
+        raise HTTPException(status_code=400, detail="Пустой CSS стиля.")
     # A story-only size override must not become the default for every Fabric canvas.
     defaults = "\n".join(re.findall(r":root\s*\{([^{}]*)\}", css))
     variables = {name.lower(): value.strip() for name, value in _CSS_VAR.findall(defaults or css)}
@@ -196,13 +204,17 @@ def load_style_visual(css_path: Path) -> dict[str, Any]:
     }
 
 
-def load_style_sample(path: Path) -> dict[str, Any]:
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except Exception as exc:  # noqa: BLE001
-        raise HTTPException(status_code=500, detail=f"Не удалось прочитать {path.name}.") from exc
+def load_style_sample(path: Path | dict[str, Any]) -> dict[str, Any]:
+    if isinstance(path, dict):
+        data = path
+    else:
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            raise HTTPException(status_code=500, detail=f"Не удалось прочитать {path.name}.") from exc
     if not isinstance(data, dict) or not isinstance(data.get("slides"), list) or not data["slides"]:
-        raise HTTPException(status_code=400, detail=f"Пустой шаблон слайдов: {path.name}")
+        name = path.name if isinstance(path, Path) else "sample"
+        raise HTTPException(status_code=400, detail=f"Пустой шаблон слайдов: {name}")
     return data
 
 

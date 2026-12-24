@@ -17,6 +17,8 @@ class StyleCatalogTests(unittest.TestCase):
         self.assertTrue(styles)
         self.assertTrue(all(name.startswith(("s_", "g_")) for name in styles))
         self.assertFalse(any(name.startswith(("p_", "c_")) for name in styles))
+        self.assertIn("s_base", styles)
+        self.assertTrue(styles["s_base"]["html"])
 
     def test_theory_has_public_sources(self) -> None:
         catalog = theory.catalog()

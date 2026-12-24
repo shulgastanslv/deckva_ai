@@ -68,68 +68,39 @@ class OverlayTests(unittest.TestCase):
         self.assertIn(design["fonts"]["display"], overlay.EN_FONTS)
         self.assertIn(design["fonts"]["body"], overlay.EN_FONTS)
 
-    def test_ad_without_copy_is_the_image_alone(self) -> None:
+    def test_ad_is_a_marketplace_card(self) -> None:
         composed = overlay.compose(
             "ad",
-            [{"text": "", "about": "", "url": "https://example.com/ad.png", "design": {"mode": "visual"}}],
+            [{
+                "text": "Ароматическая свеча",
+                "about": "Лесной аромат",
+                "url": "https://example.com/candle.png",
+                "design": {
+                    "kicker": "VEDARI",
+                    "price": "1 290 ₽",
+                    "oldPrice": "1 990 ₽",
+                    "discount": "-35%",
+                    "rating": "4,8",
+                    "reviews": "126 оценок",
+                },
+            }],
             title="Свеча",
             language="ru",
             rng=random.Random(1),
         )
         page = composed["frames"][0]["html"]
-        self.assertIn("https://example.com/ad.png", page)
-        self.assertNotIn("<h1>", page)
-        self.assertNotIn("scrim", page)
-        ids = [item.get("id") for item in composed["fabric"]["slides"][0]["objects"]]
-        self.assertEqual(ids, ["bg", "image"])
-        self.assertEqual(composed["meta"]["render"], "image")
-
-    def test_ad_with_copy_is_a_poster_beside_the_picture(self) -> None:
-        composed = overlay.compose(
-            "ad",
-            [{
-                "text": "Экономьте\n37%\nна рекламе",
-                "about": "Подключите кабинет",
-                "url": "https://example.com/person.png",
-                "design": {
-                    "mode": "poster",
-                    "kicker": "click.ru",
-                    "cta": "Подключиться",
-                    "accentLine": 1,
-                    "textX": 0.06,
-                    "textY": 0.08,
-                    "textW": 0.48,
-                    "image": {"x": 0, "y": 0, "w": 1, "h": 1},
-                    "headingSize": 108,
-                    "palette": {"bg": "#E31C3D", "text": "#FFFFFF", "secondary": "#FFE4E8", "accent": "#FFFFFF", "surface": "#C41432"},
-                    "displayFont": "Unbounded",
-                    "bodyFont": "Manrope",
-                },
-            }],
-            title="Реклама",
-            language="ru",
-            rng=random.Random(3),
-        )
-        page = composed["frames"][0]["html"]
         objects = composed["fabric"]["slides"][0]["objects"]
         image = next(item for item in objects if item.get("id") == "image")
         heading = next(item for item in objects if item.get("id") == "heading")
-        self.assertIn("click.ru", page)
-        self.assertIn("37%", page)
-        self.assertIn("Подключиться", page)
-        self.assertIn("white-space: nowrap", page)
-        self.assertRegex(page, r"font: 800 \d+px")
+        self.assertIn("class=\"card\"", page)
+        self.assertIn("VEDARI", page)
+        self.assertIn("1 290 ₽", page)
+        self.assertIn("-35%", page)
         self.assertNotIn("scrim", page)
-        self.assertLessEqual(heading["fontSize"], 108)
-        self.assertGreaterEqual(heading["fontSize"], 72)
-        overlaps = (
-            image["left"] < heading["left"] + heading["width"]
-            and image["left"] + image["width"] > heading["left"]
-            and image["top"] < heading["top"] + heading["height"]
-            and image["top"] + image["height"] > heading["top"]
-        )
-        self.assertFalse(overlaps)
-        self.assertEqual(composed["meta"]["render"], "poster")
+        self.assertGreaterEqual(heading["top"], image["top"] + image["height"])
+        self.assertEqual(composed["fabric"]["slides"][0]["height"], 1350)
+        self.assertEqual(composed["meta"]["render"], "card")
+        self.assertEqual(composed["meta"]["palette"]["accent"], "#CB11AB")
 
     def test_presentation_type_is_big(self) -> None:
         design = overlay.normalize_design({"headingSize": 48, "aboutSize": 18}, "ru", random.Random(1), "presentation")

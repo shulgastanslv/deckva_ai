@@ -61,8 +61,11 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(len(result["content"]["frames"]), 2)
         self.assertIn("fabric", result)
         self.assertIn("Первый", result["html"][0])
-        self.assertIn("No text", image.call_args.kwargs.get("prompt") or image.call_args.args[0])
-        self.assertNotIn("Render this exact text", image.call_args.kwargs.get("prompt") or image.call_args.args[0])
+        slide_prompt = image.call_args.kwargs.get("prompt") or image.call_args.args[0]
+        self.assertIn("No text", slide_prompt)
+        self.assertIn("кофе", slide_prompt)
+        self.assertIn("strictly about this topic", slide_prompt)
+        self.assertNotIn("Render this exact text", slide_prompt)
 
     def test_ad_and_reel_use_gpt_image(self) -> None:
         plan = {"title": "Оффер", "frames": [{"text": "Скидка", "about": "", "prompt": "Ad frame"}]}
@@ -74,12 +77,14 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(ad["format"], "ad")
         self.assertEqual(image.call_args.kwargs["model"], "openai/gpt-image-2.6-sunburst")
         self.assertIn("Скидка", ad["html"][0])
-        self.assertIn("font: 800", ad["html"][0])
-        self.assertIn("white-space: nowrap", ad["html"][0])
+        self.assertIn("class=\"card\"", ad["html"][0])
+        self.assertIn("#CB11AB", ad["html"][0])
         self.assertNotIn("scrim", ad["html"][0])
+        self.assertEqual(image.call_args.kwargs["aspect_ratio"], "3:4")
         ad_prompt = image.call_args.kwargs.get("prompt") or image.call_args.args[0]
-        self.assertIn("No text", ad_prompt)
-        self.assertNotIn("quiet", ad_prompt)
+        self.assertIn("кофе", ad_prompt)
+        self.assertIn("strictly about this topic", ad_prompt)
+        self.assertIn("no text", ad_prompt)
 
         reel_plan = {
             "title": "Рилс",
@@ -94,20 +99,29 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(image.call_count, 4)
         self.assertEqual(image.call_args.kwargs["aspect_ratio"], "9:16")
 
-    def test_ad_without_required_copy_stays_a_clean_image(self) -> None:
-        plan = {"title": "Свеча", "showText": False, "frames": [{"text": "Не класть", "about": "подпись", "prompt": "Candle still life"}]}
+    def test_ad_card_keeps_price_only_from_the_brief(self) -> None:
+        plan = {
+            "title": "Свеча",
+            "kicker": "VEDARI",
+            "price": "1 290 ₽",
+            "oldPrice": "1 990 ₽",
+            "discount": "-35%",
+            "rating": "4,8",
+            "reviews": "126 оценок",
+            "frames": [{"text": "Ароматическая свеча", "about": "Лесной аромат", "prompt": "Green candle on gray"}],
+        }
         with patch("render.vision.inspect_images", return_value={}), patch("render.llm.chat_json", return_value=plan), patch(
             "render.media.generate_image",
             return_value={"images": [{"url": "https://example.com/candle.png"}]},
-        ) as image:
-            ad = agent.produce(_prepared("ad", "Сделай рекламный кадр свечи"))
+        ):
+            ad = agent.produce(_prepared("ad", "Сделай карточку свечи VEDARI за 1 290 ₽"))
         page = ad["html"][0]
-        self.assertIn("https://example.com/candle.png", page)
-        self.assertNotIn("<h1>", page)
-        self.assertNotIn("Не класть", page)
-        prompt = image.call_args.kwargs.get("prompt") or image.call_args.args[0]
-        self.assertIn("Finished unique advertising image", prompt)
-        self.assertNotIn("quiet", prompt)
+        self.assertIn("Ароматическая свеча", page)
+        self.assertIn("VEDARI", page)
+        self.assertIn("1 290 ₽", page)
+        self.assertIn("-35%", page)
+        self.assertIn("4,8", page)
+        self.assertEqual(ad["canvas"]["format"], "pin")
 
     def test_image_uses_seedream_and_video_uses_seedance(self) -> None:
         with patch("render.llm.chat_json", return_value={"prompt": "coffee bag", "caption": "Пачка"}), patch(

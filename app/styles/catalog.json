@@ -1,0 +1,926 @@
+{
+  "s_aesthetic": {
+    "html": "<!doctype html>\n<html lang=\"ru\">\n<head>\n<meta charset=\"utf-8\">\n<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext\">\n<link rel=\"stylesheet\" href=\"../slide.css\">\n<link rel=\"stylesheet\" href=\"../photo-editorial.css\">\n<link rel=\"stylesheet\" href=\"aesthetic.css\">\n</head>\n<body>\n\n<div class=\"slide\" id=\"slide\">\n  <div class=\"photo\"></div>\n\n  <header>\n    <span class=\"brand\"></span>\n    <span class=\"counter\"></span>\n  </header>\n  <main class=\"slot\">\n    <div class=\"copy\">\n      <h1 class=\"heading\"></h1>\n      <p class=\"about\"></p>\n    </div>\n  </main>\n  <footer><span class=\"theme\"></span></footer>\n</div>\n\n<script src=\"../slide.js\"></script>\n<script src=\"aesthetic.js\"></script>\n</body>\n</html>\n",
+    "css": ":root {\n  --bg: #2b2118;\n  --text: #fff1d3;\n  --secondary: #f5e7c9;\n  --accent: #fff1d3;\n  --surface: #3a2c20;\n  --font-display: \"Unbounded\", \"Segoe UI\", Arial, sans-serif;\n  --font-body: \"Manrope\", \"Segoe UI\", Arial, sans-serif;\n  --size-heading: 96px;\n  --size-about: 36px;\n  --size-meta: 28px;\n  --scrim: linear-gradient(#201208ab, #20120824 24%, #20120824 76%, #201208ad),\n           linear-gradient(95deg, #180d07a8, #180d075c 74%, #180d070d);\n}\n.photo { filter: sepia(.18) saturate(.92) brightness(.93); }\nheader, footer { color: var(--secondary); }\nfooter > .theme { margin-left: 0; text-align: left; }\n.heading { font-weight: 800; letter-spacing: -.03em; line-height: 1.08; }\n.about { max-width: 21em; }\n[data-format=\"wide\"] .copy { max-width: 1160px; }\n[data-format=\"wide\"] .heading { font-size: 108px; }\n[data-format=\"story\"] .copy { gap: calc(40px * var(--scale)); }\n",
+    "js": "window.renderSlide = function (meta = {}, slide = {}, index = 0, total = 1) {\n  deck.setup(meta, { mode: \"A\", ...slide }, index, total);\n  deck.text(\".heading\", slide.heading);\n  const seen = new Set([deck.get(\".heading\").textContent.toLowerCase(), deck.get(\".brand\").textContent.toLowerCase()]);\n  for (const [selector, value] of [[\".about\", slide.about], [\".theme\", meta.theme]]) {\n    const key = deck.clean(value).toLowerCase();\n    deck.text(selector, seen.has(key) ? \"\" : value);\n    seen.add(key);\n  }\n  deck.fit();\n};\n",
+    "md": "﻿aesthetic\n\nВизуальный стиль для lifestyle- и fashion-блогов. Полноэкранное фото на весь слайд, крупный жирный заголовок поверх кадра, лёгкие подписи по углам без плашек. Настроение — тёплое, плёночное, осеннее.\n\nПоля слайда:\nmode — A на каждом слайде\nheading — 2–5 слов до 32 знаков, без квадратных скобок: текст выводится дословно\nabout — необязательная подпись до 48 знаков\nimagePrompt — конкретная сцена по теме: герой, действие, фактура и тёплый естественный свет\nphotoKind — people | animals | style | abstract | it | aesthetic\narenaQueries — 2–3 английских запроса для Are.na\n\nКадры:\n- Фото на каждом слайде.\n\nСтрелка:\n- нет\n\nПравила:\n- В отличие от mood, снимок занимает весь фон. Оставь под крупный текст спокойную область без лиц и контрастных деталей.\n- meta.theme — название серии до 16 знаков. Не добавляй ник в текст.\n- Чередуй общий план, портрет и детали образа, сохраняя свет и палитру.\n- Один слайд — одна идея кадра или одна мысль.\n- Последний слайд — CTA или призыв сохранить.\n- Без плашек, стрелок и декоративного шума.\n",
+    "sample": {
+      "meta": {
+        "title": "Осень в гардеробе",
+        "category": "Стиль",
+        "brand": "@deckva",
+        "theme": "Цвета осени",
+        "arrow": "",
+        "canvas": {
+          "format": "pin"
+        }
+      },
+      "slides": [
+        {
+          "mode": "A",
+          "heading": "палитра на прогулке",
+          "about": "От медового до клюквенного в одном листе.",
+          "imageUrl": "https://images.unsplash.com/photo-1477414348463-c0eb7f1359b6?w=1600&q=85"
+        },
+        {
+          "mode": "A",
+          "heading": "бордо и карамель",
+          "about": "Тёплый трикотаж под тёмным пальто.",
+          "imageUrl": "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1600&q=85"
+        },
+        {
+          "mode": "A",
+          "heading": "сохрани эти оттенки",
+          "about": "Примерь их с молочным или графитовым.",
+          "imageUrl": "https://images.unsplash.com/photo-1512436991641-6745cdb1723f?w=1600&q=85"
+        }
+      ]
+    }
+  },
+  "s_base": {
+    "html": "<!doctype html>\n<html lang=\"ru\">\n<head>\n<meta charset=\"utf-8\">\n<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext\">\n<link rel=\"stylesheet\" href=\"../slide.css\">\n<link rel=\"stylesheet\" href=\"base.css\">\n</head>\n<body>\n<div class=\"slide\" id=\"slide\">\n  <header>\n    <span class=\"brand\"></span>\n    <span class=\"counter\"></span>\n  </header>\n  <main class=\"spread\">\n    <div class=\"photo\"></div>\n    <div class=\"slot\">\n      <div class=\"copy\">\n        <h1 class=\"heading\"></h1>\n        <p class=\"about\"></p>\n      </div>\n    </div>\n  </main>\n  <footer>\n    <span class=\"theme\"></span>\n    <span class=\"arrow\">\n      <svg width=\"58\" height=\"40\" viewBox=\"0 0 58 40\" fill=\"none\" aria-hidden=\"true\">\n        <path d=\"M3 20H54 M37 3L54 20L37 37\" stroke=\"currentColor\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n      </svg>\n      <span></span>\n    </span>\n  </footer>\n</div>\n<script src=\"../slide.js\"></script>\n<script src=\"base.js\"></script>\n</body>\n</html>\n",
+    "css": ":root {\n  --bg: #f7f5f0;\n  --text: #171717;\n  --secondary: #605d57;\n  --accent: #d95d39;\n  --surface: #eae6de;\n  --font-display: \"Inter\", Arial, sans-serif;\n  --font-body: \"Inter\", Arial, sans-serif;\n  --size-heading: 78px;\n  --size-about: 38px;\n  --size-meta: 27px;\n  --size-arrow: 42px;\n}\n.spread {\n  display: flex;\n  flex-direction: column;\n  gap: 36px;\n  min-height: 0;\n}\n.photo { flex: 1 0 32%; border-radius: 20px; }\n.copy { gap: calc(22px * var(--scale)); }\n.heading { margin-block: 0; line-height: 1.1; letter-spacing: -.045em; }\n.about { font-weight: 400; }\n.theme { color: var(--secondary); }\n.arrow { color: var(--accent); font-size: var(--size-arrow); line-height: 1; }\n.arrow:has(span:not(:empty)) svg { display: none; }\n.mode-b .slot { flex: 1; }\n.mode-b .copy { gap: calc(36px * var(--scale)); }\n.mode-b .copy::before {\n  content: \"\";\n  width: 96px;\n  height: 8px;\n  background: var(--accent);\n}\n.mode-b .heading { font-size: calc(var(--size-heading) * 1.32); }\n.mode-b .about { max-width: 24em; font-size: calc(var(--size-about) * 1.18 * var(--scale)); }\n[data-format=\"wide\"] .spread { flex-direction: row; gap: 64px; }\n[data-format=\"wide\"] .mode-a .slot { flex: 1 1 48%; }\n[data-format=\"wide\"] .photo { flex-basis: 52%; }\n[data-format=\"wide\"] .mode-b .copy { max-width: 1340px; }\n[data-format=\"story\"] .spread { gap: 48px; }\n[data-format=\"square\"] .spread { gap: 28px; }\n",
+    "js": "window.renderSlide = function (meta = {}, slide = {}, index = 0, total = 1) {\n  deck.setup(meta, slide, index, total);\n  deck.heading(slide.heading);\n  deck.text(\".about\", slide.about);\n  deck.text(\".theme\", meta.theme);\n  const arrow = meta.arrow ?? \"→\";\n  const enabled = meta.showArrow ?? meta.show_arrow ?? true;\n  deck.get(\".arrow\").hidden = !enabled || !arrow || index === total - 1;\n  deck.text(\".arrow span\", arrow === \"→\" ? \"\" : arrow);\n  deck.fit();\n};\n",
+    "md": "base\n\nУниверсальный базовый стиль редакционной карусели. Общий характер сдержанный и editorial. Компактная сетка: мало пустого воздуха, текст рядом с кадром.\n\nПоля слайда:\nmode — A если на слайде кадр, иначе B\nheading — главная мысль слайда, 1–2 короткие строки\nabout — расшифровка, 1–2 предложения\nimagePrompt — английское описание кадра, только для mode A\nphotoKind — people | animals | style | abstract | it | aesthetic\narenaQueries — три коротких английских запроса об одном предмете, с разными деталями сцены\n\nКадры:\n- Начни с mode A, дальше чередуй A и B. Если для мысли нет предметного кадра, выбери B.\n- Фото строго по теме слайда; photoKind выбирай по смыслу.\n\nСтрелка:\n- да\n\nПравила:\n- Один слайд — одна главная мысль.\n- heading до 38 знаков, без разметки. В mode A под фото остаётся меньше места: about до 85 знаков; в B — до 130.\n- Раскрой тему в порядке «задача → пример → вывод». Не используй эти слова как служебные заголовки.\n- Последний слайд — CTA в зоне heading/about.\n- Без выдуманных фактов и общих фраз.\n",
+    "sample": {
+      "meta": {
+        "title": "Как выбрать кадры для серии",
+        "category": "Фотография",
+        "brand": "@deckva",
+        "theme": "Отбор снимков",
+        "arrow": "→",
+        "canvas": {
+          "format": "pin"
+        }
+      },
+      "slides": [
+        {
+          "mode": "A",
+          "heading": "Как собрать серию из прогулки",
+          "about": "Начни с общего плана. Покажи, где проходит тропа и что видно вдали.",
+          "imageUrl": "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1600&q=85"
+        },
+        {
+          "mode": "B",
+          "heading": "Найди пару общему плану",
+          "about": "Просмотри снимки в миниатюре. К широкому виду леса подбери деталь, которую можно разглядеть только вблизи."
+        },
+        {
+          "mode": "A",
+          "heading": "Подойди ближе",
+          "about": "Пусть листья заполнят кадр. Теперь вместо леса целиком виден узор прожилок.",
+          "imageUrl": "https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=1600&q=85"
+        },
+        {
+          "mode": "B",
+          "heading": "Открой галерею и выбери два кадра",
+          "about": "Поставь снимки рядом. Можно ли по детали на втором узнать место с первого?"
+        }
+      ]
+    }
+  },
+  "s_cheatsheet": {
+    "html": "<!doctype html>\n<html lang=\"ru\">\n\n<head>\n  <meta charset=\"utf-8\">\n  <link rel=\"stylesheet\"\n    href=\"https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap\">\n  <link rel=\"stylesheet\" href=\"../slide.css\">\n  <link rel=\"stylesheet\" href=\"cheatsheet.css\">\n</head>\n\n<body>\n  <div class=\"slide\" id=\"slide\">\n\n    <header>\n      <svg class=\"mark\" width=\"44\" height=\"44\" viewBox=\"0 0 48 48\" aria-hidden=\"true\">\n        <path id=\"rays\" d=\"M24 0V48 M0 24H48 M7.03 7.03L40.97 40.97 M7.03 40.97L40.97 7.03\" stroke=\"currentColor\" stroke-width=\"6\"/>\n      </svg>\n      <span class=\"brand\"></span>\n      <span class=\"category\"></span>\n    </header>\n    <main>\n      <div class=\"photo\"></div>\n      <div class=\"slot\">\n        <div class=\"copy\">\n          <div class=\"intro\">\n            <span class=\"kicker\"></span>\n            <span class=\"big-number\"></span>\n            <svg class=\"burst\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><use href=\"#rays\"/></svg>\n          </div>\n          <h1 class=\"heading\"></h1>\n          <p class=\"about\"></p>\n          <ol class=\"items\"></ol>\n        </div>\n      </div>\n    </main>\n    <footer>\n      <span class=\"counter\"></span>\n      <span class=\"pill\"></span>\n    </footer>\n  </div>\n\n  <script src=\"../slide.js\"></script>\n  <script src=\"cheatsheet.js\"></script>\n</body>\n\n</html>",
+    "css": ":root {\n  --bg: #101114;\n  --surface: #f4f4ee;\n  --text: #ffffff;\n  --secondary: #d2d4db;\n  --accent: #d4ff3f;\n  --blue: #1948ef;\n  --font-display: \"Unbounded\", Arial, sans-serif;\n  --font-body: \"Inter\", Arial, sans-serif;\n  --size-heading: 100px;\n  --size-about: 38px;\n  --size-meta: 26px;\n}\n.slide { --ink: var(--accent); }\n.v-blue { background: var(--blue); }\n.v-light { background: var(--surface); color: var(--bg); --ink: var(--blue); }\n.v-black {\n  background-image: linear-gradient(#ffffff08 1px, transparent 1px),\n                    linear-gradient(90deg, #ffffff08 1px, transparent 1px);\n  background-size: 80px 80px;\n}\nheader { padding-bottom: 26px; border-bottom: 2px solid currentColor; }\n.mark, .burst, .heading em, .big-number { color: var(--ink); }\n.category, .kicker, .pill { text-transform: uppercase; letter-spacing: .045em; font-weight: 700; }\n.counter { font-family: var(--font-display); }\n.pill, .kicker {\n  display: flex;\n  gap: 16px;\n  align-items: center;\n  border-radius: 100px;\n  padding: 16px 30px;\n}\n.pill { background: var(--text); color: var(--bg); }\n.v-light .pill { background: var(--bg); color: var(--text); }\n.pill::after {\n  content: \"\";\n  flex: 0 0 14px;\n  height: 14px;\n  border-radius: 50%;\n  background: var(--blue);\n}\n.v-light .pill::after { background: var(--accent); }\nmain { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); gap: 36px; }\n.mode-a main { grid-template-rows: minmax(25%, 1fr) minmax(0, max-content); }\n.photo { border-radius: 20px; }\n.intro { display: flex; align-items: center; gap: 24px; margin-bottom: calc(20px * var(--scale)); }\n.burst { width: calc(140px * var(--scale)); margin-left: auto; }\n.compact .burst, .mode-a .burst { width: calc(72px * var(--scale)); }\n.kicker { border: 2px solid; }\n.big-number {\n  font: 700 calc(200px * var(--scale))/1.25 var(--font-display);\n  letter-spacing: -.065em;\n  white-space: nowrap;\n}\n.pill:empty, .kicker:empty, .big-number:empty,\n:is(.compact, .mode-a) .intro:has(.kicker:empty):has(.big-number:empty) { display: none; }\n.heading { text-transform: uppercase; }\n.compact .heading, .mode-a .heading { font-size: 72px; }\n.about { max-width: 24em; }\n.v-blue .about, .v-light .about { color: inherit; }\n.items {\n  display: grid;\n  gap: calc(18px * var(--scale));\n  counter-reset: item;\n  font-size: calc(33px * var(--scale));\n  line-height: 1.25;\n  margin-top: calc(16px * var(--scale));\n}\n.chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }\n.chips li:last-child:nth-child(odd) { grid-column: 1 / -1; }\nli {\n  display: flex;\n  align-items: center;\n  gap: 22px;\n  padding: calc(22px * var(--scale)) 28px;\n  border-radius: 64px;\n  border: 2px solid color-mix(in srgb, currentColor 32%, transparent);\n}\nli::before {\n  counter-increment: item;\n  content: counter(item, decimal-leading-zero);\n  font: 600 .75em var(--font-display);\n  color: var(--ink);\n}\n.chips li { flex-direction: column; align-items: start; gap: .5em; border-radius: 20px; }\n.v-black li { background: #1b1c20; }\n[data-format=\"square\"] .compact .heading { font-size: 62px; }\n[data-format=\"story\"] .mode-b:not(.compact) .burst { width: 176px; }\n[data-format=\"wide\"] .mode-a main { grid-template: minmax(0, 1fr) / 1fr 1.3fr; gap: 64px; }\n[data-format=\"wide\"] .mode-b .copy { max-width: 1520px; }\n[data-format=\"wide\"] .mode-b .items.chips { grid-template-columns: repeat(4, minmax(0, 1fr)); }\n[data-format=\"wide\"] .mode-b .chips li { grid-column: auto; }\n",
+    "js": "window.renderSlide = function (meta = {}, slide = {}, index = 0, total = 1) {\n  deck.setup(meta, slide, index, total);\n  const list = values => Array.isArray(values) ? values.map(deck.clean).filter(Boolean) : [];\n  const chips = list(slide.chips);\n  const items = chips.length ? chips : list(slide.questions);\n  const number = deck.clean(slide.bigNumber);\n  let variant = deck.clean(slide.variant).toLowerCase();\n  if (![\"blue\", \"black\", \"light\"].includes(variant)) {\n    variant = number || index > 0 ? \"light\" : \"blue\";\n    if (items.length) variant = \"black\";\n  }\n  deck.root.classList.add(`v-${variant}`);\n  deck.root.classList.toggle(\"compact\", Boolean(number || items.length));\n  deck.text(\".category\", slide.category || meta.category || meta.theme);\n  deck.text(\".kicker\", number ? \"\" : slide.kicker);\n  deck.text(\".big-number\", number);\n  deck.heading(slide.heading, slide.accentWord);\n  deck.text(\".about\", slide.about);\n  deck.text(\".pill\", slide.pill);\n  const container = deck.get(\".items\");\n  container.classList.toggle(\"chips\", Boolean(chips.length));\n  container.replaceChildren(...items.map(value => {\n    const item = document.createElement(\"li\");\n    item.textContent = value;\n    return item;\n  }));\n  deck.fit();\n};\n",
+    "md": "﻿cheatsheet\n\nПрактическая шпаргалка: синяя обложка, тёмные карточки действий или вопросов, светлый слайд с числом и финал.\n\nНа каждом слайде: mode, variant, heading. В meta.category — рубрика до 18 знаков.\n- heading: 2–6 слов, до 38 знаков. Не пиши капсом: регистр задаёт шаблон.\n- accentWord: одно важное слово дословно из heading, в той же форме, без скобок и знаков препинания.\n- about: до 95 знаков, пример или условие применения. Не пересказывай заголовок и пункты.\n- pill: необязательно, 1–2 слова до 16 знаков, действие внизу. Стрелки нет.\n\nВыбери одну композицию на слайд:\n- Обложка: variant \"blue\", heading обещает конкретный результат. kicker над заголовком — рубрика до 18 знаков, без повтора heading.\n- Действия: variant \"black\", chips — массив из 2–4 строк до 34 знаков каждая. Начни с глагола, не нумеруй: номера проставит шаблон.\n- Самопроверка: variant \"black\", questions — массив из 2–4 вопросов до 48 знаков каждый, с «?». Не добавляй chips.\n- Число: variant \"light\", bigNumber — строка до 5 знаков, например \"3\" или \"25%\". Только число из запроса или точное количество перечисленных пунктов. В heading назови, что измерено, без повтора числа.\n- Финал: variant \"light\", одно действие и когда пригодится шпаргалка. Без bigNumber, kicker и списков.\n- Для одной карточки дай готовый список на \"black\". Для двух — обложку и список с pill. Не добавляй пустые слайды ради смены цвета.\n\nКадры: по умолчанию mode \"B\". Для наглядного примера допустим mode \"A\" с коротким heading и about, без списков и bigNumber. Покажи сам объект или результат действия, без надписей. Финал без фото.\n",
+    "sample": {
+      "meta": {
+        "title": "Карусель из одного снимка",
+        "category": "Контент",
+        "brand": "@deckva",
+        "theme": "Шпаргалка",
+        "arrow": "",
+        "canvas": {
+          "format": "pin"
+        }
+      },
+      "slides": [
+        {
+          "mode": "B",
+          "variant": "blue",
+          "kicker": "Шпаргалка",
+          "heading": "Карусель из одного фото",
+          "accentWord": "фото",
+          "about": "Как собрать мини-урок из снимка рабочего стола.",
+          "pill": "К плану"
+        },
+        {
+          "mode": "B",
+          "variant": "light",
+          "heading": "Плана из одного кадра",
+          "accentWord": "кадра",
+          "bigNumber": "3",
+          "about": "Покажи стол целиком, затем приблизь блокнот и закончи одной записью крупным планом."
+        },
+        {
+          "mode": "B",
+          "variant": "black",
+          "heading": "Подготовь снимок",
+          "accentWord": "снимок",
+          "about": "Проверь исходник до того, как начнёшь добавлять текст.",
+          "chips": [
+            "Выровняй край стола",
+            "Убери личные данные",
+            "Проверь резкость букв",
+            "Оставь поле под подпись"
+          ]
+        },
+        {
+          "mode": "B",
+          "variant": "black",
+          "heading": "До публикации",
+          "accentWord": "До",
+          "questions": [
+            "Виден ли блокнот на первом фото?",
+            "Читается ли запись с телефона?",
+            "Понятно ли, как повторить приём?"
+          ]
+        },
+        {
+          "mode": "B",
+          "variant": "light",
+          "heading": "Попробуй на своём фото",
+          "accentWord": "своём",
+          "about": "Сохрани план и открой его, когда будешь выбирать снимок из галереи.",
+          "pill": "Сохранить"
+        }
+      ]
+    }
+  },
+  "s_checklist": {
+    "html": "<!doctype html>\n<html lang=\"ru\">\n<head>\n<meta charset=\"utf-8\">\n<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext\">\n<link rel=\"stylesheet\" href=\"../slide.css\">\n<link rel=\"stylesheet\" href=\"checklist.css\">\n</head>\n<body>\n<div class=\"slide\" id=\"slide\">\n  <div class=\"grid\" aria-hidden=\"true\"><div class=\"photo\"></div></div>\n  <header>\n    <span class=\"theme\"></span>\n    <span class=\"counter\"></span>\n  </header>\n  <main class=\"slot\">\n    <div class=\"copy\">\n      <h1 class=\"heading\"></h1>\n      <p class=\"about\"></p>\n      <ul class=\"list\"></ul>\n      <p class=\"paragraph\"></p>\n    </div>\n  </main>\n  <footer>\n    <span class=\"note\"></span>\n    <span class=\"brand\"></span>\n  </footer>\n</div>\n<script src=\"../slide.js\"></script>\n<script src=\"checklist.js\"></script>\n</body>\n</html>\n",
+    "css": ":root {\n  --bg: #1a1612;\n  --text: #fff4df;\n  --secondary: #efe3cf;\n  --accent: #f5d9a8;\n  --surface: #2a2420;\n  --font-display: \"Manrope\", Arial, sans-serif;\n  --font-body: \"Manrope\", Arial, sans-serif;\n  --size-heading: 96px;\n  --size-about: 38px;\n  --size-meta: 26px;\n}\n.grid, .mode-a::before {\n  position: absolute;\n  inset: 0;\n  z-index: -1;\n}\n.grid {\n  z-index: -2;\n  display: grid;\n  gap: 5px;\n  background: var(--bg);\n  filter: saturate(.82);\n}\n.mode-b .grid { display: none; }\n.grid:has(:nth-child(2)) { grid-template-columns: 1fr 1fr; }\n.grid:has(:nth-child(3)) { grid-template-rows: 1fr 1fr; }\n.grid:has(:nth-child(3):last-child) :first-child { grid-column: span 2; }\n[data-format=\"wide\"] .grid:has(:nth-child(3):last-child) :first-child {\n  grid-column: auto;\n  grid-row: span 2;\n}\n[data-format=\"story\"] .grid:has(:nth-child(2):last-child) {\n  grid-template-columns: 1fr;\n  grid-template-rows: 1fr 1fr;\n}\n.mode-a::before {\n  content: \"\";\n  background: linear-gradient(#130d09c4, #130d0978 20%, #130d09b8 50%, #130d0978 80%, #130d09c4);\n}\n.mode-a.kind-list::before { background: #130d09b8; }\n.mode-b { background: linear-gradient(150deg, var(--surface), var(--bg)); }\nheader, footer { font-weight: 600; }\n.copy { width: 100%; max-width: 1140px; align-self: center; text-align: center; }\n.heading { margin-block: 0; font-weight: 800; letter-spacing: -.04em; line-height: 1.1; }\n.about { max-width: 21em; justify-self: center; text-wrap: balance; color: var(--text); }\n.paragraph {\n  font-size: calc(30px * var(--scale));\n  line-height: 1.35;\n  color: var(--secondary);\n  text-wrap: balance;\n}\n.paragraph::before {\n  content: \"\";\n  display: block;\n  width: 64px;\n  height: 3px;\n  margin: 0 auto calc(26px * var(--scale));\n  background: var(--accent);\n}\n.kind-list .copy { text-align: left; max-width: 1040px; }\n.kind-list .heading { font-size: calc(var(--size-heading) * .72); }\n.kind-list .paragraph { text-wrap: pretty; }\n.kind-list .paragraph::before { display: none; }\n.list {\n  list-style: none;\n  font-size: calc(var(--size-about) * var(--scale));\n  line-height: 1.28;\n  font-weight: 600;\n  border-bottom: 2px solid #fff4df50;\n}\n.list li {\n  display: grid;\n  grid-template-columns: .78em minmax(0, 1fr);\n  gap: .6em;\n  border-top: 2px solid #fff4df50;\n  padding-block: .45em;\n}\n.list li::before {\n  content: \"\";\n  height: .78em;\n  margin-top: .25em;\n  border: .075em solid var(--accent);\n  border-radius: .16em;\n}\n[data-format=\"story\"] .list li { padding-block: .72em; }\n[data-format=\"square\"] .list li { padding-block: .33em; }\n",
+    "js": "window.renderSlide = function (meta = {}, slide = {}, index = 0, total = 1) {\n  const extra = Array.isArray(slide.imageUrls) ? slide.imageUrls : [];\n  const urls = [...new Set([slide.imageUrl, ...extra].map(deck.clean).filter(Boolean))];\n  deck.setup(meta, { ...slide, mode: slide.mode || \"A\", imageUrl: urls[0] }, index, total);\n\n  const first = deck.get(\".photo\");\n  const grid = deck.get(\".grid\");\n  grid.replaceChildren(first);\n  if (deck.root.classList.contains(\"mode-a\")) {\n    for (const url of urls.slice(1, 4)) {\n      const cell = document.createElement(\"div\");\n      cell.className = \"photo\";\n      cell.style.backgroundImage = `url(${JSON.stringify(url)})`;\n      grid.append(cell);\n    }\n  }\n\n  const kind = deck.clean(slide.slideKind) || (index === 0 ? \"cover\" : index === total - 1 ? \"cta\" : \"list\");\n  deck.root.classList.toggle(\"kind-list\", kind === \"list\");\n  const about = deck.clean(slide.about);\n  const paragraph = deck.clean(slide.paragraph);\n  deck.heading(deck.clean(slide.heading).replace(/\\[\\s*([^\\]]+?)\\s*\\]/g, \"$1\"));\n  deck.text(\".theme\", meta.theme);\n  deck.text(\".note\", meta.footer_left === meta.theme ? \"\" : meta.footer_left);\n  deck.text(\".about\", kind === \"list\" ? \"\" : about);\n  deck.text(\".paragraph\", paragraph === about ? \"\" : paragraph);\n  const list = deck.get(\".list\");\n  list.replaceChildren();\n  if (kind === \"list\") {\n    for (const line of about.split(\"\\n\").map(deck.clean).filter(Boolean).slice(0, 7)) {\n      const item = document.createElement(\"li\");\n      item.textContent = line;\n      list.append(item);\n    }\n  }\n  deck.fit();\n};\n",
+    "md": "﻿checklist\n\nЧек-листы: обложка, пункты списком, финал сохранить и отмечать.\n\nПоля слайда:\nmode — A если на слайде фото-сетка, иначе B\nheading — название списка или CTA\nabout — зачем список нужен или пункты\nslideKind — cover | list | cta\nparagraph — обязательная подсказка до 65 знаков, отличная от about\nimagePrompt — английское описание кадра, только для mode A\nphotoKind — people | animals | style | abstract | it | aesthetic\narenaQueries — 2–3 английских запроса для Are.na\n\nКадры:\n- Обложка и контентные слайды с фото, финал без фото.\n\nСтрелка:\n- нет\n\nПравила:\n- heading до 32 знаков. Для фото-сетки выбери один хорошо узнаваемый объект, без текста и мелких деталей.\n- Первый слайд: slideKind cover, heading — название списка, about — зачем он нужен, до 48 знаков.\n- Контентный слайд: slideKind list, about — одна строка JSON с 4–7 пунктами через \\n, не массив. Каждый пункт до 35 знаков, одно проверяемое действие, без номеров и маркеров.\n- В paragraph для list дай общий критерий готовности, для cover и cta — когда открыть список.\n- Финал: slideKind cta, призыв сохранить и отмечать по мере выполнения.\n",
+    "sample": {
+      "meta": {
+        "title": "Чек-лист на день в горах",
+        "category": "Чек-лист",
+        "brand": "@deckva",
+        "theme": "Пешие маршруты",
+        "arrow": "",
+        "canvas": {
+          "format": "pin"
+        }
+      },
+      "slides": [
+        {
+          "mode": "A",
+          "slideKind": "cover",
+          "heading": "Чек-лист на день в горах",
+          "about": "Чтобы не забыть важное перед выходом",
+          "paragraph": "Открой вечером, пока собираешь рюкзак.",
+          "imageUrl": "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1400&q=85",
+          "imageUrls": [
+            "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1400&q=85",
+            "https://images.unsplash.com/photo-1551632811-561732d1e306?w=1400&q=85",
+            "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1400&q=85"
+          ]
+        },
+        {
+          "mode": "A",
+          "slideKind": "list",
+          "heading": "Проверь маршрут",
+          "about": "Уточни прогноз на перевале\nПроверь, открыта ли тропа\nСкачай карту для работы офлайн\nОтметь точку разворота\nСообщи близким время возвращения",
+          "paragraph": "План готов, если ты найдёшь путь обратно и без связи.",
+          "imageUrl": "https://images.unsplash.com/photo-1454496522488-7a8e488e8606?w=1400&q=85",
+          "imageUrls": [
+            "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=1400&q=85"
+          ]
+        },
+        {
+          "mode": "B",
+          "slideKind": "cta",
+          "heading": "Сохрани чек-лист",
+          "about": "Отмечай каждый пункт по мере готовности.",
+          "paragraph": "Открой ещё раз утром перед выходом."
+        }
+      ]
+    }
+  },
+  "s_dev_tools": {
+    "html": "<!doctype html>\n<html lang=\"ru\">\n<head>\n<meta charset=\"utf-8\">\n<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext\">\n<link rel=\"stylesheet\" href=\"../slide.css\">\n<link rel=\"stylesheet\" href=\"dev_tools.css\">\n</head>\n<body>\n<div class=\"slide\" id=\"slide\">\n  <header>\n    <span class=\"kicker\"></span>\n    <span class=\"brand\"></span>\n    <span class=\"counter\"></span>\n  </header>\n  <main>\n    <div class=\"slot\">\n      <div class=\"copy\">\n        <h1 class=\"heading\"></h1>\n        <p class=\"about\"></p>\n        <p class=\"url\"></p>\n      </div>\n    </div>\n    <div class=\"logo-wrap\">\n      <img class=\"logo\" alt=\"\">\n    </div>\n  </main>\n</div>\n<script src=\"../slide.js\"></script>\n<script src=\"dev_tools.js\"></script>\n</body>\n</html>\n",
+    "css": ":root {\n  --bg: #10141a;\n  --text: #f3f6f8;\n  --secondary: #9aa6b2;\n  --accent: #b6f25c;\n  --surface: #1b232c;\n  --font-display: \"Inter\", Arial, sans-serif;\n  --font-body: \"Inter\", Arial, sans-serif;\n  --size-heading: 60px;\n  --size-about: 28px;\n  --size-meta: 22px;\n}\n.slide { gap: 24px; padding: 72px 64px 64px; }\n.kicker, .counter { color: var(--secondary); }\nmain { display: flex; flex-direction: column; gap: 28px; min-height: 0; }\n.copy { gap: calc(14px * var(--scale)); }\n.heading { font-size: var(--size-heading); letter-spacing: -.04em; color: var(--accent); }\n.about { color: var(--text); max-width: 92%; }\n.url {\n  max-width: 92%;\n  color: var(--accent);\n  font-size: var(--size-meta);\n  font-weight: 600;\n  letter-spacing: -.02em;\n  overflow-wrap: anywhere;\n}\n.url:empty { display: none; }\n.logo-wrap {\n  flex: 1 1 auto;\n  min-height: 0;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n}\n.logo {\n  width: min(420px, 68%);\n  height: min(420px, 68%);\n  object-fit: contain;\n  background: transparent;\n}\n.mode-b .logo-wrap { display: none; }\n.mode-b .slot { flex: 1; }\n[data-format=\"wide\"] main { flex-direction: row; align-items: stretch; }\n[data-format=\"wide\"] .slot { flex: 0 0 42%; }\n[data-format=\"wide\"] .logo-wrap { flex: 1; }\n",
+    "js": "window.renderSlide = function (meta = {}, slide = {}, index = 0, total = 1) {\n  deck.setup(meta, slide, index, total);\n  deck.text(\".kicker\", slide.tag || meta.theme || meta.category);\n  deck.heading(slide.heading);\n  deck.text(\".about\", slide.about);\n  const href = String(slide.url || \"\").trim().replace(/^https?:\\/\\//i, \"\").replace(/\\/$/, \"\");\n  deck.text(\".url\", href);\n  const image = slide.assetBg || String(slide.mode || \"\").toUpperCase() === \"A\" ? String(slide.imageUrl || \"\") : \"\";\n  const logo = deck.get(\".logo\");\n  if (logo) {\n    logo.src = image;\n    logo.style.display = image ? \"\" : \"none\";\n  }\n  deck.fit();\n};\n",
+    "md": "dev_tools\n\nКарусель для Threads про инструменты разработчика: карточка 4:5, сначала для кого подборка, затем реальные инструменты со ссылками и официальным логотипом. Для IDE, агентов, CLI и рабочих процессов.\n\nПоля:\n- heading — на первом слайде аудитория, дальше название инструмента, 2–5 слов до 34 знаков.\n- about — до 80 знаков: зачем открыть и что сделать первым.\n- url — официальная ссылка инструмента, только на слайдах с инструментом. Полный https:// адрес существующего сайта или репозитория. Не выдумывай домены.\n- tag — «Для кого» на первом слайде, дальше метка серии до 18 знаков.\n\nРитм Threads:\n- Первый слайд — для кого эти инструменты. Назови роль, стек или задачу. Без каталога ссылок и без url.\n- Каждый следующий слайд — один реальный инструмент. Имя в heading, первый шаг в about, живая ссылка в url. Всегда mode A с imagePrompt, photoKind и arenaQueries.\n- Последний слайд — CTA, mode B: какой инструмент читатель оставил бы себе. Без url.\n- Тон спокойный, без рекламных обещаний и выдуманных метрик. Только существующие продукты.\n\nКадры:\n- Для этого стиля на каждом слайде инструмента нужен официальный SVG-логотип продукта без фона. imagePrompt описывает логотип, не скриншот интерфейса.\n- photoKind: it.\n- arenaQueries: имя инструмента, слово logo и домен из url.\n- Логотип подставляет приложение по url. Не выдумывай imageUrl.\n",
+    "sample": {
+      "meta": {
+        "title": "Три инструмента недели",
+        "theme": "Инструменты",
+        "category": "Разработка",
+        "brand": "@deckva",
+        "canvas": {
+          "format": "pin"
+        }
+      },
+      "slides": [
+        {
+          "mode": "B",
+          "tag": "Для кого",
+          "heading": "Для фронтендеров",
+          "about": "Три рабочих инструмента, которые можно открыть до первого коммита."
+        },
+        {
+          "mode": "A",
+          "tag": "Инструменты",
+          "heading": "GitHub для ревью",
+          "about": "Смотри дифф и комментарии до того, как вливать патч.",
+          "url": "https://github.com",
+          "imagePrompt": "github official product logo",
+          "photoKind": "it",
+          "arenaQueries": [
+            "github logo",
+            "github.com logo",
+            "github mark"
+          ],
+          "imageUrl": "/style-files/s_dev_tools/github.svg"
+        },
+        {
+          "mode": "A",
+          "tag": "Инструменты",
+          "heading": "MDN рядом с кодом",
+          "about": "Открой спецификацию до запроса, а не после ошибки.",
+          "url": "https://developer.mozilla.org",
+          "imagePrompt": "mdn official product logo",
+          "photoKind": "it",
+          "arenaQueries": [
+            "mdn logo",
+            "mozilla logo",
+            "mdn web docs"
+          ],
+          "imageUrl": "/style-files/s_dev_tools/mdn.svg"
+        },
+        {
+          "mode": "B",
+          "tag": "Инструменты",
+          "heading": "Что оставишь в стеке?",
+          "about": "Напиши один инструмент, без которого неделя уже не собирается."
+        }
+      ]
+    }
+  },
+  "s_faq": {
+    "html": "<!doctype html>\n<html lang=\"ru\">\n<head>\n<meta charset=\"utf-8\">\n<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext\">\n<link rel=\"stylesheet\" href=\"../slide.css\">\n<link rel=\"stylesheet\" href=\"faq.css\">\n</head>\n<body>\n\n<div class=\"slide\" id=\"slide\">\n  <div class=\"photo\"></div>\n  <header>\n    <svg width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" aria-hidden=\"true\">\n      <path d=\"M13 5H35Q44 5 44 14V26Q44 35 35 35H22L11 44V35Q4 34 4 26V14Q4 5 13 5Z\"/>\n      <path d=\"M14 16H34M14 24H26\"/>\n    </svg>\n    <span class=\"eyebrow\"></span>\n    <span class=\"part\"></span>\n    <span class=\"brand\"></span>\n  </header>\n  <main class=\"slot\">\n    <div class=\"copy\">\n      <h1 class=\"heading\"></h1>\n      <p class=\"second question\"></p>\n      <p class=\"about\"></p>\n    </div>\n  </main>\n  <footer>\n    <span class=\"counter\"></span>\n    <span class=\"arrow\">\n      <svg width=\"64\" height=\"40\" viewBox=\"0 0 64 40\" fill=\"none\" aria-hidden=\"true\">\n        <path d=\"M2 20H61M44 3L61 20L44 37\" stroke=\"currentColor\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n      </svg>\n      <span></span>\n    </span>\n  </footer>\n</div>\n\n<script src=\"../slide.js\"></script>\n<script src=\"../editorial-pairs.js\"></script>\n<script src=\"faq.js\"></script>\n</body>\n</html>\n",
+    "css": ":root {\n  --bg: #141210;\n  --surface: #352d28;\n  --text: #fffaf4;\n  --secondary: #f1eae1;\n  --accent: #ffcca3;\n  --font-display: \"Onest\", Arial, sans-serif;\n  --font-body: var(--font-display);\n  --size-heading: 94px;\n  --size-about: 39px;\n  --size-meta: 27px;\n}\n.photo, .mode-a::before {\n  position: absolute;\n  inset: 0;\n  z-index: -1;\n}\n.photo { z-index: -2; filter: saturate(.85); }\n.mode-a::before {\n  content: \"\";\n  background: linear-gradient(#100d09d9, #100d091a 28%, #100d0933 48%, #100d09b3);\n}\nheader { gap: 20px; font-weight: 600; }\nheader svg, .part, .arrow { color: var(--accent); }\n.eyebrow { letter-spacing: .045em; text-transform: uppercase; }\n.part { font-variant-numeric: tabular-nums; }\n.eyebrow:not(:empty) + .part::before { content: \"//\"; margin-right: 20px; }\nheader span:empty, .counter:empty { display: none; }\n.mode-a .slot { justify-content: flex-end; }\n.mode-a .copy { position: relative; }\n.mode-a .copy::before {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  border-image: linear-gradient(transparent, #100d09a6 230px, #100d09b3) fill 0 / 0 / 240px var(--pad);\n  z-index: -1;\n}\n.heading { font-weight: 800; letter-spacing: -.045em; }\n.question {\n  border-top: 2px solid #fffaf46b;\n  padding-top: calc(28px * var(--scale));\n  color: var(--accent);\n  font-size: calc(48px * var(--scale));\n  line-height: 1.17;\n  font-weight: 700;\n  letter-spacing: -.02em;\n  text-wrap: balance;\n  white-space: pre-line;\n}\n.question:not(:empty) + .about { margin-top: calc(-14px * var(--scale)); }\nfooter { min-height: 40px; }\n.arrow { font-size: 42px; line-height: 1; }\n[data-format=\"story\"] .slide { --size-heading: 104px; --size-about: 43px; }\n[data-format=\"wide\"] .copy { max-width: 1130px; }\n[data-format=\"wide\"] .mode-a .copy::before { display: none; }\n[data-format=\"wide\"] .mode-a::before {\n  background: linear-gradient(90deg, #100d09ed, #100d09ad 60%, transparent 92%),\n              linear-gradient(#100d09ad, transparent 26%, transparent 72%, #100d09bf);\n}\n",
+    "js": "window.renderSlide = function (meta = {}, slide = {}, index = 0, total = 1) {\n  editorialPair(meta, slide, index, total, slide.question, deck.clean(slide.answer) || slide.about);\n  deck.text(\".eyebrow\", deck.clean(slide.eyebrow) || meta.theme);\n  deck.text(\".part\", slide.part);\n  deck.fit();\n};\n",
+    "md": "﻿faq\n\nРедакционный FAQ: один вопрос на слайд и короткий ясный ответ.\n\nПоля слайда:\nmode — A если на слайде кадр, иначе B\nheading — обложка, вопрос или CTA\nabout — короткий текст или подпись\nquestion — вопрос слайда\nanswer — короткий ответ\neyebrow — короткая рубрика\npart — часть серии\nimagePrompt — английское описание кадра, только для mode A\nphotoKind — people | animals | style | abstract | it | aesthetic\narenaQueries — 2–3 английских запроса для Are.na\n\nКадры:\n- Обложка и контентные слайды с фото, финал без фото.\n\nСтрелка:\n- да\n\nПравила:\n- eyebrow до 18 знаков, part — номер вопроса без разделителей. Нижняя часть кадра спокойная, без лиц.\n- Обложка и финал: только heading и about в текстовом блоке. Начни с темы FAQ, закончи приглашением задать оставшийся вопрос.\n- В середине: heading — тема до 26 знаков, question — один вопрос до 60 знаков, answer — прямой ответ до 110 знаков. Если есть условие, назови его во втором предложении.\n- Не повторяй вопрос в heading. При наличии answer поле about не выводится, пропусти его.\n",
+    "sample": {
+      "meta": {
+        "title": "Кофе дома: вопросы о зёрнах",
+        "brand": "@deckva",
+        "theme": "Кофе дома",
+        "arrow": "→",
+        "canvas": {
+          "format": "pin"
+        }
+      },
+      "slides": [
+        {
+          "mode": "A",
+          "eyebrow": "Кофе дома",
+          "heading": "Частые вопросы о [зёрнах]",
+          "about": "Где хранить кофе после вскрытия пачки и когда его молоть.",
+          "imageUrl": "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1600&q=85"
+        },
+        {
+          "mode": "A",
+          "eyebrow": "Вопрос",
+          "part": "01",
+          "heading": "Хранение зёрен",
+          "question": "Можно оставить кофе в открытой пачке?",
+          "answer": "Лучше плотно закрыть её и убрать в шкаф подальше от плиты. Если застёжки нет, подойдёт банка с крышкой.",
+          "imageUrl": "https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=1600&q=85"
+        },
+        {
+          "mode": "A",
+          "eyebrow": "Вопрос",
+          "part": "02",
+          "heading": "Помол",
+          "question": "Стоит ли молоть кофе на всю неделю?",
+          "answer": "Мели порцию перед завариванием. Молотый кофе быстрее теряет аромат, чем целые зёрна.",
+          "imageUrl": "https://images.unsplash.com/photo-1511537190424-bbbab87ac5eb?w=1600&q=85"
+        },
+        {
+          "mode": "B",
+          "heading": "Остался [вопрос]?",
+          "about": "Задай его в комментариях и расскажи, как ты завариваешь кофе."
+        }
+      ]
+    }
+  },
+  "s_finish_phrase": {
+    "html": "<!doctype html>\n<html lang=\"ru\">\n<head>\n<meta charset=\"utf-8\">\n<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext\">\n<link rel=\"stylesheet\" href=\"../slide.css\">\n<link rel=\"stylesheet\" href=\"finish_phrase.css\">\n</head>\n<body>\n<div class=\"slide\" id=\"slide\">\n  <div class=\"photo\"></div>\n  <header>\n    <span class=\"tag\"></span>\n    <span class=\"topic\"></span>\n  </header>\n  <main class=\"slot\">\n    <div class=\"copy\">\n      <div class=\"hints top\"></div>\n      <h1 class=\"heading\"></h1>\n      <div class=\"hints bottom\"></div>\n      <p class=\"about\"></p>\n    </div>\n  </main>\n  <footer>\n    <span class=\"brand\"></span>\n    <span class=\"counter\"></span>\n    <span class=\"arrow\">\n      <svg width=\"58\" height=\"40\" viewBox=\"0 0 58 40\" fill=\"none\" aria-hidden=\"true\">\n        <path d=\"M3 20H54 M37 3L54 20L37 37\" stroke=\"currentColor\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n      </svg>\n      <span></span>\n    </span>\n  </footer>\n</div>\n<script src=\"../slide.js\"></script>\n<script src=\"finish_phrase.js\"></script>\n</body>\n</html>\n",
+    "css": ":root {\n  --bg: #1a1614;\n  --text: #fff;\n  --secondary: #f1ede9;\n  --accent: #2367d9;\n  --surface: #302723;\n  --font-display: \"Unbounded\", Arial, sans-serif;\n  --font-body: \"Inter\", Arial, sans-serif;\n  --size-heading: 74px;\n  --size-about: 36px;\n  --size-meta: 26px;\n  --size-arrow: 42px;\n  --size-scatter: 30px;\n  --scatter-gap: 124px;\n}\n.mode-b { background: radial-gradient(ellipse at 50% 40%, var(--surface), var(--bg)); }\n.photo, .mode-a::before { position: absolute; inset: 0; z-index: -1; }\n.photo { z-index: -2; }\n.mode-a::before {\n  content: \"\";\n  background: linear-gradient(#0d0907bc, #0d090781 22%, #0d090799 50%, #0d090781 78%, #0d0907bc);\n}\nheader { text-transform: lowercase; min-height: 52px; }\n.tag:not(:empty)::before { content: \"(\"; }\n.tag:not(:empty)::after { content: \")\"; }\n.topic:not(:empty) {\n  border: 2px solid #ffffff80;\n  border-radius: 99px;\n  padding: 9px 22px;\n}\n.copy { text-align: center; max-width: 1460px; width: 100%; align-self: center; }\n.heading {\n  width: 92%;\n  max-width: 1160px;\n  justify-self: center;\n  margin-block: 0;\n  line-height: 1.32;\n  font-weight: 600;\n  text-transform: lowercase;\n}\n.heading em {\n  position: relative;\n  display: inline-block;\n  background: var(--accent);\n  padding-inline: .08em;\n  color: var(--text);\n  line-height: 1.12;\n  white-space: nowrap;\n}\n.heading em::before, .heading em::after {\n  content: \"\";\n  position: absolute;\n  width: .19em;\n  height: .19em;\n  box-sizing: border-box;\n  border: 2px solid var(--text);\n  background: var(--accent);\n  border-radius: 50%;\n}\n.heading em::before { top: 0; left: 0; transform: translate(-50%, -50%); }\n.heading em::after { bottom: 0; right: 0; transform: translate(50%, 50%); }\n.hints {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  align-items: start;\n  font-size: calc(var(--size-scatter) * var(--scale));\n  text-transform: lowercase;\n  text-shadow: 0 2px 10px #0008;\n}\n.top { padding-bottom: calc(var(--scatter-gap) * var(--scale)); }\n.bottom { padding-top: calc(var(--scatter-gap) * var(--scale)); }\n.hints span { max-width: 90%; text-wrap: balance; }\n.hints .left { grid-column: 1; justify-self: start; }\n.hints .right { grid-column: 2; justify-self: end; }\n.top .left { margin-left: 15%; }\n.top .right { margin: 2.1em 3% 0 0; }\n.bottom .left { margin: 1.7em 0 0 3%; }\n.bottom .right { margin-right: 16%; }\n.about { max-width: 22em; justify-self: center; text-wrap: balance; }\nfooter { display: grid; grid-template-columns: 1fr auto 1fr; min-height: 52px; }\n.brand { max-width: 100%; }\n.arrow { font-size: var(--size-arrow); line-height: 1; }\n.arrow:has(span:not(:empty)) svg { display: none; }\n[data-format=\"story\"] .slide { --scatter-gap: 230px; }\n[data-format=\"square\"] .slide, [data-format=\"wide\"] .slide { --scatter-gap: 72px; }\n[data-format=\"wide\"] .heading { font-size: calc(var(--size-heading) * 1.18); }\n",
+    "js": "function phrase(value, highlightWord) {\n  const heading = deck.text(\".heading\", value);\n  const title = heading.textContent;\n  const word = deck.clean(highlightWord).toLowerCase();\n  if (!word) return;\n\n  // Select a complete word, not the first matching substring or the ellipsis.\n  for (const match of title.matchAll(/[\\p{L}\\p{M}\\p{N}]+(?:[-’'][\\p{L}\\p{M}\\p{N}]+)*/gu)) {\n    if (match[0].toLowerCase() !== word) continue;\n    const mark = document.createElement(\"em\");\n    mark.textContent = match[0];\n    heading.replaceChildren(title.slice(0, match.index), mark, title.slice(match.index + match[0].length));\n    break;\n  }\n}\n\nfunction scatter(slide) {\n  const raw = Array.isArray(slide.tags) ? slide.tags : [];\n  const tags = [...new Set(raw.map(tag => deck.clean(tag).toLowerCase()).filter(Boolean))];\n  const top = deck.get(\".top\");\n  const bottom = deck.get(\".bottom\");\n  top.replaceChildren();\n  bottom.replaceChildren();\n  // Fill opposite corners first. Both rows stay outside the measured title.\n  function place(row, side, value) {\n    if (!value) return;\n    const hint = document.createElement(\"span\");\n    hint.className = side;\n    hint.textContent = value;\n    row.append(hint);\n  }\n  place(top, \"left\", tags[0]);\n  place(top, \"right\", tags[2]);\n  place(bottom, \"left\", tags[3]);\n  place(bottom, \"right\", tags[1]);\n  deck.text(\".about\", tags.length ? \"\" : slide.about);\n}\n\nwindow.renderSlide = function (meta = {}, slide = {}, index = 0, total = 1) {\n  deck.setup(meta, slide, index, total);\n  const tag = deck.clean(slide.tag).replace(/^\\((.*)\\)$/, \"$1\");\n  const topic = deck.clean(slide.topic).replace(/^\\((.*)\\)$/, \"$1\");\n  deck.text(\".tag\", tag);\n  deck.text(\".topic\", topic.toLowerCase() === tag.toLowerCase() ? \"\" : topic);\n  phrase(slide.heading, slide.highlightWord || slide.highlight);\n  scatter(slide);\n  const arrow = meta.arrow ?? \"→\";\n  const enabled = meta.showArrow ?? meta.show_arrow ?? true;\n  deck.get(\".arrow\").hidden = !enabled || !arrow || index === total - 1;\n  deck.text(\".arrow span\", arrow === \"→\" ? \"\" : arrow);\n  deck.fit();\n};\n",
+    "md": "﻿finish phrase\n\nИнтерактив: недописанная фраза, которую дописывают в комментариях.\n\nПоля слайда:\nmode — A если на слайде кадр, иначе B\nheading — недописанная фраза, обязательно заканчивается на …\nabout — короткий CTA дописать в комментариях\ntags — массив коротких фраз вокруг основной\nhighlightWord — слово в заголовке для акцента\ntopic — тема в углу\ntag — короткая метка\nimagePrompt — английское описание кадра, только для mode A\nphotoKind — people | animals | style | abstract | it | aesthetic\narenaQueries — 2–3 английских запроса для Are.na\n\nКадры:\n- Обложка и контентные слайды с фото, финал без фото.\n\nСтрелка:\n- да\n\nПравила:\n- heading — начало фразы до 32 знаков, на конце один символ «…». Оставь открытым именно тот фрагмент, который допишет читатель.\n- highlightWord — одно слово из heading в исходной форме, до 10 знаков, без многоточия.\n- topic и tag — до 14 знаков каждое, без скобок. Не повторяй одно и то же в обоих углах.\n- tags — 2–4 подсказки по 1–2 слова до 14 знаков, не готовые ответы. Если они есть, about не виден.\n- На финале пропусти tags, в about дай короткое приглашение дописать фразу в комментариях.\n",
+    "sample": {
+      "meta": {
+        "title": "Продолжи фразу о выходных",
+        "category": "Интерактив",
+        "brand": "@deckva",
+        "theme": "Выходные",
+        "arrow": "→",
+        "canvas": {
+          "format": "pin"
+        }
+      },
+      "slides": [
+        {
+          "mode": "A",
+          "heading": "Моё идеальное утро пахнет…",
+          "highlightWord": "утро",
+          "tag": "допиши",
+          "topic": "суббота",
+          "tags": [
+            "на кухне",
+            "из окна",
+            "в детстве",
+            "за городом"
+          ],
+          "about": "Продолжи фразу в комментариях.",
+          "imageUrl": "https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=1600&q=85"
+        },
+        {
+          "mode": "A",
+          "heading": "У моря я всегда забываю о…",
+          "highlightWord": "забываю",
+          "tag": "продолжи",
+          "topic": "прогулка",
+          "tags": [
+            "дела",
+            "время",
+            "привычки"
+          ],
+          "about": "Напиши в комментариях, что оставляешь на берегу.",
+          "imageUrl": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1600&q=85"
+        },
+        {
+          "mode": "B",
+          "heading": "Для меня выходные начинаются с…",
+          "highlightWord": "выходные",
+          "tag": "твой ход",
+          "topic": "отдых",
+          "about": "Допиши фразу в комментариях."
+        }
+      ]
+    }
+  },
+  "s_flash_sale": {
+    "html": "<!doctype html>\n<html lang=\"ru\">\n<head>\n<meta charset=\"utf-8\">\n<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Montserrat:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext\">\n<link rel=\"stylesheet\" href=\"../slide.css\">\n<link rel=\"stylesheet\" href=\"../photo-editorial.css\">\n<link rel=\"stylesheet\" href=\"flash_sale.css\">\n</head>\n<body class=\"film mono\">\n<div class=\"slide\" id=\"slide\">\n  <div class=\"photo\"></div>\n  <header>\n    <span class=\"brand\"></span>\n    <span class=\"counter\"></span>\n  </header>\n  <main class=\"slot\">\n    <div class=\"copy\">\n      <h1 class=\"heading\"></h1>\n      <p class=\"subheading\"></p>\n      <p class=\"about\"></p>\n    </div>\n  </main>\n  <footer>\n    <span class=\"tag\"></span>\n    <span class=\"arrow\" aria-hidden=\"true\"></span>\n  </footer>\n</div>\n\n<script src=\"../slide.js\"></script>\n<script src=\"flash_sale.js\"></script>\n</body>\n</html>\n",
+    "css": ":root {\n  --bg: #151312;\n  --surface: #292724;\n  --text: #fff6e8;\n  --secondary: #f4eee4;\n  --accent: #ffe3b9;\n  --font-display: \"Cormorant Garamond\", Georgia, \"Times New Roman\", serif;\n  --font-body: \"Montserrat\", \"Segoe UI\", Arial, sans-serif;\n  --size-heading: 116px;\n  --size-sub: 30px;\n  --size-about: 34px;\n  --size-meta: 25px;\n  --size-arrow: 40px;\n  --scrim: linear-gradient(#130f0bb0, #130f0b61 20%, #130f0bab 52%, #130f0b73 82%, #130f0bc4);\n}\n.heading { font-weight: 700; }\n.subheading {\n  padding: .55em .35em;\n  color: var(--accent);\n  border-block: 1px solid #ffe3b988;\n}\n.about { font-weight: 500; }\n[data-format=\"wide\"] .heading { font-size: 134px; }\n[data-format=\"story\"] .copy { gap: calc(44px * var(--scale)); }\n",
+    "js": "window.renderSlide = function (meta = {}, slide = {}, index = 0, total = 1) {\n  deck.setup(meta, { mode: \"A\", ...slide }, index, total);\n  const seen = new Set();\n  for (const field of [\"heading\", \"subheading\", \"about\", \"tag\"]) {\n    const value = deck.clean(slide[field]).replace(/\\[\\s*([^\\]]+?)\\s*\\]/g, \"$1\");\n    const key = value.toLowerCase();\n    deck.text(`.${field}`, seen.has(key) ? \"\" : value);\n    seen.add(key);\n  }\n  const arrow = deck.clean(meta.arrow ?? \"→\");\n  const enabled = meta.showArrow ?? meta.show_arrow ?? true;\n  deck.text(\".arrow\", arrow === \"→\" ? \"\" : arrow).hidden = !enabled || !arrow || index >= total - 1;\n  deck.fit();\n};\n",
+    "md": "﻿flash sale\n\nКороткий оффер со сроком: скидка, условия, призыв успеть.\n\nПоля слайда:\nmode — A если на слайде кадр, иначе B\nheading — сам оффер\nabout — условия коротко\nsubheading — срок или подзаголовок оффера\ntag — короткая метка в углу\nimagePrompt — английское описание кадра, только для mode A\nphotoKind — people | animals | style | abstract | it | aesthetic\narenaQueries — 2–3 английских запроса для Are.na\n\nКадры:\n- Обложка и контентные слайды с фото, финал без фото.\n\nСтрелка:\n- да\n\nПравила:\n- heading — продукт и выгода, до 32 знаков. tag — категория до 14 знаков.\n- subheading — срок или ограничение до 24 знаков. Если срока нет, назови продукт или аудиторию.\n- В about до 95 знаков укажи, кому доступно предложение и как им воспользоваться.\n- Бери цену, процент, промокод, остатки и дату только из брифа. Не придумывай дефицит и не округляй суммы.\n- Последний слайд — CTA успеть.\n",
+    "sample": {
+      "meta": {
+        "title": "Летняя распродажа платьев",
+        "brand": "@deckva",
+        "theme": "Летние платья",
+        "arrow": "→",
+        "category": "Одежда",
+        "canvas": {
+          "format": "pin"
+        }
+      },
+      "slides": [
+        {
+          "mode": "A",
+          "heading": "Платья со скидкой",
+          "subheading": "Летняя коллекция",
+          "about": "Ищешь лёгкое платье для отпуска? Открой раздел распродажи и выбери свой размер.",
+          "tag": "Одежда",
+          "imageUrl": "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1600&q=85"
+        },
+        {
+          "mode": "A",
+          "heading": "Белые платья дешевле",
+          "subheading": "Для прогулок у моря",
+          "about": "В подборке выбери белый цвет. Сверь длину платья с замерами в карточке.",
+          "tag": "Одежда",
+          "imageUrl": "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?w=1600&q=85"
+        },
+        {
+          "mode": "B",
+          "heading": "Успей выбрать платье",
+          "subheading": "Летняя распродажа",
+          "about": "Добавь модель в корзину и проверь итоговую цену перед оплатой.",
+          "tag": "Одежда"
+        }
+      ]
+    }
+  },
+  "s_hidden_features": {
+    "html": "<!doctype html>\n<html lang=\"ru\">\n<head>\n<meta charset=\"utf-8\">\n<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@500;600;700;800&display=swap\">\n<link rel=\"stylesheet\" href=\"../slide.css\">\n<link rel=\"stylesheet\" href=\"hidden_features.css\">\n</head>\n<body>\n<div class=\"slide\" id=\"slide\">\n  <div class=\"photo\"></div>\n  <header>\n    <span class=\"brand\"></span>\n    <span class=\"theme\"></span>\n  </header>\n  <main class=\"slot\">\n    <div class=\"copy\">\n      <h1 class=\"heading\"></h1>\n      <p class=\"about\"></p>\n      <ul class=\"features\"></ul>\n    </div>\n  </main>\n  <footer>\n    <span class=\"progress\"></span>\n    <span class=\"counter\"></span>\n  </footer>\n</div>\n<template id=\"feature\">\n  <li>\n    <svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\n      <g class=\"check\">\n        <circle cx=\"24\" cy=\"24\" r=\"22\" fill=\"currentColor\" stroke=\"none\"/>\n        <path d=\"M13 24L21 32L36 16\"/>\n      </g>\n      <g class=\"lock\">\n        <rect x=\"8\" y=\"20\" width=\"32\" height=\"23\" rx=\"5\"/>\n        <path d=\"M14 20V14A10 10 0 0 1 34 14V20 M24 30V34\"/>\n      </g>\n    </svg>\n    <div>\n      <h2></h2>\n      <p></p>\n    </div>\n  </li>\n</template>\n<script src=\"../slide.js\"></script>\n<script src=\"hidden_features.js\"></script>\n</body>\n</html>\n",
+    "css": ":root {\n  --bg: #0c0c0c;\n  --text: #fff;\n  --secondary: #dedede;\n  --accent: #ffe600;\n  --surface: #1a1a1a;\n  --font-display: \"Unbounded\", Arial, sans-serif;\n  --font-body: \"Inter\", \"Segoe UI\", Arial, sans-serif;\n  --size-heading: 68px;\n  --size-about: 34px;\n  --size-meta: 25px;\n}\n.photo, .mode-a::before { position: absolute; inset: 0; z-index: -1; }\n.photo { z-index: -2; filter: saturate(.8); }\n.mode-a::before {\n  content: \"\";\n  background: linear-gradient(#050505c4, #05050560 20%, #050505c9 50%, #050505eb);\n}\n.theme { color: var(--secondary); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }\n.mode-a .slot { justify-content: flex-end; }\n.copy { gap: calc(42px * var(--scale)); }\n.heading {\n  position: relative;\n  padding: .48em .54em;\n  margin: 0;\n  outline: 2px solid currentColor;\n  outline-offset: -8px;\n  line-height: 1.16;\n  font-weight: 800;\n}\n.heading::before, .heading::after {\n  content: \"\";\n  position: absolute;\n  left: 0;\n  right: 0;\n  height: 14px;\n  background: linear-gradient(to right, currentColor 14px, transparent 14px calc(100% - 14px), currentColor 0);\n}\n.heading::before { top: 0; }\n.heading::after { bottom: 0; }\n.about { max-width: 24em; font-size: calc(var(--size-about) * 1.15 * var(--scale)); }\n.features { list-style: none; font-size: calc(var(--size-about) * var(--scale)); }\n.features li {\n  display: grid;\n  grid-template-columns: auto minmax(0, 1fr);\n  gap: .62em;\n  align-items: start;\n}\n.features li + li { border-top: 2px solid #ffffff45; margin-top: .65em; padding-top: .65em; }\n.features svg { width: 1.38em; height: 1.38em; color: var(--accent); }\n.check path { stroke: var(--bg); }\n.features [data-unlocked=\"false\"] svg { color: var(--secondary); }\n.features li:not([data-unlocked=\"true\"]) .check,\n.features li:not([data-unlocked=\"false\"]) .lock { display: none; }\n.features h2 { line-height: 1.22; font-size: 1.14em; font-weight: 700; }\n.features p { color: var(--secondary); line-height: 1.3; }\n.features h2:not(:empty) + p:not(:empty) { margin-top: .18em; }\n.progress { width: 180px; height: 8px; border-radius: 8px; background: #ffffff42; }\n.progress::before {\n  content: \"\";\n  display: block;\n  width: var(--progress);\n  height: 100%;\n  background: var(--accent);\n  border-radius: inherit;\n}\n.progress:has(+ .counter:empty) { display: none; }\n[data-format=\"wide\"] .copy { max-width: 1100px; }\n[data-format=\"wide\"] .mode-a .slot { justify-content: center; }\n[data-format=\"wide\"] .mode-a::before {\n  background: linear-gradient(90deg, #050505ed, #050505ab 55%, transparent),\n              linear-gradient(#050505ad, transparent 22%, transparent 78%, #050505ad);\n}\n",
+    "js": "window.renderSlide = function (meta = {}, slide = {}, index = 0, total = 1) {\n  deck.setup(meta, slide, index, total);\n  deck.text(\".theme\", meta.theme);\n  deck.heading(slide.heading);\n  deck.get(\".progress\").style.setProperty(\"--progress\", `${100 * (index + 1) / total}%`);\n\n  const list = deck.get(\".features\");\n  const template = document.getElementById(\"feature\");\n  const features = Array.isArray(slide.features) ? slide.features : [];\n  list.replaceChildren();\n  for (const feature of features.slice(0, 3)) {\n    const title = deck.clean(feature?.title);\n    const about = deck.clean(feature?.about);\n    if (!title && !about) continue;\n    const item = template.content.firstElementChild.cloneNode(true);\n    if (typeof feature.unlocked === \"boolean\") item.dataset.unlocked = feature.unlocked;\n    item.querySelector(\"h2\").textContent = title;\n    item.querySelector(\"p\").textContent = about === title ? \"\" : about;\n    list.append(item);\n  }\n  deck.text(\".about\", list.childElementCount ? \"\" : slide.about);\n  deck.fit();\n};\n",
+    "md": "﻿hidden features\n\nМалоизвестные фишки продукта: обложка и короткие unlock-пункты.\n\nПоля слайда:\nmode — A если на слайде кадр, иначе B\nheading — название подборки или слайда\nabout — короткое пояснение\nfeatures — массив {title, about, unlocked}\nimagePrompt — английское описание кадра, только для mode A\nphotoKind — people | animals | style | abstract | it | aesthetic\narenaQueries — 2–3 английских запроса для Are.na\n\nКадры:\n- Обложка без фото, контентные слайды с фото, финал без фото.\n\nСтрелка:\n- нет\n\nПравила:\n- heading до 32 знаков. Назови продукт или задачу. Не выдавай недоступные функции за существующие.\n- Обложка называет подборку фишек, features на обложке не нужны.\n- Контентный слайд: features — массив из 1–3 объектов. У каждого title до 24 знаков и about до 50: путь к настройке или результат. Отдельный about слайда при наличии features не виден.\n- unlocked — логическое true для доступной функции, false при известном ограничении. Уточни ограничение в about пункта, не добавляй значки вручную.\n- Финал — CTA попробовать.\n",
+    "sample": {
+      "meta": {
+        "title": "Три настройки камеры iPhone",
+        "category": "Скрытые функции",
+        "brand": "@deckva",
+        "theme": "Мобильная съёмка",
+        "arrow": "",
+        "canvas": {
+          "format": "pin"
+        }
+      },
+      "slides": [
+        {
+          "mode": "B",
+          "heading": "Три настройки камеры iPhone",
+          "about": "Как выровнять кадр, снять серию и проверить поддержку ProRAW."
+        },
+        {
+          "mode": "A",
+          "heading": "Открой настройки камеры",
+          "features": [
+            {
+              "title": "Сетка",
+              "about": "Включи «Сетку» и выровняй горизонт по линии.",
+              "unlocked": true
+            },
+            {
+              "title": "Серийная съёмка",
+              "about": "Назначь серию на кнопку увеличения громкости.",
+              "unlocked": true
+            },
+            {
+              "title": "Apple ProRAW",
+              "about": "Только на моделях Pro, начиная с iPhone 12 Pro.",
+              "unlocked": false
+            }
+          ],
+          "imageUrl": "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=1600&q=85"
+        },
+        {
+          "mode": "B",
+          "heading": "Попробуй снять с сеткой",
+          "about": "Совмести горизонт с нижней линией сетки и посмотри, сколько неба осталось в кадре."
+        }
+      ]
+    }
+  },
+  "s_hot_take": {
+    "html": "<!doctype html>\n<html lang=\"ru\">\n<head>\n<meta charset=\"utf-8\">\n<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext\">\n<link rel=\"stylesheet\" href=\"../slide.css\">\n<link rel=\"stylesheet\" href=\"hot_take.css\">\n</head>\n<body>\n\n<div class=\"slide\" id=\"slide\">\n  <div class=\"photo\"></div>\n  <header>\n    <span class=\"counter\"></span>\n    <span class=\"arrow\">\n      <svg width=\"74\" height=\"36\" viewBox=\"0 0 74 36\" fill=\"none\" aria-hidden=\"true\">\n        <path d=\"M3 3L18 18L3 33M29 3L44 18L29 33M55 3L70 18L55 33\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linejoin=\"round\"/>\n      </svg>\n      <span></span>\n    </span>\n  </header>\n  <main class=\"slot\">\n    <div class=\"copy\">\n      <h1 class=\"heading\"></h1>\n      <p class=\"second subheading\"></p>\n      <p class=\"about\"></p>\n    </div>\n  </main>\n  <footer>\n    <svg width=\"64\" height=\"32\" viewBox=\"0 0 64 32\" aria-hidden=\"true\">\n      <path d=\"M4 31L18 1M25 31L39 1M46 31L60 1\" stroke=\"currentColor\" stroke-width=\"6\"/>\n    </svg>\n    <span class=\"brand\"></span>\n    <span class=\"tag\"></span>\n  </footer>\n</div>\n\n<script src=\"../slide.js\"></script>\n<script src=\"../editorial-pairs.js\"></script>\n<script src=\"hot_take.js\"></script>\n</body>\n</html>\n",
+    "css": ":root {\n  --bg: #1a1816;\n  --surface: #322925;\n  --text: #fff;\n  --secondary: #f2eeed;\n  --accent: #ffd1ca;\n  --font-display: \"Manrope\", Arial, sans-serif;\n  --font-body: var(--font-display);\n  --size-heading: 102px;\n  --size-about: 36px;\n  --size-meta: 26px;\n}\n.photo, .mode-a::before {\n  position: absolute;\n  inset: 0;\n  z-index: -1;\n}\n.photo { z-index: -2; filter: grayscale(.9) contrast(1.08); }\n.mode-a::before {\n  content: \"\";\n  background: linear-gradient(#100e0ed1, #100e0e88 18%, #100e0ed9 50%, #100e0ea3 82%, #100e0ed1);\n}\nheader, footer { min-height: 40px; font-weight: 600; letter-spacing: .045em; }\n.counter:not(:empty)::before, .tag:not(:empty)::before { content: \"[\\00a0\"; }\n.counter:not(:empty)::after, .tag:not(:empty)::after { content: \"\\00a0]\"; }\n.arrow { font-size: 40px; line-height: 1; }\n.arrow, footer svg { color: var(--accent); }\n.copy { text-align: center; }\n.heading {\n  color: var(--accent);\n  font-weight: 800;\n  line-height: 1.08;\n  letter-spacing: -.05em;\n}\n.heading em { color: var(--text); }\n.subheading {\n  font-size: calc(49px * var(--scale));\n  line-height: 1.18;\n  letter-spacing: -.025em;\n  font-weight: 700;\n  white-space: pre-line;\n  text-wrap: balance;\n}\n.about { justify-self: center; max-width: 24em; text-wrap: balance; }\nfooter { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }\n.brand { max-width: 100%; text-align: center; }\n.tag { text-transform: uppercase; }\n[data-format=\"story\"] .slide { --size-heading: 116px; --size-about: 42px; }\n[data-format=\"wide\"] .copy { width: 1390px; align-self: center; }\n[data-format=\"wide\"] .about { max-width: 30em; }\n",
+    "js": "window.renderSlide = function (meta = {}, slide = {}, index = 0, total = 1) {\n  editorialPair(meta, slide, index, total, slide.subheading, slide.about);\n  deck.text(\".tag\", deck.clean(slide.tag) || meta.theme);\n  deck.fit();\n};\n",
+    "md": "﻿hot take\n\nСпорное мнение: прямой тезис и короткое пояснение, без оскорблений.\n\nПоля слайда:\nmode — A если на слайде кадр, иначе B\nheading — спорный тезис, прямо и коротко\nabout — почему так думаешь или вопрос аудитории\nsubheading — короткая строка под тезисом\ntag — рубрика\nimagePrompt — английское описание кадра, только для mode A\nphotoKind — people | animals | style | abstract | it | aesthetic\narenaQueries — 2–3 английских запроса для Are.na\n\nКадры:\n- Обложка и контентные слайды с фото, финал без фото.\n\nСтрелка:\n- да\n\nПравила:\n- heading — оспоримый тезис до 38 знаков. Покажи позицию автора, не приписывай её большинству.\n- subheading — контраргумент или уточнение до 42 знаков. tag — рубрика до 14 знаков без скобок.\n- В about приведи один пример или объясни последствие. На следующем слайде покажи, когда тезис не работает.\n- about — почему так думаешь или вопрос аудитории.\n- Не оскорбляй группы людей.\n- Финал — CTA обсудить в комментариях.\n",
+    "sample": {
+      "meta": {
+        "title": "Офис по расписанию или по делу?",
+        "brand": "@deckva",
+        "theme": "Работа",
+        "arrow": "→",
+        "canvas": {
+          "format": "pin"
+        }
+      },
+      "slides": [
+        {
+          "mode": "A",
+          "heading": "Я бы отменил [офисные дни]",
+          "subheading": "Если вся команда сидит в наушниках",
+          "about": "Когда я весь день правлю текст один, дорога до офиса отнимает время у самой работы.",
+          "tag": "мнение",
+          "imageUrl": "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1600&q=85"
+        },
+        {
+          "mode": "A",
+          "heading": "На старт проекта я бы приехал",
+          "subheading": "Первую встречу проще провести вживую",
+          "about": "У одной доски можно сразу набросать план и заметить, где мы по-разному поняли задачу.",
+          "tag": "исключение",
+          "imageUrl": "https://images.unsplash.com/photo-1497366858526-0766cadbe8fa?w=1600&q=85"
+        },
+        {
+          "mode": "B",
+          "heading": "А ты за [офисные дни]?",
+          "about": "Расскажи в комментариях, ради каких задач ты готов ехать через весь город.",
+          "tag": "диалог"
+        }
+      ]
+    }
+  },
+  "s_industry_secrets": {
+    "html": "<!doctype html>\n<html lang=\"ru\">\n<head>\n<meta charset=\"utf-8\">\n<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Montserrat:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext\">\n<link rel=\"stylesheet\" href=\"../slide.css\">\n<link rel=\"stylesheet\" href=\"../photo-editorial.css\">\n<link rel=\"stylesheet\" href=\"industry_secrets.css\">\n</head>\n<body class=\"film mono\">\n<div class=\"slide\" id=\"slide\">\n  <div class=\"photo\"></div>\n  <header>\n    <span class=\"tag\"></span>\n    <span class=\"counter\"></span>\n  </header>\n  <main class=\"slot\">\n    <div class=\"copy\">\n      <p class=\"subheading\"></p>\n      <h1 class=\"heading\"></h1>\n      <p class=\"about\"></p>\n    </div>\n  </main>\n  <footer>\n    <span class=\"brand\"></span>\n    <span class=\"arrow\" aria-hidden=\"true\"></span>\n  </footer>\n</div>\n\n<script src=\"../slide.js\"></script>\n<script src=\"industry_secrets.js\"></script>\n</body>\n</html>\n",
+    "css": ":root {\n  --bg: #141515;\n  --surface: #242525;\n  --text: #f8f2e9;\n  --accent: #ebd6b8;\n  --secondary: #eeeae4;\n  --font-display: \"Cormorant Garamond\", Georgia, \"Times New Roman\", serif;\n  --font-body: \"Montserrat\", \"Segoe UI\", Arial, sans-serif;\n  --size-heading: 104px;\n  --size-sub: 27px;\n  --size-about: 34px;\n  --size-meta: 25px;\n  --size-arrow: 40px;\n  --scrim: linear-gradient(#090a0bbc, #090a0b55 21%, #090a0bb5 54%, #090a0b66 82%, #090a0bc2);\n}\n.copy { gap: calc(36px * var(--scale)); }\n.subheading {\n  display: flex;\n  align-items: center;\n  gap: 22px;\n  color: var(--accent);\n}\n.subheading::before, .subheading::after {\n  content: \"\";\n  flex: 0 0 1.8em;\n  height: 2px;\n  background: currentColor;\n}\n.heading { font-weight: 600; }\n[data-format=\"wide\"] .heading { font-size: 118px; }\n[data-format=\"story\"] .copy { gap: calc(48px * var(--scale)); }\n",
+    "js": "window.renderSlide = function (meta = {}, slide = {}, index = 0, total = 1) {\n  deck.setup(meta, { mode: \"A\", ...slide }, index, total);\n  const seen = new Set();\n  for (const field of [\"heading\", \"subheading\", \"about\", \"tag\"]) {\n    const value = deck.clean(slide[field]).replace(/\\[\\s*([^\\]]+?)\\s*\\]/g, \"$1\");\n    const key = value.toLowerCase();\n    deck.text(`.${field}`, seen.has(key) ? \"\" : value);\n    seen.add(key);\n  }\n  const arrow = deck.clean(meta.arrow ?? \"→\");\n  const enabled = meta.showArrow ?? meta.show_arrow ?? true;\n  deck.text(\".arrow\", arrow === \"→\" ? \"\" : arrow).hidden = !enabled || !arrow || index >= total - 1;\n  deck.fit();\n};\n",
+    "md": "﻿industry secrets\n\nИнсайды профессии: что обычно не пишут в гайдах, без кликбейта.\n\nПоля слайда:\nmode — A если на слайде кадр, иначе B\nheading — конкретный инсайд\nabout — расшифровка\nsubheading — короткая рубрика\ntag — метка в углу\nimagePrompt — moody, низкий ключ, без крупных лиц\nphotoKind — people | animals | style | abstract | it | aesthetic\narenaQueries — 2–3 английских запроса для Are.na\n\nКадры:\n- Обложка и контентные слайды с фото, финал без фото.\n\nСтрелка:\n- да\n\nПравила:\n- heading до 34 знаков — конкретное решение специалиста. subheading до 22 знаков — этап работы, tag до 14 — отрасль.\n- В about до 100 знаков объясни причину и что проверить читателю. Не выдумывай закрытые данные, источники, клиентов и опыт от первого лица.\n- imagePrompt — moody, низкий ключ, без крупных лиц.\n- Финал — сохранить.\n",
+    "sample": {
+      "meta": {
+        "title": "Как снять интерьер офиса",
+        "brand": "@deckva",
+        "theme": "Вид изнутри",
+        "arrow": "→",
+        "category": "Фотография",
+        "canvas": {
+          "format": "pin"
+        }
+      },
+      "slides": [
+        {
+          "mode": "A",
+          "heading": "Держи камеру ровно",
+          "subheading": "Выбор ракурса",
+          "about": "При наклоне стены сходятся. Включи сетку и сверь с ней дверные проёмы по краям кадра.",
+          "tag": "Интерьеры",
+          "imageUrl": "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1600&q=85"
+        },
+        {
+          "mode": "A",
+          "heading": "Сними окна отдельно",
+          "subheading": "Экспозиция",
+          "about": "Если вид за окном стал белым пятном, сделай второй кадр темнее, не сдвигая штатив.",
+          "tag": "Интерьеры",
+          "imageUrl": "https://images.unsplash.com/photo-1497366858526-0766cadbe8fa?w=1600&q=85"
+        },
+        {
+          "mode": "B",
+          "heading": "Сохрани перед съёмкой",
+          "subheading": "Проверка на месте",
+          "about": "Пока камера на штативе, увеличь снимок. Проверь вертикали и детали за стеклом.",
+          "tag": "Интерьеры"
+        }
+      ]
+    }
+  },
+  "s_lifehacks": {
+    "html": "<!doctype html>\n<html lang=\"ru\">\n<head>\n<meta charset=\"utf-8\">\n<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext\">\n<link rel=\"stylesheet\" href=\"../slide.css\">\n<link rel=\"stylesheet\" href=\"lifehacks.css\">\n\n</head>\n<body>\n\n<div class=\"slide\" id=\"slide\">\n  <div class=\"photo\"></div>\n  <header>\n    <svg width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" aria-hidden=\"true\">\n      <path id=\"star\" d=\"M24 4V44 M4 24H44 M9.858 9.858L38.142 38.142 M9.858 38.142L38.142 9.858\"\n            stroke=\"currentColor\" stroke-width=\"7\" stroke-linecap=\"round\"/>\n    </svg>\n    <span class=\"eyebrow\"></span>\n    <span class=\"part\"></span>\n    <span class=\"brand\"></span>\n  </header>\n  <main class=\"slot\">\n    <div class=\"copy\">\n      <svg class=\"star\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><use href=\"#star\"/></svg>\n      <h1 class=\"heading\"></h1>\n      <p class=\"question\"></p>\n      <p class=\"about\"></p>\n    </div>\n  </main>\n  <footer>\n    <span class=\"counter\"></span>\n    <div class=\"progress\"></div>\n    <span class=\"arrow\">\n      <svg width=\"60\" height=\"44\" viewBox=\"0 0 60 44\" fill=\"none\" aria-hidden=\"true\">\n        <path d=\"M3 22H56 M37 3L56 22L37 41\" stroke=\"currentColor\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n      </svg>\n      <span></span>\n    </span>\n  </footer>\n</div>\n\n<script src=\"../slide.js\"></script>\n<script src=\"lifehacks.js\"></script>\n</body>\n</html>\n",
+    "css": ":root {\n  --bg: #191813;\n  --surface: #38352e;\n  --text: #fffdf6;\n  --secondary: #eeeae0;\n  --accent: #ffe187;\n  --font-display: \"Onest\", Arial, sans-serif;\n  --font-body: \"Onest\", Arial, sans-serif;\n  --size-heading: 94px;\n  --size-about: 38px;\n  --size-meta: 27px;\n  --size-arrow: 44px;\n}\n.slide { gap: 56px; }\n.photo, .mode-a::before {\n  position: absolute;\n  inset: 0;\n  z-index: -1;\n}\n.photo { z-index: -2; filter: saturate(.8); }\n.mode-a::before {\n  content: \"\";\n  background: linear-gradient(180deg, #100e0bcc, #100e0b16 26%, #100e0ba8 55%, #100e0bf0 100%);\n}\nheader { font-weight: 600; }\nheader svg, .star { color: var(--accent); }\n.eyebrow { text-transform: uppercase; letter-spacing: .065em; }\n.part { border-left: 2px solid #ffffff88; padding-left: 24px; }\n.part:empty, .eyebrow:empty, .mode-a .star, .mode-b header svg { display: none; }\n.star { width: calc(160px * var(--scale)); margin-bottom: 24px; }\n.mode-a .slot { justify-content: flex-end; }\n.heading { font-weight: 800; letter-spacing: -.045em; }\n.about, .question { max-width: 24em; }\n.question { font-size: calc(42px * var(--scale)); font-weight: 700; color: var(--accent); }\n.question:not(:empty) + .about { margin-top: -12px; }\nfooter { gap: 32px; min-height: 44px; }\n.counter:empty, .counter:empty + .progress { display: none; }\n.progress { flex: 1; height: 4px; background: #ffffff50; }\n.progress::before { display: block; content: \"\"; height: 100%; width: var(--progress); background: var(--accent); }\n.arrow { font-size: var(--size-arrow); line-height: 1; }\n.arrow:has(span:not(:empty)) svg { display: none; }\n[data-format=\"wide\"] .copy { max-width: 1180px; }\n[data-format=\"wide\"] .mode-a::before {\n  background: linear-gradient(90deg, #100e0be0, #100e0b99 55%, transparent),\n              linear-gradient(#100e0b88, transparent 25%, transparent 70%, #100e0bbd);\n}\n",
+    "js": "window.renderSlide = function (meta = {}, slide = {}, index = 0, total = 1) {\n  deck.setup(meta, slide, index, total);\n  deck.text(\".eyebrow\", slide.eyebrow || meta.theme);\n  deck.text(\".part\", slide.part);\n  const question = deck.clean(slide.question);\n  const raw = deck.clean(slide.heading) || question;\n  const accent = raw.match(/\\[([^\\]]+)\\]/);\n  const title = raw.replace(/\\[([^\\]]+)\\]/g, \"$1\");\n  deck.heading(title, accent?.[1]);\n  deck.text(\".question\", question.toLowerCase() === title.toLowerCase() ? \"\" : question);\n  deck.text(\".about\", deck.clean(slide.answer) || slide.about);\n  deck.get(\".progress\").style.setProperty(\"--progress\", `${100 * (index + 1) / total}%`);\n  const arrow = meta.arrow ?? \"→\";\n  const enabled = meta.showArrow ?? meta.show_arrow ?? true;\n  deck.get(\".arrow\").hidden = !enabled || !arrow || index === total - 1;\n  deck.text(\".arrow span\", arrow === \"→\" ? \"\" : arrow);\n  deck.fit();\n};\n",
+    "md": "﻿lifehacks\n\nПрикладные лайфхаки на полноэкранных фото: один выполнимый приём на слайд, короткая инструкция внизу кадра.\n\nПоля и ограничения:\n- heading обязателен: до 42 знаков, 2–6 слов. На слайде с советом начни с глагола и укажи объект. Можно выделить [одно слово] в квадратных скобках.\n- eyebrow — рубрика до 20 знаков. part — необязательный номер совета строкой \"01\", \"02\" и т. д. Обложку и финал не нумеруй, разделитель добавит шаблон.\n- Для обычного совета заполни about: до 110 знаков, когда применить и что получится.\n- Если нужно разобрать затруднение, вместо about используй пару question (до 54 знаков, вопрос читателя) и answer (до 100 знаков, конкретный ответ). Не повторяй heading в question. Не смешивай два формата.\n\nПоследовательность:\n- Обложка — ситуация и польза. Число в обещании должно совпадать с количеством советов, не с количеством слайдов.\n- Дальше — разные действия без вводных фраз и неподтверждённых обещаний экономии.\n- Финал — mode \"B\", предложи сохранить и укажи, в какой момент вернуться. Стрелка только до финала.\n- Если слайд один, дай сам приём сразу. Если два — два совета, в конце второго коротко предложи сохранить.\n\nКадры: обложка и советы — mode \"A\". В imagePrompt укажи предмет, видимое действие и свет; главный объект в верхней половине, нижняя часть спокойная, без букв и логотипов. Меняй ракурс, сохраняя одну палитру.\n",
+    "sample": {
+      "meta": {
+        "title": "Две привычки для быстрого старта",
+        "brand": "@deckva",
+        "theme": "Стол автора",
+        "arrow": "→",
+        "category": "Лайфхаки",
+        "canvas": {
+          "format": "pin"
+        }
+      },
+      "slides": [
+        {
+          "mode": "A",
+          "eyebrow": "Стол автора",
+          "heading": "Две привычки для [быстрого] старта",
+          "about": "Что оставить на столе с вечера, чтобы утром сразу сесть за текст.",
+          "imageUrl": "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1600&q=85"
+        },
+        {
+          "mode": "A",
+          "eyebrow": "Накануне",
+          "part": "01",
+          "heading": "Оставь себе вопрос",
+          "question": "На чём вчера остановился читатель?",
+          "answer": "Запиши вопрос в блокнот. Утром начни с ответа — это уже первый абзац.",
+          "imageUrl": "https://images.unsplash.com/photo-1455390582262-044cdead277a?w=1600&q=85"
+        },
+        {
+          "mode": "A",
+          "eyebrow": "Накануне",
+          "part": "02",
+          "heading": "Закрепи черновик",
+          "about": "Оставь открытой одну вкладку с текстом. Утром не придётся искать файл в истории.",
+          "imageUrl": "https://images.unsplash.com/photo-1499951360447-b19be8fe80f5?w=1600&q=85"
+        },
+        {
+          "mode": "B",
+          "heading": "Сохрани [на вечер]",
+          "about": "Вернись к этим двум шагам перед тем, как закроешь ноутбук."
+        }
+      ]
+    }
+  },
+  "s_mini_lessons": {
+    "html": "<!doctype html>\n<html lang=\"ru\">\n<head>\n<meta charset=\"utf-8\">\n<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext\">\n<link rel=\"stylesheet\" href=\"../slide.css\">\n<link rel=\"stylesheet\" href=\"mini_lessons.css\">\n</head>\n<body>\n\n<div class=\"slide\" id=\"slide\">\n  <div class=\"photo\"></div>\n  <header>\n    <svg width=\"50\" height=\"44\" viewBox=\"0 0 50 44\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.5\" stroke-linejoin=\"round\" aria-hidden=\"true\">\n      <path d=\"M25 9Q15 2 3 5V35Q15 32 25 39Q35 32 47 35V5Q35 2 25 9V39\"/>\n    </svg>\n    <span class=\"eyebrow\"></span>\n    <span class=\"part\"></span>\n    <span class=\"brand\"></span>\n  </header>\n  <main class=\"slot\">\n    <div class=\"copy\">\n      <h1 class=\"heading\"></h1>\n      <p class=\"second question\"></p>\n      <p class=\"about\"></p>\n    </div>\n  </main>\n  <footer>\n    <span class=\"counter\"></span>\n    <div class=\"progress\"></div>\n    <span class=\"arrow\">\n      <svg width=\"56\" height=\"40\" viewBox=\"0 0 56 40\" fill=\"none\" aria-hidden=\"true\">\n        <path d=\"M3 20H53M36 3L53 20L36 37\" stroke=\"currentColor\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n      </svg>\n      <span></span>\n    </span>\n  </footer>\n</div>\n\n<script src=\"../slide.js\"></script>\n<script src=\"../editorial-pairs.js\"></script>\n<script src=\"mini_lessons.js\"></script>\n</body>\n</html>",
+    "css": ":root {\n  --bg: #171511;\n  --surface: #39342a;\n  --text: #fffaf0;\n  --secondary: #eee9df;\n  --accent: #ffdb91;\n  --font-display: \"Onest\", Arial, sans-serif;\n  --font-body: var(--font-display);\n  --size-heading: 90px;\n  --size-about: 38px;\n  --size-meta: 27px;\n}\n.photo {\n  position: absolute;\n  inset: 0 0 18%;\n  z-index: -1;\n  filter: saturate(.8);\n  mask-image: linear-gradient(#0004, #000e 26%, #0004 57%, transparent);\n}\nheader { gap: 20px; font-weight: 600; }\nheader svg, .question { color: var(--accent); }\n.eyebrow { letter-spacing: .04em; text-transform: uppercase; }\n.part {\n  padding: 5px 14px;\n  border-radius: 24px;\n  background: var(--accent);\n  color: var(--bg);\n  font-variant-numeric: tabular-nums;\n}\nheader span:empty, .counter:empty, .counter:empty + .progress { display: none; }\n.mode-a .slot { justify-content: flex-end; }\n.heading { font-weight: 800; letter-spacing: -.045em; }\n.question {\n  font-size: calc(46px * var(--scale));\n  font-weight: 700;\n  line-height: 1.18;\n  letter-spacing: -.02em;\n  white-space: pre-line;\n  text-wrap: balance;\n}\n.question, .question:not(:empty) + .about {\n  border-left: 5px solid var(--accent);\n  padding-left: calc(26px * var(--scale));\n}\n.question:not(:empty) + .about {\n  margin-top: calc(-30px * var(--scale));\n  padding-top: calc(12px * var(--scale));\n}\nfooter { min-height: 40px; gap: 32px; }\n.progress { flex: 1; height: 4px; background: #fff5; }\n.progress::before { content: \"\"; display: block; width: var(--progress); height: 100%; background: var(--accent); }\n.arrow { font-size: 42px; line-height: 1; }\n[data-format=\"square\"] .photo { mask-image: linear-gradient(#0004, #000c 20%, #0004 40%, transparent); }\n[data-format=\"story\"] .slide { --size-heading: 100px; --size-about: 42px; }\n[data-format=\"wide\"] .copy { max-width: 1080px; }\n[data-format=\"wide\"] .photo {\n  inset: 0 0 0 30%;\n  mask-image: linear-gradient(90deg, transparent, #0004 43%, #000 82%),\n              linear-gradient(#0004, #000 27%, #000 72%, #0004);\n  mask-composite: intersect;\n}\n",
+    "js": "window.renderSlide = function (meta = {}, slide = {}, index = 0, total = 1) {\n  editorialPair(meta, slide, index, total, slide.question, deck.clean(slide.answer) || slide.about);\n  deck.text(\".eyebrow\", deck.clean(slide.eyebrow) || meta.theme);\n  deck.text(\".part\", slide.part);\n  deck.get(\".progress\").style.setProperty(\"--progress\", `${100 * (index + 1) / total}%`);\n  deck.fit();\n};\n",
+    "md": "﻿mini lessons\n\nМини-уроки навыка: одно правило и короткое упражнение.\n\nПоля слайда:\nmode — A если на слайде кадр, иначе B\nheading — правило урока\nabout — критерий или короткое упражнение\nquestion — вопрос или принцип урока\nanswer — короткий ответ или критерий\neyebrow — название навыка или курса\npart — номер урока\nimagePrompt — английское описание кадра, только для mode A\nphotoKind — people | animals | style | abstract | it | aesthetic\narenaQueries — 2–3 английских запроса для Are.na\n\nКадры:\n- Обложка и контентные слайды с фото, финал без фото.\n\nСтрелка:\n- да\n\nПравила:\n- eyebrow — название навыка до 18 знаков, part — номер урока без разделителей. Иди от простого упражнения к сложному.\n- heading до 36 знаков — правило, не история. На обложке в about назови результат обучения.\n- В середине question до 60 знаков — задание или вопрос для самопроверки, answer до 110 — образец или наблюдаемый критерий успеха. Не повторяй heading.\n- Не прячь упражнение в about: при наличии question и answer этот текст не отображается. Для обложки и финала используй heading и about без пары вопрос–ответ.\n- Финал — пройти уроки или CTA.\n",
+    "sample": {
+      "meta": {
+        "title": "Как снимать растения у окна",
+        "brand": "@deckva",
+        "theme": "Фото на телефон",
+        "arrow": "→",
+        "canvas": {
+          "format": "pin"
+        }
+      },
+      "slides": [
+        {
+          "mode": "A",
+          "eyebrow": "Фото на телефон",
+          "heading": "Снимай растения [у окна]",
+          "about": "За два упражнения научишься отделять листья от фона и показывать их фактуру.",
+          "imageUrl": "https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?w=1600&q=85"
+        },
+        {
+          "mode": "A",
+          "eyebrow": "Композиция",
+          "part": "01",
+          "heading": "Упрости фон",
+          "question": "Сними растение на фоне однотонной стены.",
+          "answer": "Проверь контур на экране: край каждого листа виден, за ветками нет проводов и рамок.",
+          "imageUrl": "https://images.unsplash.com/photo-1501004318641-b39e6451bec6?w=1600&q=85"
+        },
+        {
+          "mode": "A",
+          "eyebrow": "Свет",
+          "part": "02",
+          "heading": "Поймай боковой свет",
+          "question": "Поверни горшок боком к окну и сними лист крупно.",
+          "answer": "Сравни снимки. На втором видны и тонкие прожилки, и тени вдоль них, а светлые места остались зелёными.",
+          "imageUrl": "https://images.unsplash.com/photo-1497250681960-ef046c08a56e?w=1600&q=85"
+        },
+        {
+          "mode": "B",
+          "heading": "Попробуй [оба приёма]",
+          "about": "Выбери один лист и сделай два кадра. На каком лучше видна его форма?"
+        }
+      ]
+    }
+  },
+  "s_mood": {
+    "html": "<!doctype html>\n<html lang=\"ru\">\n<head>\n  <meta charset=\"utf-8\">\n  <link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Manrope:wght@500;600;700&display=swap\">\n  <link rel=\"stylesheet\" href=\"../slide.css\">\n  <link rel=\"stylesheet\" href=\"mood.css\">\n</head>\n<body>\n  <div class=\"slide\" id=\"slide\">\n    <header>\n      <span class=\"theme\"></span>\n      <svg width=\"70\" height=\"50\" viewBox=\"0 0 70 50\" aria-hidden=\"true\">\n        <path id=\"glint\" d=\"M35 0C37 20 40 23 60 25C40 27 37 30 35 50C33 30 30 27 10 25C30 23 33 20 35 0Z\" fill=\"currentColor\"/>\n      </svg>\n      <span class=\"brand\"></span>\n    </header>\n    <main>\n      <div class=\"photo\"></div>\n      <div class=\"slot\">\n        <div class=\"copy\">\n          <svg class=\"orbit\" viewBox=\"0 0 240 144\" aria-hidden=\"true\">\n            <g stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\" transform=\"translate(120 72)\">\n              <ellipse rx=\"116\" ry=\"49\" transform=\"rotate(-22)\"/>\n              <ellipse rx=\"116\" ry=\"49\" transform=\"rotate(22)\"/>\n            </g>\n            <use href=\"#glint\" transform=\"translate(50 22) scale(2)\"/>\n          </svg>\n          <h1 class=\"heading\"></h1>\n          <p class=\"about\"></p>\n        </div>\n      </div>\n    </main>\n    <footer>\n      <span class=\"caption\"></span>\n      <span class=\"counter\"></span>\n    </footer>\n  </div>\n  <script src=\"../slide.js\"></script>\n  <script src=\"mood.js\"></script>\n</body>\n</html>\n",
+    "css": ":root {\n  --bg: #f7f3e9;\n  --text: #252f29;\n  --secondary: #454e43;\n  --accent: #943f2c;\n  --surface: #c8c9b8;\n  --font-display: \"Cormorant Garamond\", Georgia, serif;\n  --font-body: \"Manrope\", Arial, sans-serif;\n  --size-heading: 112px;\n  --size-about: 34px;\n  --size-meta: 24px;\n}\n.slide { gap: 34px; }\nheader, footer { font-weight: 600; }\nheader { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }\n.theme, .caption { text-transform: uppercase; letter-spacing: .14em; }\n.brand { max-width: 100%; }\nheader svg, .orbit { color: var(--accent); }\nmain {\n  display: grid;\n  grid-template: minmax(30%, 1fr) minmax(0, max-content) / minmax(0, 1fr);\n  gap: 36px;\n}\n.photo { filter: saturate(.8) contrast(.96); }\n.copy { gap: calc(22px * var(--scale)); }\n.heading { font-weight: 600; line-height: .98; }\n.heading em { font-style: italic; }\n.about { max-width: 25em; }\nfooter { padding-top: 25px; border-top: 2px solid; }\n.counter { letter-spacing: .08em; }\n.mode-a .orbit, .mode-b header svg { display: none; }\n.mode-b {\n  background: var(--text);\n  color: var(--bg);\n}\n.mode-b .brand { grid-column: 3; }\n.mode-b main { grid-template-rows: minmax(0, 1fr); text-align: center; }\n.mode-b .copy { justify-items: center; }\n.orbit { width: 224px; margin-bottom: 36px; }\n.mode-b .heading em, .orbit { color: #e7b194; }\n.mode-b .about { color: inherit; max-width: 21em; }\n[data-format=\"square\"] .heading { font-size: 94px; }\n[data-format=\"wide\"] .mode-a main { grid-template: minmax(0, 1fr) / 1.3fr 1fr; gap: 76px; }\n[data-format=\"wide\"] .mode-b .copy { max-width: 1180px; margin-inline: auto; }\n",
+    "js": "window.renderSlide = function (meta = {}, slide = {}, index = 0, total = 1) {\n  deck.setup(meta, slide, index, total);\n  deck.text(\".theme\", meta.theme || meta.category);\n  deck.text(\".caption\", slide.caption);\n  deck.heading(slide.heading, slide.accentWord);\n  deck.text(\".about\", slide.about);\n  deck.fit();\n};\n",
+    "md": "mood\n\nЭстетический фотодневник и мудборд: крупный снимок в светлом паспарту, журнальный заголовок с курсивом и короткая подпись. Для путешествий, интерьеров, моды и наблюдений за повседневностью.\n\nПоля:\n- meta.theme — название серии до 18 знаков, одинаковое для всех кадров.\n- heading обязателен: 2–5 слов до 30 знаков, один конкретный образ или ощущение. Не используй капс, скобки и хештеги.\n- accentWord — одно слово или короткая фраза точно из heading; шаблон выделит первое совпадение курсивом.\n- about — до 85 знаков, одна деталь, которую фото не передаёт: звук, запах, температура или движение. Можно опустить.\n- caption — подпись внизу, 1–3 слова до 22 знаков: место, материал или время дня. Не придумывай даты и географию.\n\nРитм серии:\n- Начни с общего плана, затем смени расстояние: фактура крупно, предмет в окружении, след движения. Свяжи кадры одним цветом, временем дня или материалом.\n- Фотографии — mode \"A\". Для каждого кадра imagePrompt на английском: конкретный объект, план, свет и палитра. Оставь главный объект ближе к центру для кадрирования. Без текста, коллажей и рамок внутри фото.\n- photoKind обычно \"aesthetic\", для одежды \"style\", для портрета \"people\". В arenaQueries дай 2–3 коротких английских запроса по конкретной сцене и типу фото.\n- При трёх и более слайдах закончи тёмной текстовой карточкой mode \"B\": тихий вывод или вопрос о детали серии. Для одного или двух слайдов оставь фото на каждом.\n- Без стрелок, списков, рекламных обещаний и обязательного призыва подписаться. Звёзды, орнамент и счётчик рисует шаблон.\n",
+    "sample": {
+      "meta": {
+        "title": "Утро за городом",
+        "theme": "Полевые записи",
+        "category": "Фотодневник",
+        "brand": "@deckva",
+        "arrow": "",
+        "canvas": {
+          "format": "pin"
+        }
+      },
+      "slides": [
+        {
+          "mode": "A",
+          "caption": "Рассвет",
+          "heading": "В складках тумана",
+          "accentWord": "тумана",
+          "about": "За ночь холмы побелели. На гребне ещё видны верхушки сосен.",
+          "imageUrl": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=1600&q=85"
+        },
+        {
+          "mode": "A",
+          "caption": "Под кронами",
+          "heading": "Полосы света",
+          "accentWord": "света",
+          "about": "На тропе пахнет мокрой корой. Солнце уже добралось до мха.",
+          "imageUrl": "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1600&q=85"
+        },
+        {
+          "mode": "A",
+          "caption": "У воды",
+          "heading": "Вторая вершина",
+          "accentWord": "Вторая",
+          "about": "В озере гора дрожит от каждого порыва ветра.",
+          "imageUrl": "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1600&q=85"
+        },
+        {
+          "mode": "B",
+          "caption": "На обратном пути",
+          "heading": "Что осталось в памяти?",
+          "accentWord": "в памяти",
+          "about": "У меня — запах сосновой коры на ладонях."
+        }
+      ]
+    }
+  },
+  "s_objection": {
+    "html": "<!doctype html>\n<html lang=\"ru\">\n<head>\n<meta charset=\"utf-8\">\n<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext\">\n<link rel=\"stylesheet\" href=\"../slide.css\">\n<link rel=\"stylesheet\" href=\"objection.css\">\n</head>\n<body>\n\n<div class=\"slide\" id=\"slide\">\n  <div class=\"photo\"></div>\n  <header>\n    <span class=\"tag\"></span>\n    <span class=\"arrow\">\n      <svg width=\"60\" height=\"36\" viewBox=\"0 0 60 36\" fill=\"none\" aria-hidden=\"true\">\n        <path d=\"M3 18H56M41 3L56 18L41 33\" stroke=\"currentColor\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n      </svg>\n      <span></span>\n    </span>\n  </header>\n  <main class=\"slot\">\n    <div class=\"copy\">\n      <h1 class=\"heading\"></h1>\n      <blockquote class=\"second subheading\"></blockquote>\n      <p class=\"about\"></p>\n    </div>\n  </main>\n  <footer>\n    <span class=\"counter\"></span>\n    <span class=\"brand\"></span>\n    <svg width=\"52\" height=\"16\" viewBox=\"0 0 52 16\" fill=\"currentColor\" aria-hidden=\"true\">\n      <circle cx=\"6\" cy=\"8\" r=\"5\"/><circle cx=\"26\" cy=\"8\" r=\"5\"/><circle cx=\"46\" cy=\"8\" r=\"5\"/>\n    </svg>\n  </footer>\n</div>\n\n<script src=\"../slide.js\"></script>\n<script src=\"../editorial-pairs.js\"></script>\n<script src=\"objection.js\"></script>\n</body>\n</html>\n",
+    "css": ":root {\n  --bg: #1a1816;\n  --surface: #392e2a;\n  --text: #fffaf8;\n  --secondary: #f4efec;\n  --accent: #f8d2cc;\n  --font-display: \"Manrope\", Arial, sans-serif;\n  --font-body: var(--font-display);\n  --size-heading: 90px;\n  --size-about: 38px;\n  --size-meta: 26px;\n}\n.photo, .mode-a::before {\n  position: absolute;\n  inset: 0;\n  z-index: -1;\n}\n.photo { z-index: -2; filter: grayscale(.85); }\n.mode-a::before {\n  content: \"\";\n  background: radial-gradient(ellipse at center, #140f0f85, transparent 72%),\n              linear-gradient(#120e0ebf, #120e0e8c 25%, #120e0e9e 70%, #120e0ec9);\n}\nheader, footer { font-weight: 600; min-height: 40px; letter-spacing: .035em; }\n.tag { text-transform: uppercase; }\n.tag:not(:empty)::before { content: \"[\\00a0\"; color: var(--accent); }\n.tag:not(:empty)::after { content: \"\\00a0]\"; color: var(--accent); }\n.arrow { font-size: 40px; line-height: 1; }\n.copy { text-align: center; gap: calc(36px * var(--scale)); }\n.heading {\n  font-weight: 800;\n  letter-spacing: -.045em;\n  line-height: 1.1;\n  color: var(--accent);\n}\n.heading em { color: var(--text); }\n.subheading {\n  font-weight: 600;\n  font-size: calc(50px * var(--scale));\n  line-height: 1.2;\n  letter-spacing: -.025em;\n  white-space: pre-line;\n  text-wrap: balance;\n}\n.about { max-width: 23em; justify-self: center; text-wrap: balance; }\n.subheading:not(:empty) + .about::before {\n  content: \"\";\n  display: block;\n  width: 88px;\n  height: 3px;\n  background: var(--accent);\n  margin: 0 auto calc(30px * var(--scale));\n}\nfooter { display: grid; grid-template-columns: 1fr 2fr 1fr; }\n.brand { max-width: 100%; text-align: center; }\nfooter svg { color: var(--accent); }\n[data-format=\"story\"] .slide { --size-heading: 104px; --size-about: 42px; }\n[data-format=\"wide\"] .copy { align-self: center; width: 1260px; }\n[data-format=\"wide\"] .about { max-width: 29em; }\n",
+    "js": "window.renderSlide = function (meta = {}, slide = {}, index = 0, total = 1) {\n  editorialPair(meta, slide, index, total, slide.subheading, slide.about);\n  deck.text(\".tag\", deck.clean(slide.tag) || meta.theme);\n  deck.fit();\n};\n",
+    "md": "﻿objection\n\nВозражения клиентов: формулировка сомнения и спокойный ответ.\n\nПоля слайда:\nmode — A если на слайде кадр, иначе B\nheading — возражение или CTA\nabout — спокойный ответ\nsubheading — возражение, как говорит клиент\ntag — рубрика\nimagePrompt — английское описание кадра, только для mode A\nphotoKind — people | animals | style | abstract | it | aesthetic\narenaQueries — 2–3 английских запроса для Are.na\n\nКадры:\n- Обложка и контентные слайды с фото, финал без фото.\n\nСтрелка:\n- да\n\nПравила:\n- Обложка: heading про список возражений + about.\n- В середине heading — суть одного сомнения до 30 знаков. tag — рубрика до 14, без скобок.\n- subheading — реплика клиента до 55 знаков в кавычках. Не дублируй её в heading и не приписывай конкретному человеку.\n- about — спокойный ответ до 110 знаков: признай ограничение и предложи проверяемый следующий шаг. Не обещай гарантий, которых нет в брифе.\n- Финал — CTA.\n",
+    "sample": {
+      "meta": {
+        "title": "Два сомнения перед фотосессией",
+        "brand": "@deckva",
+        "theme": "Фотосессия",
+        "arrow": "→",
+        "canvas": {
+          "format": "pin"
+        }
+      },
+      "slides": [
+        {
+          "mode": "A",
+          "heading": "Два сомнения перед [фотосессией]",
+          "about": "Что обсудить с фотографом до бронирования съёмки на улице.",
+          "tag": "фотосессия",
+          "imageUrl": "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=1600&q=85"
+        },
+        {
+          "mode": "A",
+          "heading": "Страх перед камерой",
+          "subheading": "«Я не умею позировать»",
+          "about": "Сначала может быть неловко. Попроси фотографа показать примеры портретов в движении.",
+          "tag": "позирование",
+          "imageUrl": "https://images.unsplash.com/photo-1502982720700-bfff97f2ecac?w=1600&q=85"
+        },
+        {
+          "mode": "A",
+          "heading": "Планы на случай дождя",
+          "subheading": "«А если в этот день будет ливень?»",
+          "about": "Погода может подвести. Уточни условия переноса и заранее выбери с фотографом место под крышей.",
+          "tag": "погода",
+          "imageUrl": "https://images.unsplash.com/photo-1452587925148-ce544e77e70d?w=1600&q=85"
+        },
+        {
+          "mode": "B",
+          "heading": "Что беспокоит [тебя]?",
+          "about": "Оставь в комментариях вопрос, который пока не решаешься задать фотографу.",
+          "tag": "вопросы"
+        }
+      ]
+    }
+  },
+  "s_resources": {
+    "html": "<!doctype html>\n<html lang=\"ru\">\n<head>\n<meta charset=\"utf-8\">\n<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext\">\n<link rel=\"stylesheet\" href=\"../slide.css\">\n<link rel=\"stylesheet\" href=\"../mockup.css\">\n<link rel=\"stylesheet\" href=\"resources.css\">\n</head>\n<body>\n<div class=\"slide\" id=\"slide\">\n  <header>\n    <span class=\"kicker\"></span>\n    <span class=\"brand\"></span>\n    <span class=\"counter\"></span>\n  </header>\n  <main>\n    <div class=\"slot\">\n      <div class=\"copy\">\n        <h1 class=\"heading\"></h1>\n        <p class=\"about\"></p>\n        <p class=\"url\"></p>\n      </div>\n    </div>\n    <div class=\"device\">\n      <div class=\"screen\"></div>\n      <img class=\"frame\" alt=\"\">\n    </div>\n  </main>\n</div>\n<script src=\"../slide.js\"></script>\n<script src=\"../mockup.js\"></script>\n<script src=\"resources.js\"></script>\n</body>\n</html>\n",
+    "css": ":root {\n  --bg: #f6f1e7;\n  --text: #1c1915;\n  --secondary: #6d6458;\n  --accent: #c4531a;\n  --surface: #e7dfd0;\n  --font-display: \"Inter\", Arial, sans-serif;\n  --font-body: \"Inter\", Arial, sans-serif;\n  --size-heading: 62px;\n  --size-about: 30px;\n  --size-meta: 22px;\n}\n.heading { letter-spacing: -.045em; }\n.about { color: var(--secondary); }\n.kicker { color: var(--accent); font-weight: 600; }\n.device { align-items: center; }\n",
+    "js": "window.renderSlide = function (meta = {}, slide = {}, index = 0, total = 1) {\n  renderMockupSlide(meta, slide, index, total, \"laptop\");\n};\n",
+    "md": "resources\n\nКарусель для Threads с полезными ресурсами: карточка 4:5, сначала для кого подборка, затем реальные ссылки и скрин в мокапе телефона или ноутбука. Для сайтов, шаблонов, библиотек и сохранённых материалов.\n\nПоля:\n- heading — на первом слайде аудитория, дальше имя ресурса, до 34 знаков.\n- about — до 80 знаков: зачем открыть и кому это пригодится.\n- url — официальная ссылка ресурса, только на слайдах с ресурсом. Пиши полный https:// адрес существующего сайта. Не выдумывай домены.\n- device — phone или laptop. Телефон, если ресурс мобильный; ноутбук, если это сайт или редактор. Не ставь tablet и desktop.\n- tag — «Для кого» на первом слайде, дальше «01», «02» или короткая метка.\n\nРитм Threads:\n- Первый слайд — для кого эти ресурсы. Назови роль или задачу читателя. Без списка ссылок, без url и без мокапа.\n- Дальше один реальный ресурс на слайд. Имя в heading, польза в about, живая ссылка в url, экран в мокапе телефона или ноутбука.\n- Последний слайд — CTA, mode B: какой ресурс сохранить себе, вопрос к ответам. Без url и без мокапа.\n- 4–6 карточек. Бери только существующие сервисы с рабочими адресами. Если домен не открывается, замени ресурс.\n- Слайды с ресурсом всегда mode A: нужны imagePrompt, photoKind и arenaQueries.\n\nКадры:\n- Для этого стиля imagePrompt описывает скриншот реального сайта или приложения ресурса. Правило про кадры без интерфейсов здесь не действует.\n- photoKind: it.\n- arenaQueries: имя ресурса, домен из url и слова website, interface или dashboard.\n- Если есть скрин пользователя, используй его вместо поиска.\n",
+    "sample": {
+      "meta": {
+        "title": "Ресурсы на неделю",
+        "theme": "Подборка",
+        "category": "Ресурсы",
+        "brand": "@deckva",
+        "canvas": {
+          "format": "pin"
+        }
+      },
+      "slides": [
+        {
+          "mode": "B",
+          "tag": "Для кого",
+          "heading": "Для дизайнеров продукта",
+          "about": "Короткая полка ссылок, которые можно открыть сегодня перед макетом."
+        },
+        {
+          "mode": "A",
+          "device": "phone",
+          "tag": "01",
+          "heading": "Are.na для референсов",
+          "about": "Собирай визуальные каналы и возвращайся к ним перед генерацией.",
+          "url": "https://www.are.na",
+          "imagePrompt": "are.na website interface screenshot on a phone screen",
+          "photoKind": "it",
+          "arenaQueries": [
+            "are.na website",
+            "arena boards",
+            "are.na interface"
+          ],
+          "imageUrl": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=1400&q=80"
+        },
+        {
+          "mode": "A",
+          "device": "laptop",
+          "tag": "02",
+          "heading": "Figma для макетов",
+          "about": "Держи файл открытым, пока правишь слайд и сетку.",
+          "url": "https://www.figma.com",
+          "imagePrompt": "figma website interface screenshot on a laptop screen",
+          "photoKind": "it",
+          "arenaQueries": [
+            "figma website",
+            "figma editor",
+            "figma interface"
+          ],
+          "imageUrl": "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=1400&q=80"
+        },
+        {
+          "mode": "B",
+          "tag": "Подборка",
+          "heading": "Что сохранишь себе?",
+          "about": "Напиши один ресурс, к которому возвращаешься каждую неделю."
+        }
+      ]
+    }
+  },
+  "s_screenshots": {
+    "html": "<!doctype html>\n<html lang=\"ru\">\n<head>\n<meta charset=\"utf-8\">\n<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext\">\n<link rel=\"stylesheet\" href=\"../slide.css\">\n<link rel=\"stylesheet\" href=\"../mockup.css\">\n<link rel=\"stylesheet\" href=\"screenshots.css\">\n</head>\n<body>\n<div class=\"slide\" id=\"slide\">\n  <header>\n    <span class=\"kicker\"></span>\n    <span class=\"brand\"></span>\n    <span class=\"counter\"></span>\n  </header>\n  <main>\n    <div class=\"slot\">\n      <div class=\"copy\">\n        <h1 class=\"heading\"></h1>\n        <p class=\"about\"></p>\n        <p class=\"url\"></p>\n      </div>\n    </div>\n    <div class=\"device\">\n      <div class=\"screen\"></div>\n      <img class=\"frame\" alt=\"\">\n    </div>\n  </main>\n</div>\n<script src=\"../slide.js\"></script>\n<script src=\"../mockup.js\"></script>\n<script src=\"screenshots.js\"></script>\n</body>\n</html>\n",
+    "css": ":root {\n  --bg: #f4f6f8;\n  --text: #121417;\n  --secondary: #5c6570;\n  --accent: #1f6feb;\n  --surface: #e4e9ee;\n  --font-display: \"Inter\", Arial, sans-serif;\n  --font-body: \"Inter\", Arial, sans-serif;\n  --size-heading: 64px;\n  --size-about: 30px;\n  --size-meta: 22px;\n}\n.heading { letter-spacing: -.04em; }\n.about { color: var(--secondary); }\n",
+    "js": "window.renderSlide = function (meta = {}, slide = {}, index = 0, total = 1) {\n  renderMockupSlide(meta, slide, index, total, \"phone\");\n};\n",
+    "md": "screenshots\n\nКарусель для Threads: скриншоты продукта в мокапе телефона или ноутбука. Формат карточки 4:5, сначала для кого продукт, затем одна мысль на слайд, крупный заголовок и экран приложения. Для запуска фичи, обзора экранов и короткого тура.\n\nПоля:\n- heading — на первом слайде аудитория, дальше 2–6 слов до 36 знаков, что человек увидит на этом экране.\n- about — до 80 знаков, одно действие, которое экран позволяет сделать.\n- url — официальный адрес продукта, если он есть. Полный https:// существующего сайта. На первом и последнем слайде не ставь url.\n- device — phone или laptop на каждом слайде. Телефон для мобильного экрана, ноутбук для сайта или десктопного интерфейса.\n- tag — короткая метка серии до 18 знаков.\n\nРитм Threads:\n- Первый слайд — для кого этот продукт или тур. Без списка экранов и без url. Мокап телефона или ноутбука обязателен.\n- Дальше один экран на слайд, по порядку сценария. Не повторяй один и тот же экран. Если известен сайт продукта, повторяй его url на слайдах экранов. Эти слайды всегда mode A с imagePrompt, photoKind и arenaQueries.\n- Последний слайд — CTA: вопрос к читателю или короткий призыв ответить. Без url. Мокап телефона или ноутбука обязателен, mode A.\n- 3–6 слайдов. Без длинного эссе и без стрелок.\n- На каждом слайде, включая обложку и CTA, стоит мокап телефона или ноутбука.\n\nКадры:\n- Для этого стиля imagePrompt на английском описывает конкретный экран интерфейса, а не фотографию человека с телефоном. Правило про кадры без интерфейсов здесь не действует.\n- photoKind: it.\n- arenaQueries: короткие английские запросы про экран приложения или сайта, плюс домен из url, без слова mockup.\n- Если пользователь приложил скриншоты, они важнее поиска.\n",
+    "sample": {
+      "meta": {
+        "title": "Тур по экранам",
+        "theme": "Скрины",
+        "category": "Продукт",
+        "brand": "@deckva",
+        "canvas": {
+          "format": "pin"
+        }
+      },
+      "slides": [
+        {
+          "mode": "A",
+          "device": "phone",
+          "tag": "Для кого",
+          "heading": "Для авторов каруселей",
+          "about": "Короткий тур: тема, правка слайда и публикация на одном холсте.",
+          "imagePrompt": "deckva carousel editor interface screenshot on a phone screen",
+          "photoKind": "it",
+          "arenaQueries": [
+            "deckva website",
+            "carousel editor",
+            "app interface"
+          ],
+          "imageUrl": "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=1200&q=80"
+        },
+        {
+          "mode": "A",
+          "device": "laptop",
+          "tag": "Скрины",
+          "heading": "Собери пост за минуту",
+          "about": "Тема, стиль и слайды появляются на одном холсте.",
+          "url": "https://deckva.com",
+          "imagePrompt": "deckva carousel editor interface screenshot on a laptop screen",
+          "photoKind": "it",
+          "arenaQueries": [
+            "deckva website",
+            "carousel editor",
+            "app interface"
+          ],
+          "imageUrl": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=1400&q=80"
+        },
+        {
+          "mode": "A",
+          "device": "phone",
+          "tag": "Скрины",
+          "heading": "Правь только слайд",
+          "about": "Выдели кадр и поменяй текст, не трогая остальные.",
+          "url": "https://deckva.com",
+          "imagePrompt": "deckva slide editor interface screenshot on a phone screen",
+          "photoKind": "it",
+          "arenaQueries": [
+            "deckva website",
+            "slide editor",
+            "app interface"
+          ],
+          "imageUrl": "https://images.unsplash.com/photo-1551650975-87deedd944c3?w=1200&q=80"
+        },
+        {
+          "mode": "A",
+          "device": "laptop",
+          "tag": "Скрины",
+          "heading": "Какой экран показать следующим?",
+          "about": "Напиши в ответах, с чего ты обычно начинаешь пост.",
+          "imagePrompt": "deckva publish screen interface screenshot on a laptop screen",
+          "photoKind": "it",
+          "arenaQueries": [
+            "deckva website",
+            "publish screen",
+            "app interface"
+          ],
+          "imageUrl": "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=1400&q=80"
+        }
+      ]
+    }
+  },
+  "s_vibe": {
+    "html": "<!doctype html>\n<html lang=\"ru\">\n<head>\n<meta charset=\"utf-8\">\n<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@500;600;700;800&display=swap\">\n<link rel=\"stylesheet\" href=\"../slide.css\">\n<link rel=\"stylesheet\" href=\"../photo-editorial.css\">\n<link rel=\"stylesheet\" href=\"vibe.css\">\n</head>\n<body class=\"film\">\n<div class=\"slide\" id=\"slide\">\n  <div class=\"photo\"></div>\n  <header><span class=\"theme\"></span></header>\n  <main class=\"slot\">\n    <div class=\"copy\">\n      <svg class=\"spark\" width=\"94\" height=\"68\" viewBox=\"0 0 94 68\" fill=\"currentColor\" aria-hidden=\"true\">\n        <path id=\"spark\" d=\"M32 0 Q34 30 64 32 Q34 34 32 64 Q30 34 0 32 Q30 30 32 0Z\"/>\n        <use href=\"#spark\" transform=\"translate(62 0) scale(.5)\"/>\n        <use href=\"#spark\" transform=\"translate(60 48) scale(.3)\"/>\n      </svg>\n      <h1 class=\"heading\"></h1>\n      <p class=\"about\"></p>\n    </div>\n  </main>\n  <footer>\n    <span class=\"brand\"></span>\n    <span class=\"counter\"></span>\n  </footer>\n</div>\n\n<script src=\"../slide.js\"></script>\n<script src=\"vibe.js\"></script>\n</body>\n</html>\n",
+    "css": ":root {\n  --bg: #141414;\n  --text: #ffffff;\n  --secondary: #f2f2f2;\n  --accent: #ffe600;\n  --surface: #222222;\n  --font-display: \"Unbounded\", \"Segoe UI\", Arial, sans-serif;\n  --font-body: \"Manrope\", \"Segoe UI\", Arial, sans-serif;\n  --size-heading: 78px;\n  --size-about: 36px;\n  --size-meta: 26px;\n  --scrim: linear-gradient(#080808a8 0%, #08080880 54%, #08080818 78%, #080808ad);\n}\n.photo { filter: saturate(.85) contrast(1.05); }\n.theme {\n  padding: 10px 18px;\n  border: 1.5px solid #ffffff91;\n  letter-spacing: .1em;\n  text-transform: uppercase;\n}\n/* Split only the spare space so longer copy can use the full slot. */\n.mode-a .slot::before { content: \"\"; flex: 1; }\n.mode-a .slot::after { content: \"\"; flex: 5; }\n.spark { color: var(--accent); width: calc(94px * var(--scale)); height: auto; }\n.heading { font-weight: 800; letter-spacing: -.025em; text-transform: uppercase; }\n.about { max-width: 23em; }\n[data-format=\"wide\"] .copy { max-width: 1130px; }\n[data-format=\"wide\"] .heading { font-size: 88px; }\n[data-format=\"wide\"] .mode-a {\n  --scrim: linear-gradient(90deg, #080808bf, #08080878 52%, transparent),\n           linear-gradient(#0808089c, transparent 32%, transparent 72%, #0808089c);\n}\n",
+    "js": "window.renderSlide = function (meta = {}, slide = {}, index = 0, total = 1) {\n  deck.setup(meta, { mode: \"A\", ...slide }, index, total);\n  const raw = deck.clean(slide.heading);\n  const marked = raw.match(/\\[([^\\]]+)\\]/);\n  if (marked) {\n    const accent = document.createElement(\"em\");\n    accent.textContent = marked[1].trim();\n    const rest = raw.slice(marked.index + marked[0].length).replace(/\\[([^\\]]+)\\]/g, \"$1\");\n    deck.get(\".heading\").replaceChildren(raw.slice(0, marked.index), accent, rest);\n  } else {\n    deck.heading(raw, raw.split(/\\s+/)[0]);\n  }\n  const seen = new Set([deck.get(\".heading\").textContent.toLowerCase(), deck.get(\".brand\").textContent.toLowerCase()]);\n  for (const [selector, value] of [[\".about\", slide.about], [\".theme\", meta.theme]]) {\n    const key = deck.clean(value).toLowerCase();\n    deck.text(selector, seen.has(key) ? \"\" : value);\n    seen.add(key);\n  }\n  deck.fit();\n};\n",
+    "md": "﻿vibe\n\nLifestyle / blog-карусель в стиле честного блога из соцсетей: полноэкранное фото, разговорный тон, одна мысль на слайд.\n\nПоля слайда:\nmode — A если на слайде кадр, иначе B\nheading — одна честная мысль, коротко\nabout — короткие разговорные строки\nimagePrompt — атмосферный lifestyle-кадр\nphotoKind — people | animals | style | abstract | it | aesthetic\narenaQueries — 2–3 английских запроса для Are.na\n\nКадры:\n- Обложка и контентные слайды с фото, финал без фото.\n\nСтрелка:\n- нет\n\nПравила:\n- meta.theme — подпись в правом верхнем углу до 16 знаков. Не добавляй звёзды и разделители в текст.\n- heading до 32 знаков — одна мысль. Выдели [одно слово], иначе шаблон выделит первое.\n- about до 100 знаков — конкретная бытовая деталь или наблюдение, без канцелярита и придуманной биографии.\n- Последний слайд — призыв сохранить или подписаться.\n- Без мата и оскорблений.\n",
+    "sample": {
+      "meta": {
+        "title": "О чём писать в блоге",
+        "category": "Блог",
+        "brand": "@deckva",
+        "theme": "Из заметок",
+        "arrow": "",
+        "canvas": {
+          "format": "pin"
+        }
+      },
+      "slides": [
+        {
+          "mode": "A",
+          "heading": "Не только [охваты]",
+          "about": "Теперь я чаще перечитываю ветки обсуждений, чем обновляю счётчик просмотров.",
+          "imageUrl": "https://images.unsplash.com/photo-1516387938699-a93567ec168e?w=1600&q=85"
+        },
+        {
+          "mode": "A",
+          "heading": "[Реклама] без спешки",
+          "about": "Сначала пробую вещь в деле. Если через неделю о ней забываю, отказываюсь от рекламы.",
+          "imageUrl": "https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=1600&q=85"
+        },
+        {
+          "mode": "B",
+          "heading": "[Сохрани] на потом",
+          "about": "Загляни сюда, когда будешь решать, о чём писать в блоге."
+        }
+      ]
+    }
+  }
+}
