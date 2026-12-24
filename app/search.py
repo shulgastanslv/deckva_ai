@@ -42,7 +42,9 @@ _GRAPHIC = re.compile(
     r"\b(?:typography|typeface|lettering|poster|flyer|infographic|screenshot|screen shot|"
     r"quote|meme|mockup|template|logo|branding|watermark|collage|book cover|album cover|"
     r"graphic design|web design|illustration|painting|drawing|render|vector|"
-    r"плакат|афиша|цитата|скриншот|логотип|типографика|иллюстрация|открытка)\b",
+    r"book page|scan|scanned|document|pdf|manuscript|comments|comment thread|tweet|chat ui|"
+    r"плакат|афиша|цитата|скриншот|логотип|типографика|иллюстрация|открытка|"
+    r"страница книги|скан|документ|комментар)\b",
     re.I,
 )
 _STOP = set(
@@ -167,7 +169,7 @@ def _candidate(block: dict, position: int, query_rank: int, *, loose: bool = Fal
         return None
     title = " ".join(str(v or "") for v in (block.get("title"), image.get("filename"), image.get("alt_text")))
     graphic = _GRAPHIC.search(title.replace("_", " ").replace("-", " "))
-    if graphic and not loose and not (allow_ui and graphic.group(0).casefold() in {"screenshot", "screen shot", "скриншот"}):
+    if graphic and not (allow_ui and graphic.group(0).casefold() in {"screenshot", "screen shot", "скриншот"}):
         return None
     url = _image_url(image)
     if not url:

@@ -64,8 +64,8 @@ _TEXT_KINDS = {"kicker", "heading", "body", "caption", "metric", "label", "cta",
 _CODE_LINE = re.compile(r"^(?:\$ |>>> |cargo |rustc |rustup |npm |pnpm |pip |python |git |curl )", re.I)
 _FENCE = re.compile(r"```(?:\w+)?\n?(.*?)```", re.S)
 _SIZE = {
-    "presentation": {"heading": 92, "body": 34, "kicker": 32, "metric": 84, "quote": 56},
-    "carousel": {"heading": 56, "body": 28, "kicker": 20, "metric": 72, "quote": 40},
+    "presentation": {"heading": 92, "body": 48, "kicker": 32, "metric": 84, "quote": 56},
+    "carousel": {"heading": 56, "body": 42, "kicker": 20, "metric": 72, "quote": 40},
     "reel": {"heading": 64, "body": 28, "kicker": 22, "metric": 72, "quote": 44},
 }
 
@@ -343,8 +343,8 @@ def _rows(groups: list[dict[str, Any]]) -> list[list[dict[str, Any]]]:
 
 def _bump_type(groups: list[dict[str, Any]], scale: float, fmt: str) -> None:
     caps = {
-        "presentation": {"heading": 132, "quote": 88, "metric": 112, "card": 56, "body": 40},
-        "carousel": {"heading": 76, "quote": 56, "metric": 84, "card": 48, "body": 34},
+        "presentation": {"heading": 132, "quote": 88, "metric": 112, "card": 56, "body": 56},
+        "carousel": {"heading": 76, "quote": 56, "metric": 84, "card": 48, "body": 48},
     }
     limits = caps.get(fmt) or caps["carousel"]
     for group in groups:
@@ -474,7 +474,9 @@ _CARD_LAYOUTS = {"cards", "columns", "metrics"}
 _PHOTO_LAYOUTS = {"cover", "split"}
 _PRESENTATION_RHYTHM = ("cover", "split", "stack", "columns", "quote", "metrics", "close")
 _MINOR_KINDS = {"kicker", "caption", "label"}
-_PRESENTATION_MIN = {"heading": 64, "quote": 48, "metric": 56, "card": 32, "body": 32, "code": 28, "cta": 32}
+_WORD = re.compile(r"[^\W\d_]+", re.U)
+_PRESENTATION_MIN = {"heading": 64, "quote": 48, "metric": 56, "card": 48, "body": 48, "code": 28, "cta": 48}
+_CAROUSEL_MIN = {"body": 42, "card": 42, "cta": 42}
 
 
 def _card_item(item: dict[str, Any]) -> dict[str, Any]:
@@ -487,7 +489,7 @@ def _card_item(item: dict[str, Any]) -> dict[str, Any]:
         "about": "",
         "prompt": "",
         "src": "",
-        "size": 32,
+        "size": 48,
         "align": "left",
         "weight": "normal",
         "font": "body",
@@ -495,13 +497,52 @@ def _card_item(item: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _drop_minor_items(groups: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def _words(text: object) -> list[str]:
+    return _WORD.findall(str(text or ""))
+
+
+def _stray_label(item: dict[str, Any], heading: str, about: str) -> bool:
+    kind = str(item.get("kind") or "")
+    if kind in _MINOR_KINDS:
+        return True
+    if kind not in {"heading", "body", "quote"}:
+        return False
+    text = str(item.get("text") or "").strip()
+    words = _words(text)
+    if len(words) != 1 or any(ch.isdigit() for ch in text):
+        return False
+    folded = text.casefold()
+    if folded in {heading.casefold(), about.casefold()}:
+        return False
+    return bool(heading or about)
+
+
+def _drop_minor_items(groups: list[dict[str, Any]], heading: str = "", about: str = "") -> list[dict[str, Any]]:
     cleaned = []
     for group in groups:
-        items = [item for item in group.get("items") or [] if item.get("kind") not in _MINOR_KINDS]
+        items = [item for item in group.get("items") or [] if not _stray_label(item, heading, about)]
         if items or _is_media(group):
             cleaned.append({**group, "items": items})
     return cleaned
+
+
+def _copy_anchor(slide: dict[str, Any]) -> tuple[str, str]:
+    heading = str(slide.get("heading") or "").strip()
+    if not heading:
+        heading = next((str(item.get("text") or "") for group in slide.get("groups") or [] for item in group.get("items") or [] if item.get("kind") == "heading"), "")
+    bodies = [
+        str(item.get("text") or "").strip()
+        for group in slide.get("groups") or []
+        for item in group.get("items") or []
+        if item.get("kind") in {"body", "quote"} and str(item.get("text") or "").strip()
+    ]
+    about = max(bodies, key=lambda text: (len(_words(text)), len(text)), default=str(slide.get("about") or "").strip())
+    return heading, about
+
+
+def drop_noise_slide(slide: dict[str, Any]) -> dict[str, Any]:
+    heading, about = _copy_anchor(slide)
+    return {**slide, "groups": _drop_minor_items(_clone_groups(slide), heading, about)}
 
 
 def align_presentation_slide(slide: dict[str, Any]) -> dict[str, Any]:
@@ -509,7 +550,8 @@ def align_presentation_slide(slide: dict[str, Any]) -> dict[str, Any]:
     if layout == "fullbleed":
         layout = "split"
         slide = {**slide, "layout": layout}
-    groups = _drop_minor_items(_clone_groups(slide))
+    heading, about = _copy_anchor(slide)
+    groups = _drop_minor_items(_clone_groups(slide), heading, about)
     if layout in _CARD_LAYOUTS:
         return {**slide, "groups": groups}
     copy_items: list[dict[str, Any]] = []
@@ -602,7 +644,7 @@ def pack_presentation(slide: dict[str, Any], direction: str = "photo-right") -> 
             if item.get("kind") in {"heading", "quote"}:
                 item["size"] = max(int(item.get("size") or 72), 108)
             elif item.get("kind") in {"body", "cta"}:
-                item["size"] = max(int(item.get("size") or 28), 34)
+                item["size"] = max(int(item.get("size") or 48), 48)
     return {**slide, "groups": _fit_groups(copy or groups)}
 
 
@@ -728,9 +770,11 @@ def _text_height(text: str, size: int, width: float) -> float:
 
 
 def _min_type(kind: str, fmt: str) -> int:
-    if fmt != "presentation":
-        return 16
-    return _PRESENTATION_MIN.get(kind, 32)
+    if fmt == "presentation":
+        return _PRESENTATION_MIN.get(kind, 32)
+    if fmt == "carousel":
+        return _CAROUSEL_MIN.get(kind, 16)
+    return 16
 
 
 def _fit_size(text: str, size: int, width: float, height: float, floor: int = 16) -> int:
@@ -841,7 +885,7 @@ def slide_objects(meta: dict[str, Any], slide: dict[str, Any], index: int, total
     for group in slide.get("groups") or []:
         group_id = f"s{index}-{group['id']}"
         gx, gy, gw, gh = _px(group["box"], width, height)
-        items = [item for item in group.get("items") or [] if not (fmt == "presentation" and item.get("kind") in _MINOR_KINDS)]
+        items = [item for item in group.get("items") or [] if not (fmt in _TIGHT_FORMATS and item.get("kind") in _MINOR_KINDS)]
         has_card = any(item["kind"] in {"card", "metric"} for item in items)
         media_only = items and all(item["kind"] == "image" for item in items)
         on_block = bool(has_card or (items and not media_only and group["id"] != "copy"))
@@ -962,6 +1006,8 @@ def build_fabric(meta: dict[str, Any], slides: list[dict[str, Any]]) -> dict[str
     from_pins = fmt == "carousel" and bool(meta.get("from_pins"))
     style = None if from_pins else styles.get(str(meta.get("style") or "")) if fmt in {"carousel", "presentation"} else None
     slides = [normalize_slide(slide, index, fmt) for index, slide in enumerate(slides)]
+    if fmt in _TIGHT_FORMATS:
+        slides = [drop_noise_slide(slide) for slide in slides]
     if style:
         slides = [styles.dress_slide(slide, style) for slide in slides]
         meta = {**meta, "fonts": fonts_of(style["fonts"])}

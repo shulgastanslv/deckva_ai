@@ -7,9 +7,16 @@ from typing import Any
 import compose
 import config
 import llm
+import media
 import models
 import search
 from search import search_arena_for_images
+
+_CHECK_SYSTEM = """Look at this image and decide if it can be a carousel background.
+Return JSON only: {"ok": true}
+ok is true only for a photograph or aesthetic visual: people, objects, places, textures, fashion, street, food, nature.
+ok is false for a screenshot, UI, comments thread, book or magazine page, document, scan, PDF, poster, slide, or any picture whose main content is readable text.
+"""
 
 _CONVERT_SYSTEM = """You convert one found Pinterest-style photo into editable Fabric layers.
 Return JSON only:
@@ -21,7 +28,7 @@ Return JSON only:
     {"id":"media","box":{"x":0.0,"y":0.0,"w":1.0,"h":1.0},"items":[{"kind":"image"}]},
     {"id":"copy","box":{"x":0.08,"y":0.62,"w":0.84,"h":0.28},"items":[
       {"kind":"heading","text":"","size":64,"align":"left"},
-      {"kind":"body","text":"","size":28,"align":"left"}
+      {"kind":"body","text":"","size":42,"align":"left"}
     ]}
   ]
 }
@@ -32,10 +39,60 @@ Rules:
 - Match THIS pin. Do not reuse the same text box on every slide.
 - Boxes are fractions of the canvas, from 0 to 1. Keep text inside 6% margins.
 - Fonts must be chosen from the allowed list. Display and body may differ.
-- Heading size 52-76. Body size 26-34. Text blocks stack and never overlap.
+- Heading size 52-76. Body size 42-48. Text blocks stack and never overlap.
+- Do not add kickers, captions, or a lone leftover word. Keep the given heading and body only.
 - Palette comes from the pin: background, type, secondary, accent. Type must contrast the area behind it.
 - layout is one of: cover, split, stack, quote, close.
 """
+
+
+def _image_url(result: dict[str, Any]) -> str:
+    images = result.get("images") or []
+    first = images[0] if images and isinstance(images[0], dict) else {}
+    url = str(first.get("url") or "")
+    if not url and first.get("b64_json"):
+        url = "data:image/png;base64," + str(first.get("b64_json"))
+    return url
+
+
+def background_ok(url: str) -> bool:
+    if not url:
+        return False
+    try:
+        raw = llm.chat_json(
+            system=_CHECK_SYSTEM,
+            user=[
+                {"type": "text", "text": "Can this image be a clean carousel background?"},
+                {"type": "image_url", "image_url": {"url": url}},
+            ],
+            temperature=0.1,
+            timeout=45,
+            title="carousel-bg-check",
+            model=models.for_task("vision"),
+        )
+    except Exception:
+        return False
+    return bool(raw.get("ok"))
+
+
+def generate_background(prompt: str, photo_filter: dict[str, str], assets: list[str] | None = None) -> str:
+    scene = (
+        f"{prompt}. {photo_filter.get('query') or 'aesthetic photo'}. "
+        "Pinterest-style vertical photograph for a carousel background. "
+        "Real subject, tactile light, quiet area for later type. "
+        "No text, no letters, no words, no captions, no logos, no watermarks, no screenshots, no book pages, no UI."
+    )[:1800]
+    try:
+        result = media.generate_image(
+            scene,
+            model=models.image_for("carousel"),
+            aspect_ratio=compose.aspect_for("carousel"),
+            references=[item for item in (assets or []) if item][:4],
+            resolution="2K",
+        )
+    except Exception:
+        return ""
+    return _image_url(result)
 
 
 def search_pins(
@@ -43,6 +100,7 @@ def search_pins(
     *,
     topic: str,
     photo_filter: str | None = None,
+    assets: list[str] | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, str]]:
     chosen = search.pick_photo_filter(photo_filter)
     token = config.require_env("ARENA_TOKEN")
@@ -52,14 +110,21 @@ def search_pins(
         prompt = str(slide.get("imagePrompt") or slide.get("heading") or topic).strip() or topic
         found = search_arena_for_images(
             topic,
-            1,
+            3,
             bearer_token=token,
             photo_kind=chosen["id"],
             image_prompt=prompt,
             heading=str(slide.get("heading") or ""),
             exclude_urls=used,
         )
-        url = found[0] if found else ""
+        url = ""
+        for candidate in found:
+            if background_ok(candidate):
+                url = candidate
+                break
+            used.add(candidate)
+        if not url:
+            url = generate_background(prompt, chosen, assets)
         if url:
             used.add(url)
         groups = [
@@ -81,7 +146,7 @@ def search_pins(
             if heading:
                 items.append({"kind": "heading", "text": heading, "size": 64, "align": "left", "weight": "bold", "font": "display", "prompt": "", "src": "", "about": "", "color": ""})
             if about:
-                items.append({"kind": "body", "text": about, "size": 28, "align": "left", "weight": "normal", "font": "body", "prompt": "", "src": "", "about": "", "color": ""})
+                items.append({"kind": "body", "text": about, "size": 42, "align": "left", "weight": "normal", "font": "body", "prompt": "", "src": "", "about": "", "color": ""})
             groups[1]["items"] = items
         out.append(compose.normalize_slide({**slide, "layout": slide.get("layout") or "cover", "groups": groups, "imageUrl": url, "imagePrompt": prompt}, index, "carousel"))
     return out, chosen
@@ -148,7 +213,7 @@ def convert_pin(slide: dict[str, Any], *, language: str, index: int, total: int)
         if heading and not any(item.get("kind") == "heading" for item in texts):
             texts.insert(0, {"kind": "heading", "text": heading, "size": 64})
         if about and not any(item.get("kind") == "body" for item in texts):
-            texts.append({"kind": "body", "text": about, "size": 28})
+            texts.append({"kind": "body", "text": about, "size": 42})
         for item in texts:
             if item.get("kind") == "heading" and heading:
                 item["text"] = heading

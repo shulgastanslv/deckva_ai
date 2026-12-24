@@ -29,6 +29,7 @@ _TITLE_TASK = {
     "user-image-vision": "vision",
     "deckva-describe": "vision",
     "carousel-pin-convert": "vision",
+    "carousel-bg-check": "vision",
 }
 
 

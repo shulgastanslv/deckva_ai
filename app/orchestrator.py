@@ -50,7 +50,7 @@ Return JSON only:
       "id": "copy",
       "items": [
         {"kind":"heading","text":"","size":72,"align":"left"},
-        {"kind":"body","text":"","size":32},
+        {"kind":"body","text":"","size":48},
         {"kind":"card","text":"","about":""},
         {"kind":"metric","text":"","about":""},
         {"kind":"image","prompt":""}
@@ -64,8 +64,8 @@ Rules:
 - Every carousel slide has an image item. Its prompt is a short English Are.na search query for the real subject of that slide.
 - Use only facts from the brief. If the user pasted slide text, keep that wording.
 - Do not invent prices, ratings, discounts, or statistics.
-- kind is one of: heading, body, metric, cta, quote, card, image, shape, code. Presentations do not use kickers, captions, or tiny labels.
-- Presentation type stays large: heading at least 64, body at least 32. Never stack two text blocks on the same pixels.
+- kind is one of: heading, body, metric, cta, quote, card, image, shape, code. Carousels and presentations do not use kickers, captions, tiny labels, or a lone leftover word where slide numbering would sit.
+- Presentation type stays large: heading at least 64, body at least 48. Carousel body at least 42. Never stack two text blocks on the same pixels.
 - Put commands, snippets, and fenced code into a separate code item. Do not mix code into a body paragraph.
 - A group stacks items from top to bottom. Cards and metrics belong in their own groups, side by side.
 - Card about text is two to four short lines, enough to fill the card without empty space.
@@ -94,7 +94,8 @@ Rules:
 - Fill the canvas. Do not leave tall empty card bodies. A card box ends just below its text.
 - Blocks stay transparent. Never paint a group with white, tint, or any fill.
 - heading size: presentation 72-140, carousel 44-72, reel 48-80.
-- Presentation body size stays 32 or larger. Text blocks stack with a clear gap and never overlap.
+- Presentation body size stays 48 or larger. Carousel body size stays 42 or larger. Text blocks stack with a clear gap and never overlap.
+- Do not place kickers, captions, or a single stray word as slide numbering.
 - Use the given palette colors only.
 - Presentation photos stay inset with margins. Keep text in the opposite column from the photo.
 """
@@ -138,9 +139,7 @@ def plan_design(
         design["style"] = chosen["id"]
         design["fonts"] = dict(chosen["fonts"])
         design["direction"] = design.get("direction") or chosen["label"]
-        picked = palettes.pick() if fmt == "presentation" else palettes.pick(chosen.get("palette_family"))
-    else:
-        picked = palettes.pick()
+    picked = palettes.pick()
     design["palette"] = {key: picked[key] for key in ("bg", "text", "secondary", "accent", "surface")}
     if fmt == "presentation":
         design["layer_direction"] = "photo-right"

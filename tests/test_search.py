@@ -77,6 +77,24 @@ class ArenaSearchTests(unittest.TestCase):
             found = search.search_arena_for_images("zzzz-no-hit", 1, bearer_token="token")
         self.assertEqual(found, ["https://images.are.na/fallback.jpg"])
 
+    def test_fallback_rejects_screenshots_and_book_pages(self) -> None:
+        class FakeResponse:
+            def raise_for_status(self) -> None:
+                return None
+
+            def json(self) -> dict:
+                return {
+                    "data": [
+                        _block("https://images.are.na/screen.jpg", title="screenshot comments"),
+                        _block("https://images.are.na/book.jpg", title="book page scan"),
+                        _block("https://images.are.na/photo.jpg", title="rabbit photo"),
+                    ]
+                }
+
+        with patch("search.requests.get", return_value=FakeResponse()):
+            found = search.search_arena_for_images("rabbit", 3, bearer_token="token")
+        self.assertEqual(found, ["https://images.are.na/photo.jpg"])
+
 
 if __name__ == "__main__":
     unittest.main()

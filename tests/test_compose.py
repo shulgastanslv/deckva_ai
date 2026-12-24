@@ -118,7 +118,7 @@ class ComposeTests(unittest.TestCase):
         self.assertGreater(min(bottoms), 1080 * 0.82)
         self.assertLess(max(bottoms) - min(obj["top"] for obj in surfaces), 1080 * 0.7)
 
-    def test_kicker_stays_inside_when_copy_box_is_near_the_edge(self) -> None:
+    def test_carousel_drops_word_kicker_and_keeps_heading_inside(self) -> None:
         slide = compose.normalize_slide(
             {
                 "layout": "stack",
@@ -127,8 +127,10 @@ class ComposeTests(unittest.TestCase):
                         "id": "copy",
                         "box": {"x": 0.95, "y": 0.1, "w": 0.2, "h": 0.5},
                         "items": [
-                            {"kind": "kicker", "text": "УРОВЕНЬ 04 / ПРОВЕРКА", "size": 22},
-                            {"kind": "heading", "text": "Дай другу поиграть", "size": 56},
+                            {"kind": "kicker", "text": "ранних", "size": 22},
+                            {"kind": "body", "text": "ранних", "size": 18},
+                            {"kind": "heading", "text": "04 · Каждый расход на ИИ", "size": 56},
+                            {"kind": "body", "text": "Польза должна быть видна сразу.", "size": 18},
                         ],
                     }
                 ],
@@ -139,17 +141,21 @@ class ComposeTests(unittest.TestCase):
         fabric = compose.build_fabric(
             {
                 "format": "carousel",
-                "palette": {"bg": "#F4F1EA", "text": "#171717", "secondary": "#6B6560", "accent": "#C4531A"},
+                "palette": {"bg": "#FF5A2A", "text": "#FFFFFF", "secondary": "#FFD6C8", "accent": "#FFFFFF"},
                 "fonts": {"display": "Manrope", "body": "Manrope"},
             },
             [slide],
         )
         width, height = compose.canvas_size("carousel")
-        kicker = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("id") == "s0-copy-0-kicker")
-        self.assertGreaterEqual(kicker["left"], 0)
-        self.assertGreaterEqual(kicker["top"], 0)
-        self.assertLessEqual(kicker["left"] + kicker["width"], width)
-        self.assertLessEqual(kicker["top"] + kicker["height"], height)
+        objects = fabric["slides"][0]["objects"]
+        self.assertFalse(any(obj.get("text") == "ранних" for obj in objects))
+        heading = next(obj for obj in objects if obj.get("infinityLayerRole") == "heading")
+        body = next(obj for obj in objects if obj.get("infinityLayerRole") == "body")
+        self.assertGreaterEqual(body["fontSize"], 42)
+        self.assertGreaterEqual(heading["left"], 0)
+        self.assertGreaterEqual(heading["top"], 0)
+        self.assertLessEqual(heading["left"] + heading["width"], width)
+        self.assertLessEqual(heading["top"] + heading["height"], height)
 
     def test_presentation_text_slide_fills_the_canvas(self) -> None:
         slide = compose.normalize_slide(
@@ -183,7 +189,7 @@ class ComposeTests(unittest.TestCase):
         body = next(obj for obj in texts if obj.get("infinityLayerRole") == "body")
         self.assertFalse(any(obj.get("infinityLayerRole") == "kicker" for obj in texts))
         self.assertGreaterEqual(heading["fontSize"], 72)
-        self.assertGreaterEqual(body["fontSize"], 32)
+        self.assertGreaterEqual(body["fontSize"], 48)
         self.assertGreaterEqual(body["top"], heading["top"] + heading["height"])
         bottom = max(obj["top"] + obj["height"] for obj in texts)
         self.assertGreater(bottom, 1080 * 0.42)
@@ -405,7 +411,7 @@ class ComposeTests(unittest.TestCase):
         heading = next(obj for obj in texts if obj.get("infinityLayerRole") == "heading")
         body = next(obj for obj in texts if obj.get("infinityLayerRole") == "body")
         self.assertGreaterEqual(heading["fontSize"], 64)
-        self.assertGreaterEqual(body["fontSize"], 32)
+        self.assertGreaterEqual(body["fontSize"], 48)
         self.assertGreaterEqual(body["top"], heading["top"] + heading["height"])
         numbered = compose.build_fabric(
             {

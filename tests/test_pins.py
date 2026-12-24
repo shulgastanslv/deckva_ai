@@ -3,6 +3,7 @@ from __future__ import annotations
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1] / "app"
 sys.path.insert(0, str(ROOT))
@@ -28,6 +29,33 @@ class PinFilterTests(unittest.TestCase):
         )
         self.assertTrue(queries)
         self.assertTrue(all("black and white photography" in query for query in queries))
+
+    def test_unsuitable_search_hit_is_replaced_by_generated_background(self) -> None:
+        slides = [
+            compose.normalize_slide(
+                {
+                    "layout": "cover",
+                    "heading": "Кролик",
+                    "groups": [{"id": "copy", "items": [{"kind": "heading", "text": "Кролик", "size": 64}]}],
+                },
+                0,
+                "carousel",
+            )
+        ]
+        with patch("pins.config.require_env", return_value="token"), patch(
+            "pins.search.pick_photo_filter", return_value={"id": "aesthetic", "query": "aesthetic photo"}
+        ), patch(
+            "pins.search_arena_for_images", return_value=["https://images.are.na/book-page.jpg"]
+        ), patch("pins.background_ok", return_value=False), patch(
+            "pins.media.generate_image",
+            return_value={"images": [{"url": "https://example.com/generated-bg.png"}]},
+        ) as image:
+            found, chosen = __import__("pins").search_pins(slides, topic="кролик")
+        self.assertEqual(chosen["id"], "aesthetic")
+        self.assertEqual(found[0]["imageUrl"], "https://example.com/generated-bg.png")
+        prompt = image.call_args.kwargs.get("prompt") or image.call_args.args[0]
+        self.assertIn("No text", prompt)
+        self.assertIn("aesthetic photo", prompt)
 
     def test_from_pins_keeps_vision_boxes_and_tight_leading(self) -> None:
         slide = compose.normalize_slide(

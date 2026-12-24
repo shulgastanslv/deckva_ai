@@ -97,11 +97,13 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
     design["slides"] = _lock_copy(design["slides"], locked, fmt)
     design["slides"] = _attach_user_images(design["slides"], prepared.assets)
     if fmt == "carousel":
-        design["slides"], photo_filter = pins.search_pins(design["slides"], topic=prepared.topic)
-        design["slides"], pin_palette, pin_fonts = pins.convert_pins(design["slides"], language=prepared.language)
+        design["slides"], photo_filter = pins.search_pins(
+            design["slides"],
+            topic=prepared.topic,
+            assets=[*prepared.assets, *prepared.references],
+        )
+        design["slides"], _, pin_fonts = pins.convert_pins(design["slides"], language=prepared.language)
         design["photo_filter"] = photo_filter["id"]
-        if pin_palette:
-            design["palette"] = {**design["palette"], **{key: pin_palette[key] for key in ("bg", "text", "secondary", "accent") if pin_palette.get(key)}}
         if pin_fonts:
             design["fonts"] = {**design["fonts"], **{key: pin_fonts[key] for key in ("display", "body") if pin_fonts.get(key)}}
     else:

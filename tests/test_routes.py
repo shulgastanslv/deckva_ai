@@ -64,7 +64,7 @@ class RouteTests(unittest.TestCase):
         design = _design()
         converted = {
             "layout": "cover",
-            "palette": {"bg": "#F4F1EA", "text": "#171717", "secondary": "#6B6560", "accent": "#C4531A"},
+            "palette": {"bg": "#111111", "text": "#FFFFFF", "secondary": "#AAAAAA", "accent": "#FF00AA"},
             "fonts": {"display": "Playfair Display", "body": "Manrope"},
             "groups": [
                 {"id": "media", "box": {"x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0}, "items": [{"kind": "image"}]},
@@ -76,17 +76,23 @@ class RouteTests(unittest.TestCase):
         ), patch("agent.orchestrator.place_text") as place, patch(
             "pins.config.require_env", return_value="arena-token"
         ), patch("pins.llm.chat_json", return_value=converted) as vision, patch(
+            "pins.background_ok", return_value=True
+        ), patch(
+            "pins.media.generate_image"
+        ) as image, patch(
             "pins.search_arena_for_images",
             return_value=["https://images.are.na/rabbit.jpg"],
         ) as search, patch("pins.search.pick_photo_filter", return_value={"id": "street", "query": "street photography"}):
             result = agent.produce(_prepared("carousel", "Сделай карусель про кролика"))
         place.assert_not_called()
+        image.assert_not_called()
         self.assertGreaterEqual(search.call_count, 1)
         self.assertEqual(search.call_args.kwargs["photo_kind"], "street")
         self.assertGreaterEqual(vision.call_count, 1)
         self.assertEqual(result["format"], "carousel")
         self.assertEqual(result["media"]["model"], "are.na")
         self.assertEqual(result["content"]["slides"][0]["imageUrl"], "https://images.are.na/rabbit.jpg")
+        self.assertEqual(result["fabric"]["meta"]["palette"]["bg"], design["palette"]["bg"])
         self.assertEqual(result["fabric"]["meta"]["photo_filter"], "street")
         self.assertTrue(result["fabric"]["meta"]["from_pins"])
         objects = result["fabric"]["slides"][0]["objects"]

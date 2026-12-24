@@ -91,13 +91,34 @@ class StyleApplyTests(unittest.TestCase):
         self.assertEqual(design["layer_direction"], "photo-right")
         self.assertEqual(design["slides"][1]["layout"], "split")
 
+    def test_carousel_picks_palette_like_presentation(self) -> None:
+        raw = {
+            "title": "Кролик",
+            "style": "aesthetic",
+            "slides": [{"layout": "cover", "groups": [{"id": "copy", "items": [{"kind": "heading", "text": "Кролик"}]}]}],
+        }
+        palette = {"id": "cool-blue-ink", "bg": "#D7EFFF", "text": "#102033", "secondary": "#34506A", "accent": "#1B4F8A", "surface": "transparent"}
+        with patch("orchestrator.llm.chat_json", return_value=raw), patch("orchestrator.palettes.pick", return_value=palette) as pick:
+            design = orchestrator.plan_design(
+                topic="Сделай карусель про кролика",
+                answers=[],
+                assets=[],
+                language="ru",
+                fmt="carousel",
+                slides_count=1,
+                style_name=None,
+                brand=None,
+            )
+        pick.assert_called_once_with()
+        self.assertEqual(design["palette"]["bg"], "#D7EFFF")
+
     def test_brutalism_forces_unbounded_and_stays_on_canvas(self) -> None:
         slide = compose.normalize_slide(
             {
                 "layout": "cover",
                 "groups": [
                     {"id": "media", "box": {"x": 0.08, "y": 0.55, "w": 0.84, "h": 0.32}, "items": [{"kind": "image", "src": "https://example.com/photo.png", "prompt": "coffee"}]},
-                    {"id": "copy", "box": {"x": 0.08, "y": 0.12, "w": 0.84, "h": 0.36}, "items": [{"kind": "kicker", "text": "ритуал", "size": 20}, {"kind": "heading", "text": "Кофе дома", "size": 56}]},
+                    {"id": "copy", "box": {"x": 0.08, "y": 0.12, "w": 0.84, "h": 0.36}, "items": [{"kind": "kicker", "text": "ритуал", "size": 20}, {"kind": "heading", "text": "Кофе дома", "size": 56}, {"kind": "body", "text": "Свари чашку без спешки.", "size": 28}]},
                 ],
             },
             0,
@@ -113,9 +134,10 @@ class StyleApplyTests(unittest.TestCase):
             [slide],
         )
         heading = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("text") == "Кофе дома")
-        kicker = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("infinityLayerRole") == "kicker")
+        body = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("infinityLayerRole") == "body")
         self.assertEqual(heading["fontFamily"], "Unbounded")
-        self.assertEqual(kicker["text"], "РИТУАЛ")
+        self.assertFalse(any(obj.get("infinityLayerRole") == "kicker" for obj in fabric["slides"][0]["objects"]))
+        self.assertGreaterEqual(body["fontSize"], 42)
         width, height = compose.canvas_size("carousel")
         self.assertGreaterEqual(heading["left"], 0)
         self.assertLessEqual(heading["left"] + heading["width"], width)
