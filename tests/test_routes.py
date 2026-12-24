@@ -59,7 +59,10 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(image.call_args.kwargs["model"], "openai/gpt-image-2.6-sunburst")
         self.assertEqual(result["format"], "presentation")
         self.assertEqual(len(result["content"]["frames"]), 2)
-        self.assertNotIn("fabric", result)
+        self.assertIn("fabric", result)
+        self.assertIn("Первый", result["html"][0])
+        self.assertIn("No text", image.call_args.kwargs.get("prompt") or image.call_args.args[0])
+        self.assertNotIn("Render this exact text", image.call_args.kwargs.get("prompt") or image.call_args.args[0])
 
     def test_ad_and_reel_use_gpt_image(self) -> None:
         plan = {"title": "Оффер", "frames": [{"text": "Скидка", "about": "", "prompt": "Ad frame"}]}
