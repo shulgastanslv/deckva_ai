@@ -165,7 +165,7 @@ def _post_image(body: dict[str, Any]) -> dict[str, Any]:
             f"{OPENROUTER_BASE}/images",
             headers=_headers(),
             json=body,
-            timeout=180,
+            timeout=300,
         )
         _raise_for_openrouter(response)
         payload = response.json()
