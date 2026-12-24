@@ -67,6 +67,56 @@ class ComposeTests(unittest.TestCase):
         self.assertEqual(len(jobs), 1)
         self.assertNotIn("Домашний", jobs[0][3]["prompt"])
 
+    def test_blocks_stay_transparent_even_if_palette_surface_is_tinted(self) -> None:
+        slide = compose.normalize_slide(
+            {
+                "layout": "cards",
+                "groups": [
+                    {
+                        "id": "copy",
+                        "box": {"x": 0.06, "y": 0.1, "w": 0.88, "h": 0.2},
+                        "items": [{"kind": "heading", "text": "Scratch, GDevelop или Godot", "size": 48}],
+                    },
+                    {
+                        "id": "card-0",
+                        "box": {"x": 0.06, "y": 0.34, "w": 0.27, "h": 0.52},
+                        "items": [{"kind": "card", "text": "Scratch", "about": "Если хочешь собирать команды из цветных блоков."}],
+                    },
+                    {
+                        "id": "card-1",
+                        "box": {"x": 0.365, "y": 0.34, "w": 0.27, "h": 0.52},
+                        "items": [{"kind": "card", "text": "GDevelop", "about": "Если хочешь задавать правила игры через события."}],
+                    },
+                    {
+                        "id": "card-2",
+                        "box": {"x": 0.67, "y": 0.34, "w": 0.27, "h": 0.52},
+                        "items": [{"kind": "card", "text": "Godot", "about": "Если хочешь освоить программирование и писать код для игры."}],
+                    },
+                ],
+            },
+            1,
+            "presentation",
+        )
+        fabric = compose.build_fabric(
+            {
+                "format": "presentation",
+                "palette": {"bg": "#F4F1EA", "text": "#171717", "secondary": "#6B6560", "accent": "#C4531A", "surface": "#E8DFF2"},
+                "fonts": {"display": "Manrope", "body": "Manrope"},
+            },
+            [slide],
+        )
+        objects = fabric["slides"][0]["objects"]
+        surfaces = [obj for obj in objects if obj.get("infinityLayerRole") == "surface"]
+        self.assertEqual(len(surfaces), 3)
+        self.assertTrue(all(obj["fill"] == "transparent" and obj["opacity"] == 0 for obj in surfaces))
+        self.assertTrue(all(obj["height"] < 1080 * 0.36 for obj in surfaces))
+        bottoms = [obj["top"] + obj["height"] for obj in surfaces]
+        self.assertLess(max(bottoms) - min(obj["top"] for obj in surfaces), 1080 * 0.4)
+
+    def test_palette_of_forbids_colored_blocks(self) -> None:
+        palette = compose.palette_of({"bg": "#D7EFFF", "text": "#102033", "secondary": "#3D5A73", "accent": "#FF5C34", "surface": "#E8DFF2"})
+        self.assertEqual(palette["surface"], "transparent")
+
 
 if __name__ == "__main__":
     unittest.main()

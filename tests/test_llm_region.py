@@ -23,9 +23,9 @@ class ChatRegionTests(unittest.TestCase):
         with patch("llm.config.openrouter_headers", return_value={}), patch(
             "llm.requests.post", side_effect=[blocked, ok]
         ) as posted:
-            result = llm.chat_json(system="s", user="u", title="astra-frames", model="openai/gpt-6.3-astra")
+            result = llm.chat_json(system="s", user="u", title="astra-copy", model="anthropic/claude-sonnet-5.6")
         self.assertEqual(result["title"], "ok")
-        self.assertEqual(posted.call_args_list[1].kwargs["json"]["model"], "anthropic/claude-sonnet-5.6")
+        self.assertEqual(posted.call_args_list[1].kwargs["json"]["model"], "google/gemini-3.8-flash")
 
 
 if __name__ == "__main__":

@@ -75,7 +75,8 @@ class ApiTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 200)
         body = response.json()
-        self.assertTrue(body["ready_to_generate"])
+        self.assertFalse(body["ready_to_generate"])
+        self.assertEqual(body["field"], "language")
         self.assertEqual(body["sources"]["files"][0]["kind"], "docx")
         self.assertTrue(any("марте" in fact for fact in body["sources"]["facts"]))
 
@@ -90,7 +91,8 @@ class ApiTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 200)
         body = response.json()
-        self.assertTrue(body["ready_to_generate"])
+        self.assertFalse(body["ready_to_generate"])
+        self.assertEqual(body["field"], "language")
         self.assertEqual(body["suggested_formats"][0]["format"], "presentation")
         self.assertTrue(body["sources"]["facts"])
 

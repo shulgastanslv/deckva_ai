@@ -20,7 +20,7 @@ def normalize_brand_kit(raw: dict[str, Any] | None) -> dict[str, Any] | None:
     bg = _hex(colors_in.get("bg"), "#F4F6FB")
     text = _hex(colors_in.get("text"), "#0B1220")
     accent = _hex(colors_in.get("accent"), "#2F5BFF")
-    surface = _hex(colors_in.get("surface"), "#FFFFFF")
+    surface = "transparent"
     display = compose.font_name(fonts_in.get("display") or "Manrope", "Manrope")
     body = compose.font_name(fonts_in.get("body") or display, display)
     return {

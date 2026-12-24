@@ -7,23 +7,26 @@ from typing import Any
 import compose
 import llm
 import models
+import palettes
 
 _DESIGN_SYSTEM = """You are the Deckva design orchestrator. Decide the visual system before any image is drawn.
 Return JSON only:
 {
   "title": "",
   "direction": "",
-  "palette": {"bg":"#F4F1EA","text":"#171717","secondary":"#6B6560","accent":"#C4531A","surface":"#E7E0D4"},
   "fonts": {"display":"Manrope","body":"Manrope"},
   "slides": [{"layout":"cover","groups":[{"id":"copy","box":{"x":0.06,"y":0.18,"w":0.5,"h":0.64}},{"id":"media","box":{"x":0.58,"y":0.12,"w":0.36,"h":0.76}}]}]
 }
 Rules:
-- One palette and one font pair for the whole set. display and body must be chosen from: {fonts}.
+- Palette is assigned separately. Do not invent colors.
+- One font pair for the whole set. display and body must be chosen from: {fonts}.
 - Each slide is a Gamma-like grid of groups. Groups sit next to each other. Do not overlap groups.
 - layout must be one of: cover, split, stack, columns, cards, metrics, quote, close, fullbleed.
 - Vary layouts across the deck. A presentation is 16:9 and uses big type, short headlines, and one idea per slide.
 - A carousel is a vertical social card. An ad is one product composition. A reel is a vertical story frame.
-- Boxes are fractions of the canvas, from 0 to 1. Leave quiet space. Keep 6% margins except fullbleed media.
+- Boxes are fractions of the canvas, from 0 to 1. Keep 6% margins except fullbleed media.
+- Fill the canvas. Groups hug their content. Do not stretch a card or column into a tall empty panel.
+- Cards and blocks are always transparent. Never fill a group with white, tint, or any color. Color belongs to the slide background, type, and a small accent.
 - Do not write the final marketing copy yet. Only decide structure: which groups the slide needs.
 - If the user asked for a style hint, treat it as mood, not as a locked HTML template.
 """
@@ -53,6 +56,8 @@ Rules:
 - Do not invent prices, ratings, discounts, or statistics.
 - kind is one of: kicker, heading, body, caption, metric, label, cta, quote, card, image, shape.
 - A group stacks items from top to bottom. Cards and metrics belong in their own groups, side by side.
+- Card about text is two to four short lines, enough to fill the card without empty space.
+- Never ask for colored cards, tinted panels, or empty poster blocks.
 - Every image prompt shows the real subject of this slide, not a metaphor.
 - Keep headings short. Presentations use large type. Ads keep the product name, offer, and CTA as separate text blocks.
 """
@@ -73,6 +78,8 @@ Rules:
 - Text is a real editable block, never part of the picture. Put text in the quiet area, not over the subject.
 - Groups stay side by side. Items inside a group stack top to bottom.
 - Boxes are fractions of the canvas. Keep every box inside 0..1.
+- Fill the canvas. Do not leave tall empty card bodies. A card box ends just below its text.
+- Blocks stay transparent. Never paint a group with white, tint, or any fill.
 - heading size: presentation 72-140, carousel 44-72, ad 36-56, reel 48-80.
 - Use the given palette colors only.
 """
@@ -107,6 +114,8 @@ def plan_design(
         model=models.for_task("orchestrator"),
     )
     design = compose.normalize_design(raw, fmt)
+    picked = palettes.pick()
+    design["palette"] = {key: picked[key] for key in ("bg", "text", "secondary", "accent", "surface")}
     if len(design["slides"]) < slides_count:
         for index in range(len(design["slides"]), slides_count):
             design["slides"].append(compose.normalize_slide({"layout": "cover" if index == 0 else "stack"}, index, fmt))

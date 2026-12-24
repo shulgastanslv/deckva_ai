@@ -18,19 +18,13 @@ _MAX_SLIDES = 12
 
 def analyze(payload: dict[str, Any]) -> dict[str, Any]:
     prepared = intake.prepare(payload)
-    if prepared.can_generate_now(payload.get("answers")):
-        ready = analyze_mod.ready(prepared.language, prepared.answers)
-        ready["language"] = prepared.language
-        ready["format"] = prepared.fmt
-        ready["extracted"] = prepared.payload.get("extracted")
-        ready["sources"] = prepared.payload.get("sources")
-        ready["suggested_formats"] = prepared.payload.get("suggested_formats")
-        return ready
     result = analyze_mod.analyze(
         prepared.topic,
         language=prepared.language,
         answers=prepared.answers,
         context=prepared.topic,
+        fmt=prepared.fmt,
+        assets=prepared.assets,
     )
     result["language"] = prepared.language
     result["format"] = prepared.fmt
@@ -64,7 +58,7 @@ def produce(payload: dict[str, Any]) -> dict[str, Any]:
 def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
     payload = prepared.payload
     locked = brief_mod.lock(prepared.topic, slides_count=int(payload.get("slides_count") or 0) or None)
-    count = _slide_count(fmt, payload, locked)
+    count = _slide_count(fmt, {**payload, "answers": prepared.answers}, locked)
     brand = str(payload.get("brand") or "").strip() or None
     style_name = str(payload.get("style_name") or "").strip() or None
     design = orchestrator.plan_design(
@@ -231,7 +225,12 @@ def _slide_count(fmt: str, payload: dict[str, Any], locked: dict[str, Any]) -> i
         return 1
     if fmt == "reel":
         return 4
-    wanted = locked.get("slides_count") or payload.get("slides_count") or (8 if fmt == "presentation" else 6)
+    wanted = (
+        analyze_mod.parse_slides_count(payload.get("answers") if isinstance(payload.get("answers"), list) else None)
+        or locked.get("slides_count")
+        or payload.get("slides_count")
+        or (8 if fmt == "presentation" else 6)
+    )
     return max(1, min(_MAX_SLIDES, int(wanted)))
 
 

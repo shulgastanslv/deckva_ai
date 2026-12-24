@@ -36,7 +36,7 @@ def chat_json(
     try:
         return _chat(chosen, system=system, user=user, temperature=temperature, timeout=timeout, title=title)
     except HTTPException as exc:
-        fallback = models.for_task("copy")
+        fallback = models.for_task("fallback")
         if not _region_blocked(str(exc.detail)) or fallback == chosen:
             raise
         return _chat(fallback, system=system, user=user, temperature=temperature, timeout=timeout, title=title)

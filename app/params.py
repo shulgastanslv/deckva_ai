@@ -5,6 +5,7 @@ import re
 from typing import Any
 
 import intent
+import palettes
 
 _SLIDES = re.compile(
     r"(?:на\s+)?(\d{1,2})\s*(?:слайд(?:а|ов)?|slides?|кадр(?:а|ов)?|страниц)",
@@ -29,18 +30,6 @@ _COLORS = (
     ("yellow", ("желт", "жёлт", "yellow")),
 )
 
-PALETTES = {
-    "blue": {"bg": "#F3F6FB", "text": "#102033", "secondary": "#5B6E82", "accent": "#1F6FEB", "surface": "#E3EAF2"},
-    "red": {"bg": "#FBF4F3", "text": "#2A1414", "secondary": "#7A5555", "accent": "#C2413A", "surface": "#F0DEDC"},
-    "green": {"bg": "#F3F8F4", "text": "#122018", "secondary": "#587064", "accent": "#1B7A4E", "surface": "#DCE8E1"},
-    "black": {"bg": "#121417", "text": "#F4F1EA", "secondary": "#A39B8E", "accent": "#E8B86D", "surface": "#1E2328"},
-    "white": {"bg": "#F7F5F0", "text": "#171717", "secondary": "#605D57", "accent": "#D95D39", "surface": "#EAE6DE"},
-    "beige": {"bg": "#F6F1E7", "text": "#1C1915", "secondary": "#6D6458", "accent": "#C4531A", "surface": "#E7DFD0"},
-    "orange": {"bg": "#FBF6F0", "text": "#24180F", "secondary": "#7A624C", "accent": "#D9652B", "surface": "#F0E2D2"},
-    "pink": {"bg": "#FBF4F7", "text": "#2A141C", "secondary": "#7A5A64", "accent": "#C2185B", "surface": "#F0DEE6"},
-    "purple": {"bg": "#F7F3FB", "text": "#1C1424", "secondary": "#6B5C7A", "accent": "#7C3AED", "surface": "#E8DFF2"},
-    "yellow": {"bg": "#FBF8EE", "text": "#241E10", "secondary": "#746848", "accent": "#C49212", "surface": "#F0E6C8"},
-}
 
 _PLATFORMS = (
     ("story", ("сторис", "stories", "tiktok", "тикток", "рилс", "reels")),
@@ -69,7 +58,7 @@ def extract(text: str) -> dict[str, Any]:
     for name, markers in _COLORS:
         if any(marker in low for marker in markers):
             found["color"] = name
-            found["palette"] = dict(PALETTES[name])
+            found["palette"] = palettes.pick(name)
             break
     handle = _HANDLE.search(raw)
     if handle:

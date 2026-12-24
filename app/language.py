@@ -83,7 +83,65 @@ def detect_language(text: str) -> str | None:
     return None
 
 
+_LANG_LABELS = {
+    "ru": ("ru", "рус", "русск", "russian", "российск"),
+    "en": ("en", "eng", "english", "англ"),
+    "uk": ("uk", "ua", "укр", "ukrainian", "украин", "україн"),
+    "be": ("be", "bel", "belarus", "беларус", "белорус"),
+    "es": ("es", "spanish", "español", "испан"),
+    "de": ("de", "german", "deutsch", "немец", "німец"),
+    "fr": ("fr", "french", "français", "франц"),
+    "pl": ("pl", "polish", "polski", "польск"),
+    "pt": ("pt", "portuguese", "português", "португ"),
+    "it": ("it", "italian", "italiano", "итальян"),
+    "tr": ("tr", "turkish", "türk", "турец"),
+}
+
+_EXPLICIT_LANG = (
+    ("en", ("на английск", "in english", "english language", "англійськ", "англомов")),
+    ("ru", ("на русском", "на российск", "in russian", "російськ", "русскоязыч")),
+    ("uk", ("на украинск", "українськ", "in ukrainian", "украиноязыч")),
+    ("be", ("на белорус", "на беларус", "in belarusian")),
+    ("es", ("на испанск", "in spanish")),
+    ("de", ("на немецк", "in german")),
+    ("fr", ("на француз", "in french")),
+)
+
+
+def code_from_label(value: str) -> str | None:
+    low = str(value or "").strip().casefold()
+    if not low:
+        return None
+    if low in _LANG_LABELS:
+        return low
+    for code, markers in _LANG_LABELS.items():
+        if any(marker in low for marker in markers):
+            return code
+    return None
+
+
+def from_answers(answers: list[str] | None) -> str | None:
+    for raw in reversed(answers or []):
+        text = str(raw or "").strip()
+        if not text:
+            continue
+        if text.casefold().startswith("language="):
+            return code_from_label(text.split("=", 1)[1])
+    return None
+
+
+def explicit_in_text(text: str) -> str | None:
+    low = f" {(text or '').casefold()} "
+    for code, markers in _EXPLICIT_LANG:
+        if any(marker in low for marker in markers):
+            return code
+    return None
+
+
 def resolve_language(text: str, requested: str | None = None) -> str:
+    chosen = explicit_in_text(text)
+    if chosen:
+        return chosen
     detected = detect_language(text)
     if detected:
         return detected

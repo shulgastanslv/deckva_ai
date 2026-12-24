@@ -26,6 +26,10 @@ class LanguageTests(unittest.TestCase):
     def test_ukrainian_markers(self) -> None:
         self.assertEqual(language.detect_language("Зроби карусель про каву"), "uk")
 
+    def test_answer_sets_generation_language(self) -> None:
+        self.assertEqual(language.from_answers(["language=English"]), "en")
+        self.assertEqual(language.explicit_in_text("Сделай карусель на английском"), "en")
+
 
 class IntentTests(unittest.TestCase):
     def test_parse_numbered_slides(self) -> None:
@@ -42,14 +46,39 @@ class IntentTests(unittest.TestCase):
 
 
 class AnalyzeTests(unittest.TestCase):
+    def test_asks_language_first(self) -> None:
+        with patch("analyze.llm.chat_json") as mocked:
+            result = analyze.analyze("Сделай карусель про кофе", language="ru", fmt="carousel")
+        mocked.assert_not_called()
+        self.assertFalse(result["ready_to_generate"])
+        self.assertEqual(result["field"], "language")
+        self.assertIn("Русский", result["suggestions"])
+
+    def test_asks_slide_count_for_carousel(self) -> None:
+        with patch("analyze.llm.chat_json") as mocked:
+            result = analyze.analyze(
+                "Сделай карусель про кофе",
+                language="ru",
+                answers=["language=Русский"],
+                fmt="carousel",
+            )
+        mocked.assert_not_called()
+        self.assertEqual(result["field"], "slides_count")
+        self.assertIn("6", result["suggestions"])
+
     def test_model_can_skip_questions(self) -> None:
         with patch("analyze.llm.chat_json", return_value={"ready_to_generate": True, "message": "ok"}):
-            result = analyze.analyze("Кофе дома для новичков: хранение и помол", language="ru")
+            result = analyze.analyze(
+                "Кофе дома для новичков: хранение и помол",
+                language="ru",
+                answers=["language=Русский", "slides_count=6"],
+                fmt="carousel",
+            )
         self.assertTrue(result["ready_to_generate"])
         self.assertEqual(result["questions"], [])
 
     def test_does_not_stop_after_four_answers(self) -> None:
-        answers = ["a1", "a2", "a3", "a4"]
+        answers = ["language=Русский", "slides_count=6", "a1", "a2", "a3", "a4"]
         with patch(
             "analyze.llm.chat_json",
             return_value={
@@ -60,15 +89,22 @@ class AnalyzeTests(unittest.TestCase):
                 "questions": ["offer"],
             },
         ):
-            result = analyze.analyze("кофе", language="ru", answers=answers)
+            result = analyze.analyze("кофе", language="ru", answers=answers, fmt="carousel")
         self.assertFalse(result["ready_to_generate"])
         self.assertEqual(result["field"], "offer")
 
-    def test_pasted_copy_skips_llm(self) -> None:
+    def test_pasted_copy_asks_language_then_skips_llm(self) -> None:
         with patch("analyze.llm.chat_json") as mocked:
-            result = analyze.analyze("1. Первый слайд\n2. Второй слайд", language="ru")
+            first = analyze.analyze("1. Первый слайд\n2. Второй слайд", language="ru", fmt="carousel")
+            ready = analyze.analyze(
+                "1. Первый слайд\n2. Второй слайд",
+                language="ru",
+                answers=["language=Русский"],
+                fmt="carousel",
+            )
         mocked.assert_not_called()
-        self.assertTrue(result["ready_to_generate"])
+        self.assertEqual(first["field"], "language")
+        self.assertTrue(ready["ready_to_generate"])
 
 
 class JobQueueTests(unittest.TestCase):

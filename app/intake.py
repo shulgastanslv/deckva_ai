@@ -6,7 +6,6 @@ from typing import Any
 
 from fastapi import HTTPException
 
-import brief
 import files as files_mod
 import guard
 import intent
@@ -24,15 +23,6 @@ class Prepared:
     fmt: str
     payload: dict[str, Any]
 
-    @property
-    def has_file_facts(self) -> bool:
-        return bool((self.payload.get("sources") or {}).get("facts"))
-
-    def can_generate_now(self, raw_answers: Any) -> bool:
-        if raw_answers:
-            return False
-        return self.has_file_facts or brief.can_skip_questions(self.topic, self.answers, self.assets)
-
 
 def prepare(payload: dict[str, Any]) -> Prepared:
     topic = str(payload.get("prompt") or payload.get("topic") or "").strip()
@@ -44,9 +34,14 @@ def prepare(payload: dict[str, Any]) -> Prepared:
     digest = files_mod.read_files(payload.get("files") if isinstance(payload.get("files"), list) else [])
     if digest.get("text"):
         guard.enforce(str(digest["text"])[:2000], language=str(payload.get("language") or "ru"))
-    language = language_mod.resolve_language(
+    detected = language_mod.resolve_language(
         " ".join([topic, *answers, str(digest.get("text") or "")[:500]]),
         str(payload.get("language") or "") or None,
+    )
+    language = (
+        language_mod.from_answers(answers)
+        or language_mod.explicit_in_text(topic)
+        or detected
     )
     guard.enforce(topic, language=language)
     merged = params_mod.merge(payload, params_mod.extract(" ".join([topic, *answers])))

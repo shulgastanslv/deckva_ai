@@ -16,9 +16,10 @@ class ModelRouteTests(unittest.TestCase):
         self.assertEqual(models.for_title("astra-copy"), models.for_task("astra"))
         self.assertNotEqual(models.for_task("analyze"), models.for_task("copy"))
 
-    def test_visuals_use_nano_banana_and_seedance(self) -> None:
-        self.assertEqual(models.for_task("astra"), "openai/gpt-6.3-astra")
-        self.assertEqual(models.for_task("orchestrator"), "openai/gpt-6.3-astra")
+    def test_visuals_use_budget_quality_models(self) -> None:
+        self.assertEqual(models.for_task("astra"), "anthropic/claude-sonnet-5.6")
+        self.assertEqual(models.for_task("orchestrator"), "anthropic/claude-sonnet-5.6")
+        self.assertEqual(models.for_task("copy"), "anthropic/claude-sonnet-5.6")
         self.assertEqual(models.image_for("ad"), "google/gemini-nano-banana-3")
         self.assertEqual(models.image_for("presentation"), "google/gemini-nano-banana-3")
         self.assertEqual(models.image_for("image"), "google/gemini-nano-banana-3")
