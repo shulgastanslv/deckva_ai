@@ -959,7 +959,8 @@ def assert_inside(objects: list[dict[str, Any]], width: int, height: int) -> Non
 def build_fabric(meta: dict[str, Any], slides: list[dict[str, Any]]) -> dict[str, Any]:
     fmt = str(meta.get("format") or "carousel")
     width, height = canvas_size(fmt)
-    style = styles.get(str(meta.get("style") or "")) if fmt in {"carousel", "presentation"} else None
+    from_pins = fmt == "carousel" and bool(meta.get("from_pins"))
+    style = None if from_pins else styles.get(str(meta.get("style") or "")) if fmt in {"carousel", "presentation"} else None
     slides = [normalize_slide(slide, index, fmt) for index, slide in enumerate(slides)]
     if style:
         slides = [styles.dress_slide(slide, style) for slide in slides]
@@ -968,9 +969,9 @@ def build_fabric(meta: dict[str, Any], slides: list[dict[str, Any]]) -> dict[str
         slides = vary_presentation_layouts(slides)
         direction = str(meta.get("layer_direction") or "photo-right")
         slides = [pack_presentation(slide, direction) for slide in slides]
-    elif fmt in _TIGHT_FORMATS:
+    elif fmt in _TIGHT_FORMATS and not from_pins:
         slides = [tighten_slide(slide, fmt, style) for slide in slides]
-    if fmt == "carousel":
+    if fmt == "carousel" and not from_pins:
         slides = [separate_columns(slide, fmt) for slide in slides]
     fabric_slides = []
     for index, slide in enumerate(slides):

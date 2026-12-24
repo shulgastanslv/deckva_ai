@@ -60,24 +60,43 @@ class RouteTests(unittest.TestCase):
         self.assertIn("body", result["content"])
         self.assertNotIn("fabric", result)
 
-    def test_carousel_searches_arena_instead_of_generating(self) -> None:
+    def test_carousel_generates_pinterest_pins_then_fabric(self) -> None:
         design = _design()
-        with patch("agent.config.require_env", return_value="arena-token"), patch(
-            "agent.orchestrator.plan_design", return_value=design
-        ), patch(
+        converted = {
+            "layout": "cover",
+            "palette": {"bg": "#F4F1EA", "text": "#171717", "secondary": "#6B6560", "accent": "#C4531A"},
+            "fonts": {"display": "Playfair Display", "body": "Manrope"},
+            "groups": [
+                {"id": "media", "box": {"x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0}, "items": [{"kind": "image"}]},
+                {"id": "copy", "box": {"x": 0.08, "y": 0.62, "w": 0.84, "h": 0.28}, "items": [{"kind": "heading", "text": "Первый", "size": 64}, {"kind": "body", "text": "Мысль", "size": 28}]},
+            ],
+        }
+        with patch("agent.orchestrator.plan_design", return_value=design), patch(
             "agent.orchestrator.write_groups", return_value=design
-        ), patch("agent.orchestrator.place_text", return_value=design), patch(
-            "agent.media.generate_image"
-        ) as image, patch(
+        ), patch("agent.orchestrator.place_text") as place, patch(
+            "pins.media.generate_image",
+            return_value={"images": [{"url": "https://example.com/pin.png"}]},
+        ) as image, patch("pins.llm.chat_json", return_value=converted) as vision, patch(
             "agent.search_arena_for_images",
             return_value=["https://images.are.na/rabbit.jpg"],
         ) as search:
             result = agent.produce(_prepared("carousel", "Сделай карусель про кролика"))
-        image.assert_not_called()
-        self.assertGreaterEqual(search.call_count, 1)
+        place.assert_not_called()
+        search.assert_not_called()
+        self.assertGreaterEqual(image.call_count, 1)
+        self.assertGreaterEqual(vision.call_count, 1)
+        self.assertEqual(image.call_args.kwargs["model"], "google/gemini-nano-banana-3")
+        self.assertEqual(image.call_args.kwargs["aspect_ratio"], "3:4")
+        prompt = image.call_args.kwargs.get("prompt") or image.call_args.args[0]
+        self.assertIn("Pinterest pin", prompt)
+        self.assertIn("No text", prompt)
         self.assertEqual(result["format"], "carousel")
-        self.assertEqual(result["media"]["model"], "are.na")
-        self.assertEqual(result["content"]["slides"][0]["imageUrl"], "https://images.are.na/rabbit.jpg")
+        self.assertEqual(result["media"]["model"], "google/gemini-nano-banana-3")
+        self.assertEqual(result["content"]["slides"][0]["imageUrl"], "https://example.com/pin.png")
+        self.assertTrue(result["fabric"]["meta"]["from_pins"])
+        objects = result["fabric"]["slides"][0]["objects"]
+        self.assertTrue(any(obj.get("type") == "image" for obj in objects))
+        self.assertTrue(any(obj.get("text") == "Первый" for obj in objects))
 
     def test_presentation_builds_fabric_layers(self) -> None:
         design = _design()

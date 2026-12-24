@@ -28,6 +28,7 @@ _TITLE_TASK = {
     "agent-video": "copy",
     "user-image-vision": "vision",
     "deckva-describe": "vision",
+    "carousel-pin-convert": "vision",
 }
 
 

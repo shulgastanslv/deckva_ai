@@ -13,6 +13,7 @@ import llm
 import media
 import models
 import orchestrator
+import pins
 from search import search_arena_for_images
 
 _MAX_SLIDES = 12
@@ -96,18 +97,22 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
     design["slides"] = _lock_copy(design["slides"], locked, fmt)
     design["slides"] = _attach_user_images(design["slides"], prepared.assets)
     if fmt == "carousel":
-        design["slides"] = _ensure_images(design["slides"], prepared.topic, fmt, str(design.get("style") or ""))
-        design["slides"] = _search_images(design["slides"], prepared.topic)
+        design["slides"] = pins.generate_pins(design["slides"], topic=prepared.topic, assets=[*prepared.assets, *prepared.references])
+        design["slides"], pin_palette, pin_fonts = pins.convert_pins(design["slides"], language=prepared.language)
+        if pin_palette:
+            design["palette"] = {**design["palette"], **{key: pin_palette[key] for key in ("bg", "text", "secondary", "accent") if pin_palette.get(key)}}
+        if pin_fonts:
+            design["fonts"] = {**design["fonts"], **{key: pin_fonts[key] for key in ("display", "body") if pin_fonts.get(key)}}
     else:
         if fmt == "presentation":
             design["slides"] = _ensure_images(design["slides"], prepared.topic, fmt, str(design.get("style") or ""))
             design["slides"] = _mix_presentation_images(design["slides"], prepared.topic, prepared.assets)
         else:
             design["slides"] = _render_images(design["slides"], fmt, prepared.assets)
-    try:
-        design = orchestrator.place_text(design, language=prepared.language, fmt=fmt)
-    except Exception:
-        pass
+        try:
+            design = orchestrator.place_text(design, language=prepared.language, fmt=fmt)
+        except Exception:
+            pass
     design["slides"] = _lock_copy(design["slides"], locked, fmt)
     meta = {
         "title": design.get("title") or prepared.topic[:80],
@@ -119,9 +124,10 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
         "fonts": design["fonts"],
         "layer_direction": design.get("layer_direction") or "",
         "format": fmt,
-        "style": str(design.get("style") or style_name or "custom"),
+        "style": "pinterest" if fmt == "carousel" else str(design.get("style") or style_name or "custom"),
         "direction": design.get("direction") or "",
-        "model": "are.na" if fmt == "carousel" else "mixed" if fmt == "presentation" else models.image_for(fmt),
+        "from_pins": fmt == "carousel",
+        "model": models.image_for(fmt) if fmt == "carousel" else "mixed" if fmt == "presentation" else models.image_for(fmt),
     }
     fabric = compose.build_fabric(meta, design["slides"])
     slides = [
@@ -145,7 +151,7 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
         "canvas": {"format": compose.canvas_id(fmt)},
         "media": {
             "kind": "image",
-            "model": "are.na" if fmt == "carousel" else "mixed" if fmt == "presentation" else models.image_for(fmt),
+            "model": models.image_for(fmt) if fmt == "carousel" else "mixed" if fmt == "presentation" else models.image_for(fmt),
             "images": [{"url": slide.get("imageUrl"), "prompt": slide.get("imagePrompt")} for slide in slides if slide.get("imageUrl")],
         },
         "brief": {"answers": prepared.answers},
@@ -513,33 +519,6 @@ def _mix_presentation_images(slides: list[dict[str, Any]], topic: str, assets: l
             continue
         current["src"] = url
         used.add(url)
-        if not out[slide_index].get("imageUrl"):
-            out[slide_index]["imageUrl"] = url
-    return out
-
-
-def _search_images(slides: list[dict[str, Any]], topic: str) -> list[dict[str, Any]]:
-    jobs = compose.image_jobs(slides)
-    if not jobs:
-        return slides
-    token = config.require_env("ARENA_TOKEN")
-    used: set[str] = set()
-    out = [{**slide, "groups": [{**group, "items": [dict(item) for item in group.get("items") or []]} for group in slide.get("groups") or []]} for slide in slides]
-    for slide_index, group_index, item_index, item in jobs:
-        prompt = str(item.get("prompt") or item.get("text") or topic)
-        found = search_arena_for_images(
-            topic,
-            1,
-            bearer_token=token,
-            image_prompt=prompt,
-            heading=str(out[slide_index].get("heading") or ""),
-            exclude_urls=used,
-        )
-        if not found:
-            continue
-        url = found[0]
-        used.add(url)
-        out[slide_index]["groups"][group_index]["items"][item_index]["src"] = url
         if not out[slide_index].get("imageUrl"):
             out[slide_index]["imageUrl"] = url
     return out
