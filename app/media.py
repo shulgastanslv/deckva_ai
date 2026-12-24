@@ -137,6 +137,30 @@ def _headers() -> dict[str, str]:
     return config.openrouter_headers(title="deckva-media")
 
 
+def _error_detail(response: requests.Response) -> str:
+    try:
+        payload = response.json()
+    except ValueError:
+        payload = {}
+    error = payload.get("error") if isinstance(payload, dict) else None
+    if isinstance(error, dict):
+        message = str(error.get("message") or "").strip()
+        metadata = error.get("metadata") if isinstance(error.get("metadata"), dict) else {}
+        source = str(metadata.get("limit_source") or "").strip()
+        if message and source:
+            return f"OpenRouter: {message} ({source})"
+        if message:
+            return f"OpenRouter: {message}"
+    reason = str(response.reason or "").strip()
+    return f"OpenRouter: {response.status_code} {reason}".strip()
+
+
+def _raise_for_openrouter(response: requests.Response) -> None:
+    if response.status_code < 400:
+        return
+    raise HTTPException(status_code=502, detail=_error_detail(response))
+
+
 def _nearest(value: int, allowed: tuple[int, ...]) -> int:
     return min(allowed, key=lambda item: abs(item - value))
 
@@ -189,8 +213,10 @@ def generate_image(
             json=body,
             timeout=180,
         )
-        r.raise_for_status()
+        _raise_for_openrouter(r)
         payload = r.json()
+    except HTTPException:
+        raise
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=502, detail=f"OpenRouter: {exc}") from exc
 
@@ -246,8 +272,10 @@ def submit_video(
             timeout=60,
         )
         if r.status_code not in (200, 202):
-            r.raise_for_status()
+            _raise_for_openrouter(r)
         payload = r.json()
+    except HTTPException:
+        raise
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=502, detail=f"OpenRouter: {exc}") from exc
 
@@ -273,8 +301,10 @@ def poll_video(job_id: str, *, polling_url: str | None = None) -> dict[str, Any]
     url = (polling_url or "").strip() or f"{OPENROUTER_BASE}/videos/{job_id}"
     try:
         r = requests.get(url, headers=_headers(), timeout=60)
-        r.raise_for_status()
+        _raise_for_openrouter(r)
         payload = r.json()
+    except HTTPException:
+        raise
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=502, detail=f"OpenRouter: {exc}") from exc
 
