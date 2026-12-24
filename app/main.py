@@ -12,7 +12,6 @@ import template as template_mod
 import describe as describe_mod
 import engine
 import jobs
-import looks
 import media
 import theory
 import mockups
@@ -103,17 +102,6 @@ def get_templates() -> dict:
     return {"templates": items, "count": len(items)}
 
 
-@app.get("/looks")
-def get_looks() -> dict:
-    looks.ensure()
-    items = looks.all_looks()
-    return {
-        "presentations": list(looks.PRESENTATIONS),
-        "creatives": list(looks.CREATIVES),
-        "count": len(items),
-    }
-
-
 @app.get("/theory")
 def get_theory() -> dict:
     return theory.catalog()
@@ -168,8 +156,6 @@ def generate_carousel(req: GenerateRequest) -> GenerateResponse:
         references=req.references or None,
         selection=req.selection,
         imperfect=req.imperfect,
-        canvas_format="wide" if req.format == "presentation" else None,
-        public_format=req.format if req.format == "presentation" else None,
     )
     return GenerateResponse(**result)
 

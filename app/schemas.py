@@ -83,7 +83,6 @@ class GenerateRequest(BaseModel):
         description="Какие выделенные слайды или объекты править. Пусто — обычная генерация.",
     )
     imperfect: bool = Field(False, description="Намеренно неровная сетка и типографика.")
-    format: str | None = Field(None, description="carousel | presentation")
 
 
 class AnalyzeRequest(BaseModel):
@@ -224,7 +223,6 @@ class AgentRequest(BaseModel):
     brand: str | None = None
     show_arrow: bool = True
     imperfect: bool = False
-    generate_media: bool = Field(False, description="Оставлено для совместимости. Картинка, видео, реклама, презентация и рилс генерируются сразу.")
     aspect_ratio: str | None = None
     duration: int | None = Field(None, ge=1, le=30)
     questions: list[str] = Field(default_factory=list)
