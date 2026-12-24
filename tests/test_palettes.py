@@ -53,6 +53,12 @@ class PaletteCatalogTests(unittest.TestCase):
         source = next(item for item in palettes.PALETTES if item["id"] == chosen["id"])
         self.assertIn("purple", source["tags"])
 
+    def test_ad_palette_uses_a_color_field(self) -> None:
+        chosen = palettes.pick_ad()
+        self.assertGreaterEqual(_luma(chosen["bg"]), 28)
+        self.assertLessEqual(_luma(chosen["bg"]), 210)
+        self.assertNotIn(chosen["id"], {"swiss-white", "gallery-cobalt", "glacier-cobalt"})
+
 
 if __name__ == "__main__":
     unittest.main()

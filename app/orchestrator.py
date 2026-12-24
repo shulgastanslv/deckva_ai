@@ -24,14 +24,16 @@ Rules:
 - Fonts come from the chosen style. Do not invent a font pair.
 - Each slide is a column grid. Photo and text occupy different columns and never overlap. Collage photos may overlap each other, never the text column.
 - layout must be one of: cover, split, stack, columns, cards, metrics, quote, close, fullbleed.
-- Vary layouts across the deck. A presentation is a dense 16:9 pitch deck like a designed slide system: cover, split photo, cards, metrics, and a close. No sparse title-only slides.
-- Every presentation slide fills the canvas. Pair a large headline with a photo, a card grid, or metrics. Leave no empty half-slide.
-- A carousel is a vertical social card. An ad is one product composition. A reel is a vertical story frame.
+- Vary layouts across the deck. Do not repeat the same layout on neighboring slides. A presentation is a 16:9 slide system: cover, split photo, fullbleed, stack, columns, quote, metrics, and a close.
+- Cards, columns, and metrics appear at most twice in the whole deck, and never on two slides in a row. Other slides use a photo split, a full-bleed image, a large statement, or a short text stack.
+- Every presentation slide fills the canvas. Leave no empty half-slide.
+- A carousel is a vertical social card. A reel is a vertical story frame.
+- An ad is one square poster: solid color field, one hero subject, huge offer, almost no body text. Logo sits small. Do not make a boxed photo next to a paragraph.
 - Boxes are fractions of the canvas, from 0 to 1. Keep 6% margins except fullbleed media.
 - Fill the canvas. Groups hug their content. Do not stretch a card or column into a tall empty panel.
 - Cards and blocks are always transparent. Never fill a group with white, tint, or any color. Color belongs to the slide background, type, and a small accent.
 - Do not write the final marketing copy yet. Only decide structure: which groups the slide needs.
-- Every carousel slide includes a media group with a photo. Every presentation slide except quote and metrics includes a media group. Ad slides include a media group when the layout needs a picture.
+- Every carousel slide includes a media group with a photo. A presentation needs a media group only on cover, split, and fullbleed. Quote, metrics, columns, cards, stack, and close can stay typographic. Every ad includes one media group with the hero subject.
 - If the user asked for a style hint, treat it as mood, not as a locked HTML template.
 - For carousel and presentation choose exactly one style id from the shuffled list in the brief. Return that id in "style". Follow its rules for layouts, photo count, and type scale. Do not invent a style outside the list.
 """
@@ -66,9 +68,11 @@ Rules:
 - A group stacks items from top to bottom. Cards and metrics belong in their own groups, side by side.
 - Card about text is two to four short lines, enough to fill the card without empty space.
 - Never ask for colored cards, tinted panels, or empty poster blocks.
-- Presentation and ad image prompts describe a photograph of the real subject, not a metaphor.
-- Keep headings short. Presentations use large type and enough body, cards, or metrics to fill the slide. Ads keep the product name, offer, and CTA as separate text blocks.
-- Every presentation slide except quote and metrics has an image item.
+- Presentation image prompts describe a photograph of the real subject, not a metaphor.
+- Ad image prompts describe one hero subject for a studio poster, isolated on a seamless solid background. No scenery collage, no poster layout, no letters.
+- Keep headings short. Presentations use large type. Fill a slide with the planned layout: photo, statement, columns, or metrics. Do not add cards to a slide that was not planned as cards, columns, or metrics.
+- An ad keeps a short offer as the heading, one optional line, and a CTA. No cards, no long body, no code.
+- A presentation image item belongs on cover, split, and fullbleed only. Every ad has one image item.
 """
 
 _PLACE_SYSTEM = """You are the Deckva orchestrator. Place every text block on the canvas after the groups and images exist.
@@ -89,7 +93,8 @@ Rules:
 - Boxes are fractions of the canvas. Keep every box inside 0..1.
 - Fill the canvas. Do not leave tall empty card bodies. A card box ends just below its text.
 - Blocks stay transparent. Never paint a group with white, tint, or any fill.
-- heading size: presentation 72-140, carousel 44-72, ad 36-56, reel 48-80.
+- heading size: presentation 72-140, carousel 44-72, ad 72-120, reel 48-80.
+- An ad stays a poster: headline in the top quiet area, hero in the center, short line or CTA at the bottom. Text never sits on the subject.
 - Use the given palette colors only.
 """
 
@@ -133,6 +138,11 @@ def plan_design(
         design["fonts"] = dict(chosen["fonts"])
         design["direction"] = design.get("direction") or chosen["label"]
         picked = palettes.pick(chosen.get("palette_family"))
+    elif fmt == "ad":
+        design["style"] = "poster"
+        design["fonts"] = {"display": "Unbounded", "body": "Inter"}
+        design["direction"] = design.get("direction") or "poster"
+        picked = palettes.pick_ad()
     else:
         picked = palettes.pick()
     design["palette"] = {key: picked[key] for key in ("bg", "text", "secondary", "accent", "surface")}
@@ -140,6 +150,8 @@ def plan_design(
         for index in range(len(design["slides"]), slides_count):
             design["slides"].append(compose.normalize_slide({"layout": "cover" if index == 0 else "stack"}, index, fmt))
     design["slides"] = design["slides"][:slides_count]
+    if fmt == "presentation":
+        design["slides"] = compose.vary_presentation_layouts(design["slides"])
     if not design["title"]:
         design["title"] = topic.strip()[:80]
     return design

@@ -91,7 +91,7 @@ class RouteTests(unittest.TestCase):
         plan.assert_called_once()
         copy.assert_called_once()
         place.assert_called_once()
-        self.assertEqual(image.call_count, 2)
+        self.assertEqual(image.call_count, 1)
         self.assertEqual(image.call_args.kwargs["model"], "google/gemini-nano-banana-3")
         self.assertEqual(result["format"], "presentation")
         self.assertEqual(len(result["content"]["slides"]), 2)
@@ -126,6 +126,13 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(image.call_args.kwargs["model"], "google/gemini-nano-banana-3")
         self.assertEqual(ad["canvas"]["format"], "square")
         self.assertTrue(any(obj.get("text") == "Скидка" for obj in ad["fabric"]["slides"][0]["objects"]))
+        prompt = image.call_args.kwargs.get("prompt") or image.call_args.args[0]
+        self.assertIn("No text", prompt)
+        self.assertIn("solid background", prompt)
+        self.assertNotIn("Скидка", prompt)
+        heading = next(obj for obj in ad["fabric"]["slides"][0]["objects"] if obj.get("text") == "Скидка")
+        self.assertEqual(heading["fontFamily"], "Unbounded")
+        self.assertGreaterEqual(heading["fontSize"], 72)
 
         with patch("agent.llm.chat_json", return_value={"prompt": "rabbit jumps a fence", "caption": "Прыжок", "duration": 5}), patch(
             "agent.media.generate_image"

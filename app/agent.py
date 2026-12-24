@@ -96,9 +96,9 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
         design["slides"] = _ensure_images(design["slides"], prepared.topic, fmt, str(design.get("style") or ""))
         design["slides"] = _search_images(design["slides"], prepared.topic)
     else:
-        if fmt == "presentation":
+        if fmt in {"presentation", "ad"}:
             design["slides"] = _ensure_images(design["slides"], prepared.topic, fmt, str(design.get("style") or ""))
-        design["slides"] = _render_images(design["slides"], fmt, prepared.assets)
+        design["slides"] = _render_images(design["slides"], fmt, prepared.assets, design.get("palette"))
     try:
         design = orchestrator.place_text(design, language=prepared.language, fmt=fmt)
     except Exception:
@@ -316,7 +316,7 @@ def _ensure_images(slides: list[dict[str, Any]], topic: str, fmt: str, style_id:
         groups = [{**group, "items": [dict(item) for item in group.get("items") or []]} for group in slide.get("groups") or []]
         prompt = str(slide.get("imagePrompt") or slide.get("heading") or topic).strip() or topic
         layout = str(slide.get("layout") or "")
-        if fmt == "presentation" and layout in {"quote", "metrics"}:
+        if fmt == "presentation" and layout not in {"cover", "split", "fullbleed"}:
             out.append(compose.normalize_slide({**slide, "groups": groups}, index, fmt))
             continue
         has_image = False
@@ -364,16 +364,19 @@ def _search_images(slides: list[dict[str, Any]], topic: str) -> list[dict[str, A
     return out
 
 
-def _render_images(slides: list[dict[str, Any]], fmt: str, assets: list[str]) -> list[dict[str, Any]]:
+def _render_images(slides: list[dict[str, Any]], fmt: str, assets: list[str], palette: object = None) -> list[dict[str, Any]]:
     jobs = compose.image_jobs(slides)
     if not jobs:
         return slides
     aspect = compose.aspect_for(fmt)
     refs = [item for item in assets if item][:4]
+    bg = ""
+    if isinstance(palette, dict):
+        bg = str(palette.get("bg") or "")
 
     def one(job: tuple[int, int, int, dict[str, Any]]) -> tuple[int, int, int, str]:
         slide_index, group_index, item_index, item = job
-        prompt = _photo_prompt(str(item.get("prompt") or ""), str(item.get("text") or ""))
+        prompt = _photo_prompt(str(item.get("prompt") or ""), str(item.get("text") or ""), fmt, bg)
         try:
             result = media.generate_image(prompt, model=models.image_for(fmt), aspect_ratio=aspect, references=refs, resolution="2K")
         except Exception:
@@ -398,8 +401,16 @@ def _render_images(slides: list[dict[str, Any]], fmt: str, assets: list[str]) ->
     return out
 
 
-def _photo_prompt(prompt: str, topic: str) -> str:
+def _photo_prompt(prompt: str, topic: str, fmt: str = "presentation", bg: str = "") -> str:
     subject = prompt.strip() or topic
+    if fmt == "ad":
+        field = bg.strip() or "the campaign color"
+        return (
+            f"{subject}. Commercial studio poster photograph of the real subject: {topic}. "
+            f"Single hero subject centered, sharp, premium advertising light. "
+            f"Seamless solid background exactly {field}, no scenery, no collage, no extra props. "
+            "No text, no letters, no words, no captions, no logos, no watermarks."
+        )[:1800]
     return (
         f"{subject}. Photograph or clean visual strictly about: {topic}. "
         "Leave a quiet area for a headline. "

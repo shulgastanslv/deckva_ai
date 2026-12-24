@@ -66,7 +66,7 @@ _FENCE = re.compile(r"```(?:\w+)?\n?(.*?)```", re.S)
 _SIZE = {
     "presentation": {"heading": 92, "body": 32, "kicker": 22, "metric": 84, "quote": 56},
     "carousel": {"heading": 56, "body": 28, "kicker": 20, "metric": 72, "quote": 40},
-    "ad": {"heading": 48, "body": 26, "kicker": 20, "metric": 64, "quote": 36},
+    "ad": {"heading": 92, "body": 24, "kicker": 18, "metric": 108, "quote": 56},
     "reel": {"heading": 64, "body": 28, "kicker": 22, "metric": 72, "quote": 44},
 }
 
@@ -471,7 +471,118 @@ def separate_columns(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
     return {**slide, "groups": groups}
 
 
+_AD_TOP = {"kicker", "heading", "metric", "quote"}
+
+
+def pack_ad(slide: dict[str, Any]) -> dict[str, Any]:
+    groups = _clone_groups(slide)
+    media_items = [dict(item) for group in groups for item in group.get("items") or [] if item.get("kind") == "image"]
+    text_items = [dict(item) for group in groups for item in group.get("items") or [] if item.get("kind") != "image"]
+    if not text_items and slide.get("heading"):
+        text_items = [{"kind": "heading", "text": str(slide["heading"]), "about": "", "prompt": "", "src": "", "size": 92, "align": "center", "weight": "bold", "font": "display", "color": ""}]
+    layout = str(slide.get("layout") or "cover")
+    align = "left" if layout == "split" else "center"
+    for item in text_items:
+        item["align"] = align
+        if item.get("kind") in {"heading", "metric", "quote"}:
+            item["size"] = max(int(item.get("size") or 72), 84)
+            item["weight"] = "bold"
+            item["font"] = "display"
+    top = [item for item in text_items if item.get("kind") in _AD_TOP]
+    bottom = [item for item in text_items if item.get("kind") not in _AD_TOP]
+    packed: list[dict[str, Any]] = []
+    if layout == "split" and media_items:
+        packed.append({"id": "copy", "box": {"x": 0.06, "y": 0.16, "w": 0.42, "h": 0.68}, "items": text_items})
+        packed.append({"id": "media", "box": {"x": 0.50, "y": 0.14, "w": 0.44, "h": 0.72}, "items": media_items[:1]})
+        return {**slide, "layout": "split", "groups": packed}
+    if top:
+        packed.append({"id": "copy", "box": {"x": 0.07, "y": 0.08, "w": 0.86, "h": 0.24 if media_items else 0.62}, "items": top})
+    if media_items:
+        packed.append({"id": "media", "box": {"x": 0.12, "y": 0.32, "w": 0.76, "h": 0.46}, "items": media_items[:1]})
+    if bottom:
+        packed.append({"id": "footer", "box": {"x": 0.07, "y": 0.80, "w": 0.86, "h": 0.14}, "items": bottom})
+    if not packed:
+        packed = groups
+    return {**slide, "layout": "cover" if layout != "split" else layout, "groups": packed}
+
+
+_CARD_LAYOUTS = {"cards", "columns", "metrics"}
+_PHOTO_LAYOUTS = {"cover", "split", "fullbleed"}
+_PRESENTATION_RHYTHM = ("cover", "split", "stack", "fullbleed", "columns", "quote", "metrics", "close")
+
+
+def _card_item(item: dict[str, Any]) -> dict[str, Any]:
+    text = str(item.get("text") or "").strip()
+    about = str(item.get("about") or "").strip()
+    body = ": ".join(part for part in (text, about) if part)
+    return {
+        "kind": "body",
+        "text": body[:240],
+        "about": "",
+        "prompt": "",
+        "src": "",
+        "size": 32,
+        "align": "left",
+        "weight": "normal",
+        "font": "body",
+        "color": "",
+    }
+
+
+def align_presentation_slide(slide: dict[str, Any]) -> dict[str, Any]:
+    layout = str(slide.get("layout") or "stack")
+    groups = _clone_groups(slide)
+    if layout in _CARD_LAYOUTS:
+        return {**slide, "groups": groups}
+    copy_items: list[dict[str, Any]] = []
+    media: list[dict[str, Any]] = []
+    for group in groups:
+        if _is_media(group):
+            media.append(group)
+            continue
+        for item in group.get("items") or []:
+            if item.get("kind") in {"card", "metric"}:
+                copy_items.append(_card_item(item))
+            elif item.get("kind") != "image":
+                copy_items.append(dict(item))
+    packed = []
+    if copy_items:
+        packed.append({"id": "copy", "box": {"x": 0.07, "y": 0.14, "w": 0.86, "h": 0.72}, "items": copy_items})
+    if layout in _PHOTO_LAYOUTS:
+        packed.extend(media)
+    return {**slide, "groups": packed or groups}
+
+
+def vary_presentation_layouts(slides: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    if len(slides) < 3:
+        return slides
+    out: list[dict[str, Any]] = []
+    prev = ""
+    card_used = 0
+    last = len(slides) - 1
+    for index, slide in enumerate(slides):
+        layout = str(slide.get("layout") or "stack")
+        if index == 0:
+            layout = "cover"
+        elif index == last:
+            layout = "close"
+        else:
+            wants_cards = layout in _CARD_LAYOUTS
+            repeated = layout == prev or (wants_cards and prev in _CARD_LAYOUTS) or (wants_cards and card_used >= 2)
+            if repeated or layout in {"cover", "close"}:
+                layout = _PRESENTATION_RHYTHM[index % len(_PRESENTATION_RHYTHM)]
+                blocked = layout in {prev, "cover", "close"} or (layout in _CARD_LAYOUTS and (prev in _CARD_LAYOUTS or card_used >= 2))
+                if blocked:
+                    layout = "split" if prev != "split" else "stack"
+            if layout in _CARD_LAYOUTS:
+                card_used += 1
+        prev = layout
+        out.append(align_presentation_slide({**slide, "layout": layout}))
+    return out
+
+
 def pack_presentation(slide: dict[str, Any]) -> dict[str, Any]:
+    slide = align_presentation_slide(slide)
     groups = _clone_groups(slide)
     if not any(group.get("items") for group in groups):
         return slide
@@ -479,7 +590,7 @@ def pack_presentation(slide: dict[str, Any]) -> dict[str, Any]:
     cards = [group for group in groups if _has_cards(group)]
     copy = [group for group in groups if group not in media and group not in cards]
     layout = str(slide.get("layout") or "")
-    if cards:
+    if layout in _CARD_LAYOUTS and cards:
         if copy:
             copy[0]["box"] = {"x": 0.06, "y": 0.08, "w": 0.88, "h": 0.18}
             _bump_type(copy[:1], 1.15, "presentation")
@@ -489,28 +600,28 @@ def pack_presentation(slide: dict[str, Any]) -> dict[str, Any]:
         for index, card in enumerate(cards):
             card["box"] = {"x": 0.06 + index * (width + gap), "y": 0.30, "w": width, "h": 0.60}
         _bump_type(cards, 1.1, "presentation")
-        return {**slide, "groups": _fit_groups([*copy, *cards, *media])}
-    if media:
-        photo_left = layout == "split" or (copy and media[0]["box"]["x"] <= copy[0]["box"]["x"])
+        return {**slide, "groups": _fit_groups([*copy, *cards])}
+    if layout == "fullbleed" and media:
+        media[0]["box"] = {"x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0}
+        if copy:
+            copy[0]["box"] = {"x": 0.07, "y": 0.62, "w": 0.86, "h": 0.30}
+            _bump_type(copy, 1.15, "presentation")
+        return {**slide, "groups": _fit_groups([*media[:1], *copy])}
+    if layout in _PHOTO_LAYOUTS and media:
+        photo_left = layout == "split"
         if len(media) == 1:
             media[0]["box"] = {"x": 0.0, "y": 0.0, "w": 0.48, "h": 1.0} if photo_left else {"x": 0.52, "y": 0.0, "w": 0.48, "h": 1.0}
-        else:
-            cols = 2
-            for index, frame in enumerate(media):
-                col = index % cols
-                row = index // cols
-                frame["box"] = {
-                    "x": (0.0 if photo_left else 0.52) + col * 0.23,
-                    "y": 0.08 + row * 0.44,
-                    "w": 0.22,
-                    "h": 0.40,
-                }
         if copy:
             copy[0]["box"] = {"x": 0.54, "y": 0.16, "w": 0.40, "h": 0.68} if photo_left else {"x": 0.06, "y": 0.16, "w": 0.42, "h": 0.68}
             _bump_type(copy, 1.2, "presentation")
         return {**slide, "groups": _fit_groups([*media, *copy])}
     if copy:
-        copy[0]["box"] = {"x": 0.07, "y": 0.14, "w": 0.86, "h": 0.72}
+        if layout == "quote":
+            copy[0]["box"] = {"x": 0.10, "y": 0.24, "w": 0.80, "h": 0.52}
+        elif layout == "close":
+            copy[0]["box"] = {"x": 0.10, "y": 0.28, "w": 0.80, "h": 0.44}
+        else:
+            copy[0]["box"] = {"x": 0.07, "y": 0.14, "w": 0.86, "h": 0.72}
         _bump_type(copy, 1.35, "presentation")
         for item in copy[0].get("items") or []:
             if item.get("kind") in {"heading", "quote"}:
@@ -666,7 +777,7 @@ def _rect(x: float, y: float, w: float, h: float, fill: str, role: str, object_i
     }
 
 
-def _image(src: str, x: float, y: float, w: float, h: float, object_id: str, group_id: str) -> dict[str, Any]:
+def _image(src: str, x: float, y: float, w: float, h: float, object_id: str, group_id: str, fit: str = "cover") -> dict[str, Any]:
     return {
         "type": "image",
         "version": "6.0.0",
@@ -680,7 +791,7 @@ def _image(src: str, x: float, y: float, w: float, h: float, object_id: str, gro
         "name": "image",
         "infinityLayerRole": "image",
         "infinityGroupId": group_id,
-        "infinityFitMode": "cover",
+        "infinityFitMode": fit,
     }
 
 
@@ -744,8 +855,8 @@ def slide_objects(meta: dict[str, Any], slide: dict[str, Any], index: int, total
     objects: list[dict[str, Any]] = [
         _rect(0, 0, width, height, palette["bg"], "bg", "bg", "bg", selectable=False)
     ]
-    pad = 24 if fmt == "presentation" else 22
-    gap = 16 if fmt == "presentation" else 14
+    pad = 24 if fmt == "presentation" else 16 if fmt == "ad" else 22
+    gap = 16 if fmt == "presentation" else 10 if fmt == "ad" else 14
     for group in slide.get("groups") or []:
         group_id = f"s{index}-{group['id']}"
         gx, gy, gw, gh = _px(group["box"], width, height)
@@ -763,7 +874,7 @@ def slide_objects(meta: dict[str, Any], slide: dict[str, Any], index: int, total
         for offset, item in enumerate(items):
             object_id = f"{group_id}-{offset}-{item['kind']}"
             if item["kind"] == "image" and item.get("src"):
-                objects.append(_image(item["src"], gx, gy, gw, gh, object_id, group_id))
+                objects.append(_image(item["src"], gx, gy, gw, gh, object_id, group_id, fit="contain" if fmt == "ad" else "cover"))
                 continue
             if item["kind"] == "shape":
                 objects.append(_rect(inner_x, cursor, 72, 6, palette["accent"], "accent", object_id, group_id))
@@ -802,7 +913,9 @@ def slide_objects(meta: dict[str, Any], slide: dict[str, Any], index: int, total
             cursor += block_h + gap
     brand = str(meta.get("brand") or "").strip()
     footer_id = f"s{index}-footer"
-    if brand and fmt != "ad":
+    if brand and fmt == "ad":
+        objects.append(_text(brand, 48, 28, width * 0.42, 24, 16, palette["text"], fonts["body"], "brand", f"{footer_id}-brand", footer_id, align="left", weight="bold"))
+    elif brand:
         objects.append(_text(brand, 48, 28, width * 0.42, 28, 20, palette["secondary"], fonts["body"], "brand", f"{footer_id}-brand", footer_id, align="left", weight="normal"))
     if fmt != "ad":
         objects.append(_text(f"{index + 1:02} / {total:02}", width - 176, 28, 128, 28, 20, palette["secondary"], fonts["body"], "page", f"{footer_id}-page", footer_id, align="right", weight="normal"))
@@ -840,11 +953,15 @@ def build_fabric(meta: dict[str, Any], slides: list[dict[str, Any]]) -> dict[str
     if style:
         slides = [styles.dress_slide(slide, style) for slide in slides]
         meta = {**meta, "fonts": fonts_of(style["fonts"])}
-    if fmt == "presentation":
+    if fmt == "ad":
+        meta = {**meta, "fonts": {"display": "Unbounded", "body": "Inter"}}
+        slides = [pack_ad(slide) for slide in slides]
+    elif fmt == "presentation":
+        slides = vary_presentation_layouts(slides)
         slides = [pack_presentation(slide) for slide in slides]
     elif fmt in _TIGHT_FORMATS:
         slides = [tighten_slide(slide, fmt, style) for slide in slides]
-    if fmt in {"carousel", "presentation"}:
+    if fmt == "carousel":
         slides = [separate_columns(slide, fmt) for slide in slides]
     fabric_slides = []
     for index, slide in enumerate(slides):

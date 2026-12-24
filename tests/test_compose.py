@@ -279,6 +279,88 @@ class ComposeTests(unittest.TestCase):
         palette = compose.palette_of({"bg": "#D7EFFF", "text": "#102033", "secondary": "#3D5A73", "accent": "#FF5C34", "surface": "#E8DFF2"})
         self.assertEqual(palette["surface"], "transparent")
 
+    def test_presentation_deck_does_not_repeat_card_grids(self) -> None:
+        slides = [
+            compose.normalize_slide(
+                {
+                    "layout": "cards",
+                    "groups": [
+                        {"id": "copy", "items": [{"kind": "heading", "text": f"Слайд {index + 1}", "size": 48}]},
+                        {"id": "card-0", "items": [{"kind": "card", "text": "Act", "about": "Сделать сразу."}]},
+                        {"id": "card-1", "items": [{"kind": "card", "text": "Ask", "about": "Уточнить правило."}]},
+                        {"id": "card-2", "items": [{"kind": "card", "text": "Stop", "about": "Не продолжать."}]},
+                    ],
+                },
+                index,
+                "presentation",
+            )
+            for index in range(6)
+        ]
+        varied = compose.vary_presentation_layouts(slides)
+        layouts = [slide["layout"] for slide in varied]
+        self.assertEqual(layouts[0], "cover")
+        self.assertEqual(layouts[-1], "close")
+        self.assertGreaterEqual(len(set(layouts)), 4)
+        self.assertLessEqual(sum(layout in {"cards", "columns", "metrics"} for layout in layouts), 2)
+        for left, right in zip(layouts, layouts[1:]):
+            self.assertNotEqual(left, right)
+            self.assertFalse(left in {"cards", "columns", "metrics"} and right in {"cards", "columns", "metrics"})
+        fabric = compose.build_fabric(
+            {
+                "format": "presentation",
+                "palette": {"bg": "#D7EFFF", "text": "#171717", "secondary": "#6B6560", "accent": "#C4531A"},
+                "fonts": {"display": "Manrope", "body": "Manrope"},
+            },
+            slides,
+        )
+        card_slides = 0
+        for slide in fabric["slides"]:
+            titles = [obj for obj in slide["objects"] if obj.get("infinityLayerRole") == "heading"]
+            if sum(1 for obj in titles if obj.get("text") in {"Act", "Ask", "Stop"}) >= 3:
+                card_slides += 1
+        self.assertLessEqual(card_slides, 2)
+
+    def test_ad_is_a_poster_with_hero_and_offer(self) -> None:
+        slide = compose.normalize_slide(
+            {
+                "layout": "cover",
+                "groups": [
+                    {"id": "media", "box": {"x": 0.08, "y": 0.4, "w": 0.84, "h": 0.4}, "items": [{"kind": "image", "src": "https://example.com/hero.png", "prompt": "badminton racket"}]},
+                    {"id": "copy", "box": {"x": 0.08, "y": 0.08, "w": 0.84, "h": 0.28}, "items": [
+                        {"kind": "kicker", "text": "WISH", "size": 18},
+                        {"kind": "heading", "text": "Love for the Game", "size": 48},
+                        {"kind": "cta", "text": "Play harder", "size": 22},
+                    ]},
+                ],
+            },
+            0,
+            "ad",
+        )
+        fabric = compose.build_fabric(
+            {
+                "format": "ad",
+                "palette": {"bg": "#1F4BFF", "text": "#F7FBFF", "secondary": "#D7EFFF", "accent": "#E9F056", "surface": "transparent"},
+                "fonts": {"display": "Manrope", "body": "Manrope"},
+                "brand": "WISH",
+            },
+            [slide],
+        )
+        objects = fabric["slides"][0]["objects"]
+        image = next(obj for obj in objects if obj["type"] == "image")
+        heading = next(obj for obj in objects if obj.get("text") == "Love for the Game")
+        cta = next(obj for obj in objects if obj.get("text") == "Play harder")
+        brand = next(obj for obj in objects if obj.get("infinityLayerRole") == "brand")
+        self.assertEqual(heading["fontFamily"], "Unbounded")
+        self.assertGreaterEqual(heading["fontSize"], 72)
+        self.assertEqual(heading["textAlign"], "center")
+        self.assertEqual(image["infinityFitMode"], "contain")
+        self.assertGreaterEqual(image["width"], 1080 * 0.7)
+        self.assertGreaterEqual(image["height"], 1080 * 0.4)
+        self.assertGreaterEqual(image["top"], heading["top"] + heading["height"])
+        self.assertGreaterEqual(cta["top"], image["top"] + image["height"])
+        self.assertEqual(brand["text"], "WISH")
+        self.assertFalse(any(obj.get("infinityLayerRole") == "page" for obj in objects))
+
 
 if __name__ == "__main__":
     unittest.main()

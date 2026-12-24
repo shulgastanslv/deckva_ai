@@ -105,5 +105,15 @@ def pick(family: str | None = None) -> dict[str, str]:
     return colors(random.choice(pool))
 
 
+def pick_ad(family: str | None = None) -> dict[str, str]:
+    fields = tuple(item for item in PALETTES if 28 <= _luma(str(item["bg"])) <= 210)
+    pool = fields or PALETTES
+    if family:
+        matched = tuple(item for item in pool if family in item["tags"])
+        if matched:
+            pool = matched
+    return colors(random.choice(pool))
+
+
 def catalog() -> list[dict[str, str]]:
     return [colors(item) for item in PALETTES]
