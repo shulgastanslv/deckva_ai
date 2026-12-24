@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import random
 import re
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -11,7 +12,30 @@ import requests
 from fastapi import HTTPException
 
 ARENA_SEARCH_URL = "https://api.are.na/v3/search"
-PHOTO_KINDS = ("people", "animals", "style", "abstract", "it", "aesthetic")
+PHOTO_FILTERS: tuple[dict[str, str], ...] = (
+    {"id": "black_white", "query": "black and white photography"},
+    {"id": "style", "query": "style photography"},
+    {"id": "aesthetic", "query": "aesthetic photo"},
+    {"id": "street", "query": "street photography"},
+    {"id": "editorial", "query": "editorial photography"},
+    {"id": "film", "query": "35mm film photo"},
+    {"id": "analog", "query": "analog photography"},
+    {"id": "fashion", "query": "fashion editorial"},
+    {"id": "portrait", "query": "portrait photography"},
+    {"id": "architecture", "query": "architecture photography"},
+    {"id": "interior", "query": "interior photography"},
+    {"id": "nature", "query": "nature photography"},
+    {"id": "still_life", "query": "still life photography"},
+    {"id": "night", "query": "night photography"},
+    {"id": "grain", "query": "film grain photo"},
+    {"id": "minimal", "query": "minimal photography"},
+    {"id": "brutal", "query": "raw photography"},
+    {"id": "luxury", "query": "luxury still life"},
+    {"id": "food", "query": "food photography"},
+    {"id": "travel", "query": "travel photography"},
+)
+PHOTO_KINDS = tuple(item["id"] for item in PHOTO_FILTERS)
+_FILTER_BY_ID = {item["id"]: item for item in PHOTO_FILTERS}
 _LOG = logging.getLogger(__name__)
 
 _GRAPHIC = re.compile(
@@ -33,14 +57,28 @@ _STOP = set(
 def normalize_photo_kind(value: object) -> str:
     raw = str(value or "").strip().lower().replace("-", "_").replace(" ", "_")
     aliases = {
-        "person": "people", "human": "people", "humans": "people", "portrait": "people",
-        "animal": "animals", "wildlife": "animals", "pet": "animals",
-        "fashion": "style", "outfit": "style", "abstraction": "abstract", "texture": "abstract",
-        "tech": "it", "technology": "it", "coding": "it", "software": "it",
-        "vibe": "aesthetic", "mood": "aesthetic", "lifestyle": "aesthetic",
+        "black_and_white": "black_white", "bw": "black_white", "monochrome": "black_white",
+        "чб": "black_white", "черно_белое": "black_white", "чёрно_белое": "black_white",
+        "эстетик": "aesthetic", "vibe": "aesthetic", "mood": "aesthetic",
+        "стрит": "street", "стиль": "style", "fashion_photo": "fashion",
+        "stilllife": "still_life", "film_grain": "grain", "35mm": "film",
     }
     kind = aliases.get(raw, raw)
     return kind if kind in PHOTO_KINDS else "aesthetic"
+
+
+def pick_photo_filter(value: object = None) -> dict[str, str]:
+    kind = normalize_photo_kind(value) if str(value or "").strip() else ""
+    if kind and str(value or "").strip():
+        return dict(_FILTER_BY_ID[kind])
+    return dict(random.choice(PHOTO_FILTERS))
+
+
+def filter_query(value: object = None) -> str:
+    kind = normalize_photo_kind(value) if str(value or "").strip() else ""
+    if not kind:
+        return ""
+    return _FILTER_BY_ID[kind]["query"]
 
 
 def _terms(value: str) -> list[str]:
@@ -55,12 +93,13 @@ def build_arena_queries(
 ) -> list[str]:
     """Keep concrete scene queries and always add a broader fallback term."""
     clean: list[str] = []
-    kind = normalize_photo_kind(photo_kind)
+    kind = normalize_photo_kind(photo_kind) if photo_kind else ""
+    suffix = filter_query(photo_kind)
     for raw in queries or []:
         if not isinstance(raw, str):
             continue
         terms = _terms(raw)
-        if terms and terms[-1] in (kind, "it"):
+        if terms and kind and terms[-1] in {kind, "it"}:
             terms.pop()
         if terms:
             clean.append(" ".join(terms[:4]))
@@ -74,12 +113,14 @@ def build_arena_queries(
         elif topic.strip():
             clean.append(topic.strip()[:48])
     if not clean:
-        return ["photo"]
+        return [suffix or "photo"]
     subject = [t for t in clean[0].split() if t != "photography"]
     if subject:
         clean.append(subject[0])
         clean.append(" ".join(subject[:2]))
-    return list(dict.fromkeys(q for q in clean if 2 <= len(q) <= 72))[:max(0, limit)]
+    if suffix:
+        clean = [f"{query} {suffix}".strip() for query in clean]
+    return list(dict.fromkeys(q for q in clean if 2 <= len(q) <= 96))[:max(0, limit)]
 
 
 @dataclass(frozen=True)
@@ -226,8 +267,11 @@ def search_arena_for_images(
     )
     fallbacks = []
     subject = _terms(image_prompt or "") or _terms(topic) or _terms(heading or "")
+    suffix = filter_query(photo_kind)
     if subject:
-        fallbacks.append(subject[0])
+        fallbacks.append(f"{subject[0]} {suffix}".strip())
+    if suffix:
+        fallbacks.append(suffix)
     fallbacks.extend(["photo", "*"])
     for query in fallbacks:
         if len(urls) >= count:

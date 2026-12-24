@@ -1,24 +1,17 @@
-"""Carousel pins: generate a unique Pinterest image, then convert it into Fabric layers."""
+"""Carousel pins: find a filtered Are.na photo, then convert it into Fabric layers."""
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 import compose
+import config
 import llm
-import media
 import models
+import search
+from search import search_arena_for_images
 
-_PIN_RULES = """Create one vertical Pinterest pin, 3:4, save-worthy, 2026 feed aesthetic.
-Look: editorial, tactile, photographic or graphic-poster, unique to this slide. Not a PowerPoint card, not a UI mockup, not a template with empty boxes.
-Each slide in the carousel must look different: change crop, camera distance, color field, and where the quiet area sits.
-The subject is real and specific to the brief. No generic stock smile, no collage of random icons.
-Leave one quiet region for later typography: top band, lower third, or a side column. The quiet region stays calm enough for large type.
-Fill the frame. No large empty unused canvas, no tiny centered object floating in a void.
-No text, no letters, no words, no numbers, no captions, no logos, no watermarks, no UI, no stickers with writing.
-"""
-
-_CONVERT_SYSTEM = """You convert one generated Pinterest pin into editable Fabric layers.
+_CONVERT_SYSTEM = """You convert one found Pinterest-style photo into editable Fabric layers.
 Return JSON only:
 {
   "layout": "cover",
@@ -45,62 +38,35 @@ Rules:
 """
 
 
-def _image_url(result: dict[str, Any]) -> str:
-    images = result.get("images") or []
-    first = images[0] if images and isinstance(images[0], dict) else {}
-    url = str(first.get("url") or "")
-    if not url and first.get("b64_json"):
-        url = "data:image/png;base64," + str(first.get("b64_json"))
-    return url
-
-
-def pin_prompt(slide: dict[str, Any], *, topic: str, index: int, total: int) -> str:
-    quiet = ("lower third", "top band", "left column", "right column")[index % 4]
-    heading = str(slide.get("heading") or "").strip()
-    about = str(slide.get("about") or slide.get("imagePrompt") or "").strip()
-    subject = str(slide.get("imagePrompt") or heading or topic).strip() or topic
-    return (
-        f"{_PIN_RULES}\n"
-        f"Slide {index + 1} of {total}.\n"
-        f"Brief: {topic}.\n"
-        f"Subject: {subject}.\n"
-        f"Slide idea: {heading}. {about}\n"
-        f"Quiet area for type: {quiet}.\n"
-        "No text, no letters, no words, no captions, no logos, no watermarks."
-    )[:1800]
-
-
-def generate_pins(slides: list[dict[str, Any]], *, topic: str, assets: list[str]) -> list[dict[str, Any]]:
-    refs = [item for item in assets if item][:4]
-    total = len(slides)
-
-    def one(pair: tuple[int, dict[str, Any]]) -> tuple[int, str, str]:
-        index, slide = pair
-        prompt = pin_prompt(slide, topic=topic, index=index, total=total)
-        try:
-            result = media.generate_image(
-                prompt,
-                model=models.image_for("carousel"),
-                aspect_ratio=compose.aspect_for("carousel"),
-                references=refs,
-                resolution="2K",
-            )
-        except Exception:
-            return index, "", prompt
-        return index, _image_url(result), prompt
-
-    workers = min(3, max(1, total))
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        rendered = list(pool.map(one, list(enumerate(slides))))
+def search_pins(
+    slides: list[dict[str, Any]],
+    *,
+    topic: str,
+    photo_filter: str | None = None,
+) -> tuple[list[dict[str, Any]], dict[str, str]]:
+    chosen = search.pick_photo_filter(photo_filter)
+    token = config.require_env("ARENA_TOKEN")
+    used: set[str] = set()
     out = []
     for index, slide in enumerate(slides):
-        url = next((item[1] for item in rendered if item[0] == index), "")
-        prompt = next((item[2] for item in rendered if item[0] == index), str(slide.get("imagePrompt") or topic))
+        prompt = str(slide.get("imagePrompt") or slide.get("heading") or topic).strip() or topic
+        found = search_arena_for_images(
+            topic,
+            1,
+            bearer_token=token,
+            photo_kind=chosen["id"],
+            image_prompt=prompt,
+            heading=str(slide.get("heading") or ""),
+            exclude_urls=used,
+        )
+        url = found[0] if found else ""
+        if url:
+            used.add(url)
         groups = [
             {
                 "id": "media",
                 "box": {"x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0},
-                "items": [{"kind": "image", "src": url, "prompt": prompt, "text": "", "about": "", "size": 28, "align": "left", "weight": "normal", "font": "body", "color": ""}],
+                "items": [{"kind": "image", "src": url, "prompt": f"{prompt} {chosen['query']}".strip(), "text": "", "about": "", "size": 28, "align": "left", "weight": "normal", "font": "body", "color": ""}],
             },
             {
                 "id": "copy",
@@ -118,7 +84,7 @@ def generate_pins(slides: list[dict[str, Any]], *, topic: str, assets: list[str]
                 items.append({"kind": "body", "text": about, "size": 28, "align": "left", "weight": "normal", "font": "body", "prompt": "", "src": "", "about": "", "color": ""})
             groups[1]["items"] = items
         out.append(compose.normalize_slide({**slide, "layout": slide.get("layout") or "cover", "groups": groups, "imageUrl": url, "imagePrompt": prompt}, index, "carousel"))
-    return out
+    return out, chosen
 
 
 def _fallback_slide(slide: dict[str, Any], index: int) -> dict[str, Any]:

@@ -97,8 +97,9 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
     design["slides"] = _lock_copy(design["slides"], locked, fmt)
     design["slides"] = _attach_user_images(design["slides"], prepared.assets)
     if fmt == "carousel":
-        design["slides"] = pins.generate_pins(design["slides"], topic=prepared.topic, assets=[*prepared.assets, *prepared.references])
+        design["slides"], photo_filter = pins.search_pins(design["slides"], topic=prepared.topic)
         design["slides"], pin_palette, pin_fonts = pins.convert_pins(design["slides"], language=prepared.language)
+        design["photo_filter"] = photo_filter["id"]
         if pin_palette:
             design["palette"] = {**design["palette"], **{key: pin_palette[key] for key in ("bg", "text", "secondary", "accent") if pin_palette.get(key)}}
         if pin_fonts:
@@ -127,7 +128,8 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
         "style": "pinterest" if fmt == "carousel" else str(design.get("style") or style_name or "custom"),
         "direction": design.get("direction") or "",
         "from_pins": fmt == "carousel",
-        "model": models.image_for(fmt) if fmt == "carousel" else "mixed" if fmt == "presentation" else models.image_for(fmt),
+        "photo_filter": design.get("photo_filter") or "",
+        "model": "are.na" if fmt == "carousel" else "mixed" if fmt == "presentation" else models.image_for(fmt),
     }
     fabric = compose.build_fabric(meta, design["slides"])
     slides = [
@@ -151,7 +153,7 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
         "canvas": {"format": compose.canvas_id(fmt)},
         "media": {
             "kind": "image",
-            "model": models.image_for(fmt) if fmt == "carousel" else "mixed" if fmt == "presentation" else models.image_for(fmt),
+            "model": "are.na" if fmt == "carousel" else "mixed" if fmt == "presentation" else models.image_for(fmt),
             "images": [{"url": slide.get("imageUrl"), "prompt": slide.get("imagePrompt")} for slide in slides if slide.get("imageUrl")],
         },
         "brief": {"answers": prepared.answers},

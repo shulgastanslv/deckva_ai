@@ -60,7 +60,7 @@ class RouteTests(unittest.TestCase):
         self.assertIn("body", result["content"])
         self.assertNotIn("fabric", result)
 
-    def test_carousel_generates_pinterest_pins_then_fabric(self) -> None:
+    def test_carousel_searches_filtered_arena_then_fabric(self) -> None:
         design = _design()
         converted = {
             "layout": "cover",
@@ -74,29 +74,26 @@ class RouteTests(unittest.TestCase):
         with patch("agent.orchestrator.plan_design", return_value=design), patch(
             "agent.orchestrator.write_groups", return_value=design
         ), patch("agent.orchestrator.place_text") as place, patch(
-            "pins.media.generate_image",
-            return_value={"images": [{"url": "https://example.com/pin.png"}]},
-        ) as image, patch("pins.llm.chat_json", return_value=converted) as vision, patch(
-            "agent.search_arena_for_images",
+            "pins.config.require_env", return_value="arena-token"
+        ), patch("pins.llm.chat_json", return_value=converted) as vision, patch(
+            "pins.search_arena_for_images",
             return_value=["https://images.are.na/rabbit.jpg"],
-        ) as search:
+        ) as search, patch("pins.search.pick_photo_filter", return_value={"id": "street", "query": "street photography"}):
             result = agent.produce(_prepared("carousel", "Сделай карусель про кролика"))
         place.assert_not_called()
-        search.assert_not_called()
-        self.assertGreaterEqual(image.call_count, 1)
+        self.assertGreaterEqual(search.call_count, 1)
+        self.assertEqual(search.call_args.kwargs["photo_kind"], "street")
         self.assertGreaterEqual(vision.call_count, 1)
-        self.assertEqual(image.call_args.kwargs["model"], "google/gemini-nano-banana-3")
-        self.assertEqual(image.call_args.kwargs["aspect_ratio"], "3:4")
-        prompt = image.call_args.kwargs.get("prompt") or image.call_args.args[0]
-        self.assertIn("Pinterest pin", prompt)
-        self.assertIn("No text", prompt)
         self.assertEqual(result["format"], "carousel")
-        self.assertEqual(result["media"]["model"], "google/gemini-nano-banana-3")
-        self.assertEqual(result["content"]["slides"][0]["imageUrl"], "https://example.com/pin.png")
+        self.assertEqual(result["media"]["model"], "are.na")
+        self.assertEqual(result["content"]["slides"][0]["imageUrl"], "https://images.are.na/rabbit.jpg")
+        self.assertEqual(result["fabric"]["meta"]["photo_filter"], "street")
         self.assertTrue(result["fabric"]["meta"]["from_pins"])
         objects = result["fabric"]["slides"][0]["objects"]
         self.assertTrue(any(obj.get("type") == "image" for obj in objects))
         self.assertTrue(any(obj.get("text") == "Первый" for obj in objects))
+        heading = next(obj for obj in objects if obj.get("text") == "Первый")
+        self.assertEqual(heading["lineHeight"], 1)
 
     def test_presentation_builds_fabric_layers(self) -> None:
         design = _design()

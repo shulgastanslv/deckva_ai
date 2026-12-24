@@ -807,7 +807,7 @@ def _text(
         "fontFamily": font,
         "fontWeight": weight,
         "textAlign": align,
-        "lineHeight": 1.12 if role == "heading" else 1.22,
+        "lineHeight": 1,
         "id": object_id,
         "name": role,
         "infinityLayerRole": role,

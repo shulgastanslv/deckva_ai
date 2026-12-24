@@ -143,7 +143,7 @@ class SearchRequest(BaseModel):
     count: int = Field(1, ge=1, le=30)
     photo_kind: str | None = Field(
         None,
-        description="people | animals | style | abstract | it | aesthetic",
+        description="black_white | style | aesthetic | street | editorial | film | analog | fashion | portrait | architecture | interior | nature | still_life | night | grain | minimal | brutal | luxury | food | travel",
     )
     heading: str | None = None
     image_prompt: str | None = None

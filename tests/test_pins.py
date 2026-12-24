@@ -8,21 +8,28 @@ ROOT = Path(__file__).resolve().parents[1] / "app"
 sys.path.insert(0, str(ROOT))
 
 import compose
-import pins
+import search
 
 
-class PinPromptTests(unittest.TestCase):
-    def test_each_slide_asks_for_a_different_quiet_area(self) -> None:
-        slide = {"heading": "Кролик", "about": "Прыжок", "imagePrompt": "rabbit jumping"}
-        first = pins.pin_prompt(slide, topic="кролик", index=0, total=4)
-        second = pins.pin_prompt(slide, topic="кролик", index=1, total=4)
-        self.assertIn("Pinterest pin", first)
-        self.assertIn("No text", first)
-        self.assertNotEqual(first, second)
-        self.assertIn("lower third", first)
-        self.assertIn("top band", second)
+class PinFilterTests(unittest.TestCase):
+    def test_catalog_has_twenty_photo_filters(self) -> None:
+        self.assertEqual(len(search.PHOTO_FILTERS), 20)
+        ids = [item["id"] for item in search.PHOTO_FILTERS]
+        self.assertEqual(len(ids), len(set(ids)))
+        for needed in ("black_white", "style", "aesthetic", "street"):
+            self.assertIn(needed, ids)
 
-    def test_from_pins_keeps_vision_boxes(self) -> None:
+    def test_filter_is_appended_to_search_queries(self) -> None:
+        queries = search.build_arena_queries(
+            "кролик у забора",
+            heading="Кто там у забора?",
+            image_prompt="rabbit by wooden fence",
+            photo_kind="black_white",
+        )
+        self.assertTrue(queries)
+        self.assertTrue(all("black and white photography" in query for query in queries))
+
+    def test_from_pins_keeps_vision_boxes_and_tight_leading(self) -> None:
         slide = compose.normalize_slide(
             {
                 "layout": "cover",
@@ -46,6 +53,7 @@ class PinPromptTests(unittest.TestCase):
         heading = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("text") == "Кролик")
         image = next(obj for obj in fabric["slides"][0]["objects"] if obj["type"] == "image")
         self.assertEqual(heading["fontFamily"], "Playfair Display")
+        self.assertEqual(heading["lineHeight"], 1)
         self.assertLess(heading["top"], 1080 * 0.2)
         self.assertGreaterEqual(image["width"], 1080 * 0.95)
         self.assertGreaterEqual(image["height"], 1350 * 0.95)
