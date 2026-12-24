@@ -14,13 +14,94 @@ import media
 import models
 import orchestrator
 import pins
-from search import search_arena_for_images
+import styles
+from search import search_arena_for_images, search_style_references
 
 _MAX_SLIDES = 12
 
 
+def _style_queries(style: str, fmt: str) -> list[str]:
+    fallback = [
+        f"{style} {fmt} design",
+        f"{style} layout",
+        f"{style} editorial",
+    ]
+    try:
+        raw = llm.chat_json(
+            system=(
+                "You collect visual references for a named design style. "
+                "Return JSON only: {\"queries\":[\"\",\"\",\"\"]}. "
+                "Each query is a short Are.na search for slides, posters, or layouts in that style. "
+                "Do not search for random photos."
+            ),
+            user=f"Style: {style}\nFormat: {fmt}",
+            temperature=0.2,
+            timeout=40,
+            title="style-reference-queries",
+            model=models.for_task("analyze"),
+        )
+    except Exception:
+        return fallback
+    queries = [str(item).strip() for item in (raw.get("queries") or []) if str(item).strip()]
+    return queries[:4] or fallback
+
+
+def _read_style_references(style: str, references: list[str]) -> str:
+    if not references:
+        return ""
+    try:
+        raw = llm.chat_json(
+            system=(
+                "Read the style references and describe the shared visual system. "
+                "Return JSON only: {\"notes\":\"\"}. "
+                "Cover layout, margins, type scale, photo crop, and contrast. Do not copy any words from the images."
+            ),
+            user=[
+                {"type": "text", "text": f"Requested style: {style}"},
+                *[{"type": "image_url", "image_url": {"url": url}} for url in references[:4]],
+            ],
+            temperature=0.2,
+            timeout=60,
+            title="style-reference-read",
+            model=models.for_task("vision"),
+        )
+    except Exception:
+        return ""
+    return str(raw.get("notes") or "").strip()[:800]
+
+
+def collect_style_references(
+    *,
+    topic: str,
+    style_name: str | None,
+    answers: list[str],
+    fmt: str,
+    references: list[str],
+) -> tuple[str, list[str], str]:
+    style = styles.requested(topic, style_name, answers, fmt)
+    found = [item for item in references if item][:4]
+    if not style:
+        return "", found, ""
+    if not found:
+        token = config.optional_env("ARENA_TOKEN")
+        if token:
+            try:
+                found = search_style_references(_style_queries(style, fmt), 4, bearer_token=token)
+            except Exception:
+                found = []
+    notes = _read_style_references(style, found)
+    return style, found, notes
+
+
 def analyze(payload: dict[str, Any]) -> dict[str, Any]:
     prepared = intake.prepare(payload)
+    style, references, notes = collect_style_references(
+        topic=prepared.topic,
+        style_name=str(prepared.payload.get("style_name") or "").strip() or None,
+        answers=prepared.answers,
+        fmt=prepared.fmt,
+        references=prepared.references,
+    )
     result = analyze_mod.analyze(
         prepared.topic,
         language=prepared.language,
@@ -28,7 +109,14 @@ def analyze(payload: dict[str, Any]) -> dict[str, Any]:
         context=prepared.topic,
         fmt=prepared.fmt,
         assets=prepared.assets,
+        style_rules=notes or None,
     )
+    brief = dict(result.get("brief") or {})
+    if style:
+        brief["style"] = style
+    if references:
+        brief["references"] = references
+    result["brief"] = brief
     result["language"] = prepared.language
     result["format"] = prepared.fmt
     result["extracted"] = prepared.payload.get("extracted")
@@ -75,6 +163,13 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
     brand = str(payload.get("brand") or "").strip() or None
     style_name = str(payload.get("style_name") or "").strip() or None
     show_numbers = analyze_mod.parse_numbering(prepared.answers) is True
+    style, references, style_notes = collect_style_references(
+        topic=prepared.topic,
+        style_name=style_name,
+        answers=prepared.answers,
+        fmt=fmt,
+        references=prepared.references,
+    )
     design = orchestrator.plan_design(
         topic=prepared.topic,
         answers=prepared.answers,
@@ -82,8 +177,10 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
         language=prepared.language,
         fmt=fmt,
         slides_count=count,
-        style_name=style_name,
+        style_name=style or style_name,
         brand=brand,
+        references=references,
+        style_notes=style_notes,
     )
     design = orchestrator.write_groups(
         design,
@@ -94,15 +191,23 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
         fmt=fmt,
         brand=brand,
     )
+    design["slides"] = _pad_slides(design["slides"], count, fmt, prepared.topic)
+    design["slides"] = _finish_thoughts(design["slides"], fmt)
     design["slides"] = _lock_copy(design["slides"], locked, fmt)
     design["slides"] = _attach_user_images(design["slides"], prepared.assets)
     if fmt == "carousel":
         design["slides"], photo_filter = pins.search_pins(
             design["slides"],
             topic=prepared.topic,
-            assets=[*prepared.assets, *prepared.references],
+            assets=[*prepared.assets, *references],
         )
         design["slides"], _, pin_fonts = pins.convert_pins(design["slides"], language=prepared.language)
+        design["slides"] = _fill_missing_images(
+            design["slides"],
+            "carousel",
+            [*prepared.assets, *references],
+            prepared.topic,
+        )
         design["photo_filter"] = photo_filter["id"]
         if pin_fonts:
             design["fonts"] = {**design["fonts"], **{key: pin_fonts[key] for key in ("display", "body") if pin_fonts.get(key)}}
@@ -110,6 +215,8 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
         if fmt == "presentation":
             design["slides"] = _ensure_images(design["slides"], prepared.topic, fmt, str(design.get("style") or ""))
             design["slides"] = _mix_presentation_images(design["slides"], prepared.topic, prepared.assets)
+            design["slides"] = _ensure_images(design["slides"], prepared.topic, fmt, str(design.get("style") or ""))
+            design["slides"] = _fill_missing_images(design["slides"], "presentation", prepared.assets, prepared.topic)
         else:
             design["slides"] = _render_images(design["slides"], fmt, prepared.assets)
         try:
@@ -357,6 +464,54 @@ def _video(prepared: intake.Prepared) -> dict[str, Any]:
     }
 
 
+def _pad_slides(slides: list[dict[str, Any]], count: int, fmt: str, topic: str) -> list[dict[str, Any]]:
+    out = [dict(slide) for slide in slides]
+    while len(out) < count:
+        index = len(out)
+        out.append(compose.normalize_slide({"layout": "cover" if index == 0 else "stack", "heading": topic[:80]}, index, fmt))
+    return out[:count]
+
+
+def _finish_thoughts(slides: list[dict[str, Any]], fmt: str) -> list[dict[str, Any]]:
+    out = []
+    for index, slide in enumerate(slides):
+        groups = [{**group, "items": [dict(item) for item in group.get("items") or []]} for group in slide.get("groups") or []]
+        has_thought = any(item.get("kind") in {"body", "list", "quote", "card"} and str(item.get("text") or item.get("about") or "").strip() for group in groups for item in group.get("items") or [])
+        about = str(slide.get("about") or "").strip()
+        heading = str(slide.get("heading") or "").strip()
+        if not has_thought and (about or heading):
+            text = about or heading
+            kind = "list" if compose._looks_like_list(text) else "body"
+            target = next((group for group in groups if group.get("id") in {"copy", "paragraph", "list"}), None)
+            item = {"kind": kind, "text": text, "size": 48 if fmt == "presentation" else 42, "align": "left", "weight": "normal", "font": "body", "prompt": "", "src": "", "about": "", "color": ""}
+            if target:
+                target["items"].append(item)
+            else:
+                groups.append({"id": "paragraph" if kind == "body" else "list", "box": {"x": 0.08, "y": 0.42, "w": 0.84, "h": 0.28}, "items": [item]})
+        out.append(compose.normalize_slide({**slide, "groups": groups, "about": about or heading}, index, fmt))
+    return out
+
+
+def _fill_missing_images(slides: list[dict[str, Any]], fmt: str, assets: list[str], topic: str) -> list[dict[str, Any]]:
+    out = _clone_slides(slides)
+    for index, slide in enumerate(out):
+        image = next((item for group in slide.get("groups") or [] for item in group.get("items") or [] if item.get("kind") == "image"), None)
+        if image and image.get("src"):
+            slide["imageUrl"] = image.get("src")
+            continue
+        prompt = str((image or {}).get("prompt") or slide.get("imagePrompt") or slide.get("heading") or topic)
+        url = _generate_one({"prompt": prompt}, fmt, assets, topic) or _search_one(topic, str(slide.get("heading") or ""), prompt, set())
+        if not url:
+            continue
+        if image:
+            image["src"] = url
+        else:
+            slide["groups"].append({"id": "media", "box": {"x": 0.54, "y": 0.16, "w": 0.40, "h": 0.68}, "items": [{"kind": "image", "src": url, "prompt": prompt}]})
+        slide["imageUrl"] = url
+        out[index] = compose.normalize_slide(slide, index, fmt)
+    return out
+
+
 def _slide_count(fmt: str, payload: dict[str, Any], locked: dict[str, Any]) -> int:
     if fmt == "reel":
         return 4
@@ -366,7 +521,8 @@ def _slide_count(fmt: str, payload: dict[str, Any], locked: dict[str, Any]) -> i
         or payload.get("slides_count")
         or (8 if fmt == "presentation" else 6)
     )
-    return max(1, min(_MAX_SLIDES, int(wanted)))
+    floor = 4 if fmt in {"carousel", "presentation"} else 1
+    return max(floor, min(_MAX_SLIDES, int(wanted)))
 
 
 def _lock_copy(slides: list[dict[str, Any]], locked: dict[str, Any], fmt: str) -> list[dict[str, Any]]:
@@ -438,9 +594,6 @@ def _ensure_images(slides: list[dict[str, Any]], topic: str, fmt: str, style_id:
         if layout == "fullbleed":
             layout = "split"
             slide = {**slide, "layout": layout}
-        if fmt == "presentation" and layout not in {"cover", "split"}:
-            out.append(compose.normalize_slide({**slide, "groups": groups}, index, fmt))
-            continue
         has_image = False
         for group in groups:
             for item in group.get("items") or []:

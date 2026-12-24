@@ -91,6 +91,11 @@ class StyleApplyTests(unittest.TestCase):
         self.assertEqual(design["layer_direction"], "photo-right")
         self.assertEqual(design["slides"][1]["layout"], "split")
 
+    def test_requested_style_is_read_from_the_brief(self) -> None:
+        self.assertEqual(styles.requested("Хочу презентацию в стиле брутализм", None, [], "presentation"), "brutalism")
+        self.assertEqual(styles.requested("Сделай презентацию про кофе", "swiss", [], "presentation"), "swiss")
+        self.assertEqual(styles.requested("Сделай презентацию про кофе", None, [], "presentation"), "")
+
     def test_carousel_picks_palette_like_presentation(self) -> None:
         raw = {
             "title": "Кролик",

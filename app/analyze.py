@@ -102,7 +102,7 @@ def required_question(topic: str, answers: list[str], fmt: str, ask_language: st
             ),
         )
     if fmt in _SLIDE_FORMATS and not known_slides_count(topic, answers):
-        suggestions = ["6", "8", "10", "12"] if fmt == "presentation" else ["5", "6", "8", "10"]
+        suggestions = ["4", "6", "8", "10"] if fmt == "presentation" else ["4", "6", "8", "10"]
         return _ask(
             ask_language,
             answers,

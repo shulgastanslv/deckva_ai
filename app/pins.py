@@ -125,6 +125,8 @@ def search_pins(
             used.add(candidate)
         if not url:
             url = generate_background(prompt, chosen, assets)
+        if not url:
+            url = generate_background(prompt, chosen, assets)
         if url:
             used.add(url)
         groups = [

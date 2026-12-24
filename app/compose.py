@@ -60,13 +60,15 @@ _FALLBACK = {
 }
 _BLOCK = "transparent"
 _TIGHT_FORMATS = {"carousel", "presentation"}
-_TEXT_KINDS = {"kicker", "heading", "body", "caption", "metric", "label", "cta", "quote", "code"}
+_TEXT_KINDS = {"kicker", "heading", "body", "list", "caption", "metric", "label", "cta", "quote", "code"}
+_COPY_GROUP_IDS = {"copy", "heading", "paragraph", "list"}
+_LIST_LINE = re.compile(r"^(?:[-*•–—]|\d+[.)])\s+")
 _CODE_LINE = re.compile(r"^(?:\$ |>>> |cargo |rustc |rustup |npm |pnpm |pip |python |git |curl )", re.I)
 _FENCE = re.compile(r"```(?:\w+)?\n?(.*?)```", re.S)
 _SIZE = {
-    "presentation": {"heading": 92, "body": 48, "kicker": 32, "metric": 84, "quote": 56},
-    "carousel": {"heading": 56, "body": 42, "kicker": 20, "metric": 72, "quote": 40},
-    "reel": {"heading": 64, "body": 28, "kicker": 22, "metric": 72, "quote": 44},
+    "presentation": {"heading": 92, "body": 48, "list": 48, "kicker": 32, "metric": 84, "quote": 56},
+    "carousel": {"heading": 56, "body": 42, "list": 42, "kicker": 20, "metric": 72, "quote": 40},
+    "reel": {"heading": 64, "body": 28, "list": 28, "kicker": 22, "metric": 72, "quote": 44},
 }
 
 
@@ -205,6 +207,21 @@ def preset_groups(layout: str, fmt: str) -> list[dict[str, Any]]:
     return [{"id": "copy", "box": {"x": 0.08, "y": 0.16, "w": 0.84, "h": 0.68}}]
 
 
+def _looks_like_list(text: str) -> bool:
+    lines = [line.strip() for line in str(text or "").splitlines() if line.strip()]
+    return len(lines) >= 2 and sum(1 for line in lines if _LIST_LINE.match(line)) >= 2
+
+
+def _list_text(text: str) -> str:
+    lines = []
+    for raw in str(text or "").splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        lines.append(line if _LIST_LINE.match(line) else f"• {line}")
+    return "\n".join(lines)[:480]
+
+
 def _item(raw: object, fmt: str) -> dict[str, Any] | None:
     data = raw if isinstance(raw, dict) else {}
     kind = str(data.get("kind") or data.get("type") or "").strip().lower()
@@ -212,6 +229,8 @@ def _item(raw: object, fmt: str) -> dict[str, Any] | None:
         kind = "heading"
     if kind in {"text", "about", "paragraph"}:
         kind = "body"
+    if kind in {"bullets", "bullet", "items"}:
+        kind = "list"
     if kind in {"photo", "imageUrl"}:
         kind = "image"
     if kind in {"pre", "codeblock", "code_block"}:
@@ -224,7 +243,7 @@ def _item(raw: object, fmt: str) -> dict[str, Any] | None:
     code_like = kind == "code" or bool(_FENCE.search(text) or _CODE_LINE.search(text))
     item = {
         "kind": kind,
-        "text": text[:480] if code_like else text[:240],
+        "text": text[:480] if code_like or kind == "list" or _looks_like_list(text) else text[:240],
         "about": about[:320],
         "prompt": str(data.get("prompt") or "").strip()[:800],
         "src": str(data.get("src") or data.get("url") or "").strip(),
@@ -238,6 +257,11 @@ def _item(raw: object, fmt: str) -> dict[str, Any] | None:
         return None
     if kind in _TEXT_KINDS and not item["text"]:
         return None
+    if kind == "body" and _looks_like_list(item["text"]):
+        item["kind"] = "list"
+        item["text"] = _list_text(item["text"])
+    if kind == "list":
+        item["text"] = _list_text(item["text"])
     if kind == "body" and (_FENCE.search(item["text"]) or _CODE_LINE.search(item["text"])):
         item["kind"] = "code"
         item["font"] = "code"
@@ -285,7 +309,7 @@ def normalize_slide(raw: object, index: int, fmt: str) -> dict[str, Any]:
                 group_items = [_item({"kind": "image", "prompt": prompt, "src": src}, fmt)]
             groups.append({"id": preset["id"], "box": preset["box"], "items": [item for item in group_items if item]})
     heading = next((item["text"] for group in groups for item in group["items"] if item["kind"] == "heading"), "")
-    about = next((item["text"] for group in groups for item in group["items"] if item["kind"] in {"body", "quote"}), "")
+    about = next((item["text"] for group in groups for item in group["items"] if item["kind"] in {"body", "quote", "list"}), "")
     image = next((item for group in groups for item in group["items"] if item["kind"] == "image"), None)
     return {
         "layout": layout,
@@ -343,8 +367,8 @@ def _rows(groups: list[dict[str, Any]]) -> list[list[dict[str, Any]]]:
 
 def _bump_type(groups: list[dict[str, Any]], scale: float, fmt: str) -> None:
     caps = {
-        "presentation": {"heading": 132, "quote": 88, "metric": 112, "card": 56, "body": 56},
-        "carousel": {"heading": 76, "quote": 56, "metric": 84, "card": 48, "body": 48},
+        "presentation": {"heading": 132, "quote": 88, "metric": 112, "card": 56, "body": 56, "list": 56},
+        "carousel": {"heading": 76, "quote": 56, "metric": 84, "card": 48, "body": 48, "list": 48},
     }
     limits = caps.get(fmt) or caps["carousel"]
     for group in groups:
@@ -458,7 +482,8 @@ def separate_columns(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
             row_h = (height - gutter) / 2
             for index, frame in enumerate(media[:4]):
                 frame["box"] = _span_box(media_col + (index % 2) * max(1, media_span // 2), max(1, media_span // 2), cols, margin, gutter, top + (index // 2) * (row_h + gutter), row_h)
-        copy[0]["box"] = _span_box(copy_col, copy_span, cols, margin, gutter, top, height)
+        copy_box = _span_box(copy_col, copy_span, cols, margin, gutter, top, height)
+        copy = _stack_groups(copy, copy_box)
         return {**slide, "groups": [*media, *copy]}
     if media:
         for frame in media:
@@ -475,8 +500,8 @@ _PHOTO_LAYOUTS = {"cover", "split"}
 _PRESENTATION_RHYTHM = ("cover", "split", "stack", "columns", "quote", "metrics", "close")
 _MINOR_KINDS = {"kicker", "caption", "label"}
 _WORD = re.compile(r"[^\W\d_]+", re.U)
-_PRESENTATION_MIN = {"heading": 64, "quote": 48, "metric": 56, "card": 48, "body": 48, "code": 28, "cta": 48}
-_CAROUSEL_MIN = {"body": 42, "card": 42, "cta": 42}
+_PRESENTATION_MIN = {"heading": 64, "quote": 48, "metric": 56, "card": 48, "body": 48, "list": 48, "code": 28, "cta": 48}
+_CAROUSEL_MIN = {"body": 42, "list": 42, "card": 42, "cta": 42}
 
 
 def _card_item(item: dict[str, Any]) -> dict[str, Any]:
@@ -534,7 +559,7 @@ def _copy_anchor(slide: dict[str, Any]) -> tuple[str, str]:
         str(item.get("text") or "").strip()
         for group in slide.get("groups") or []
         for item in group.get("items") or []
-        if item.get("kind") in {"body", "quote"} and str(item.get("text") or "").strip()
+        if item.get("kind") in {"body", "quote", "list"} and str(item.get("text") or "").strip()
     ]
     about = max(bodies, key=lambda text: (len(_words(text)), len(text)), default=str(slide.get("about") or "").strip())
     return heading, about
@@ -545,6 +570,79 @@ def drop_noise_slide(slide: dict[str, Any]) -> dict[str, Any]:
     return {**slide, "groups": _drop_minor_items(_clone_groups(slide), heading, about)}
 
 
+def _text_box(fmt: str) -> dict[str, float]:
+    if fmt == "presentation":
+        return {"x": 0.06, "y": 0.14, "w": 0.44, "h": 0.72}
+    return {"x": 0.08, "y": 0.56, "w": 0.84, "h": 0.32}
+
+
+def _stack_groups(groups: list[dict[str, Any]], box: dict[str, float]) -> list[dict[str, Any]]:
+    if not groups:
+        return []
+    weights = []
+    for group in groups:
+        kinds = {str(item.get("kind") or "") for item in group.get("items") or []}
+        if kinds <= {"heading", "quote"}:
+            weights.append(0.34)
+        elif "list" in kinds:
+            weights.append(0.40)
+        else:
+            weights.append(0.36)
+    total = sum(weights) or 1.0
+    gap = 0.018
+    usable = max(0.12, box["h"] - gap * (len(groups) - 1))
+    y = box["y"]
+    placed = []
+    for group, weight in zip(groups, weights):
+        height = usable * weight / total
+        placed.append({**group, "box": {"x": box["x"], "y": y, "w": box["w"], "h": height}})
+        y += height + gap
+    return placed
+
+
+def split_copy_groups(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
+    groups = _clone_groups(slide)
+    media = [group for group in groups if _is_media(group)]
+    cards = [group for group in groups if _has_cards(group) and group not in media]
+    heading_items: list[dict[str, Any]] = []
+    paragraph_items: list[dict[str, Any]] = []
+    list_items: list[dict[str, Any]] = []
+    extras: list[dict[str, Any]] = []
+    text_box = None
+    for group in groups:
+        if group in media or group in cards:
+            continue
+        text_box = text_box or dict(group["box"])
+        leftover = []
+        for item in group.get("items") or []:
+            kind = str(item.get("kind") or "")
+            if kind == "image":
+                continue
+            if kind == "heading":
+                heading_items.append(dict(item))
+            elif kind == "list" or (kind in {"body", "quote"} and _looks_like_list(str(item.get("text") or ""))):
+                next_item = dict(item)
+                next_item["kind"] = "list"
+                next_item["text"] = _list_text(str(item.get("text") or ""))
+                list_items.append(next_item)
+            elif kind in {"body", "quote", "cta", "code"}:
+                paragraph_items.append(dict(item))
+            else:
+                leftover.append(dict(item))
+        if leftover:
+            extras.append({**group, "items": leftover})
+    box = text_box or _text_box(fmt)
+    text_groups = []
+    if heading_items:
+        text_groups.append({"id": "heading", "box": dict(box), "items": heading_items})
+    if paragraph_items:
+        text_groups.append({"id": "paragraph", "box": dict(box), "items": paragraph_items})
+    if list_items:
+        text_groups.append({"id": "list", "box": dict(box), "items": list_items})
+    text_groups.extend(extras)
+    return {**slide, "groups": [*_stack_groups(text_groups, box), *cards, *media]}
+
+
 def align_presentation_slide(slide: dict[str, Any]) -> dict[str, Any]:
     layout = str(slide.get("layout") or "stack")
     if layout == "fullbleed":
@@ -552,25 +650,16 @@ def align_presentation_slide(slide: dict[str, Any]) -> dict[str, Any]:
         slide = {**slide, "layout": layout}
     heading, about = _copy_anchor(slide)
     groups = _drop_minor_items(_clone_groups(slide), heading, about)
-    if layout in _CARD_LAYOUTS:
-        return {**slide, "groups": groups}
-    copy_items: list[dict[str, Any]] = []
-    media: list[dict[str, Any]] = []
+    cleaned = []
     for group in groups:
-        if _is_media(group):
-            media.append(group)
-            continue
+        items = []
         for item in group.get("items") or []:
-            if item.get("kind") in {"card", "metric"}:
-                copy_items.append(_card_item(item))
-            elif item.get("kind") != "image":
-                copy_items.append(dict(item))
-    packed = []
-    if copy_items:
-        packed.append({"id": "copy", "box": {"x": 0.07, "y": 0.14, "w": 0.86, "h": 0.72}, "items": copy_items})
-    if layout in _PHOTO_LAYOUTS:
-        packed.extend(media)
-    return {**slide, "groups": packed or groups}
+            if item.get("kind") in {"card", "metric"} and layout not in _CARD_LAYOUTS:
+                items.append(_card_item(item))
+            else:
+                items.append(dict(item))
+        cleaned.append({**group, "items": items})
+    return split_copy_groups({**slide, "groups": cleaned}, "presentation")
 
 
 def vary_presentation_layouts(slides: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -614,38 +703,39 @@ def pack_presentation(slide: dict[str, Any], direction: str = "photo-right") -> 
     if layout == "fullbleed":
         layout = "split"
         slide = {**slide, "layout": layout}
+    photo_left = direction == "photo-left"
+    text_box = {"x": 0.50, "y": 0.12, "w": 0.44, "h": 0.76} if photo_left else {"x": 0.06, "y": 0.12, "w": 0.44, "h": 0.76}
+    if media:
+        media[0]["box"] = {"x": 0.06, "y": 0.16, "w": 0.40, "h": 0.68} if photo_left else {"x": 0.54, "y": 0.16, "w": 0.40, "h": 0.68}
+    elif layout in _CARD_LAYOUTS:
+        text_box = {"x": 0.06, "y": 0.08, "w": 0.88, "h": 0.18}
     if layout in _CARD_LAYOUTS and cards:
         if copy:
-            copy[0]["box"] = {"x": 0.06, "y": 0.08, "w": 0.88, "h": 0.18}
-            _bump_type(copy[:1], 1.15, "presentation")
+            copy = _stack_groups(copy, {"x": text_box["x"], "y": 0.08, "w": text_box["w"], "h": 0.18 if not media else 0.22})
+            _bump_type(copy, 1.15, "presentation")
         count = len(cards)
-        gap = 0.02
-        width = (0.88 - gap * (count - 1)) / count
-        for index, card in enumerate(cards):
-            card["box"] = {"x": 0.06 + index * (width + gap), "y": 0.30, "w": width, "h": 0.60}
-        _bump_type(cards, 1.1, "presentation")
-        return {**slide, "groups": _fit_groups([*copy, *cards])}
-    if layout in _PHOTO_LAYOUTS and media:
-        photo_left = direction == "photo-left"
-        media[0]["box"] = {"x": 0.06, "y": 0.16, "w": 0.40, "h": 0.68} if photo_left else {"x": 0.54, "y": 0.16, "w": 0.40, "h": 0.68}
-        if copy:
-            copy[0]["box"] = {"x": 0.50, "y": 0.14, "w": 0.44, "h": 0.72} if photo_left else {"x": 0.06, "y": 0.14, "w": 0.44, "h": 0.72}
-            _bump_type(copy, 1.2, "presentation")
-        return {**slide, "groups": _fit_groups([*media[:1], *copy])}
-    if copy:
-        if layout == "quote":
-            copy[0]["box"] = {"x": 0.10, "y": 0.24, "w": 0.80, "h": 0.52}
-        elif layout == "close":
-            copy[0]["box"] = {"x": 0.10, "y": 0.28, "w": 0.80, "h": 0.44}
+        if media:
+            gap = 0.016
+            height = (0.50 - gap * (count - 1)) / max(1, count)
+            for index, card in enumerate(cards):
+                card["box"] = {"x": text_box["x"], "y": 0.34 + index * (height + gap), "w": text_box["w"], "h": height}
         else:
-            copy[0]["box"] = {"x": 0.07, "y": 0.14, "w": 0.86, "h": 0.72}
-        _bump_type(copy, 1.35, "presentation")
-        for item in copy[0].get("items") or []:
-            if item.get("kind") in {"heading", "quote"}:
-                item["size"] = max(int(item.get("size") or 72), 108)
-            elif item.get("kind") in {"body", "cta"}:
-                item["size"] = max(int(item.get("size") or 48), 48)
-    return {**slide, "groups": _fit_groups(copy or groups)}
+            gap = 0.02
+            width = (0.88 - gap * (count - 1)) / count
+            for index, card in enumerate(cards):
+                card["box"] = {"x": 0.06 + index * (width + gap), "y": 0.30, "w": width, "h": 0.60}
+        _bump_type(cards, 1.1, "presentation")
+        return {**slide, "groups": _fit_groups([*copy, *cards, *media[:1]])}
+    if copy:
+        copy = _stack_groups(copy, text_box if media else {"x": 0.07, "y": 0.14, "w": 0.86, "h": 0.72})
+        _bump_type(copy, 1.2 if media else 1.35, "presentation")
+        for group in copy:
+            for item in group.get("items") or []:
+                if item.get("kind") in {"heading", "quote"}:
+                    item["size"] = max(int(item.get("size") or 72), 72 if media else 108)
+                elif item.get("kind") in {"body", "list", "cta"}:
+                    item["size"] = max(int(item.get("size") or 48), 48)
+    return {**slide, "groups": _fit_groups([*copy, *media[:1]])}
 
 
 def tighten_slide(slide: dict[str, Any], fmt: str, style: styles.Style | None = None) -> dict[str, Any]:
@@ -867,7 +957,7 @@ def _color_for(item: dict[str, Any], palette: dict[str, str]) -> str:
         return palette["accent"]
     if item["kind"] == "code":
         return "#F4F1EA" if _luma(palette["bg"]) >= 140 else palette["text"]
-    if item["kind"] in {"body", "caption", "label"}:
+    if item["kind"] in {"body", "list", "caption", "label"}:
         return palette["text"]
     return palette["text"]
 
@@ -888,7 +978,7 @@ def slide_objects(meta: dict[str, Any], slide: dict[str, Any], index: int, total
         items = [item for item in group.get("items") or [] if not (fmt in _TIGHT_FORMATS and item.get("kind") in _MINOR_KINDS)]
         has_card = any(item["kind"] in {"card", "metric"} for item in items)
         media_only = items and all(item["kind"] == "image" for item in items)
-        on_block = bool(has_card or (items and not media_only and group["id"] != "copy"))
+        on_block = bool(has_card or (items and not media_only and group["id"] not in _COPY_GROUP_IDS))
         if on_block:
             objects.append(_rect(gx, gy, gw, gh, _BLOCK, "surface", f"{group_id}-surface", group_id, opacity=0))
         inset = 0.0 if media_only else min(float(pad), max(0.0, (gw - 40.0) / 2), max(0.0, (gh - 28.0) / 2))
@@ -1008,6 +1098,7 @@ def build_fabric(meta: dict[str, Any], slides: list[dict[str, Any]]) -> dict[str
     slides = [normalize_slide(slide, index, fmt) for index, slide in enumerate(slides)]
     if fmt in _TIGHT_FORMATS:
         slides = [drop_noise_slide(slide) for slide in slides]
+        slides = [split_copy_groups(slide, fmt) for slide in slides]
     if style:
         slides = [styles.dress_slide(slide, style) for slide in slides]
         meta = {**meta, "fonts": fonts_of(style["fonts"])}

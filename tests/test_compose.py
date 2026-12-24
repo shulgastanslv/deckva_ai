@@ -51,7 +51,7 @@ class ComposeTests(unittest.TestCase):
         self.assertTrue(all(obj.get("selectable") is not False for obj in texts))
         heading = next(obj for obj in texts if obj["text"] == "Домашний кофе")
         self.assertEqual(heading["fontFamily"], "Unbounded")
-        self.assertEqual(heading["infinityGroupId"], "s0-copy")
+        self.assertEqual(heading["infinityGroupId"], "s0-heading")
         image = next(obj for obj in objects if obj["type"] == "image")
         self.assertEqual(image["infinityGroupId"], "s0-media")
         self.assertLess(heading["left"], image["left"])
@@ -373,7 +373,46 @@ class ComposeTests(unittest.TestCase):
             self.assertGreater(image["left"], 1920 * 0.5)
             self.assertGreater(image["top"], 1080 * 0.08)
             self.assertLess(image["width"], 1920 * 0.5)
-        self.assertGreaterEqual(photo_slides, 1)
+        self.assertEqual(photo_slides, 4)
+
+    def test_heading_paragraph_and_list_are_separate_groups(self) -> None:
+        slide = compose.normalize_slide(
+            {
+                "layout": "split",
+                "groups": [
+                    {"id": "media", "box": {"x": 0.54, "y": 0.16, "w": 0.40, "h": 0.68}, "items": [{"kind": "image", "src": "https://example.com/photo.png", "prompt": "coffee"}]},
+                    {
+                        "id": "copy",
+                        "box": {"x": 0.06, "y": 0.14, "w": 0.44, "h": 0.72},
+                        "items": [
+                            {"kind": "heading", "text": "Как хранить зерно", "size": 64},
+                            {"kind": "body", "text": "Пачка остаётся закрытой и стоит в сухом шкафу.", "size": 48},
+                            {"kind": "list", "text": "• Закрой пачку\n• Убери от света\n• Не храни у плиты", "size": 48},
+                        ],
+                    },
+                ],
+            },
+            0,
+            "presentation",
+        )
+        fabric = compose.build_fabric(
+            {
+                "format": "presentation",
+                "layer_direction": "photo-right",
+                "palette": {"bg": "#D7EFFF", "text": "#171717", "secondary": "#6B6560", "accent": "#C4531A"},
+                "fonts": {"display": "Manrope", "body": "Manrope"},
+            },
+            [slide],
+        )
+        objects = fabric["slides"][0]["objects"]
+        heading = next(obj for obj in objects if obj.get("infinityLayerRole") == "heading")
+        paragraph = next(obj for obj in objects if obj.get("infinityLayerRole") == "body")
+        listing = next(obj for obj in objects if obj.get("infinityLayerRole") == "list")
+        self.assertNotEqual(heading["infinityGroupId"], paragraph["infinityGroupId"])
+        self.assertNotEqual(heading["infinityGroupId"], listing["infinityGroupId"])
+        self.assertNotEqual(paragraph["infinityGroupId"], listing["infinityGroupId"])
+        self.assertIn("Закрой пачку", listing["text"])
+        self.assertTrue(any(obj["type"] == "image" for obj in objects))
 
     def test_presentation_drops_tiny_kicker_and_keeps_text_apart(self) -> None:
         slide = compose.normalize_slide(

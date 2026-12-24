@@ -95,6 +95,18 @@ class ArenaSearchTests(unittest.TestCase):
             found = search.search_arena_for_images("rabbit", 3, bearer_token="token")
         self.assertEqual(found, ["https://images.are.na/photo.jpg"])
 
+    def test_style_reference_search_keeps_design_slides(self) -> None:
+        class FakeResponse:
+            def raise_for_status(self) -> None:
+                return None
+
+            def json(self) -> dict:
+                return {"data": [_block("https://images.are.na/poster.jpg", title="brutalist poster layout")]}
+
+        with patch("search.requests.get", return_value=FakeResponse()):
+            found = search.search_style_references(["brutalist presentation"], 1, bearer_token="token")
+        self.assertEqual(found, ["https://images.are.na/poster.jpg"])
+
 
 if __name__ == "__main__":
     unittest.main()

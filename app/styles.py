@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import random
+import re
 from typing import Any, TypedDict
 
 
@@ -97,6 +98,31 @@ def resolve(value: object, fmt: str) -> Style | None:
 def pick(fmt: str) -> Style:
     pool = for_format(fmt) or STYLES
     return random.choice(pool)
+
+
+_STYLE_ASK = re.compile(
+    r"(?:в стиле|стиль|style(?:\s+of)?|in(?:\s+a|\s+the)?\s+style)\s+([^\n,.!?]{2,48})",
+    re.I,
+)
+
+
+def requested(topic: str, style_name: str | None, answers: list[str] | None, fmt: str) -> str:
+    hinted = str(style_name or "").strip()
+    if hinted:
+        found = resolve(hinted, fmt)
+        return found["id"] if found else hinted[:48]
+    blob = " ".join([topic or "", *(answers or [])])
+    low = blob.casefold()
+    for style in for_format(fmt):
+        label = str(style["label"]).casefold()
+        if style["id"] in low or (label and label in low):
+            return style["id"]
+    match = _STYLE_ASK.search(blob)
+    if not match:
+        return ""
+    phrase = match.group(1).strip(" .,!")
+    found = resolve(phrase, fmt)
+    return found["id"] if found else phrase[:48]
 
 
 def choose(model_value: object, fmt: str, hint: str | None = None) -> Style:

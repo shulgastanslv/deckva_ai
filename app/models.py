@@ -30,6 +30,8 @@ _TITLE_TASK = {
     "deckva-describe": "vision",
     "carousel-pin-convert": "vision",
     "carousel-bg-check": "vision",
+    "style-reference-queries": "analyze",
+    "style-reference-read": "vision",
 }
 
 

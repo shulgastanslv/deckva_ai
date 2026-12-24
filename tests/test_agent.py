@@ -64,6 +64,7 @@ class AnalyzeTests(unittest.TestCase):
             )
         mocked.assert_not_called()
         self.assertEqual(result["field"], "slides_count")
+        self.assertIn("4", result["suggestions"])
         self.assertIn("6", result["suggestions"])
 
     def test_asks_numbering_and_defaults_to_off(self) -> None:

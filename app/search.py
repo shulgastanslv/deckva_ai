@@ -153,7 +153,7 @@ def _image_url(image: dict) -> str:
     )
 
 
-def _candidate(block: dict, position: int, query_rank: int, *, loose: bool = False, allow_ui: bool = False) -> _Candidate | None:
+def _candidate(block: dict, position: int, query_rank: int, *, loose: bool = False, allow_ui: bool = False, allow_design: bool = False) -> _Candidate | None:
     image = block.get("image")
     if not isinstance(image, dict):
         return None
@@ -169,7 +169,7 @@ def _candidate(block: dict, position: int, query_rank: int, *, loose: bool = Fal
         return None
     title = " ".join(str(v or "") for v in (block.get("title"), image.get("filename"), image.get("alt_text")))
     graphic = _GRAPHIC.search(title.replace("_", " ").replace("-", " "))
-    if graphic and not (allow_ui and graphic.group(0).casefold() in {"screenshot", "screen shot", "скриншот"}):
+    if graphic and not allow_design and not (allow_ui and graphic.group(0).casefold() in {"screenshot", "screen shot", "скриншот"}):
         return None
     url = _image_url(image)
     if not url:
@@ -215,6 +215,7 @@ def _collect(
     exclude_urls: set[str] | None,
     loose: bool,
     allow_ui: bool,
+    allow_design: bool = False,
 ) -> tuple[list[str], bool]:
     if not phrases:
         return [], False
@@ -228,7 +229,7 @@ def _collect(
             continue
         failed_all = False
         for position, block in enumerate(blocks):
-            candidate = _candidate(block, position, query_rank, loose=loose, allow_ui=allow_ui)
+            candidate = _candidate(block, position, query_rank, loose=loose, allow_ui=allow_ui, allow_design=allow_design)
             if not candidate:
                 continue
             if exclude_urls and candidate.url in exclude_urls:
@@ -299,4 +300,28 @@ def search_arena_for_images(
         raise HTTPException(status_code=502, detail="Are.na не вернула результаты поиска.")
     if debug:
         _LOG.info("Are.na: selected=%d", len(urls))
+    return urls[:count]
+
+
+def search_style_references(
+    queries: list[str],
+    count: int,
+    *,
+    bearer_token: str,
+) -> list[str]:
+    phrases = [query.strip() for query in queries if isinstance(query, str) and query.strip()]
+    if not phrases or count <= 0:
+        return []
+    urls, _failed = _collect(
+        phrases[:6],
+        bearer_token=bearer_token,
+        count=count,
+        per_page=24,
+        max_pages=1,
+        max_workers=6,
+        exclude_urls=None,
+        loose=True,
+        allow_ui=False,
+        allow_design=True,
+    )
     return urls[:count]

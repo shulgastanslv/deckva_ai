@@ -34,7 +34,9 @@ Rules:
 - Fill the canvas. Groups hug their content. Do not stretch a card or column into a tall empty panel.
 - Cards and blocks are always transparent. Never fill a group with white, tint, or any color. Color belongs to the slide background, type, and a small accent.
 - Do not write the final marketing copy yet. Only decide structure: which groups the slide needs.
-- Every carousel slide includes a media group with a photo. A presentation needs a media group only on cover and split. Quote, metrics, columns, cards, stack, and close can stay typographic.
+- Every carousel slide and every presentation slide includes a media group with a photo. Never leave a slide without an image.
+- A carousel or presentation has at least 4 slides. Each slide finishes one complete thought, and the last slide closes the idea.
+- If style references are attached, design from those references first. Keep the requested style and the reference layout logic.
 - If the user asked for a style hint, treat it as mood, not as a locked HTML template.
 - For carousel and presentation choose exactly one style id from the shuffled list in the brief. Return that id in "style". Follow its rules for layouts, photo count, and type scale. Do not invent a style outside the list.
 - On presentations ignore full-bleed photo rules. Keep one palette and one photo side for the whole deck.
@@ -47,24 +49,29 @@ Return JSON only:
     "heading": "",
     "about": "",
     "groups": [{
-      "id": "copy",
-      "items": [
-        {"kind":"heading","text":"","size":72,"align":"left"},
-        {"kind":"body","text":"","size":48},
-        {"kind":"card","text":"","about":""},
-        {"kind":"metric","text":"","about":""},
-        {"kind":"image","prompt":""}
-      ]
+      "id": "heading",
+      "items": [{"kind":"heading","text":"","size":72,"align":"left"}]
+    }, {
+      "id": "paragraph",
+      "items": [{"kind":"body","text":"","size":48}]
+    }, {
+      "id": "list",
+      "items": [{"kind":"list","text":"","size":48}]
+    }, {
+      "id": "media",
+      "items": [{"kind":"image","prompt":""}]
     }]
   }]
 }
 Rules:
 - Write copy in the request language. Image prompts are English and must not ask for letters, captions, logos, or UI text.
 - Follow the chosen style rules: poster and brutalism keep headlines short; editorial and newspaper can use denser body text.
-- Every carousel slide has an image item. Its prompt is a short English Are.na search query for the real subject of that slide.
+- Every carousel slide and every presentation slide has an image item. Its prompt is a short English query for the real subject of that slide.
+- The deck has at least 4 slides. Each slide states one finished thought in a full paragraph or a short list. The last slide closes the idea. Do not leave a slide with only a heading.
 - Use only facts from the brief. If the user pasted slide text, keep that wording.
 - Do not invent prices, ratings, discounts, or statistics.
-- kind is one of: heading, body, metric, cta, quote, card, image, shape, code. Carousels and presentations do not use kickers, captions, tiny labels, or a lone leftover word where slide numbering would sit.
+- kind is one of: heading, body, list, metric, cta, quote, card, image, shape, code. Carousels and presentations do not use kickers, captions, tiny labels, or a lone leftover word where slide numbering would sit.
+- Put the heading in its own group. Put the paragraph in a separate group. Put a list in its own group. Never mix heading, paragraph, and list in one group.
 - Presentation type stays large: heading at least 64, body at least 48. Carousel body at least 42. Never stack two text blocks on the same pixels.
 - Put commands, snippets, and fenced code into a separate code item. Do not mix code into a body paragraph.
 - A group stacks items from top to bottom. Cards and metrics belong in their own groups, side by side.
@@ -72,7 +79,7 @@ Rules:
 - Never ask for colored cards, tinted panels, or empty poster blocks.
 - Presentation image prompts are a short English query for the real subject, usable both as an Are.na search and as a photo generation prompt. They are not metaphors.
 - Keep headings short. Presentations use large type. Fill a slide with the planned layout: photo, statement, columns, or metrics. Do not add cards to a slide that was not planned as cards, columns, or metrics.
-- A presentation image item belongs on cover and split only.
+- A presentation image item belongs on every slide, inset, never full bleed.
 """
 
 _PLACE_SYSTEM = """You are the Deckva orchestrator. Place every text block on the canvas after the groups and images exist.
@@ -97,21 +104,46 @@ Rules:
 - Presentation body size stays 48 or larger. Carousel body size stays 42 or larger. Text blocks stack with a clear gap and never overlap.
 - Do not place kickers, captions, or a single stray word as slide numbering.
 - Use the given palette colors only.
-- Presentation photos stay inset with margins. Keep text in the opposite column from the photo.
+- Presentation photos stay inset with margins on every slide. Keep text in the opposite column from the photo.
+- Keep heading, paragraph, and list in separate groups.
 """
 
 
-def _brief(topic: str, answers: list[str], assets: list[str], language: str, fmt: str, slides_count: int, style_name: str | None, brand: str | None) -> str:
+def _brief(
+    topic: str,
+    answers: list[str],
+    assets: list[str],
+    language: str,
+    fmt: str,
+    slides_count: int,
+    style_name: str | None,
+    brand: str | None,
+    references: list[str] | None = None,
+    style_notes: str = "",
+) -> str:
     style_block = ""
     if fmt in {"carousel", "presentation"}:
         style_block = "Choose one visual style id from this shuffled list:\n" + styles.catalog_prompt(fmt) + "\n"
+    refs = [item for item in (references or []) if item]
     return (
         f"Format: {fmt}\nLanguage: {language}\nSlides: {slides_count}\n"
         f"Brand: {brand or '-'}\nStyle hint: {style_name or '-'}\n"
         f"{style_block}"
-        f"User images: {len(assets)}\nBrief:\n{topic}\n"
+        f"User images: {len(assets)}\nStyle references: {len(refs)}\n"
+        f"Reference notes:\n{style_notes or '-'}\n"
+        f"Brief:\n{topic}\n"
         f"Answers:\n" + ("\n".join(answers) if answers else "- none")
     )
+
+
+def _design_user(brief: str, references: list[str] | None) -> str | list[dict[str, Any]]:
+    refs = [item for item in (references or []) if item][:4]
+    if not refs:
+        return brief
+    return [
+        {"type": "text", "text": brief + "\nFollow the attached style references. Keep their layout rhythm, type scale, and crop. Do not copy their words."},
+        *[{"type": "image_url", "image_url": {"url": url}} for url in refs],
+    ]
 
 
 def plan_design(
@@ -124,10 +156,13 @@ def plan_design(
     slides_count: int,
     style_name: str | None,
     brand: str | None,
+    references: list[str] | None = None,
+    style_notes: str = "",
 ) -> dict[str, Any]:
+    brief = _brief(topic, answers, assets, language, fmt, slides_count, style_name, brand, references, style_notes)
     raw = llm.chat_json(
         system=_DESIGN_SYSTEM.replace("{fonts}", ", ".join(compose.FONTS)),
-        user=_brief(topic, answers, assets, language, fmt, slides_count, style_name, brand),
+        user=_design_user(brief, references),
         temperature=0.7,
         timeout=90,
         title="orchestrator-design",
@@ -151,6 +186,8 @@ def plan_design(
         design["slides"] = compose.vary_presentation_layouts(design["slides"])
     if not design["title"]:
         design["title"] = topic.strip()[:80]
+    design["references"] = [item for item in (references or []) if item][:4]
+    design["style_notes"] = style_notes
     return design
 
 
@@ -167,7 +204,18 @@ def write_groups(
     raw = llm.chat_json(
         system=_COPY_SYSTEM,
         user=(
-            _brief(topic, answers, assets, language, fmt, len(design["slides"]), None, brand)
+            _brief(
+                topic,
+                answers,
+                assets,
+                language,
+                fmt,
+                len(design["slides"]),
+                str(design.get("style") or "") or None,
+                brand,
+                design.get("references") if isinstance(design.get("references"), list) else [],
+                str(design.get("style_notes") or ""),
+            )
             + "\nDesign plan:\n"
             + json.dumps({
                 "title": design.get("title"),

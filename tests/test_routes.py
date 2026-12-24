@@ -91,6 +91,8 @@ class RouteTests(unittest.TestCase):
         self.assertGreaterEqual(vision.call_count, 1)
         self.assertEqual(result["format"], "carousel")
         self.assertEqual(result["media"]["model"], "are.na")
+        self.assertEqual(len(result["content"]["slides"]), 4)
+        self.assertTrue(all(slide.get("imageUrl") for slide in result["content"]["slides"]))
         self.assertEqual(result["content"]["slides"][0]["imageUrl"], "https://images.are.na/rabbit.jpg")
         self.assertEqual(result["fabric"]["meta"]["palette"]["bg"], design["palette"]["bg"])
         self.assertEqual(result["fabric"]["meta"]["photo_filter"], "street")
@@ -133,11 +135,12 @@ class RouteTests(unittest.TestCase):
         copy.assert_called_once()
         place.assert_called_once()
         self.assertGreaterEqual(search.call_count, 1)
-        self.assertEqual(image.call_count, 1)
+        self.assertGreaterEqual(image.call_count, 1)
         self.assertEqual(image.call_args.kwargs["model"], "google/gemini-nano-banana-3")
         self.assertEqual(result["format"], "presentation")
         self.assertEqual(result["media"]["model"], "mixed")
-        self.assertEqual(len(result["content"]["slides"]), 3)
+        self.assertEqual(len(result["content"]["slides"]), 4)
+        self.assertTrue(all(slide.get("imageUrl") for slide in result["content"]["slides"]))
         self.assertEqual(result["content"]["slides"][0]["imageUrl"], "https://images.are.na/coffee.jpg")
         self.assertEqual(result["content"]["slides"][1]["imageUrl"], "https://example.com/slide.png")
         self.assertIn("fabric", result)
@@ -148,6 +151,44 @@ class RouteTests(unittest.TestCase):
         prompt = image.call_args.kwargs.get("prompt") or image.call_args.args[0]
         self.assertIn("No text", prompt)
         self.assertNotIn("Второй", prompt)
+
+    def test_named_style_searches_references_before_design(self) -> None:
+        design = _design()
+        design["layer_direction"] = "photo-right"
+        order: list[str] = []
+
+        def plan(**kwargs: object) -> dict:
+            order.append("design")
+            self.assertEqual(kwargs.get("style_name"), "brutalism")
+            self.assertEqual(kwargs.get("references"), ["https://images.are.na/brutal-ref.jpg"])
+            self.assertIn("hard grid", str(kwargs.get("style_notes") or ""))
+            return design
+
+        with patch("agent.orchestrator.plan_design", side_effect=plan), patch(
+            "agent.orchestrator.write_groups", return_value=design
+        ), patch("agent.orchestrator.place_text", return_value=design), patch(
+            "agent.config.optional_env", return_value="arena-token"
+        ), patch(
+            "agent.llm.chat_json",
+            side_effect=[
+                {"queries": ["brutalist presentation slide"]},
+                {"notes": "hard grid, huge type, black field"},
+            ],
+        ), patch(
+            "agent.search_style_references",
+            return_value=["https://images.are.na/brutal-ref.jpg"],
+        ) as refs, patch(
+            "agent.search_arena_for_images",
+            return_value=["https://images.are.na/coffee.jpg"],
+        ), patch(
+            "agent.media.generate_image",
+            return_value={"images": [{"url": "https://example.com/slide.png"}]},
+        ):
+            order.append("start")
+            result = agent.produce(_prepared("presentation", "Хочу презентацию в стиле брутализм про кофе"))
+        refs.assert_called()
+        self.assertEqual(order, ["start", "design"])
+        self.assertEqual(result["format"], "presentation")
 
     def test_ad_uses_nano_banana_and_reel_uses_seedance(self) -> None:
         with patch(
