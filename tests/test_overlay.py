@@ -23,6 +23,7 @@ class OverlayTests(unittest.TestCase):
         self.assertIn("https://example.com/bg.png", page)
         self.assertIn("Скидка &lt;сегодня&gt;", page)
         self.assertIn("<h1>", page)
+        self.assertIn("gap: 8px", page)
         self.assertNotIn("Скидка <сегодня>", page)
 
     def test_compose_builds_fabric_text_layers(self) -> None:
@@ -37,6 +38,24 @@ class OverlayTests(unittest.TestCase):
         self.assertIn("Первый слайд", texts)
         self.assertEqual(composed["slides"][0]["imageUrl"], "https://example.com/slide.png")
         self.assertTrue(composed["frames"][0]["html"].startswith("<!doctype html>"))
+        heading = next(item for item in objects if item.get("id") == "heading")
+        about = next(item for item in objects if item.get("id") == "about")
+        self.assertLessEqual(about["top"] - (heading["top"] + heading["height"]), 16)
+        self.assertIn(heading["fontFamily"], overlay.RU_FONTS)
+        self.assertEqual(len(overlay.RU_FONTS), 10)
+        self.assertEqual(len(overlay.EN_FONTS), 10)
+
+    def test_deck_uses_several_layer_recipes(self) -> None:
+        frames = [
+            {"text": f"Слайд {index}", "about": "Коротко", "url": "https://example.com/a.png", "prompt": "photo"}
+            for index in range(1, 6)
+        ]
+        composed = overlay.compose("presentation", frames, title="Кофе", language="ru", rng=__import__("random").Random(1))
+        layouts = {slide.get("layout") for slide in composed["slides"]}
+        self.assertGreaterEqual(len(layouts), 3)
+        roles = {item.get("id") for item in composed["fabric"]["slides"][0]["objects"]}
+        self.assertIn("image", roles)
+        self.assertTrue({"panel", "scrim", "band"} & roles)
 
 
 if __name__ == "__main__":
