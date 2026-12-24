@@ -203,8 +203,77 @@ class ComposeTests(unittest.TestCase):
         )
         image = next(obj for obj in fabric["slides"][0]["objects"] if obj["type"] == "image")
         heading = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("text") == "Start with one workflow")
-        self.assertGreaterEqual(image["height"], 1080 * 0.96)
-        self.assertGreater(heading["left"], image["left"])
+        self.assertGreaterEqual(image["height"], 1080 * 0.7)
+        self.assertGreater(heading["left"], image["left"] + image["width"])
+
+    def test_columns_keep_image_off_the_text(self) -> None:
+        slide = compose.normalize_slide(
+            {
+                "layout": "split",
+                "groups": [
+                    {"id": "media", "box": {"x": 0.0, "y": 0.0, "w": 0.55, "h": 1.0}, "items": [{"kind": "image", "src": "https://example.com/photo.png", "prompt": "rust"}]},
+                    {"id": "copy", "box": {"x": 0.42, "y": 0.12, "w": 0.5, "h": 0.7}, "items": [{"kind": "heading", "text": "Пишите свой код", "size": 56}, {"kind": "body", "text": "Сделайте калькулятор и список дел.", "size": 28}]},
+                ],
+            },
+            0,
+            "carousel",
+        )
+        fabric = compose.build_fabric(
+            {
+                "format": "carousel",
+                "palette": {"bg": "#F4F1EA", "text": "#171717", "secondary": "#6B6560", "accent": "#C4531A"},
+                "fonts": {"display": "Manrope", "body": "Manrope"},
+            },
+            [slide],
+        )
+        objects = fabric["slides"][0]["objects"]
+        image = next(obj for obj in objects if obj["type"] == "image")
+        texts = [obj for obj in objects if obj["type"] == "textbox" and obj.get("infinityLayerRole") in {"heading", "body"}]
+        for text in texts:
+            overlap = not (
+                image["left"] + image["width"] <= text["left"]
+                or text["left"] + text["width"] <= image["left"]
+                or image["top"] + image["height"] <= text["top"]
+                or text["top"] + text["height"] <= image["top"]
+            )
+            self.assertFalse(overlap)
+        heading, body = texts
+        self.assertGreaterEqual(body["top"], heading["top"] + heading["height"])
+
+    def test_code_renders_as_markdown_block(self) -> None:
+        slide = compose.normalize_slide(
+            {
+                "layout": "stack",
+                "groups": [
+                    {
+                        "id": "copy",
+                        "box": {"x": 0.08, "y": 0.12, "w": 0.84, "h": 0.7},
+                        "items": [
+                            {"kind": "heading", "text": "Начните с rustup", "size": 56},
+                            {"kind": "body", "text": "```\nrustc --version\ncargo --version\n```", "size": 24},
+                        ],
+                    }
+                ],
+            },
+            0,
+            "carousel",
+        )
+        fabric = compose.build_fabric(
+            {
+                "format": "carousel",
+                "palette": {"bg": "#F4F1EA", "text": "#171717", "secondary": "#6B6560", "accent": "#C4531A"},
+                "fonts": {"display": "Manrope", "body": "Manrope"},
+            },
+            [slide],
+        )
+        objects = fabric["slides"][0]["objects"]
+        block = next(obj for obj in objects if obj.get("infinityLayerRole") == "code" and obj["type"] == "rect")
+        code = next(obj for obj in objects if obj.get("infinityLayerRole") == "code" and obj["type"] == "textbox")
+        self.assertEqual(block["fill"], "#141414")
+        self.assertEqual(code["fontFamily"], "JetBrains Mono")
+        self.assertIn("rustc --version", code["text"])
+        self.assertGreaterEqual(code["left"], block["left"])
+        self.assertGreaterEqual(code["top"], block["top"])
 
     def test_palette_of_forbids_colored_blocks(self) -> None:
         palette = compose.palette_of({"bg": "#D7EFFF", "text": "#102033", "secondary": "#3D5A73", "accent": "#FF5C34", "surface": "#E8DFF2"})

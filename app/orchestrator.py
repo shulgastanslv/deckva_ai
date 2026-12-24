@@ -22,7 +22,7 @@ Return JSON only:
 Rules:
 - Palette is assigned separately. Do not invent colors.
 - Fonts come from the chosen style. Do not invent a font pair.
-- Each slide is a Gamma-like grid of groups. Groups sit next to each other. Collage, zine, and scrapbook may overlap photos.
+- Each slide is a column grid. Photo and text occupy different columns and never overlap. Collage photos may overlap each other, never the text column.
 - layout must be one of: cover, split, stack, columns, cards, metrics, quote, close, fullbleed.
 - Vary layouts across the deck. A presentation is a dense 16:9 pitch deck like a designed slide system: cover, split photo, cards, metrics, and a close. No sparse title-only slides.
 - Every presentation slide fills the canvas. Pair a large headline with a photo, a card grid, or metrics. Leave no empty half-slide.
@@ -61,7 +61,8 @@ Rules:
 - Every carousel slide has an image item. Its prompt is a short English Are.na search query for the real subject of that slide.
 - Use only facts from the brief. If the user pasted slide text, keep that wording.
 - Do not invent prices, ratings, discounts, or statistics.
-- kind is one of: kicker, heading, body, caption, metric, label, cta, quote, card, image, shape.
+- kind is one of: kicker, heading, body, caption, metric, label, cta, quote, card, image, shape, code.
+- Put commands, snippets, and fenced code into a separate code item. Do not mix code into a body paragraph.
 - A group stacks items from top to bottom. Cards and metrics belong in their own groups, side by side.
 - Card about text is two to four short lines, enough to fill the card without empty space.
 - Never ask for colored cards, tinted panels, or empty poster blocks.

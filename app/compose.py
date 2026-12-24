@@ -60,7 +60,9 @@ _FALLBACK = {
 }
 _BLOCK = "transparent"
 _TIGHT_FORMATS = {"carousel", "presentation"}
-_TEXT_KINDS = {"kicker", "heading", "body", "caption", "metric", "label", "cta", "quote"}
+_TEXT_KINDS = {"kicker", "heading", "body", "caption", "metric", "label", "cta", "quote", "code"}
+_CODE_LINE = re.compile(r"^(?:\$ |>>> |cargo |rustc |rustup |npm |pnpm |pip |python |git |curl )", re.I)
+_FENCE = re.compile(r"```(?:\w+)?\n?(.*?)```", re.S)
 _SIZE = {
     "presentation": {"heading": 92, "body": 32, "kicker": 22, "metric": 84, "quote": 56},
     "carousel": {"heading": 56, "body": 28, "kicker": 20, "metric": 72, "quote": 40},
@@ -124,6 +126,8 @@ def palette_of(raw: object) -> dict[str, str]:
         palette["text"] = "#F7F5F0" if _luma(palette["bg"]) < 140 else "#171717"
     if abs(_luma(palette["secondary"]) - _luma(palette["bg"])) < 40:
         palette["secondary"] = palette["text"]
+    if abs(_luma(palette["accent"]) - _luma(palette["bg"])) < 70:
+        palette["accent"] = palette["text"]
     palette["surface"] = _BLOCK
     return palette
 
@@ -211,27 +215,34 @@ def _item(raw: object, fmt: str) -> dict[str, Any] | None:
         kind = "body"
     if kind in {"photo", "imageUrl"}:
         kind = "image"
+    if kind in {"pre", "codeblock", "code_block"}:
+        kind = "code"
     if kind not in _TEXT_KINDS | {"image", "card", "shape"}:
         return None
     sizes = _SIZE.get(fmt) or _SIZE["carousel"]
-    text = str(data.get("text") or data.get("title") or "").strip()
+    text = str(data.get("text") or data.get("title") or data.get("code") or "").strip()
     about = str(data.get("about") or data.get("body") or "").strip()
+    code_like = kind == "code" or bool(_FENCE.search(text) or _CODE_LINE.search(text))
     item = {
         "kind": kind,
-        "text": text[:240],
+        "text": text[:480] if code_like else text[:240],
         "about": about[:320],
         "prompt": str(data.get("prompt") or "").strip()[:800],
         "src": str(data.get("src") or data.get("url") or "").strip(),
         "size": int(max(14, min(180, _num(data.get("size") or data.get("fontSize"), sizes.get(kind, sizes["body"]))))),
         "align": str(data.get("align") or "left") if str(data.get("align") or "") in {"left", "center", "right"} else "left",
         "weight": "bold" if kind in {"heading", "metric", "cta", "quote"} or str(data.get("weight") or "") == "bold" else "normal",
-        "font": "display" if kind in {"heading", "metric", "quote"} else "body",
+        "font": "code" if kind == "code" else "display" if kind in {"heading", "metric", "quote"} else "body",
         "color": str(data.get("color") or "").strip(),
     }
     if kind == "image" and not item["prompt"] and not item["src"]:
         return None
     if kind in _TEXT_KINDS and not item["text"]:
         return None
+    if kind == "body" and (_FENCE.search(item["text"]) or _CODE_LINE.search(item["text"])):
+        item["kind"] = "code"
+        item["font"] = "code"
+        item["text"] = _FENCE.sub(lambda match: match.group(1).strip(), item["text"]).strip()[:480]
     if kind == "card" and not item["text"] and not item["about"]:
         return None
     return item
@@ -404,6 +415,62 @@ def _has_cards(group: dict[str, Any]) -> bool:
     return any(item.get("kind") in {"card", "metric"} for item in group.get("items") or [])
 
 
+def _column_metrics(fmt: str) -> tuple[int, float, float]:
+    cols = 12 if fmt == "presentation" else 6
+    margin = 0.055
+    gutter = 0.028
+    return cols, margin, gutter
+
+
+def _span_box(col: int, span: int, cols: int, margin: float, gutter: float, y: float, h: float) -> dict[str, float]:
+    usable = 1.0 - margin * 2
+    col_w = (usable - gutter * (cols - 1)) / cols
+    x = margin + col * (col_w + gutter)
+    w = span * col_w + (span - 1) * gutter
+    return {"x": x, "y": y, "w": w, "h": h}
+
+
+def separate_columns(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
+    groups = _clone_groups(slide)
+    if not groups:
+        return slide
+    cols, margin, gutter = _column_metrics(fmt)
+    media = [group for group in groups if _is_media(group)]
+    cards = [group for group in groups if _has_cards(group)]
+    copy = [group for group in groups if group not in media and group not in cards]
+    top = 0.08
+    height = 0.84
+    if cards:
+        if copy:
+            copy[0]["box"] = _span_box(0, cols, cols, margin, gutter, top, 0.18)
+        span = max(1, cols // max(1, len(cards)))
+        for index, card in enumerate(cards):
+            card["box"] = _span_box(index * span, span, cols, margin, gutter, 0.30, 0.60)
+        return {**slide, "groups": [*copy, *cards]}
+    if media and copy:
+        media_span = 5 if fmt == "presentation" else 2
+        photo_left = str(slide.get("layout") or "") == "split" or media[0]["box"]["x"] <= copy[0]["box"]["x"]
+        media_col = 0 if photo_left else cols - media_span
+        copy_col = media_span if photo_left else 0
+        copy_span = cols - media_span
+        if len(media) == 1:
+            media[0]["box"] = _span_box(media_col, media_span, cols, margin, gutter, top, height)
+        else:
+            row_h = (height - gutter) / 2
+            for index, frame in enumerate(media[:4]):
+                frame["box"] = _span_box(media_col + (index % 2) * max(1, media_span // 2), max(1, media_span // 2), cols, margin, gutter, top + (index // 2) * (row_h + gutter), row_h)
+        copy[0]["box"] = _span_box(copy_col, copy_span, cols, margin, gutter, top, height)
+        return {**slide, "groups": [*media, *copy]}
+    if media:
+        for frame in media:
+            frame["box"] = _span_box(0, cols, cols, margin, gutter, top, height)
+        return {**slide, "groups": media}
+    if copy:
+        copy[0]["box"] = _span_box(0, cols, cols, margin, gutter, top, height)
+        return {**slide, "groups": copy}
+    return {**slide, "groups": groups}
+
+
 def pack_presentation(slide: dict[str, Any]) -> dict[str, Any]:
     groups = _clone_groups(slide)
     if not any(group.get("items") for group in groups):
@@ -567,11 +634,11 @@ def _px(box: dict[str, float], width: int, height: int) -> tuple[float, float, f
 
 
 def _text_height(text: str, size: int, width: float) -> float:
-    chars = max(6, int(width / max(8.0, size * 0.52)))
+    chars = max(4, int(width / max(7.0, size * 0.62)))
     lines = 0
     for part in str(text).split("\n"):
         lines += max(1, (len(part) + chars - 1) // chars) if part else 1
-    return lines * size * 1.12 + 4
+    return lines * size * 1.32 + 10
 
 
 def _fit_size(text: str, size: int, width: float, height: float) -> int:
@@ -662,8 +729,10 @@ def _color_for(item: dict[str, Any], palette: dict[str, str]) -> str:
         return raw.upper()
     if item["kind"] in {"kicker", "metric", "cta"}:
         return palette["accent"]
+    if item["kind"] == "code":
+        return "#F4F1EA" if _luma(palette["bg"]) >= 140 else palette["text"]
     if item["kind"] in {"body", "caption", "label"}:
-        return palette["secondary"]
+        return palette["text"]
     return palette["text"]
 
 
@@ -675,7 +744,8 @@ def slide_objects(meta: dict[str, Any], slide: dict[str, Any], index: int, total
     objects: list[dict[str, Any]] = [
         _rect(0, 0, width, height, palette["bg"], "bg", "bg", "bg", selectable=False)
     ]
-    pad = 18 if fmt == "presentation" else 16
+    pad = 24 if fmt == "presentation" else 22
+    gap = 16 if fmt == "presentation" else 14
     for group in slide.get("groups") or []:
         group_id = f"s{index}-{group['id']}"
         gx, gy, gw, gh = _px(group["box"], width, height)
@@ -689,6 +759,7 @@ def slide_objects(meta: dict[str, Any], slide: dict[str, Any], index: int, total
         cursor = gy + inset
         inner_x = gx + inset
         inner_w = gw if media_only else max(24.0, min(gw - inset * 2, width - inner_x))
+        limit = gy + gh - inset
         for offset, item in enumerate(items):
             object_id = f"{group_id}-{offset}-{item['kind']}"
             if item["kind"] == "image" and item.get("src"):
@@ -701,24 +772,34 @@ def slide_objects(meta: dict[str, Any], slide: dict[str, Any], index: int, total
             if item["kind"] == "card":
                 title_size = _fit_size(item["text"], max(28, item["size"] - 2), inner_w, gh * 0.42)
                 title_h = _text_height(item["text"], title_size, inner_w)
-                title_color = palette["text"]
-                objects.append(_text(item["text"], inner_x, cursor, inner_w, title_h, title_size, title_color, fonts["display"], "heading", f"{object_id}-title", group_id, align=item["align"], weight="bold"))
-                cursor += title_h + 8
+                objects.append(_text(item["text"], inner_x, cursor, inner_w, title_h, title_size, palette["text"], fonts["display"], "heading", f"{object_id}-title", group_id, align=item["align"], weight="bold"))
+                cursor += title_h + gap
                 if item["about"]:
                     about_size = max(30 if fmt == "presentation" else 26, int(item.get("size") or 28) - 10)
-                    body_size = _fit_size(item["about"], about_size, inner_w, max(40.0, gy + gh - cursor - pad))
+                    body_size = _fit_size(item["about"], about_size, inner_w, max(40.0, limit - cursor))
                     body_h = _text_height(item["about"], body_size, inner_w)
-                    body_color = palette["secondary"]
-                    objects.append(_text(item["about"], inner_x, cursor, inner_w, body_h, body_size, body_color, fonts["body"], "body", f"{object_id}-body", group_id, align=item["align"], weight="normal"))
-                    cursor += body_h + 12
+                    objects.append(_text(item["about"], inner_x, cursor, inner_w, body_h, body_size, palette["text"], fonts["body"], "body", f"{object_id}-body", group_id, align=item["align"], weight="normal"))
+                    cursor += body_h + gap
                 continue
-            font = fonts["display"] if item.get("font") == "display" or item.get("kind") in {"heading", "metric", "quote"} else fonts["body"]
-            remain = max(16.0, min(height - cursor, gy + gh - cursor - inset))
-            size = min(item["size"], max(14, int(remain)))
-            size = _fit_size(item["text"], size, inner_w, remain)
-            text_h = min(remain, _text_height(item["text"], size, inner_w))
-            objects.append(_text(item["text"], inner_x, min(cursor, height - text_h), inner_w, text_h, size, _color_for(item, palette), font, item["kind"], object_id, group_id, align=item["align"], weight=item["weight"]))
-            cursor += text_h + 10
+            remain = max(16.0, limit - cursor)
+            code = item["kind"] == "code"
+            code_pad = 16.0 if code else 0.0
+            text_w = max(24.0, inner_w - code_pad * 2)
+            size = _fit_size(item["text"], min(int(item["size"] or 28), 28 if code else int(item["size"] or 28)), text_w, max(16.0, remain - code_pad * 2))
+            text_h = _text_height(item["text"], size, text_w)
+            block_h = text_h + code_pad * 2
+            if cursor + block_h > limit and size > 16:
+                size = _fit_size(item["text"], size, text_w, max(16.0, limit - cursor - code_pad * 2))
+                text_h = _text_height(item["text"], size, text_w)
+                block_h = text_h + code_pad * 2
+            if code:
+                fill = "#141414" if _luma(palette["bg"]) >= 140 else "#F3EFE8"
+                objects.append(_rect(inner_x, cursor, inner_w, min(block_h, max(28.0, limit - cursor)), fill, "code", f"{object_id}-block", group_id))
+                objects.append(_text(item["text"], inner_x + code_pad, cursor + code_pad, text_w, text_h, size, "#F4F1EA" if fill == "#141414" else "#141414", "JetBrains Mono", "code", object_id, group_id, align="left", weight="normal"))
+            else:
+                font = fonts["display"] if item.get("font") == "display" or item.get("kind") in {"heading", "metric", "quote"} else fonts["body"]
+                objects.append(_text(item["text"], inner_x, cursor, inner_w, text_h, size, _color_for(item, palette), font, item["kind"], object_id, group_id, align=item["align"], weight=item["weight"]))
+            cursor += block_h + gap
     brand = str(meta.get("brand") or "").strip()
     footer_id = f"s{index}-footer"
     if brand and fmt != "ad":
@@ -763,6 +844,8 @@ def build_fabric(meta: dict[str, Any], slides: list[dict[str, Any]]) -> dict[str
         slides = [pack_presentation(slide) for slide in slides]
     elif fmt in _TIGHT_FORMATS:
         slides = [tighten_slide(slide, fmt, style) for slide in slides]
+    if fmt in {"carousel", "presentation"}:
+        slides = [separate_columns(slide, fmt) for slide in slides]
     fabric_slides = []
     for index, slide in enumerate(slides):
         objects = [_clamp_object(obj, width, height) for obj in slide_objects(meta, slide, index, len(slides))]
@@ -783,6 +866,7 @@ def build_fabric(meta: dict[str, Any], slides: list[dict[str, Any]]) -> dict[str
         "fontUrls": {
             "display": config.google_font_url(fonts["display"]),
             "body": config.google_font_url(fonts["body"]),
+            "code": config.google_font_url("JetBrains Mono"),
         },
         "canvas": {"format": canvas_id(fmt), "formats": list(FORMATS)},
     }

@@ -116,16 +116,16 @@ class StyleApplyTests(unittest.TestCase):
         )
         images = [obj for obj in fabric["slides"][0]["objects"] if obj["type"] == "image"]
         self.assertEqual(len(images), 2)
-        first, second = images
-        overlap = not (
-            first["left"] + first["width"] <= second["left"]
-            or second["left"] + second["width"] <= first["left"]
-            or first["top"] + first["height"] <= second["top"]
-            or second["top"] + second["height"] <= first["top"]
-        )
-        self.assertTrue(overlap)
         heading = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("text") == "Прыжок")
         self.assertEqual(heading["fontFamily"], "Playfair Display")
+        for image in images:
+            overlap = not (
+                image["left"] + image["width"] <= heading["left"]
+                or heading["left"] + heading["width"] <= image["left"]
+                or image["top"] + image["height"] <= heading["top"]
+                or heading["top"] + heading["height"] <= image["top"]
+            )
+            self.assertFalse(overlap)
 
 
 if __name__ == "__main__":
