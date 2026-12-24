@@ -166,7 +166,7 @@ def _plan_frames(
         title="astra-frames",
         model=models.for_task("astra"),
     )
-    frames = _normalize_frames(data, count, locked, language, fmt)
+    frames = _normalize_frames(data, count, locked, language, fmt, topic)
     return {"title": str(data.get("title") or "").strip(), "frames": frames}
 
 
@@ -182,25 +182,14 @@ def _plan_system(fmt: str, count: int, language: str) -> str:
     if fmt == "ad":
         return shared + (
             "Return JSON only: "
-            '{"title":"","artDirection":"","showText":false,'
-            '"palette":{"bg":"#111111","text":"#F7F5F0","secondary":"#D9D3C7","accent":"#E8FF47","surface":"#1C1C1C"},'
-            '"displayFont":"","bodyFont":"","kicker":"","cta":"","legal":"",'
-            '"frames":[{"text":"","about":"","prompt":"",'
-            '"design":{"textX":0.06,"textY":0.08,"textW":0.5,"align":"left","accentLine":1,'
-            '"image":{"x":0.42,"y":0.16,"w":0.58,"h":0.84},"headingSize":112,"aboutSize":28}}]}. '
-            "An ad is a unique campaign visual, not a photo with a caption laid on top. "
-            "showText is false when the brief is a product, atmosphere, or campaign image. "
-            "Then text, about, kicker, cta, and legal stay empty, and prompt is a finished unique ad image with no letters. "
-            "showText is true only when the brief needs words on the ad: an offer, a price, a written slogan, or a call to action. "
-            "Then the ad is a graphic poster like a designed campaign: huge stacked typography is the design, "
-            "and the picture is a product or a person in its own area beside the type. "
-            "text is a short poster headline in the request language. Use newline characters to stack the lines. "
-            "accentLine is the zero-based line that carries the offer. "
-            "about is one short supporting line or empty. cta is a short button label or empty. "
-            "legal is empty unless the brief itself contains a required legal line. Do not invent legal text. "
-            "kicker is the brand name from the brief or empty. "
-            "prompt draws only the product, person, or scene, with no letters, and does not reserve a caption area on the photo. "
-            "Do not describe a template, a repeated layout, or text sitting over the picture."
+            '{"title":"","kicker":"","price":"","oldPrice":"","discount":"","rating":"","reviews":"",'
+            '"frames":[{"text":"","about":"","prompt":""}]}. '
+            "An ad is a marketplace product card, like a Wildberries listing card. "
+            "text is the product name in the request language. about is one short product line or empty. "
+            "kicker is the brand from the brief or empty. "
+            "price, oldPrice, discount, rating, and reviews stay empty unless the brief itself contains those facts. Do not invent them. "
+            "prompt is an English catalog photo of this exact product or topic, centered on a clean light gray background, with no letters. "
+            "The picture must show the brief topic and nothing unrelated."
         )
     if fmt == "presentation":
         return shared + (
@@ -214,7 +203,8 @@ def _plan_system(fmt: str, count: int, language: str) -> str:
             "Do not repeat the same text position on every frame. "
             "Presentation type is big size typography. headingSize is between 110 and 160. aboutSize is between 32 and 44. "
             "text is a short headline in the request language. about is one short line or empty. "
-            "prompt is an English picture prompt with no letters. Leave a large quiet area for the big headline."
+            "prompt is an English picture prompt with no letters. The picture must show the brief topic and this slide subject, not a metaphor and not an unrelated scene. "
+            "Leave a large quiet area for the big headline."
         )
     return shared + (
         "Return JSON only: "
@@ -230,7 +220,7 @@ def _plan_system(fmt: str, count: int, language: str) -> str:
     )
 
 
-def _normalize_frames(plan: dict[str, Any], count: int, locked: dict[str, Any], language: str, fmt: str) -> list[dict[str, Any]]:
+def _normalize_frames(plan: dict[str, Any], count: int, locked: dict[str, Any], language: str, fmt: str, topic: str) -> list[dict[str, Any]]:
     raw = plan.get("frames")
     items = [item for item in (raw or []) if isinstance(item, dict)]
     shared = {
@@ -239,6 +229,11 @@ def _normalize_frames(plan: dict[str, Any], count: int, locked: dict[str, Any], 
         "displayFont": plan.get("displayFont") or "",
         "bodyFont": plan.get("bodyFont") or "",
         "kicker": plan.get("kicker") or "",
+        "price": plan.get("price") or "",
+        "oldPrice": plan.get("oldPrice") or "",
+        "discount": plan.get("discount") or "",
+        "rating": plan.get("rating") or "",
+        "reviews": plan.get("reviews") or "",
         "cta": plan.get("cta") or "",
         "legal": plan.get("legal") or "",
     }
@@ -260,39 +255,10 @@ def _normalize_frames(plan: dict[str, Any], count: int, locked: dict[str, Any], 
             about = plain.plainify(about, "ru")
         design_raw = item.get("design") if isinstance(item.get("design"), dict) else {}
         design = overlay.normalize_design({**shared, **design_raw, "direction": shared["direction"]}, language, fmt=fmt)
-        prompt = str(item.get("prompt") or "").strip() or "Editorial photograph composed around empty space."
-        if fmt == "ad":
-            wants_text = locked_here or (
-                plan.get("showText") is not False and bool(text or about or design["cta"])
-            )
-            if plan.get("showText") is False and not locked_here:
-                wants_text = False
-            if not wants_text:
-                text = ""
-                about = ""
-                design = {**design, "mode": "visual", "cta": "", "legal": "", "kicker": ""}
-                prompt = (
-                    f"{prompt}\nArt direction: {design['direction'] or 'unique campaign visual'}. "
-                    "Finished unique advertising image. No text, no letters, no words, no captions, no logos, no watermarks. "
-                    "Do not leave an empty caption area."
-                )
-            else:
-                design = {**design, "mode": "poster"}
-                prompt = (
-                    f"{prompt}\nArt direction: {design['direction'] or 'unique campaign poster'}. "
-                    "Picture of the product, person, or scene only. No text, no letters, no words, no captions, no logos, no watermarks. "
-                    "Do not draw a poster layout and do not leave a headline band on the photo."
-                )
-        else:
-            side = "left" if design["textX"] < 0.34 else "right" if design["textX"] > 0.5 else "center"
-            vertical = "top" if design["textY"] < 0.34 else "bottom" if design["textY"] > 0.55 else "middle"
-            quiet = "large quiet area for a big headline" if fmt == "presentation" else f"visually quiet {vertical} {side} area for a headline"
-            prompt = (
-                f"{prompt}\nArt direction: {design['direction'] or 'unique editorial design'}. "
-                f"Leave the {quiet}. "
-                "No text, no letters, no words, no captions, no logos, no watermarks."
-            )
-        frames.append({"text": text[:180], "about": about[:220] if fmt == "ad" else about[:400], "prompt": prompt[:2000], "design": design})
+        if fmt == "ad" and not text:
+            text = str(plan.get("title") or topic).strip()
+        prompt = _topic_prompt(fmt, topic, text, about, str(item.get("prompt") or ""), design)
+        frames.append({"text": text[:180], "about": about[:220] if fmt == "ad" else about[:400], "prompt": prompt, "design": design})
     return frames
 
 
@@ -321,6 +287,33 @@ def _draw(
         return list(pool.map(one, frames))
 
 
+def _topic_prompt(fmt: str, topic: str, text: str, about: str, prompt: str, design: dict[str, Any]) -> str:
+    subject = " ".join(part for part in (text.replace("\n", " "), about) if part).strip() or topic
+    model = prompt.strip() or subject
+    if fmt == "ad":
+        return (
+            f"Catalog product photo strictly about this topic: {topic}. "
+            f"The only subject is: {subject}. {model}. "
+            "Clean light gray studio background, product centered, marketplace catalog photo. "
+            "No unrelated objects, no other products, no text, no letters, no words, no captions, no logos, no watermarks."
+        )[:2000]
+    if fmt == "presentation":
+        return (
+            f"Photograph strictly about this topic: {topic}. "
+            f"This slide shows: {subject}. {model}. "
+            "Depict the real subject, not a metaphor and not an unrelated scene. "
+            "Leave a large quiet area for a big headline. "
+            "No text, no letters, no words, no captions, no logos, no watermarks."
+        )[:2000]
+    side = "left" if design["textX"] < 0.34 else "right" if design["textX"] > 0.5 else "center"
+    vertical = "top" if design["textY"] < 0.34 else "bottom" if design["textY"] > 0.55 else "middle"
+    return (
+        f"{model}\nArt direction: {design['direction'] or 'unique editorial design'}. "
+        f"Leave the visually quiet {vertical} {side} area for a headline. "
+        "No text, no letters, no words, no captions, no logos, no watermarks."
+    )[:2000]
+
+
 def _frame_count(fmt: str, payload: dict[str, Any], locked: dict[str, Any]) -> int:
     if fmt == "ad":
         return 1
@@ -338,6 +331,8 @@ def _aspect(fmt: str, payload: dict[str, Any]) -> str:
         return "16:9"
     if fmt == "reel":
         return "9:16"
+    if fmt == "ad":
+        return "3:4"
     return "1:1"
 
 
