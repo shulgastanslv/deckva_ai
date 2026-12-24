@@ -207,18 +207,17 @@ def generate_image(
         body["input_references"] = refs
 
     try:
-        r = requests.post(
-            f"{OPENROUTER_BASE}/images",
-            headers=_headers(),
-            json=body,
-            timeout=180,
-        )
-        _raise_for_openrouter(r)
-        payload = r.json()
-    except HTTPException:
-        raise
-    except Exception as exc:  # noqa: BLE001
-        raise HTTPException(status_code=502, detail=f"OpenRouter: {exc}") from exc
+        payload = _post_image(body)
+    except HTTPException as exc:
+        fallback = models.for_task("image")
+        if not _region_blocked(str(exc.detail)) or fallback == model:
+            raise
+        retry = dict(body)
+        retry["model"] = fallback
+        retry.pop("quality", None)
+        retry.setdefault("resolution", "2K")
+        payload = _post_image(retry)
+        model = fallback
 
     images = payload.get("data")
     if not isinstance(images, list) or not images:
@@ -232,6 +231,37 @@ def generate_image(
         "usage": payload.get("usage"),
         "id": payload.get("id"),
     }
+
+
+def _post_image(body: dict[str, Any]) -> dict[str, Any]:
+    try:
+        response = requests.post(
+            f"{OPENROUTER_BASE}/images",
+            headers=_headers(),
+            json=body,
+            timeout=180,
+        )
+        _raise_for_openrouter(response)
+        payload = response.json()
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=502, detail=f"OpenRouter: {exc}") from exc
+    if not isinstance(payload, dict):
+        raise HTTPException(status_code=502, detail="OpenRouter не вернул изображения.")
+    return payload
+
+
+def _region_blocked(detail: str) -> bool:
+    low = detail.casefold()
+    return any(
+        marker in low
+        for marker in (
+            "country, region, or territory not supported",
+            "not available in your region",
+            "unsupported_country",
+        )
+    )
 
 
 def submit_video(

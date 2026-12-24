@@ -32,12 +32,31 @@ def chat_json(
     title: str = "deckva",
     model: str | None = None,
 ) -> dict[str, Any]:
+    chosen = models.for_title(title, model)
+    try:
+        return _chat(chosen, system=system, user=user, temperature=temperature, timeout=timeout, title=title)
+    except HTTPException as exc:
+        fallback = models.for_task("copy")
+        if not _region_blocked(str(exc.detail)) or fallback == chosen:
+            raise
+        return _chat(fallback, system=system, user=user, temperature=temperature, timeout=timeout, title=title)
+
+
+def _chat(
+    model: str,
+    *,
+    system: str,
+    user: str | list[dict[str, Any]],
+    temperature: float,
+    timeout: int,
+    title: str,
+) -> dict[str, Any]:
     try:
         response = requests.post(
             config.OPENROUTER_URL,
             headers=config.openrouter_headers(title=title),
             json={
-                "model": models.for_title(title, model),
+                "model": model,
                 "messages": [
                     {"role": "system", "content": system},
                     {"role": "user", "content": user},
@@ -47,7 +66,8 @@ def chat_json(
             },
             timeout=timeout,
         )
-        response.raise_for_status()
+        if response.status_code >= 400:
+            raise HTTPException(status_code=502, detail=_error_detail(response))
         payload = response.json()
         content = payload["choices"][0]["message"]["content"]
         data = _parse_json_object(content)
@@ -55,5 +75,27 @@ def chat_json(
         raise
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=502, detail=f"OpenRouter: {exc}") from exc
-
     return data
+
+
+def _error_detail(response: requests.Response) -> str:
+    try:
+        payload = response.json()
+    except ValueError:
+        payload = {}
+    error = payload.get("error") if isinstance(payload, dict) else None
+    if isinstance(error, dict) and str(error.get("message") or "").strip():
+        return f"OpenRouter: {str(error.get('message')).strip()}"
+    return f"OpenRouter: {response.status_code} {response.reason}".strip()
+
+
+def _region_blocked(detail: str) -> bool:
+    low = detail.casefold()
+    return any(
+        marker in low
+        for marker in (
+            "country, region, or territory not supported",
+            "not available in your region",
+            "unsupported_country",
+        )
+    )
