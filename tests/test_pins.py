@@ -57,6 +57,32 @@ class PinFilterTests(unittest.TestCase):
         self.assertIn("No text", prompt)
         self.assertIn("aesthetic photo", prompt)
 
+    def test_search_pins_fills_every_slide(self) -> None:
+        slides = [
+            compose.normalize_slide(
+                {"layout": "cover", "heading": f"Слайд {index + 1}", "groups": [{"id": "copy", "items": [{"kind": "heading", "text": f"Слайд {index + 1}", "size": 64}]}]},
+                index,
+                "carousel",
+            )
+            for index in range(4)
+        ]
+        urls = [f"https://images.are.na/slide-{index}.jpg" for index in range(4)]
+
+        def fake_search(topic: str, count: int = 1, **kwargs: object) -> list[str]:
+            del topic, count, kwargs
+            return list(urls)
+
+        with patch("pins.config.require_env", return_value="token"), patch(
+            "pins.search.pick_photo_filter", return_value={"id": "street", "query": "street photography"}
+        ), patch("pins.search_arena_for_images", side_effect=fake_search), patch(
+            "pins.background_ok", return_value=True
+        ), patch("pins.media.generate_image") as image:
+            found, chosen = __import__("pins").search_pins(slides, topic="кролик")
+        image.assert_not_called()
+        self.assertEqual(chosen["id"], "street")
+        self.assertEqual(len(found), 4)
+        self.assertEqual({slide["imageUrl"] for slide in found}, set(urls))
+
     def test_from_pins_keeps_vision_boxes_and_tight_leading(self) -> None:
         slide = compose.normalize_slide(
             {

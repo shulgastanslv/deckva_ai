@@ -1,6 +1,7 @@
 """One brief in, layered Fabric slides out."""
 from __future__ import annotations
 
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
@@ -494,21 +495,37 @@ def _finish_thoughts(slides: list[dict[str, Any]], fmt: str) -> list[dict[str, A
 
 def _fill_missing_images(slides: list[dict[str, Any]], fmt: str, assets: list[str], topic: str) -> list[dict[str, Any]]:
     out = _clone_slides(slides)
-    for index, slide in enumerate(out):
+    used: set[str] = {
+        str(item.get("src") or "")
+        for slide in out
+        for group in slide.get("groups") or []
+        for item in group.get("items") or []
+        if item.get("kind") == "image" and item.get("src")
+    }
+    lock = threading.Lock()
+
+    def one(pair: tuple[int, dict[str, Any]]) -> tuple[int, dict[str, Any]]:
+        index, slide = pair
         image = next((item for group in slide.get("groups") or [] for item in group.get("items") or [] if item.get("kind") == "image"), None)
         if image and image.get("src"):
             slide["imageUrl"] = image.get("src")
-            continue
+            return index, slide
         prompt = str((image or {}).get("prompt") or slide.get("imagePrompt") or slide.get("heading") or topic)
-        url = _generate_one({"prompt": prompt}, fmt, assets, topic) or _search_one(topic, str(slide.get("heading") or ""), prompt, set())
+        url = _generate_one({"prompt": prompt}, fmt, assets, topic) or _search_one(topic, str(slide.get("heading") or ""), prompt, used, lock)
         if not url:
-            continue
+            return index, slide
         if image:
             image["src"] = url
         else:
             slide["groups"].append({"id": "media", "box": {"x": 0.54, "y": 0.16, "w": 0.40, "h": 0.68}, "items": [{"kind": "image", "src": url, "prompt": prompt}]})
         slide["imageUrl"] = url
-        out[index] = compose.normalize_slide(slide, index, fmt)
+        return index, compose.normalize_slide(slide, index, fmt)
+
+    workers = min(6, max(1, len(out)))
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        filled = list(pool.map(one, list(enumerate(out))))
+    for index, slide in filled:
+        out[index] = slide
     return out
 
 
@@ -616,22 +633,39 @@ def _clone_slides(slides: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [{**slide, "groups": [{**group, "items": [dict(item) for item in group.get("items") or []]} for group in slide.get("groups") or []]} for slide in slides]
 
 
-def _search_one(topic: str, heading: str, prompt: str, used: set[str]) -> str:
+def _claim_url(url: str, used: set[str], lock: threading.Lock) -> bool:
+    if not url:
+        return False
+    with lock:
+        if url in used:
+            return False
+        used.add(url)
+        return True
+
+
+def _search_one(topic: str, heading: str, prompt: str, used: set[str], lock: threading.Lock | None = None) -> str:
     token = config.optional_env("ARENA_TOKEN")
     if not token:
         return ""
-    try:
-        found = search_arena_for_images(
-            topic,
-            1,
-            bearer_token=token,
-            image_prompt=prompt,
-            heading=heading,
-            exclude_urls=used,
-        )
-    except Exception:
-        return ""
-    return found[0] if found else ""
+    held = lock or threading.Lock()
+    for _attempt in range(2):
+        with held:
+            exclude = set(used)
+        try:
+            found = search_arena_for_images(
+                topic,
+                6,
+                bearer_token=token,
+                image_prompt=prompt,
+                heading=heading,
+                exclude_urls=exclude,
+            )
+        except Exception:
+            return ""
+        for url in found:
+            if _claim_url(url, used, held):
+                return url
+    return ""
 
 
 def _generate_one(item: dict[str, Any], fmt: str, assets: list[str], topic: str) -> str:
@@ -659,23 +693,36 @@ def _mix_presentation_images(slides: list[dict[str, Any]], topic: str, assets: l
     if not jobs:
         return slides
     out = _clone_slides(slides)
-    used: set[str] = set()
-    for slide_index, group_index, item_index, item in jobs:
+    used: set[str] = {
+        str(item.get("src") or "")
+        for _slide_index, _group_index, _item_index, item in jobs
+        if item.get("src")
+    }
+    lock = threading.Lock()
+
+    def one(job: tuple[int, int, int, dict[str, Any]]) -> tuple[int, int, int, str]:
+        slide_index, group_index, item_index, item = job
         current = out[slide_index]["groups"][group_index]["items"][item_index]
         if current.get("src"):
-            continue
+            return slide_index, group_index, item_index, str(current.get("src") or "")
         prompt = str(item.get("prompt") or item.get("text") or topic)
         heading = str(out[slide_index].get("heading") or "")
         prefer_search = slide_index % 2 == 0
-        url = ""
         if prefer_search:
-            url = _search_one(topic, heading, prompt, used) or _generate_one(item, "presentation", assets, topic)
+            url = _search_one(topic, heading, prompt, used, lock) or _generate_one(item, "presentation", assets, topic)
         else:
-            url = _generate_one(item, "presentation", assets, topic) or _search_one(topic, heading, prompt, used)
+            url = _generate_one(item, "presentation", assets, topic) or _search_one(topic, heading, prompt, used, lock)
+        if url:
+            _claim_url(url, used, lock)
+        return slide_index, group_index, item_index, url
+
+    workers = min(6, max(1, len(jobs)))
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        rendered = list(pool.map(one, jobs))
+    for slide_index, group_index, item_index, url in rendered:
         if not url:
             continue
-        current["src"] = url
-        used.add(url)
+        out[slide_index]["groups"][group_index]["items"][item_index]["src"] = url
         if not out[slide_index].get("imageUrl"):
             out[slide_index]["imageUrl"] = url
     return out
@@ -702,7 +749,7 @@ def _render_images(slides: list[dict[str, Any]], fmt: str, assets: list[str]) ->
             url = "data:image/png;base64," + str(first.get("b64_json"))
         return slide_index, group_index, item_index, url
 
-    workers = min(3, max(1, len(jobs)))
+    workers = min(6, max(1, len(jobs)))
     with ThreadPoolExecutor(max_workers=workers) as pool:
         rendered = list(pool.map(one, jobs))
     out = [{**slide, "groups": [{**group, "items": [dict(item) for item in group.get("items") or []]} for group in slide.get("groups") or []]} for slide in slides]

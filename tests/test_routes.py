@@ -20,6 +20,18 @@ def _prepared(fmt: str, prompt: str = "Сделай материал про ко
     }
 
 
+def _arena_pool(prefix: str):
+    urls = [f"https://images.are.na/{prefix}-{index}.jpg" for index in range(12)]
+
+    def search(topic: str, count: int = 1, **kwargs: object) -> list[str]:
+        del topic
+        exclude = kwargs.get("exclude_urls") or set()
+        found = [url for url in urls if url not in exclude]
+        return found[: max(int(count or 1), 1)]
+
+    return search
+
+
 def _design() -> dict:
     return {
         "title": "Кофе",
@@ -81,7 +93,7 @@ class RouteTests(unittest.TestCase):
             "pins.media.generate_image"
         ) as image, patch(
             "pins.search_arena_for_images",
-            return_value=["https://images.are.na/rabbit.jpg"],
+            side_effect=_arena_pool("rabbit"),
         ) as search, patch("pins.search.pick_photo_filter", return_value={"id": "street", "query": "street photography"}):
             result = agent.produce(_prepared("carousel", "Сделай карусель про кролика"))
         place.assert_not_called()
@@ -92,8 +104,9 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(result["format"], "carousel")
         self.assertEqual(result["media"]["model"], "are.na")
         self.assertEqual(len(result["content"]["slides"]), 4)
-        self.assertTrue(all(slide.get("imageUrl") for slide in result["content"]["slides"]))
-        self.assertEqual(result["content"]["slides"][0]["imageUrl"], "https://images.are.na/rabbit.jpg")
+        urls = [str(slide.get("imageUrl") or "") for slide in result["content"]["slides"]]
+        self.assertTrue(all(url.startswith("https://images.are.na/rabbit-") for url in urls))
+        self.assertEqual(len(set(urls)), 4)
         self.assertEqual(result["fabric"]["meta"]["palette"]["bg"], design["palette"]["bg"])
         self.assertEqual(result["fabric"]["meta"]["photo_filter"], "street")
         self.assertTrue(result["fabric"]["meta"]["from_pins"])
@@ -125,7 +138,7 @@ class RouteTests(unittest.TestCase):
             "agent.config.optional_env", return_value="arena-token"
         ), patch(
             "agent.search_arena_for_images",
-            return_value=["https://images.are.na/coffee.jpg"],
+            side_effect=_arena_pool("coffee"),
         ) as search, patch(
             "agent.media.generate_image",
             return_value={"images": [{"url": "https://example.com/slide.png"}]},
@@ -141,7 +154,7 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(result["media"]["model"], "mixed")
         self.assertEqual(len(result["content"]["slides"]), 4)
         self.assertTrue(all(slide.get("imageUrl") for slide in result["content"]["slides"]))
-        self.assertEqual(result["content"]["slides"][0]["imageUrl"], "https://images.are.na/coffee.jpg")
+        self.assertTrue(str(result["content"]["slides"][0]["imageUrl"]).startswith("https://images.are.na/coffee-"))
         self.assertEqual(result["content"]["slides"][1]["imageUrl"], "https://example.com/slide.png")
         self.assertIn("fabric", result)
         objects = result["fabric"]["slides"][0]["objects"]
@@ -179,7 +192,7 @@ class RouteTests(unittest.TestCase):
             return_value=["https://images.are.na/brutal-ref.jpg"],
         ) as refs, patch(
             "agent.search_arena_for_images",
-            return_value=["https://images.are.na/coffee.jpg"],
+            side_effect=_arena_pool("coffee"),
         ), patch(
             "agent.media.generate_image",
             return_value={"images": [{"url": "https://example.com/slide.png"}]},

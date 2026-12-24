@@ -1,6 +1,7 @@
 """Carousel pins: find a filtered Are.na photo, then convert it into Fabric layers."""
 from __future__ import annotations
 
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
@@ -95,6 +96,41 @@ def generate_background(prompt: str, photo_filter: dict[str, str], assets: list[
     return _image_url(result)
 
 
+def _claim(url: str, used: set[str], lock: threading.Lock) -> bool:
+    if not url:
+        return False
+    with lock:
+        if url in used:
+            return False
+        used.add(url)
+        return True
+
+
+def _pin_slide(slide: dict[str, Any], index: int, url: str, prompt: str, chosen: dict[str, str]) -> dict[str, Any]:
+    groups = [
+        {
+            "id": "media",
+            "box": {"x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0},
+            "items": [{"kind": "image", "src": url, "prompt": f"{prompt} {chosen['query']}".strip(), "text": "", "about": "", "size": 28, "align": "left", "weight": "normal", "font": "body", "color": ""}],
+        },
+        {
+            "id": "copy",
+            "box": {"x": 0.08, "y": 0.62, "w": 0.84, "h": 0.28},
+            "items": [item for group in slide.get("groups") or [] for item in group.get("items") or [] if item.get("kind") != "image"],
+        },
+    ]
+    if not groups[1]["items"]:
+        heading = str(slide.get("heading") or "").strip()
+        about = str(slide.get("about") or "").strip()
+        items = []
+        if heading:
+            items.append({"kind": "heading", "text": heading, "size": 64, "align": "left", "weight": "bold", "font": "display", "prompt": "", "src": "", "about": "", "color": ""})
+        if about:
+            items.append({"kind": "body", "text": about, "size": 42, "align": "left", "weight": "normal", "font": "body", "prompt": "", "src": "", "about": "", "color": ""})
+        groups[1]["items"] = items
+    return compose.normalize_slide({**slide, "layout": slide.get("layout") or "cover", "groups": groups, "imageUrl": url, "imagePrompt": prompt}, index, "carousel")
+
+
 def search_pins(
     slides: list[dict[str, Any]],
     *,
@@ -105,52 +141,45 @@ def search_pins(
     chosen = search.pick_photo_filter(photo_filter)
     token = config.require_env("ARENA_TOKEN")
     used: set[str] = set()
-    out = []
-    for index, slide in enumerate(slides):
+    lock = threading.Lock()
+
+    want = max(6, len(slides))
+
+    def pick(prompt: str, heading: str) -> str:
+        for _attempt in range(2):
+            with lock:
+                exclude = set(used)
+            found = search_arena_for_images(
+                topic,
+                want,
+                bearer_token=token,
+                photo_kind=chosen["id"],
+                image_prompt=prompt,
+                heading=heading,
+                exclude_urls=exclude,
+            )
+            for candidate in found:
+                if not _claim(candidate, used, lock):
+                    continue
+                if background_ok(candidate):
+                    return candidate
+        return ""
+
+    def one(pair: tuple[int, dict[str, Any]]) -> dict[str, Any]:
+        index, slide = pair
         prompt = str(slide.get("imagePrompt") or slide.get("heading") or topic).strip() or topic
-        found = search_arena_for_images(
-            topic,
-            3,
-            bearer_token=token,
-            photo_kind=chosen["id"],
-            image_prompt=prompt,
-            heading=str(slide.get("heading") or ""),
-            exclude_urls=used,
-        )
-        url = ""
-        for candidate in found:
-            if background_ok(candidate):
-                url = candidate
-                break
-            used.add(candidate)
+        url = pick(prompt, str(slide.get("heading") or ""))
         if not url:
             url = generate_background(prompt, chosen, assets)
         if not url:
             url = generate_background(prompt, chosen, assets)
         if url:
-            used.add(url)
-        groups = [
-            {
-                "id": "media",
-                "box": {"x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0},
-                "items": [{"kind": "image", "src": url, "prompt": f"{prompt} {chosen['query']}".strip(), "text": "", "about": "", "size": 28, "align": "left", "weight": "normal", "font": "body", "color": ""}],
-            },
-            {
-                "id": "copy",
-                "box": {"x": 0.08, "y": 0.62, "w": 0.84, "h": 0.28},
-                "items": [item for group in slide.get("groups") or [] for item in group.get("items") or [] if item.get("kind") != "image"],
-            },
-        ]
-        if not groups[1]["items"]:
-            heading = str(slide.get("heading") or "").strip()
-            about = str(slide.get("about") or "").strip()
-            items = []
-            if heading:
-                items.append({"kind": "heading", "text": heading, "size": 64, "align": "left", "weight": "bold", "font": "display", "prompt": "", "src": "", "about": "", "color": ""})
-            if about:
-                items.append({"kind": "body", "text": about, "size": 42, "align": "left", "weight": "normal", "font": "body", "prompt": "", "src": "", "about": "", "color": ""})
-            groups[1]["items"] = items
-        out.append(compose.normalize_slide({**slide, "layout": slide.get("layout") or "cover", "groups": groups, "imageUrl": url, "imagePrompt": prompt}, index, "carousel"))
+            _claim(url, used, lock)
+        return _pin_slide(slide, index, url, prompt, chosen)
+
+    workers = min(6, max(1, len(slides)))
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        out = list(pool.map(one, list(enumerate(slides))))
     return out, chosen
 
 
@@ -239,7 +268,7 @@ def convert_pins(slides: list[dict[str, Any]], *, language: str) -> tuple[list[d
         index, slide = pair
         return convert_pin(slide, language=language, index=index, total=total)
 
-    workers = min(3, max(1, total))
+    workers = min(6, max(1, total))
     with ThreadPoolExecutor(max_workers=workers) as pool:
         converted = list(pool.map(one, list(enumerate(slides))))
     palette: dict[str, Any] = {}
