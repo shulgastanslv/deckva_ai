@@ -151,16 +151,14 @@ class RouteTests(unittest.TestCase):
         plan.assert_called_once()
         copy.assert_called_once()
         place.assert_called_once()
-        self.assertGreaterEqual(search.call_count, 1)
-        self.assertGreaterEqual(image.call_count, 1)
+        self.assertGreaterEqual(image.call_count, 4)
         self.assertEqual(image.call_args.kwargs["model"], "google/gemini-nano-banana-3")
         self.assertEqual(result["format"], "presentation")
-        self.assertEqual(result["media"]["model"], "mixed")
         self.assertEqual(len(result["content"]["slides"]), 4)
-        self.assertTrue(str(result["content"]["slides"][0]["imageUrl"]).startswith("https://images.are.na/coffee-"))
-        self.assertEqual(result["content"]["slides"][1]["imageUrl"], "https://example.com/slide.png")
-        self.assertFalse(result["content"]["slides"][2].get("imageUrl"))
-        self.assertFalse(any(obj.get("type") == "image" for obj in result["fabric"]["slides"][2]["objects"]))
+        self.assertTrue(all(slide.get("imageUrl") for slide in result["content"]["slides"]))
+        self.assertTrue(all(any(obj.get("type") == "image" for obj in slide["objects"]) for slide in result["fabric"]["slides"]))
+        prompts = [call.kwargs.get("prompt") or call.args[0] for call in image.call_args_list]
+        self.assertTrue(any("Первый" in prompt or "coffee" in prompt.lower() or "кофе" in prompt.lower() for prompt in prompts))
         self.assertIn("fabric", result)
         objects = result["fabric"]["slides"][0]["objects"]
         self.assertTrue(any(obj.get("text") == "Первый" for obj in objects))
@@ -168,7 +166,7 @@ class RouteTests(unittest.TestCase):
         self.assertFalse(any(obj.get("infinityLayerRole") == "page" for obj in objects))
         prompt = image.call_args.kwargs.get("prompt") or image.call_args.args[0]
         self.assertIn("No text", prompt)
-        self.assertNotIn("Второй", prompt)
+        self.assertIn("matches this meaning", prompt)
 
     def test_named_style_searches_references_before_design(self) -> None:
         design = _design()

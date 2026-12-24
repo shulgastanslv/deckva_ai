@@ -34,7 +34,8 @@ Rules:
 - Fill the canvas. Groups hug their content. Do not stretch a card or column into a tall empty panel.
 - Cards and blocks are always transparent. Never fill a group with white, tint, or any color. Color belongs to the slide background, type, and a small accent.
 - Do not write the final marketing copy yet. Only decide structure: which groups the slide needs.
-- Decide per slide whether a photo helps the thought. Add a media group only where the slide needs an image. Text-only slides are allowed. Do not put a photo on every slide by default.
+- On a carousel, decide per slide whether a photo helps the thought. Add a media group only where the slide needs an image. Text-only carousel slides are allowed.
+- On a presentation, every slide must include a media group. The photo is required and must match that slide's meaning.
 - A carousel or presentation has at least 4 slides. Each slide finishes one complete thought, and the last slide closes the idea.
 - If style references are attached, design from those references first. Keep the requested style and the reference layout logic.
 - If the user asked for a style hint, treat it as mood, not as a locked HTML template.
@@ -66,7 +67,8 @@ Return JSON only:
 Rules:
 - Write copy in the request language. Image prompts are English and must not ask for letters, captions, logos, or UI text.
 - Follow the chosen style rules: poster and brutalism keep headlines short; editorial and newspaper can use denser body text.
-- Add an image item only on slides where the design plan asked for a photo. Its prompt is a short English query for the real subject of that slide. Leave text-only slides without a media group.
+- On a carousel, add an image item only on slides where the design plan asked for a photo. Leave text-only carousel slides without a media group.
+- On a presentation, every slide must have an image item. Its prompt is a short English description of that slide's real subject and meaning: heading, paragraph, and topic. It is not a metaphor and must not ask for letters.
 - The deck has at least 4 slides. Each slide states one finished thought in a full paragraph or a short list. The last slide closes the idea. Do not leave a slide with only a heading.
 - Use only facts from the brief. If the user pasted slide text, keep that wording.
 - Do not invent prices, ratings, discounts, or statistics.
@@ -79,7 +81,7 @@ Rules:
 - Never ask for colored cards, tinted panels, or empty poster blocks.
 - Presentation image prompts are a short English query for the real subject, usable both as an Are.na search and as a photo generation prompt. They are not metaphors.
 - Keep headings short. Presentations use large type. Fill a slide with the planned layout: photo, statement, columns, or metrics. Do not add cards to a slide that was not planned as cards, columns, or metrics.
-- If a presentation slide has an image, keep it inset, never full bleed. Do not add an image to a slide that does not need one.
+- Every presentation slide has an inset image that matches the slide meaning. Never full bleed.
 """
 
 _PLACE_SYSTEM = """You are the Deckva orchestrator. Place every text block on the canvas after the groups and images exist.

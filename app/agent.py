@@ -608,15 +608,24 @@ def _attach_user_images(slides: list[dict[str, Any]], assets: list[str]) -> list
     return out
 
 
+def _slide_image_prompt(slide: dict[str, Any], topic: str) -> str:
+    heading = str(slide.get("heading") or "").strip()
+    about = str(slide.get("about") or "").strip()
+    existing = str(slide.get("imagePrompt") or "").strip()
+    meaning = ". ".join(part for part in (existing, heading, about, topic) if part)
+    return meaning[:800] or topic
+
+
 def _ensure_images(slides: list[dict[str, Any]], topic: str, fmt: str) -> list[dict[str, Any]]:
     out = []
     for index, slide in enumerate(slides):
         groups = [{**group, "items": [dict(item) for item in group.get("items") or []]} for group in slide.get("groups") or []]
-        prompt = str(slide.get("imagePrompt") or slide.get("heading") or topic).strip() or topic
+        prompt = _slide_image_prompt(slide, topic)
         layout = str(slide.get("layout") or "")
         if layout == "fullbleed":
             layout = "split"
             slide = {**slide, "layout": layout}
+        has_image = False
         for group in groups:
             items = list(group.get("items") or [])
             if str(group.get("id") or "").startswith("media") and not any(item.get("kind") == "image" for item in items):
@@ -624,10 +633,17 @@ def _ensure_images(slides: list[dict[str, Any]], topic: str, fmt: str) -> list[d
             for item in items:
                 if item.get("kind") != "image":
                     continue
+                has_image = True
                 if not str(item.get("prompt") or "").strip():
                     item["prompt"] = prompt
             group["items"] = items
-        out.append(compose.normalize_slide({**slide, "groups": groups}, index, fmt))
+        if fmt == "presentation" and not has_image:
+            groups.append({
+                "id": "media",
+                "box": {"x": 0.54, "y": 0.16, "w": 0.40, "h": 0.68},
+                "items": [{"kind": "image", "prompt": prompt, "src": "", "text": "", "about": "", "size": 28, "align": "left", "weight": "normal", "font": "body", "color": ""}],
+            })
+        out.append(compose.normalize_slide({**slide, "groups": groups, "imagePrompt": prompt}, index, fmt))
     return out
 
 
@@ -707,13 +723,13 @@ def _mix_presentation_images(slides: list[dict[str, Any]], topic: str, assets: l
         current = out[slide_index]["groups"][group_index]["items"][item_index]
         if current.get("src"):
             return slide_index, group_index, item_index, str(current.get("src") or "")
-        prompt = str(item.get("prompt") or item.get("text") or topic)
         heading = str(out[slide_index].get("heading") or "")
-        prefer_search = slide_index % 2 == 0
-        if prefer_search:
-            url = _search_one(topic, heading, prompt, used, lock) or _generate_one(item, "presentation", assets, topic)
-        else:
-            url = _generate_one(item, "presentation", assets, topic) or _search_one(topic, heading, prompt, used, lock)
+        about = str(out[slide_index].get("about") or "")
+        prompt = str(item.get("prompt") or "").strip() or _slide_image_prompt(out[slide_index], topic)
+        current["prompt"] = prompt
+        url = _generate_one({"prompt": prompt, "text": about or heading}, "presentation", assets, topic)
+        if not url:
+            url = _search_one(topic, heading, prompt, used, lock)
         if url:
             _claim_url(url, used, lock)
         return slide_index, group_index, item_index, url
@@ -767,7 +783,8 @@ def _render_images(slides: list[dict[str, Any]], fmt: str, assets: list[str]) ->
 def _photo_prompt(prompt: str, topic: str) -> str:
     subject = prompt.strip() or topic
     return (
-        f"{subject}. Photograph or clean visual strictly about: {topic}. "
+        f"{subject}. Photograph or clean visual that matches this meaning: {topic}. "
+        "Show the real subject of the slide, not a metaphor. "
         "Leave a quiet area for a headline. "
         "No text, no letters, no words, no captions, no logos, no watermarks."
     )[:1800]
