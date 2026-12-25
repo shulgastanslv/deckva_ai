@@ -69,11 +69,11 @@ def _style_queries(style: str, fmt: str, topic: str = "") -> list[str]:
     try:
         raw = llm.chat_json(
             system=(
-                "You collect fresh visual references for one deck. "
+                "You collect one complete visual reference for a deck. "
                 "Return JSON only: {\"queries\":[\"\",\"\",\"\"]}. "
-                "Each query is a short Are.na search for designed slides, posters, carousels, or layouts. "
-                "Make the queries different from each other: change the layout family, crop, or typography mood. "
-                "Use the topic only as mood. Do not search for plain photographs, and do not repeat one template."
+                "Each query is a short Are.na search for a full carousel or a full presentation: several slides of the same deck, not a single poster and not a plain photograph. "
+                "Ask for the whole sequence: cover, inner slides, and closing slide. "
+                "Use the topic only as mood."
             ),
             user=f"Direction: {style}\nFormat: {fmt}\nTopic: {topic or '-'}",
             temperature=0.9,
@@ -88,30 +88,31 @@ def _style_queries(style: str, fmt: str, topic: str = "") -> list[str]:
     return merged[:5] or fallback[:4]
 
 
-def _read_style_references(style: str, references: list[str]) -> str:
+def _read_style_references(style: str, references: list[str]) -> tuple[str, dict[str, str]]:
     if not references:
-        return ""
+        return "", {}
     try:
         raw = llm.chat_json(
             system=(
-                "Read the style references and describe the shared visual system. "
-                "Return JSON only: {\"notes\":\"\"}. "
-                "Cover layout rhythm, margins, type scale, photo crop, alignment, and contrast. "
-                "Say what makes this set distinct. Do not copy any words from the images. "
-                "The designer must invent a new deck from this system, not paste these slides."
+                "Read these slides as one full carousel or one full presentation. "
+                "Return JSON only: {\"notes\":\"\",\"palette\":{\"bg\":\"#FFFFFF\",\"text\":\"#111111\",\"secondary\":\"#3A3A3A\",\"accent\":\"#FF5C34\"}}. "
+                "Describe every slide in order: layout, margins, type scale, photo crop, alignment, and contrast. "
+                "Palette is the shared color system of this deck, as hex. Prefer the bright field, type, and accent you see. "
+                "Do not copy any words from the images. The designer must rebuild this same deck with new copy."
             ),
             user=[
                 {"type": "text", "text": f"Requested direction: {style}"},
-                *[{"type": "image_url", "image_url": {"url": url}} for url in references[:4]],
+                *[{"type": "image_url", "image_url": {"url": url}} for url in references[:6]],
             ],
-            temperature=0.3,
+            temperature=0.2,
             timeout=60,
             title="style-reference-read",
             model=models.for_task("vision"),
         )
     except Exception:
-        return ""
-    return str(raw.get("notes") or "").strip()[:800]
+        return "", {}
+    palette = raw.get("palette") if isinstance(raw.get("palette"), dict) else {}
+    return str(raw.get("notes") or "").strip()[:1200], {key: str(palette.get(key) or "") for key in ("bg", "text", "secondary", "accent")}
 
 
 def collect_style_references(
@@ -122,28 +123,28 @@ def collect_style_references(
     fmt: str,
     references: list[str],
     always: bool = False,
-) -> tuple[str, list[str], str]:
+) -> tuple[str, list[str], str, dict[str, str]]:
     style = styles.requested(topic, style_name, answers, fmt)
-    found = [item for item in references if item][:4]
+    found = [item for item in references if item][:6]
     if fmt not in {"carousel", "presentation"}:
-        return style, found, ""
+        return style, found, "", {}
     if not style and not always:
-        return "", found, ""
+        return "", found, "", {}
     direction = _fresh_direction(fmt, style)
     if not found:
         token = config.optional_env("ARENA_TOKEN")
         if token:
             try:
-                found = search_style_references(_style_queries(direction, fmt, topic), 4, bearer_token=token)
+                found = search_style_references(_style_queries(direction, fmt, topic), 6, bearer_token=token)
             except Exception:
                 found = []
-    notes = _read_style_references(direction, found)
-    return style or direction, found, notes
+    notes, palette = _read_style_references(direction, found)
+    return style or direction, found, notes, palette
 
 
 def analyze(payload: dict[str, Any]) -> dict[str, Any]:
     prepared = intake.prepare(payload)
-    style, references, notes = collect_style_references(
+    style, references, notes, _palette = collect_style_references(
         topic=prepared.topic,
         style_name=str(prepared.payload.get("style_name") or "").strip() or None,
         answers=prepared.answers,
@@ -211,7 +212,7 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
     brand = str(payload.get("brand") or "").strip() or None
     style_name = str(payload.get("style_name") or "").strip() or None
     show_numbers = analyze_mod.parse_numbering(prepared.answers) is True
-    style, references, style_notes = collect_style_references(
+    style, references, style_notes, reference_palette = collect_style_references(
         topic=prepared.topic,
         style_name=style_name,
         answers=prepared.answers,
@@ -230,6 +231,7 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
         brand=brand,
         references=references,
         style_notes=style_notes,
+        reference_palette=reference_palette,
     )
     design = orchestrator.write_groups(
         design,
@@ -550,7 +552,7 @@ def _finish_thoughts(slides: list[dict[str, Any]], fmt: str) -> list[dict[str, A
             text = about or heading
             kind = "list" if compose._looks_like_list(text) else "body"
             target = next((group for group in groups if group.get("id") in {"copy", "paragraph", "list"}), None)
-            item = {"kind": kind, "text": text, "size": 32 if fmt == "presentation" else 28, "align": "left", "weight": "normal", "font": "body", "prompt": "", "src": "", "about": "", "color": ""}
+            item = {"kind": kind, "text": text, "size": 40 if fmt == "presentation" else 34, "align": "left", "weight": "normal", "font": "body", "prompt": "", "src": "", "about": "", "color": ""}
             if target:
                 target["items"].append(item)
             else:
@@ -843,7 +845,8 @@ def _photo_prompt(prompt: str, topic: str) -> str:
         f"{subject}. Photograph or clean visual that matches this meaning: {topic}. "
         "Show the real subject of the slide, not a metaphor. "
         "Leave a quiet area for a headline. "
-        "No text, no letters, no words, no captions, no logos, no watermarks."
+        "Natural photograph, real light, believable hands and faces. "
+        "No text, no letters, no words, no captions, no logos, no watermarks, no emoji, no UI, no poster mockup."
     )[:1800]
 
 

@@ -179,6 +179,7 @@ class RouteTests(unittest.TestCase):
         def plan(**kwargs: object) -> dict:
             seen["references"] = kwargs.get("references")
             seen["style_notes"] = kwargs.get("style_notes")
+            seen["reference_palette"] = kwargs.get("reference_palette")
             return design
 
         with patch("agent.orchestrator.plan_design", side_effect=plan), patch(
@@ -189,7 +190,7 @@ class RouteTests(unittest.TestCase):
             "agent.llm.chat_json",
             side_effect=[
                 {"queries": ["editorial presentation", "swiss grid slide"]},
-                {"notes": "wide margins, quiet serif, photo cropped on the left"},
+                {"notes": "wide margins, quiet serif, photo cropped on the left", "palette": {"bg": "#FF4FA3", "text": "#FFF4F8", "secondary": "#FFD0E4", "accent": "#FFE14A"}},
             ],
         ), patch(
             "agent.search_style_references",
@@ -205,6 +206,7 @@ class RouteTests(unittest.TestCase):
         refs.assert_called()
         self.assertEqual(seen["references"], ["https://images.are.na/fresh-ref.jpg"])
         self.assertIn("quiet serif", str(seen["style_notes"]))
+        self.assertEqual(seen["reference_palette"]["bg"], "#FF4FA3")
         self.assertTrue(result["fabric"]["meta"]["follow_layout"])
 
     def test_named_style_searches_references_before_design(self) -> None:

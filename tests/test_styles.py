@@ -115,9 +115,11 @@ class StyleApplyTests(unittest.TestCase):
                 brand=None,
                 references=["https://images.are.na/ref.jpg"],
                 style_notes="huge type over a full photo",
+                reference_palette={"bg": "#FF4FA3", "text": "#FFF4F8", "secondary": "#FFD0E4", "accent": "#FFE14A"},
             )
         self.assertEqual(design["fonts"]["display"], "Unbounded")
         self.assertEqual(design["slides"][0]["layout"], "fullbleed")
+        self.assertEqual(design["palette"]["bg"], "#FF4FA3")
 
     def test_carousel_picks_palette_like_presentation(self) -> None:
         raw = {
