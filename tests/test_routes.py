@@ -98,21 +98,30 @@ class RouteTests(unittest.TestCase):
             "pins.background_ok", return_value=True
         ), patch(
             "pins.media.generate_image"
+        ) as pin_image, patch(
+            "agent.media.generate_image",
+            return_value={"images": [{"url": "https://example.com/illustration.png"}]},
         ) as image, patch(
             "pins.search_arena_for_images",
             side_effect=_arena_pool("rabbit"),
         ) as search, patch("pins.search.pick_photo_filter", return_value={"id": "street", "query": "street photography"}):
             result = agent.produce(_prepared("carousel", "Сделай карусель про кролика"))
         place.assert_called()
-        image.assert_not_called()
+        pin_image.assert_not_called()
+        self.assertGreaterEqual(image.call_count, 1)
         self.assertGreaterEqual(search.call_count, 1)
         self.assertEqual(search.call_args.kwargs["photo_kind"], "street")
         self.assertGreaterEqual(vision.call_count, 1)
         self.assertEqual(result["format"], "carousel")
-        self.assertEqual(result["media"]["model"], "are.na")
+        self.assertEqual(result["media"]["model"], "mixed")
         self.assertEqual(len(result["content"]["slides"]), 4)
         self.assertTrue(str(result["content"]["slides"][0].get("imageUrl") or "").startswith("https://images.are.na/rabbit-"))
-        self.assertFalse(result["content"]["slides"][1].get("imageUrl"))
+        self.assertEqual(result["content"]["slides"][1].get("imageUrl"), "https://example.com/illustration.png")
+        illustration_prompt = image.call_args.kwargs.get("prompt") or image.call_args.args[0]
+        self.assertIn("illustration", illustration_prompt.lower())
+        self.assertIn("No text", illustration_prompt)
+        objects = result["fabric"]["slides"][0]["objects"]
+        self.assertTrue(any(obj.get("infinityLayerRole") == "arrow" for obj in objects))
         self.assertEqual(result["fabric"]["meta"]["palette"]["bg"], design["palette"]["bg"])
         self.assertEqual(result["fabric"]["meta"]["photo_filter"], "street")
         self.assertTrue(result["fabric"]["meta"]["from_pins"])

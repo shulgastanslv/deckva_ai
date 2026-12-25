@@ -253,6 +253,10 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
             assets=prepared.assets,
         )
         design["slides"], _, pin_fonts = pins.convert_pins(design["slides"], language=prepared.language)
+        design["slides"] = [
+            compose.add_illustration(compose.structure_blocks(slide, "carousel"), "carousel", prepared.topic)
+            for slide in design["slides"]
+        ]
         design["slides"] = _fill_missing_images(
             design["slides"],
             "carousel",
@@ -273,6 +277,10 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
                 pass
     else:
         if fmt == "presentation":
+            design["slides"] = [
+                compose.add_illustration(compose.structure_blocks(slide, fmt), fmt, prepared.topic)
+                for slide in design["slides"]
+            ]
             design["slides"] = _ensure_images(design["slides"], prepared.topic, fmt)
             design["slides"] = _mix_presentation_images(design["slides"], prepared.topic, prepared.assets)
             design["slides"] = _fill_missing_images(design["slides"], "presentation", prepared.assets, prepared.topic)
@@ -297,7 +305,7 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
         "follow_layout": fmt in {"carousel", "presentation"},
         "style_notes": style_notes,
         "photo_filter": design.get("photo_filter") or "",
-        "model": "are.na" if fmt == "carousel" else "mixed" if fmt == "presentation" else models.image_for(fmt),
+        "model": "mixed" if fmt in {"carousel", "presentation"} else models.image_for(fmt),
     }
     fabric = compose.build_fabric(meta, design["slides"])
     slides = [
@@ -321,7 +329,7 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
         "canvas": {"format": compose.canvas_id(fmt)},
         "media": {
             "kind": "image",
-            "model": "are.na" if fmt == "carousel" else "mixed" if fmt == "presentation" else models.image_for(fmt),
+            "model": "mixed" if fmt in {"carousel", "presentation"} else models.image_for(fmt),
             "images": [{"url": slide.get("imageUrl"), "prompt": slide.get("imagePrompt")} for slide in slides if slide.get("imageUrl")],
         },
         "brief": {"answers": prepared.answers},
@@ -581,7 +589,7 @@ def _fill_missing_images(slides: list[dict[str, Any]], fmt: str, assets: list[st
             slide["imageUrl"] = image.get("src")
             return index, slide
         prompt = str(image.get("prompt") or slide.get("imagePrompt") or slide.get("heading") or topic)
-        url = _generate_one({"prompt": prompt}, fmt, assets, topic) or _search_one(topic, str(slide.get("heading") or ""), prompt, used, lock)
+        url = _generate_one({"prompt": prompt, "role": image.get("role") or "illustration"}, fmt, assets, topic) or _search_one(topic, str(slide.get("heading") or ""), prompt, used, lock)
         if not url:
             return index, slide
         image["src"] = url
@@ -694,6 +702,8 @@ def _ensure_images(slides: list[dict[str, Any]], topic: str, fmt: str) -> list[d
                 has_image = True
                 if not str(item.get("prompt") or "").strip():
                     item["prompt"] = prompt
+                if not str(item.get("role") or "").strip():
+                    item["role"] = "illustration" if layout in {"cards", "steps", "metrics", "columns"} else "photo"
             group["items"] = items
         if fmt == "presentation" and not has_image:
             box = {"x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0} if layout == "fullbleed" else {"x": 0.54, "y": 0.16, "w": 0.40, "h": 0.68}
@@ -746,7 +756,8 @@ def _search_one(topic: str, heading: str, prompt: str, used: set[str], lock: thr
 
 
 def _generate_one(item: dict[str, Any], fmt: str, assets: list[str], topic: str) -> str:
-    prompt = _photo_prompt(str(item.get("prompt") or ""), topic or str(item.get("text") or ""))
+    raw = str(item.get("prompt") or "")
+    prompt = _illustration_prompt(raw, topic or str(item.get("text") or "")) if item.get("role") == "illustration" else _photo_prompt(raw, topic or str(item.get("text") or ""))
     try:
         result = media.generate_image(
             prompt,
@@ -786,7 +797,7 @@ def _mix_presentation_images(slides: list[dict[str, Any]], topic: str, assets: l
         about = str(out[slide_index].get("about") or "")
         prompt = str(item.get("prompt") or "").strip() or _slide_image_prompt(out[slide_index], topic)
         current["prompt"] = prompt
-        url = _generate_one({"prompt": prompt, "text": about or heading}, "presentation", assets, topic)
+        url = _generate_one({"prompt": prompt, "text": about or heading, "role": current.get("role") or "photo"}, "presentation", assets, topic)
         if not url:
             url = _search_one(topic, heading, prompt, used, lock)
         if url:
@@ -837,6 +848,16 @@ def _render_images(slides: list[dict[str, Any]], fmt: str, assets: list[str]) ->
         if not out[slide_index].get("imageUrl"):
             out[slide_index]["imageUrl"] = url
     return out
+
+
+def _illustration_prompt(prompt: str, topic: str) -> str:
+    subject = prompt.strip() or topic
+    return (
+        f"{subject}. Editorial illustration or clean diagram that matches this meaning: {topic}. "
+        "Draw the real subject, objects, blocks, and arrows if the slide is a sequence. "
+        "Leave empty blocks and quiet space for a headline. "
+        "No text, no letters, no words, no numbers, no captions, no logos, no watermarks, no emoji, no UI, no poster mockup."
+    )[:1800]
 
 
 def _photo_prompt(prompt: str, topic: str) -> str:
