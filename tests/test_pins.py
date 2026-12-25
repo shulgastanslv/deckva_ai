@@ -86,6 +86,32 @@ class PinFilterTests(unittest.TestCase):
         self.assertEqual(len(found), 4)
         self.assertEqual({slide["imageUrl"] for slide in found}, set(urls))
 
+    def test_search_pins_keeps_a_split_crop(self) -> None:
+        slides = [
+            compose.normalize_slide(
+                {
+                    "layout": "split",
+                    "heading": "Кролик",
+                    "groups": [
+                        {"id": "media", "box": {"x": 0.08, "y": 0.12, "w": 0.84, "h": 0.4}, "items": [{"kind": "image", "prompt": "rabbit", "src": ""}]},
+                        {"id": "copy", "box": {"x": 0.08, "y": 0.56, "w": 0.84, "h": 0.32}, "items": [{"kind": "heading", "text": "Кролик", "size": 64}]},
+                    ],
+                },
+                0,
+                "carousel",
+            )
+        ]
+        with patch("pins.config.require_env", return_value="token"), patch(
+            "pins.search.pick_photo_filter", return_value={"id": "street", "query": "street photography"}
+        ), patch("pins.search_arena_for_images", return_value=["https://images.are.na/rabbit.jpg"]), patch(
+            "pins.background_ok", return_value=True
+        ):
+            found, _chosen = __import__("pins").search_pins(slides, topic="кролик")
+        media = next(group for group in found[0]["groups"] if group["id"] == "media")
+        self.assertEqual(found[0]["imageUrl"], "https://images.are.na/rabbit.jpg")
+        self.assertLess(media["box"]["h"], 0.6)
+        self.assertFalse(__import__("pins").photo_led(found[0]))
+
     def test_search_pins_skips_slides_without_images(self) -> None:
         slides = [
             compose.normalize_slide(

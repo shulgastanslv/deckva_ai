@@ -355,7 +355,7 @@ class ComposeTests(unittest.TestCase):
                 card_slides += 1
         self.assertLessEqual(card_slides, 2)
 
-    def test_presentation_deck_keeps_one_palette_and_no_fullbleed(self) -> None:
+    def test_presentation_deck_keeps_one_palette_and_can_bleed(self) -> None:
         slides = [
             compose.normalize_slide(
                 {
@@ -381,17 +381,78 @@ class ComposeTests(unittest.TestCase):
         )
         self.assertEqual({slide["background"] for slide in fabric["slides"]}, {"#D7EFFF"})
         photo_slides = 0
+        bled = False
         for slide in fabric["slides"]:
             images = [obj for obj in slide["objects"] if obj["type"] == "image"]
             if not images:
                 continue
             photo_slides += 1
             image = images[0]
+            if image["width"] >= 1920 * 0.95 and image["height"] >= 1080 * 0.95:
+                bled = True
+                continue
             self.assertLess(image["height"], 1080 * 0.78)
-            self.assertGreater(image["left"], 1920 * 0.5)
             self.assertGreater(image["top"], 1080 * 0.08)
-            self.assertLess(image["width"], 1920 * 0.5)
         self.assertEqual(photo_slides, 4)
+        self.assertTrue(bled)
+
+    def test_followed_layout_keeps_reference_fonts_and_split_boxes(self) -> None:
+        slide = compose.normalize_slide(
+            {
+                "layout": "split",
+                "groups": [
+                    {"id": "media", "box": {"x": 0.06, "y": 0.12, "w": 0.40, "h": 0.74}, "items": [{"kind": "image", "src": "https://example.com/photo.png", "prompt": "coffee"}]},
+                    {"id": "heading", "box": {"x": 0.52, "y": 0.14, "w": 0.40, "h": 0.28}, "items": [{"kind": "heading", "text": "Свой ритм", "size": 72}]},
+                    {"id": "paragraph", "box": {"x": 0.52, "y": 0.62, "w": 0.40, "h": 0.22}, "items": [{"kind": "body", "text": "Текст стоит отдельно от заголовка.", "size": 28}]},
+                ],
+            },
+            0,
+            "presentation",
+        )
+        fabric = compose.build_fabric(
+            {
+                "format": "presentation",
+                "follow_layout": True,
+                "style": "brutalism",
+                "palette": {"bg": "#F4F1EA", "text": "#171717", "secondary": "#6B6560", "accent": "#C4531A"},
+                "fonts": {"display": "Playfair Display", "body": "Literata"},
+            },
+            [slide],
+        )
+        heading = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("text") == "Свой ритм")
+        body = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("infinityLayerRole") == "body")
+        self.assertEqual(heading["fontFamily"], "Playfair Display")
+        self.assertEqual(body["fontFamily"], "Literata")
+        self.assertGreater(heading["left"], 1920 * 0.45)
+        self.assertGreater(body["top"], heading["top"] + heading["height"])
+        self.assertGreater(body["top"], 1080 * 0.5)
+
+    def test_followed_layout_keeps_photo_on_the_left(self) -> None:
+        slide = compose.normalize_slide(
+            {
+                "layout": "split",
+                "groups": [
+                    {"id": "media", "box": {"x": 0.05, "y": 0.14, "w": 0.40, "h": 0.72}, "items": [{"kind": "image", "src": "https://example.com/photo.png", "prompt": "coffee"}]},
+                    {"id": "copy", "box": {"x": 0.52, "y": 0.18, "w": 0.42, "h": 0.64}, "items": [{"kind": "heading", "text": "Слева кадр", "size": 72}]},
+                ],
+            },
+            0,
+            "presentation",
+        )
+        fabric = compose.build_fabric(
+            {
+                "format": "presentation",
+                "follow_layout": True,
+                "layer_direction": "photo-left",
+                "palette": {"bg": "#F4F1EA", "text": "#171717", "secondary": "#6B6560", "accent": "#C4531A"},
+                "fonts": {"display": "Manrope", "body": "Manrope"},
+            },
+            [slide],
+        )
+        image = next(obj for obj in fabric["slides"][0]["objects"] if obj["type"] == "image")
+        heading = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("text") == "Слева кадр")
+        self.assertLess(image["left"], 1920 * 0.2)
+        self.assertGreater(heading["left"], image["left"] + image["width"] - 8)
 
     def test_heading_paragraph_and_list_are_separate_groups(self) -> None:
         slide = compose.normalize_slide(

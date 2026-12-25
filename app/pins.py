@@ -106,29 +106,43 @@ def _claim(url: str, used: set[str], lock: threading.Lock) -> bool:
         return True
 
 
+def photo_led(slide: dict[str, Any]) -> bool:
+    for group in slide.get("groups") or []:
+        if not any(item.get("kind") == "image" for item in group.get("items") or []):
+            continue
+        box = group.get("box") or {}
+        try:
+            area = float(box.get("w") or 0) * float(box.get("h") or 0)
+        except (TypeError, ValueError):
+            area = 0.0
+        if area >= 0.75:
+            return True
+    return False
+
+
 def _pin_slide(slide: dict[str, Any], index: int, url: str, prompt: str, chosen: dict[str, str]) -> dict[str, Any]:
-    groups = [
-        {
-            "id": "media",
-            "box": {"x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0},
-            "items": [{"kind": "image", "src": url, "prompt": f"{prompt} {chosen['query']}".strip(), "text": "", "about": "", "size": 28, "align": "left", "weight": "normal", "font": "body", "color": ""}],
-        },
-        {
-            "id": "copy",
-            "box": {"x": 0.08, "y": 0.62, "w": 0.84, "h": 0.28},
-            "items": [item for group in slide.get("groups") or [] for item in group.get("items") or [] if item.get("kind") != "image"],
-        },
-    ]
-    if not groups[1]["items"]:
-        heading = str(slide.get("heading") or "").strip()
-        about = str(slide.get("about") or "").strip()
+    image_prompt = f"{prompt} {chosen['query']}".strip()
+    groups = []
+    placed = False
+    for group in slide.get("groups") or []:
         items = []
-        if heading:
-            items.append({"kind": "heading", "text": heading, "size": 64, "align": "left", "weight": "bold", "font": "display", "prompt": "", "src": "", "about": "", "color": ""})
-        if about:
-            items.append({"kind": "body", "text": about, "size": 28, "align": "left", "weight": "normal", "font": "body", "prompt": "", "src": "", "about": "", "color": ""})
-        groups[1]["items"] = items
-    return compose.normalize_slide({**slide, "layout": slide.get("layout") or "cover", "groups": groups, "imageUrl": url, "imagePrompt": prompt}, index, "carousel")
+        for item in group.get("items") or []:
+            next_item = dict(item)
+            if not placed and next_item.get("kind") == "image":
+                next_item["src"] = url
+                next_item["prompt"] = image_prompt
+                placed = True
+            items.append(next_item)
+        groups.append({**group, "items": items})
+    if not placed:
+        layout = str(slide.get("layout") or "cover")
+        box = {"x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0} if layout in {"cover", "fullbleed"} else {"x": 0.08, "y": 0.12, "w": 0.84, "h": 0.4}
+        groups.insert(0, {
+            "id": "media",
+            "box": box,
+            "items": [{"kind": "image", "src": url, "prompt": image_prompt, "text": "", "about": "", "size": 28, "align": "left", "weight": "normal", "font": "body", "color": ""}],
+        })
+    return compose.normalize_slide({**slide, "groups": groups, "imageUrl": url, "imagePrompt": prompt}, index, "carousel")
 
 
 def wants_image(slide: dict[str, Any]) -> bool:
@@ -286,7 +300,7 @@ def convert_pins(slides: list[dict[str, Any]], *, language: str) -> tuple[list[d
 
     def one(pair: tuple[int, dict[str, Any]]) -> dict[str, Any]:
         index, slide = pair
-        if not str(slide.get("imageUrl") or "").strip():
+        if not str(slide.get("imageUrl") or "").strip() or not photo_led(slide):
             return slide
         return convert_pin(slide, language=language, index=index, total=total)
 
