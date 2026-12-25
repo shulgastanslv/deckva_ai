@@ -39,7 +39,7 @@ Rules:
 - A presentation photo may sit left, right, above, below, or full bleed when the reference system uses that crop. Do not lock the whole deck to text on one side and an inset photo on the other.
 - layer_direction is one of: photo-left, photo-right, stack, bleed. Pick the one that matches the references.
 - A carousel or presentation has at least 4 slides. Each slide finishes one complete thought, and the last slide closes the idea.
-- If style references are attached, design from those references first. Take their layout rhythm, type scale, crop, and contrast. Invent a new deck. Do not copy their words, logos, or exact frames.
+- If style references are attached, treat them as one full carousel or one full presentation. Copy that deck: the same slide order, layout, crop, margins, type scale, and color rhythm. Write new copy for the brief. Do not copy the reference words, logos, or paste the reference images into the slides.
 - If the user asked for a style hint, treat it as mood, not as a locked HTML template.
 - Choose one style id from the shuffled list as a fallback label. The attached references decide the actual composition.
 - Photo and text may overlap only on a fullbleed slide, and only when the type sits in a quiet area of the photo. Otherwise photo and text occupy different areas. Collage photos may overlap each other, never the text.
@@ -149,11 +149,11 @@ def _brief(
 
 
 def _design_user(brief: str, references: list[str] | None) -> str | list[dict[str, Any]]:
-    refs = [item for item in (references or []) if item][:4]
+    refs = [item for item in (references or []) if item][:6]
     if not refs:
         return brief
     return [
-        {"type": "text", "text": brief + "\nFollow the attached style references. Keep their layout rhythm, type scale, and crop. Invent new slides. Do not copy their words or paste their frames."},
+        {"type": "text", "text": brief + "\nThese images are one full carousel or one full presentation. Copy that deck slide by slide: same order, layout, crop, margins, and type scale. Use the brief for the words. Do not copy the reference words or paste the reference images."},
         *[{"type": "image_url", "image_url": {"url": url}} for url in refs],
     ]
 
@@ -170,6 +170,7 @@ def plan_design(
     brand: str | None,
     references: list[str] | None = None,
     style_notes: str = "",
+    reference_palette: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     brief = _brief(topic, answers, assets, language, fmt, slides_count, style_name, brand, references, style_notes)
     raw = llm.chat_json(
@@ -191,7 +192,7 @@ def plan_design(
         else:
             design["fonts"] = dict(chosen["fonts"])
         design["direction"] = design.get("direction") or chosen["label"]
-    picked = palettes.pick()
+    picked = palettes.from_reference(reference_palette) or palettes.pick()
     design["palette"] = {key: picked[key] for key in ("bg", "text", "secondary", "accent", "surface")}
     if fmt == "presentation":
         direction = str(raw.get("layer_direction") or "").strip()
@@ -210,7 +211,7 @@ def plan_design(
         design["slides"] = compose.vary_presentation_layouts(design["slides"])
     if not design["title"]:
         design["title"] = topic.strip()[:80]
-    design["references"] = [item for item in (references or []) if item][:4]
+    design["references"] = [item for item in (references or []) if item][:6]
     design["style_notes"] = style_notes
     return design
 
