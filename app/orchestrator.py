@@ -25,18 +25,19 @@ Rules:
 - Choose fonts from the allowed list so they fit the reference system. Display and body may differ.
 - Allowed fonts are basic faces with solid Cyrillic: {fonts}.
 - Palette is one of the 2026 Pinterest or Threads sets. Do not invent extra hues.
-- layout must be one of: cover, split, stack, columns, cards, metrics, quote, close, fullbleed.
+- layout must be one of: cover, split, stack, columns, cards, metrics, quote, close, fullbleed, steps.
 - Vary layouts across the deck. Do not repeat the same layout on neighboring slides.
-- Cards, columns, and metrics appear at most twice in the whole deck, and never on two slides in a row.
+- A slide is a designed composition, not a bare caption beside one picture. Plan blocks, a generated illustration, and arrows when the thought is a sequence.
+- Cards, columns, metrics, and steps can appear whenever the slide needs separate points. Do not put the same card grid on two slides in a row.
 - Every slide fills the canvas. Leave no empty half-slide.
 - A carousel is a vertical social card. A presentation is a 16:9 slide system.
 - Boxes are fractions of the canvas, from 0 to 1. Keep 6% margins, except a fullbleed photo may reach the edges.
 - Fill the canvas. Groups hug their content. Do not stretch a card or column into a tall empty panel.
 - Cards and blocks are always transparent. Never fill a group with white, tint, or any color. Color belongs to the slide background, type, and a small accent.
 - Do not write the final marketing copy yet. Only decide structure: which groups the slide needs.
-- On a carousel, decide per slide whether a photo helps the thought. Add a media group only where the slide needs an image. Text-only carousel slides are allowed.
+- On a carousel, decide per slide whether a photo or a generated illustration helps the thought. A slide without a visual still gets an illustration from the image model.
 - A carousel photo may be full bleed, a split crop, a collage, or a quiet inset. Do not turn every carousel into the same photo-with-caption pin.
-- On a presentation, every slide must include a media group. The photo is required and must match that slide's meaning.
+- On a presentation, every slide includes a visual: a photo when the subject should be photographed, or a generated illustration or diagram when the slide explains steps, blocks, or a comparison. The visual matches that slide's meaning.
 - A presentation photo may sit left, right, above, below, or full bleed when the reference system uses that crop. Do not lock the whole deck to text on one side and an inset photo on the other.
 - layer_direction is one of: photo-left, photo-right, stack, bleed. Pick the one that matches the references.
 - A carousel or presentation has at least 4 slides. Each slide finishes one complete thought, and the last slide closes the idea.
@@ -71,7 +72,8 @@ Rules:
 - Write copy in the request language. Image prompts are English and must not ask for letters, captions, logos, or UI text.
 - Follow the chosen style rules: poster and brutalism keep headlines short; editorial and newspaper can use denser body text.
 - On a carousel, add an image item only on slides where the design plan asked for a photo. Leave text-only carousel slides without a media group.
-- On a presentation, every slide must have an image item. Its prompt is a short English description of that slide's real subject and meaning: heading, paragraph, and topic. It is not a metaphor and must not ask for letters.
+- On a presentation, every slide must have an image item. Its prompt is a short English description for the image model: a photo of the real subject, or an illustration or diagram with empty blocks and arrows when the slide is a sequence. It must not ask for letters.
+- When the thought has two to four points, write them as card blocks. Put an arrow between steps.
 - The deck has at least 4 slides. Each slide states one finished thought in one or two short sentences, or a short list of up to 4 items. The last slide closes the idea. Do not leave a slide with only a heading.
 - Big typography: a presentation heading is 2 to 8 words. A carousel heading is 2 to 7 words. Body text stays short enough to set large. Do not write a dense paragraph.
 - Write like a person who made the deck, not like a generator. No emoji, no hashtags, no decorative symbols, no "swipe", no "листай дальше", no stock CTA such as "узнать больше" or "learn more".
@@ -88,9 +90,10 @@ Rules:
 - A group stacks items from top to bottom. Cards and metrics belong in their own groups, side by side.
 - Card about text is two to four short lines, enough to fill the card without empty space.
 - Never ask for colored cards, tinted panels, or empty poster blocks.
-- Presentation image prompts are a short English query for the real subject, usable both as an Are.na search and as a photo generation prompt. They are not metaphors.
-- Keep headings short. Presentations and carousels use large type. Fill a slide with the planned layout: photo, statement, columns, or metrics. Do not add cards to a slide that was not planned as cards, columns, or metrics.
-- Every presentation slide has an image that matches the slide meaning. Follow the planned crop, including full bleed.
+- Image prompts are a short English query for the image model: a photo of the real subject, or an illustration or diagram with empty blocks and arrows. They are not metaphors and must not ask for letters.
+- Keep headings short. Presentations and carousels use large type. Fill a slide with the planned layout: photo, illustration, statement, columns, cards, or steps.
+- Add cards, steps, and arrows when the slide needs separate points. Keep the planned illustration.
+- Every presentation slide has a visual that matches the slide meaning. Follow the planned crop, including full bleed.
 """
 
 _PLACE_SYSTEM = """You are the Deckva orchestrator. Place every text block on the canvas after the groups and images exist.

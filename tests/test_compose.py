@@ -124,7 +124,7 @@ class ComposeTests(unittest.TestCase):
         objects = fabric["slides"][0]["objects"]
         surfaces = [obj for obj in objects if obj.get("infinityLayerRole") == "surface"]
         self.assertEqual(len(surfaces), 3)
-        self.assertTrue(all(obj["fill"] == "transparent" and obj["opacity"] == 0 for obj in surfaces))
+        self.assertTrue(all(obj["fill"] == "transparent" and obj.get("stroke") for obj in surfaces))
         self.assertTrue(all(obj["height"] > 1080 * 0.5 for obj in surfaces))
         bottoms = [obj["top"] + obj["height"] for obj in surfaces]
         self.assertGreater(min(bottoms), 1080 * 0.82)
@@ -335,11 +335,8 @@ class ComposeTests(unittest.TestCase):
         layouts = [slide["layout"] for slide in varied]
         self.assertEqual(layouts[0], "cover")
         self.assertEqual(layouts[-1], "close")
-        self.assertGreaterEqual(len(set(layouts)), 4)
-        self.assertLessEqual(sum(layout in {"cards", "columns", "metrics"} for layout in layouts), 2)
-        for left, right in zip(layouts, layouts[1:]):
-            self.assertNotEqual(left, right)
-            self.assertFalse(left in {"cards", "columns", "metrics"} and right in {"cards", "columns", "metrics"})
+        self.assertGreaterEqual(len(set(layouts)), 3)
+        self.assertGreaterEqual(sum(layout in {"cards", "columns", "metrics", "steps"} for layout in layouts), 2)
         fabric = compose.build_fabric(
             {
                 "format": "presentation",
@@ -353,7 +350,7 @@ class ComposeTests(unittest.TestCase):
             titles = [obj for obj in slide["objects"] if obj.get("infinityLayerRole") == "heading"]
             if sum(1 for obj in titles if obj.get("text") in {"Act", "Ask", "Stop"}) >= 3:
                 card_slides += 1
-        self.assertLessEqual(card_slides, 2)
+        self.assertGreaterEqual(card_slides, 2)
 
     def test_presentation_deck_keeps_one_palette_and_can_bleed(self) -> None:
         slides = [
@@ -516,13 +513,12 @@ class ComposeTests(unittest.TestCase):
             [slide],
         )
         objects = fabric["slides"][0]["objects"]
-        heading = next(obj for obj in objects if obj.get("infinityLayerRole") == "heading")
-        paragraph = next(obj for obj in objects if obj.get("infinityLayerRole") == "body")
-        listing = next(obj for obj in objects if obj.get("infinityLayerRole") == "list")
+        heading = next(obj for obj in objects if obj.get("text") == "Как хранить зерно")
+        paragraph = next(obj for obj in objects if obj.get("text") == "Пачка остаётся закрытой и стоит в сухом шкафу.")
+        blocks = [obj for obj in objects if obj.get("infinityLayerRole") == "surface" and obj.get("stroke")]
         self.assertNotEqual(heading["infinityGroupId"], paragraph["infinityGroupId"])
-        self.assertNotEqual(heading["infinityGroupId"], listing["infinityGroupId"])
-        self.assertNotEqual(paragraph["infinityGroupId"], listing["infinityGroupId"])
-        self.assertIn("Закрой пачку", listing["text"])
+        self.assertGreaterEqual(len(blocks), 3)
+        self.assertTrue(any("Закрой пачку" in str(obj.get("text") or "") for obj in objects))
         self.assertTrue(any(obj["type"] == "image" for obj in objects))
 
     def test_presentation_drops_tiny_kicker_and_keeps_text_apart(self) -> None:
@@ -679,6 +675,34 @@ class ComposeTests(unittest.TestCase):
         heading = next(obj for obj in blocks if obj.get("infinityLayerRole") == "heading")
         body = next(obj for obj in blocks if obj.get("infinityLayerRole") == "body")
         self.assertGreaterEqual(body["top"], heading["top"] + heading["height"])
+
+    def test_list_becomes_blocks_and_carousel_gets_a_next_arrow(self) -> None:
+        slide = compose.normalize_slide(
+            {
+                "layout": "stack",
+                "groups": [
+                    {"id": "heading", "box": {"x": 0.08, "y": 0.08, "w": 0.84, "h": 0.18}, "items": [{"kind": "heading", "text": "Три шага", "size": 64}]},
+                    {"id": "list", "box": {"x": 0.08, "y": 0.30, "w": 0.84, "h": 0.40}, "items": [{"kind": "list", "text": "Выбери движок\nСобери сцену\nПроверь управление", "size": 36}]},
+                ],
+            },
+            0,
+            "carousel",
+        )
+        fabric = compose.build_fabric(
+            {
+                "format": "carousel",
+                "palette": {"bg": "#FFFFFF", "text": "#111111", "secondary": "#777777", "accent": "#FF5C34"},
+                "fonts": {"display": "Manrope", "body": "Manrope"},
+            },
+            [slide, slide],
+        )
+        objects = fabric["slides"][0]["objects"]
+        texts = [obj.get("text") for obj in objects if obj.get("type") == "textbox"]
+        self.assertTrue(any(text and "движок" in text for text in texts))
+        self.assertTrue(any(obj.get("infinityLayerRole") == "surface" and obj.get("stroke") for obj in objects))
+        self.assertTrue(any(obj.get("infinityLayerRole") == "arrow" for obj in objects))
+        last = fabric["slides"][1]["objects"]
+        self.assertFalse(any(obj.get("id") == "s1-next-shaft" for obj in last))
 
     def test_text_over_photo_gets_contrasting_fill(self) -> None:
         light = compose.build_fabric(

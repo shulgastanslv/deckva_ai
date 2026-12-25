@@ -53,6 +53,7 @@ LAYOUTS = (
     "quote",
     "close",
     "fullbleed",
+    "steps",
 )
 _HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
 _FALLBACK = {
@@ -262,7 +263,9 @@ def _item(raw: object, fmt: str) -> dict[str, Any] | None:
         kind = "image"
     if kind in {"pre", "codeblock", "code_block"}:
         kind = "code"
-    if kind not in _TEXT_KINDS | {"image", "card", "shape"}:
+    if kind in {"arrow", "next"}:
+        kind = "arrow"
+    if kind not in _TEXT_KINDS | {"image", "card", "shape", "arrow"}:
         return None
     sizes = _SIZE.get(fmt) or _SIZE["carousel"]
     text = str(data.get("text") or data.get("title") or data.get("code") or "").strip()
@@ -282,9 +285,12 @@ def _item(raw: object, fmt: str) -> dict[str, Any] | None:
         "weight": "bold" if kind in {"heading", "metric", "cta", "quote"} else "normal",
         "font": "code" if kind == "code" else "display" if kind in {"heading", "metric", "quote"} else "body",
         "color": str(data.get("color") or "").strip(),
+        "role": str(data.get("role") or "").strip(),
     }
     if kind == "image" and not item["prompt"] and not item["src"]:
         return None
+    if kind == "arrow":
+        return item
     if kind in _TEXT_KINDS and not item["text"]:
         return None
     if kind == "body" and _looks_like_list(item["text"]):
@@ -525,7 +531,7 @@ def separate_columns(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
     return {**slide, "groups": groups}
 
 
-_CARD_LAYOUTS = {"cards", "columns", "metrics"}
+_CARD_LAYOUTS = {"cards", "columns", "metrics", "steps"}
 _PHOTO_LAYOUTS = {"cover", "split"}
 _PRESENTATION_RHYTHM = ("cover", "split", "stack", "columns", "quote", "metrics", "close")
 _MINOR_KINDS = {"kicker", "caption", "label"}
@@ -534,24 +540,6 @@ _PRESENTATION_MIN = {"heading": 96, "quote": 64, "metric": 80, "card": 36, "body
 _CAROUSEL_MIN = {"heading": 64, "quote": 44, "metric": 64, "body": 36, "list": 36, "card": 36, "cta": 36, "kicker": 28, "caption": 28, "label": 28, "code": 28}
 _PRESENTATION_BODY_MAX = 48
 _CAROUSEL_BODY_MAX = 44
-
-
-def _card_item(item: dict[str, Any]) -> dict[str, Any]:
-    text = str(item.get("text") or "").strip()
-    about = str(item.get("about") or "").strip()
-    body = ": ".join(part for part in (text, about) if part)
-    return {
-        "kind": "body",
-        "text": body[:240],
-        "about": "",
-        "prompt": "",
-        "src": "",
-        "size": 48,
-        "align": "left",
-        "weight": "normal",
-        "font": "body",
-        "color": "",
-    }
 
 
 def _words(text: object) -> list[str]:
@@ -781,10 +769,7 @@ def align_presentation_slide(slide: dict[str, Any]) -> dict[str, Any]:
     for group in groups:
         items = []
         for item in group.get("items") or []:
-            if item.get("kind") in {"card", "metric"} and layout not in _CARD_LAYOUTS:
-                items.append(_card_item(item))
-            else:
-                items.append(dict(item))
+            items.append(dict(item))
         cleaned.append({**group, "items": items})
     return split_copy_groups({**slide, "groups": cleaned}, "presentation")
 
@@ -841,6 +826,8 @@ def vary_presentation_layouts(slides: list[dict[str, Any]]) -> list[dict[str, An
                     layout = "split" if prev != "split" else "stack"
             if layout in _CARD_LAYOUTS:
                 card_used += 1
+        if index not in {0, last} and any(_has_cards(group) for group in slide.get("groups") or []):
+            layout = "steps" if str(slide.get("layout") or "") == "steps" else "cards"
         prev = layout
         out.append(align_presentation_slide({**slide, "layout": layout}))
     return out
@@ -867,7 +854,7 @@ def pack_presentation(slide: dict[str, Any], direction: str = "photo-right") -> 
         media[0]["box"] = {"x": 0.06, "y": 0.16, "w": 0.40, "h": 0.68} if photo_left else {"x": 0.54, "y": 0.16, "w": 0.40, "h": 0.68}
     elif layout in _CARD_LAYOUTS:
         text_box = {"x": 0.06, "y": 0.08, "w": 0.88, "h": 0.18}
-    if layout in _CARD_LAYOUTS and cards:
+    if cards:
         if copy:
             copy = _stack_groups(copy, {"x": text_box["x"], "y": 0.08, "w": text_box["w"], "h": 0.18 if not media else 0.22})
             _bump_type(copy, 1.15, "presentation")
@@ -1033,8 +1020,8 @@ def _fit_size(text: str, size: int, width: float, height: float, floor: int = 28
     return max(floor, current)
 
 
-def _rect(x: float, y: float, w: float, h: float, fill: str, role: str, object_id: str, group_id: str, *, opacity: float = 1, selectable: bool = True) -> dict[str, Any]:
-    return {
+def _rect(x: float, y: float, w: float, h: float, fill: str, role: str, object_id: str, group_id: str, *, opacity: float = 1, selectable: bool = True, stroke: str = "", stroke_width: float = 0) -> dict[str, Any]:
+    item = {
         "type": "rect",
         "version": "6.0.0",
         "left": x,
@@ -1049,6 +1036,38 @@ def _rect(x: float, y: float, w: float, h: float, fill: str, role: str, object_i
         "infinityLayerRole": role,
         "infinityGroupId": group_id,
     }
+    if stroke:
+        item["stroke"] = stroke
+        item["strokeWidth"] = stroke_width or 2
+    return item
+
+
+def _triangle(x: float, y: float, w: float, h: float, fill: str, role: str, object_id: str, group_id: str, angle: float = 90) -> dict[str, Any]:
+    return {
+        "type": "triangle",
+        "version": "6.0.0",
+        "left": x,
+        "top": y,
+        "width": w,
+        "height": h,
+        "fill": fill,
+        "angle": angle,
+        "id": object_id,
+        "name": role,
+        "infinityLayerRole": role,
+        "infinityGroupId": group_id,
+    }
+
+
+def _arrow_objects(x: float, y: float, w: float, h: float, fill: str, object_id: str, group_id: str) -> list[dict[str, Any]]:
+    head = min(22.0, max(14.0, h))
+    shaft_h = max(4.0, min(8.0, h * 0.28))
+    shaft_w = max(12.0, w - head)
+    shaft_y = y + (h - shaft_h) / 2
+    return [
+        _rect(x, shaft_y, shaft_w, shaft_h, fill, "arrow", f"{object_id}-shaft", group_id),
+        _triangle(x + shaft_w - 2, y, head, h, fill, "arrow", f"{object_id}-head", group_id),
+    ]
 
 
 def _image(src: str, x: float, y: float, w: float, h: float, object_id: str, group_id: str) -> dict[str, Any]:
@@ -1147,7 +1166,13 @@ def slide_objects(meta: dict[str, Any], slide: dict[str, Any], index: int, total
         media_only = items and all(item["kind"] == "image" for item in items)
         on_block = bool(has_card or (items and not media_only and group["id"] not in _COPY_GROUP_IDS))
         if on_block:
-            objects.append(_rect(gx, gy, gw, gh, _BLOCK, "surface", f"{group_id}-surface", group_id, opacity=0))
+            framed = has_card or any(item["kind"] == "arrow" for item in items)
+            objects.append(_rect(
+                gx, gy, gw, gh, _BLOCK, "surface", f"{group_id}-surface", group_id,
+                opacity=1 if framed else 0,
+                stroke=palette["text"] if framed else "",
+                stroke_width=2 if framed else 0,
+            ))
         inset = 0.0 if media_only else min(float(pad), max(0.0, (gw - 40.0) / 2), max(0.0, (gh - 28.0) / 2))
         cursor = gy + inset
         inner_x = gx + inset
@@ -1161,10 +1186,12 @@ def slide_objects(meta: dict[str, Any], slide: dict[str, Any], index: int, total
             if item["kind"] in _TEXT_KINDS and not str(item.get("text") or "").strip():
                 continue
             if item["kind"] == "shape":
-                if fmt in _TIGHT_FORMATS:
-                    continue
-                objects.append(_rect(inner_x, cursor, 72, 6, palette["accent"], "accent", object_id, group_id))
-                cursor += 18
+                objects.append(_rect(inner_x, cursor, min(96.0, inner_w), 8, palette["accent"], "accent", object_id, group_id))
+                cursor += 22
+                continue
+            if item["kind"] == "arrow":
+                objects.extend(_arrow_objects(inner_x, cursor, min(inner_w, 120.0), 28.0, palette["accent"], object_id, group_id))
+                cursor += 36
                 continue
             if item["kind"] == "card":
                 title_floor = _min_type("heading", fmt)
@@ -1210,6 +1237,8 @@ def slide_objects(meta: dict[str, Any], slide: dict[str, Any], index: int, total
     if meta.get("showNumbers"):
         page_size = 32 if fmt == "presentation" else 28
         objects.append(_text(f"{index + 1:02} / {total:02}", width - 196, 28, 148, page_size + 8, page_size, palette["secondary"], fonts["body"], "page", f"{footer_id}-page", footer_id, align="right", weight="normal"))
+    if fmt == "carousel" and index < total - 1:
+        objects.extend(_arrow_objects(width - 148, height - 78, 84, 28, palette["accent"], f"s{index}-next", f"s{index}-next"))
     return objects
 
 
@@ -1346,12 +1375,118 @@ def assert_inside(objects: list[dict[str, Any]], width: int, height: int) -> Non
             raise ValueError(f"object {obj.get('id')} is outside the canvas")
 
 
+def _list_lines(text: str) -> list[str]:
+    lines = []
+    for raw in str(text or "").splitlines():
+        line = _LIST_LINE.sub("", raw).strip(" •-–—")
+        if line:
+            lines.append(line)
+    return lines
+
+
+def structure_blocks(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
+    groups = _clone_groups(slide)
+    cards = [group for group in groups if _has_cards(group)]
+    if len(cards) >= 2:
+        return {**slide, "layout": "steps" if str(slide.get("layout") or "") == "steps" else (slide.get("layout") or "cards"), "groups": groups}
+    lines: list[str] = []
+    kept = []
+    for group in groups:
+        items = []
+        for item in group.get("items") or []:
+            if item.get("kind") == "list":
+                lines.extend(_list_lines(str(item.get("text") or "")))
+            else:
+                items.append(item)
+        if items or _is_media(group):
+            kept.append({**group, "items": items})
+    if len(lines) < 2:
+        return {**slide, "groups": groups}
+    wide = fmt == "presentation"
+    count = min(4, len(lines))
+    gap = 0.02
+    if wide:
+        width = (0.88 - gap * (count - 1)) / count
+        boxes = [{"x": 0.06 + index * (width + gap), "y": 0.58, "w": width, "h": 0.30} for index in range(count)]
+    else:
+        height = (0.42 - gap * (count - 1)) / count
+        boxes = [{"x": 0.08, "y": 0.48 + index * (height + gap), "w": 0.84, "h": height} for index in range(count)]
+    built = list(kept)
+    for index, line in enumerate(lines[:count]):
+        title, _, about = line.partition(":")
+        built.append({
+            "id": f"card-{index}",
+            "box": boxes[index],
+            "items": [{
+                "kind": "card",
+                "text": title.strip()[:80] or line[:80],
+                "about": (about.strip() or line)[:180],
+                "prompt": "",
+                "src": "",
+                "size": 36,
+                "align": "left",
+                "weight": "bold",
+                "font": "display",
+                "color": "",
+                "role": "",
+            }],
+        })
+        if index < count - 1 and wide:
+            built.append({
+                "id": f"arrow-{index}",
+                "box": {"x": boxes[index]["x"] + boxes[index]["w"] - 0.01, "y": 0.68, "w": 0.04, "h": 0.06},
+                "items": [{"kind": "arrow", "text": "", "about": "", "prompt": "", "src": "", "size": 28, "align": "left", "weight": "normal", "font": "body", "color": "", "role": ""}],
+            })
+    return {**slide, "layout": "steps", "groups": built}
+
+
+def wants_illustration(slide: dict[str, Any]) -> bool:
+    if any(item.get("kind") == "image" and (item.get("src") or item.get("prompt")) for group in slide.get("groups") or [] for item in group.get("items") or []):
+        return False
+    return True
+
+
+def add_illustration(slide: dict[str, Any], fmt: str, topic: str) -> dict[str, Any]:
+    if not wants_illustration(slide):
+        groups = _clone_groups(slide)
+        for group in groups:
+            for item in group.get("items") or []:
+                if item.get("kind") == "image" and not item.get("role"):
+                    item["role"] = "illustration" if str(slide.get("layout") or "") in _CARD_LAYOUTS else "photo"
+        return {**slide, "groups": groups}
+    heading = str(slide.get("heading") or topic).strip()
+    about = str(slide.get("about") or "").strip()
+    prompt = f"{heading}. {about}".strip(". ")
+    box = {"x": 0.54, "y": 0.16, "w": 0.40, "h": 0.52} if fmt == "presentation" else {"x": 0.08, "y": 0.10, "w": 0.84, "h": 0.34}
+    groups = _clone_groups(slide)
+    groups.append({
+        "id": "media",
+        "box": box,
+        "items": [{
+            "kind": "image",
+            "prompt": prompt or topic,
+            "src": "",
+            "text": "",
+            "about": "",
+            "size": 28,
+            "align": "left",
+            "weight": "normal",
+            "font": "body",
+            "color": "",
+            "role": "illustration",
+        }],
+    })
+    return {**slide, "groups": groups, "imagePrompt": prompt or topic}
+
+
 def build_fabric(meta: dict[str, Any], slides: list[dict[str, Any]]) -> dict[str, Any]:
     fmt = str(meta.get("format") or "carousel")
     width, height = canvas_size(fmt)
     from_pins = fmt == "carousel" and bool(meta.get("from_pins"))
     style = styles.get(str(meta.get("style") or "")) if fmt in {"carousel", "presentation"} else None
     slides = [normalize_slide(slide, index, fmt) for index, slide in enumerate(slides)]
+    if fmt in _TIGHT_FORMATS:
+        slides = [structure_blocks(slide, fmt) for slide in slides]
     follow_layout = bool(meta.get("follow_layout")) and fmt in {"carousel", "presentation"}
     if fmt in _TIGHT_FORMATS:
         slides = [drop_noise_slide(slide) for slide in slides]
