@@ -669,10 +669,57 @@ def fit_copy_stack(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
     return {**slide, "groups": [*texts, *cards, *media]}
 
 
-def split_copy_groups(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
+def _sorted_copy_items(items: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
+    heading_items: list[dict[str, Any]] = []
+    paragraph_items: list[dict[str, Any]] = []
+    list_items: list[dict[str, Any]] = []
+    leftover: list[dict[str, Any]] = []
+    for item in items:
+        kind = str(item.get("kind") or "")
+        if kind == "image":
+            continue
+        if kind == "heading":
+            heading_items.append(dict(item))
+        elif kind == "list" or (kind in {"body", "quote"} and _looks_like_list(str(item.get("text") or ""))):
+            next_item = dict(item)
+            next_item["kind"] = "list"
+            next_item["text"] = _list_text(str(item.get("text") or ""))
+            list_items.append(next_item)
+        elif kind in {"body", "quote", "cta", "code"}:
+            paragraph_items.append(dict(item))
+        else:
+            leftover.append(dict(item))
+    return heading_items, paragraph_items, list_items, leftover
+
+
+def _split_group_in_place(group: dict[str, Any]) -> list[dict[str, Any]]:
+    heading_items, paragraph_items, list_items, leftover = _sorted_copy_items(list(group.get("items") or []))
+    box = dict(group["box"])
+    parts = []
+    if heading_items:
+        parts.append({"id": "heading" if group.get("id") in _COPY_GROUP_IDS else f"{group.get('id')}-heading", "box": dict(box), "items": heading_items})
+    if paragraph_items:
+        parts.append({"id": "paragraph" if group.get("id") in _COPY_GROUP_IDS else f"{group.get('id')}-paragraph", "box": dict(box), "items": paragraph_items})
+    if list_items:
+        parts.append({"id": "list" if group.get("id") in _COPY_GROUP_IDS else f"{group.get('id')}-list", "box": dict(box), "items": list_items})
+    if leftover:
+        parts.append({**group, "items": leftover})
+    if len(parts) <= 1:
+        return parts or [{**group, "items": []}]
+    return _stack_groups(parts, box)
+
+
+def split_copy_groups(slide: dict[str, Any], fmt: str, keep_boxes: bool = False) -> dict[str, Any]:
     groups = _clone_groups(slide)
     media = [group for group in groups if _is_media(group)]
     cards = [group for group in groups if _has_cards(group) and group not in media]
+    if keep_boxes:
+        text_groups = []
+        for group in groups:
+            if group in media or group in cards:
+                continue
+            text_groups.extend(_split_group_in_place(group))
+        return {**slide, "groups": [*text_groups, *cards, *media]}
     heading_items: list[dict[str, Any]] = []
     paragraph_items: list[dict[str, Any]] = []
     list_items: list[dict[str, Any]] = []
@@ -682,22 +729,10 @@ def split_copy_groups(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
         if group in media or group in cards:
             continue
         text_box = text_box or dict(group["box"])
-        leftover = []
-        for item in group.get("items") or []:
-            kind = str(item.get("kind") or "")
-            if kind == "image":
-                continue
-            if kind == "heading":
-                heading_items.append(dict(item))
-            elif kind == "list" or (kind in {"body", "quote"} and _looks_like_list(str(item.get("text") or ""))):
-                next_item = dict(item)
-                next_item["kind"] = "list"
-                next_item["text"] = _list_text(str(item.get("text") or ""))
-                list_items.append(next_item)
-            elif kind in {"body", "quote", "cta", "code"}:
-                paragraph_items.append(dict(item))
-            else:
-                leftover.append(dict(item))
+        found_heading, found_paragraph, found_list, leftover = _sorted_copy_items(list(group.get("items") or []))
+        heading_items.extend(found_heading)
+        paragraph_items.extend(found_paragraph)
+        list_items.extend(found_list)
         if leftover:
             extras.append({**group, "items": leftover})
     box = text_box or _text_box(fmt)
@@ -1279,20 +1314,20 @@ def build_fabric(meta: dict[str, Any], slides: list[dict[str, Any]]) -> dict[str
     from_pins = fmt == "carousel" and bool(meta.get("from_pins"))
     style = styles.get(str(meta.get("style") or "")) if fmt in {"carousel", "presentation"} else None
     slides = [normalize_slide(slide, index, fmt) for index, slide in enumerate(slides)]
+    follow_layout = bool(meta.get("follow_layout")) and fmt in {"carousel", "presentation"}
     if fmt in _TIGHT_FORMATS:
         slides = [drop_noise_slide(slide) for slide in slides]
         slides = [ensure_slide_copy(slide, fmt) for slide in slides]
-        slides = [split_copy_groups(slide, fmt) for slide in slides]
-    if style and not from_pins:
+        slides = [split_copy_groups(slide, fmt, keep_boxes=follow_layout) for slide in slides]
+    if style and not from_pins and not follow_layout:
         slides = [styles.dress_slide(slide, style) for slide in slides]
         meta = {**meta, "fonts": fonts_of(style["fonts"])}
-    if fmt == "presentation":
-        if meta.get("follow_layout"):
-            slides = [settle_layout(slide, fmt) for slide in slides]
-        else:
-            slides = vary_presentation_layouts(slides)
-            direction = str(meta.get("layer_direction") or "photo-right")
-            slides = [pack_presentation(slide, direction) for slide in slides]
+    if follow_layout:
+        slides = [settle_layout(slide, fmt) for slide in slides]
+    elif fmt == "presentation":
+        slides = vary_presentation_layouts(slides)
+        direction = str(meta.get("layer_direction") or "photo-right")
+        slides = [pack_presentation(slide, direction) for slide in slides]
     elif fmt == "carousel":
         laid = []
         for slide in slides:
@@ -1304,7 +1339,7 @@ def build_fabric(meta: dict[str, Any], slides: list[dict[str, Any]]) -> dict[str
         slides = laid
     elif fmt in _TIGHT_FORMATS:
         slides = [tighten_slide(slide, fmt, style) for slide in slides]
-    if fmt in _TIGHT_FORMATS:
+    if fmt in _TIGHT_FORMATS and not follow_layout:
         slides = [fit_copy_stack(slide, fmt) for slide in slides]
     fabric_slides = []
     for index, slide in enumerate(slides):

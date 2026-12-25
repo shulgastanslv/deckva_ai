@@ -396,6 +396,37 @@ class ComposeTests(unittest.TestCase):
         self.assertEqual(photo_slides, 4)
         self.assertTrue(bled)
 
+    def test_followed_layout_keeps_reference_fonts_and_split_boxes(self) -> None:
+        slide = compose.normalize_slide(
+            {
+                "layout": "split",
+                "groups": [
+                    {"id": "media", "box": {"x": 0.06, "y": 0.12, "w": 0.40, "h": 0.74}, "items": [{"kind": "image", "src": "https://example.com/photo.png", "prompt": "coffee"}]},
+                    {"id": "heading", "box": {"x": 0.52, "y": 0.14, "w": 0.40, "h": 0.28}, "items": [{"kind": "heading", "text": "Свой ритм", "size": 72}]},
+                    {"id": "paragraph", "box": {"x": 0.52, "y": 0.62, "w": 0.40, "h": 0.22}, "items": [{"kind": "body", "text": "Текст стоит отдельно от заголовка.", "size": 28}]},
+                ],
+            },
+            0,
+            "presentation",
+        )
+        fabric = compose.build_fabric(
+            {
+                "format": "presentation",
+                "follow_layout": True,
+                "style": "brutalism",
+                "palette": {"bg": "#F4F1EA", "text": "#171717", "secondary": "#6B6560", "accent": "#C4531A"},
+                "fonts": {"display": "Playfair Display", "body": "Literata"},
+            },
+            [slide],
+        )
+        heading = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("text") == "Свой ритм")
+        body = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("infinityLayerRole") == "body")
+        self.assertEqual(heading["fontFamily"], "Playfair Display")
+        self.assertEqual(body["fontFamily"], "Literata")
+        self.assertGreater(heading["left"], 1920 * 0.45)
+        self.assertGreater(body["top"], heading["top"] + heading["height"])
+        self.assertGreater(body["top"], 1080 * 0.5)
+
     def test_followed_layout_keeps_photo_on_the_left(self) -> None:
         slide = compose.normalize_slide(
             {
