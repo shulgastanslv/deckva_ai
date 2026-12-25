@@ -95,6 +95,24 @@ class ArenaSearchTests(unittest.TestCase):
             found = search.search_arena_for_images("rabbit", 3, bearer_token="token")
         self.assertEqual(found, ["https://images.are.na/photo.jpg"])
 
+    def test_style_reference_search_can_pick_beyond_the_first_hit(self) -> None:
+        class FakeResponse:
+            def raise_for_status(self) -> None:
+                return None
+
+            def json(self) -> dict:
+                return {
+                    "data": [
+                        _block("https://images.are.na/a.jpg", title="editorial carousel"),
+                        _block("https://images.are.na/b.jpg", title="poster layout"),
+                        _block("https://images.are.na/c.jpg", title="pitch deck slide"),
+                    ]
+                }
+
+        with patch("search.requests.get", return_value=FakeResponse()), patch("search.random.shuffle", side_effect=lambda items: items.reverse()):
+            found = search.search_style_references(["carousel design"], 1, bearer_token="token")
+        self.assertEqual(found, ["https://images.are.na/c.jpg"])
+
     def test_style_reference_search_keeps_design_slides(self) -> None:
         class FakeResponse:
             def raise_for_status(self) -> None:

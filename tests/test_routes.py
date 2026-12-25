@@ -79,6 +79,8 @@ class RouteTests(unittest.TestCase):
 
     def test_carousel_searches_filtered_arena_then_fabric(self) -> None:
         design = _design()
+        design["slides"][0]["layout"] = "fullbleed"
+        design["slides"][0]["groups"][0]["box"] = {"x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0}
         converted = {
             "layout": "cover",
             "palette": {"bg": "#111111", "text": "#FFFFFF", "secondary": "#AAAAAA", "accent": "#FF00AA"},
@@ -90,7 +92,7 @@ class RouteTests(unittest.TestCase):
         }
         with patch("agent.orchestrator.plan_design", return_value=design), patch(
             "agent.orchestrator.write_groups", return_value=design
-        ), patch("agent.orchestrator.place_text") as place, patch(
+        ), patch("agent.orchestrator.place_text", side_effect=lambda current, **kwargs: current) as place, patch(
             "pins.config.require_env", return_value="arena-token"
         ), patch("pins.llm.chat_json", return_value=converted) as vision, patch(
             "pins.background_ok", return_value=True
@@ -101,7 +103,7 @@ class RouteTests(unittest.TestCase):
             side_effect=_arena_pool("rabbit"),
         ) as search, patch("pins.search.pick_photo_filter", return_value={"id": "street", "query": "street photography"}):
             result = agent.produce(_prepared("carousel", "Сделай карусель про кролика"))
-        place.assert_not_called()
+        place.assert_called()
         image.assert_not_called()
         self.assertGreaterEqual(search.call_count, 1)
         self.assertEqual(search.call_args.kwargs["photo_kind"], "street")
@@ -146,7 +148,9 @@ class RouteTests(unittest.TestCase):
         ) as search, patch(
             "agent.media.generate_image",
             return_value={"images": [{"url": "https://example.com/slide.png"}]},
-        ) as image:
+        ) as image, patch("agent.search_style_references", return_value=[]), patch(
+            "agent.llm.chat_json", return_value={"queries": ["pitch deck layout"]}
+        ):
             result = agent.produce({**_prepared("presentation", "Сделай презентацию про кофе"), "slides_count": 3})
         plan.assert_called_once()
         copy.assert_called_once()
@@ -167,6 +171,41 @@ class RouteTests(unittest.TestCase):
         prompt = image.call_args.kwargs.get("prompt") or image.call_args.args[0]
         self.assertIn("No text", prompt)
         self.assertIn("matches this meaning", prompt)
+
+    def test_unnamed_deck_searches_fresh_references_before_design(self) -> None:
+        design = _design()
+        seen: dict[str, object] = {}
+
+        def plan(**kwargs: object) -> dict:
+            seen["references"] = kwargs.get("references")
+            seen["style_notes"] = kwargs.get("style_notes")
+            return design
+
+        with patch("agent.orchestrator.plan_design", side_effect=plan), patch(
+            "agent.orchestrator.write_groups", return_value=design
+        ), patch("agent.orchestrator.place_text", return_value=design), patch(
+            "agent.config.optional_env", return_value="arena-token"
+        ), patch(
+            "agent.llm.chat_json",
+            side_effect=[
+                {"queries": ["editorial presentation", "swiss grid slide"]},
+                {"notes": "wide margins, quiet serif, photo cropped on the left"},
+            ],
+        ), patch(
+            "agent.search_style_references",
+            return_value=["https://images.are.na/fresh-ref.jpg"],
+        ) as refs, patch(
+            "agent.search_arena_for_images",
+            side_effect=_arena_pool("coffee"),
+        ), patch(
+            "agent.media.generate_image",
+            return_value={"images": [{"url": "https://example.com/slide.png"}]},
+        ):
+            result = agent.produce(_prepared("presentation", "Сделай презентацию про кофе"))
+        refs.assert_called()
+        self.assertEqual(seen["references"], ["https://images.are.na/fresh-ref.jpg"])
+        self.assertIn("quiet serif", str(seen["style_notes"]))
+        self.assertTrue(result["fabric"]["meta"]["follow_layout"])
 
     def test_named_style_searches_references_before_design(self) -> None:
         design = _design()

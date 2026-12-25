@@ -62,7 +62,7 @@ class StyleApplyTests(unittest.TestCase):
         self.assertEqual(design["style"], "minimalism")
         self.assertEqual(design["fonts"]["display"], "Manrope")
 
-    def test_presentation_uses_one_free_palette_and_photo_right(self) -> None:
+    def test_presentation_uses_one_free_palette_and_keeps_planned_crop(self) -> None:
         raw = {
             "title": "Кофе",
             "style": "aesthetic",
@@ -88,13 +88,36 @@ class StyleApplyTests(unittest.TestCase):
             )
         pick.assert_called_once_with()
         self.assertEqual(design["palette"]["bg"], "#D7EFFF")
-        self.assertEqual(design["layer_direction"], "photo-right")
-        self.assertEqual(design["slides"][1]["layout"], "split")
+        self.assertIn(design["layer_direction"], {"photo-left", "photo-right", "stack", "bleed"})
+        self.assertEqual(design["slides"][1]["layout"], "fullbleed")
 
     def test_requested_style_is_read_from_the_brief(self) -> None:
         self.assertEqual(styles.requested("Хочу презентацию в стиле брутализм", None, [], "presentation"), "brutalism")
         self.assertEqual(styles.requested("Сделай презентацию про кофе", "swiss", [], "presentation"), "swiss")
         self.assertEqual(styles.requested("Сделай презентацию про кофе", None, [], "presentation"), "")
+
+    def test_reference_fonts_win_over_catalog_pair(self) -> None:
+        raw = {
+            "title": "Кофе",
+            "style": "minimalism",
+            "fonts": {"display": "Unbounded", "body": "Inter"},
+            "slides": [{"layout": "fullbleed", "groups": [{"id": "copy", "items": [{"kind": "heading", "text": "Кофе"}]}]}],
+        }
+        with patch("orchestrator.llm.chat_json", return_value=raw):
+            design = orchestrator.plan_design(
+                topic="Сделай карусель про кофе",
+                answers=[],
+                assets=[],
+                language="ru",
+                fmt="carousel",
+                slides_count=1,
+                style_name=None,
+                brand=None,
+                references=["https://images.are.na/ref.jpg"],
+                style_notes="huge type over a full photo",
+            )
+        self.assertEqual(design["fonts"]["display"], "Unbounded")
+        self.assertEqual(design["slides"][0]["layout"], "fullbleed")
 
     def test_carousel_picks_palette_like_presentation(self) -> None:
         raw = {

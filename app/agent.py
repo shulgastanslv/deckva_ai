@@ -1,6 +1,7 @@
 """One brief in, layered Fabric slides out."""
 from __future__ import annotations
 
+import random
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any
@@ -19,32 +20,72 @@ import styles
 from search import search_arena_for_images, search_style_references
 
 _MAX_SLIDES = 12
+_TEMPLATE_SEARCH = {
+    "carousel": (
+        "instagram carousel design",
+        "editorial social slide",
+        "poster carousel typography",
+        "lookbook carousel layout",
+        "collage instagram post",
+        "minimal carousel design",
+        "magazine cover carousel",
+        "photo essay carousel",
+        "brutalist social post",
+        "fashion lookbook slide",
+    ),
+    "presentation": (
+        "presentation slide design",
+        "pitch deck layout",
+        "editorial presentation",
+        "swiss grid slide",
+        "portfolio presentation",
+        "creative keynote slide",
+        "magazine inspired slides",
+        "minimal pitch deck",
+        "brutalist presentation",
+        "studio portfolio deck",
+    ),
+}
 
 
-def _style_queries(style: str, fmt: str) -> list[str]:
+def _fresh_direction(fmt: str, style: str) -> str:
+    if style:
+        return style
+    pool = _TEMPLATE_SEARCH.get(fmt) or _TEMPLATE_SEARCH["carousel"]
+    return random.choice(pool)
+
+
+def _style_queries(style: str, fmt: str, topic: str = "") -> list[str]:
+    pool = list(_TEMPLATE_SEARCH.get(fmt) or ())
+    random.shuffle(pool)
+    subject = " ".join(str(topic or "").split()[:5])
     fallback = [
-        f"{style} {fmt} design",
-        f"{style} layout",
-        f"{style} editorial",
+        f"{style} {fmt} design".strip(),
+        pool[0] if pool else f"{fmt} layout",
+        f"{style} layout".strip(),
     ]
+    if subject:
+        fallback.append(f"{style} {subject}"[:80])
     try:
         raw = llm.chat_json(
             system=(
-                "You collect visual references for a named design style. "
+                "You collect fresh visual references for one deck. "
                 "Return JSON only: {\"queries\":[\"\",\"\",\"\"]}. "
-                "Each query is a short Are.na search for slides, posters, or layouts in that style. "
-                "Do not search for random photos."
+                "Each query is a short Are.na search for designed slides, posters, carousels, or layouts. "
+                "Make the queries different from each other: change the layout family, crop, or typography mood. "
+                "Use the topic only as mood. Do not search for plain photographs, and do not repeat one template."
             ),
-            user=f"Style: {style}\nFormat: {fmt}",
-            temperature=0.2,
+            user=f"Direction: {style}\nFormat: {fmt}\nTopic: {topic or '-'}",
+            temperature=0.9,
             timeout=40,
             title="style-reference-queries",
             model=models.for_task("analyze"),
         )
     except Exception:
-        return fallback
+        return fallback[:4]
     queries = [str(item).strip() for item in (raw.get("queries") or []) if str(item).strip()]
-    return queries[:4] or fallback
+    merged = list(dict.fromkeys([*queries, *fallback]))
+    return merged[:5] or fallback[:4]
 
 
 def _read_style_references(style: str, references: list[str]) -> str:
@@ -55,13 +96,15 @@ def _read_style_references(style: str, references: list[str]) -> str:
             system=(
                 "Read the style references and describe the shared visual system. "
                 "Return JSON only: {\"notes\":\"\"}. "
-                "Cover layout, margins, type scale, photo crop, and contrast. Do not copy any words from the images."
+                "Cover layout rhythm, margins, type scale, photo crop, alignment, and contrast. "
+                "Say what makes this set distinct. Do not copy any words from the images. "
+                "The designer must invent a new deck from this system, not paste these slides."
             ),
             user=[
-                {"type": "text", "text": f"Requested style: {style}"},
+                {"type": "text", "text": f"Requested direction: {style}"},
                 *[{"type": "image_url", "image_url": {"url": url}} for url in references[:4]],
             ],
-            temperature=0.2,
+            temperature=0.3,
             timeout=60,
             title="style-reference-read",
             model=models.for_task("vision"),
@@ -78,20 +121,24 @@ def collect_style_references(
     answers: list[str],
     fmt: str,
     references: list[str],
+    always: bool = False,
 ) -> tuple[str, list[str], str]:
     style = styles.requested(topic, style_name, answers, fmt)
     found = [item for item in references if item][:4]
-    if not style:
+    if fmt not in {"carousel", "presentation"}:
+        return style, found, ""
+    if not style and not always:
         return "", found, ""
+    direction = _fresh_direction(fmt, style)
     if not found:
         token = config.optional_env("ARENA_TOKEN")
         if token:
             try:
-                found = search_style_references(_style_queries(style, fmt), 4, bearer_token=token)
+                found = search_style_references(_style_queries(direction, fmt, topic), 4, bearer_token=token)
             except Exception:
                 found = []
-    notes = _read_style_references(style, found)
-    return style, found, notes
+    notes = _read_style_references(direction, found)
+    return style or direction, found, notes
 
 
 def analyze(payload: dict[str, Any]) -> dict[str, Any]:
@@ -170,6 +217,7 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
         answers=prepared.answers,
         fmt=fmt,
         references=prepared.references,
+        always=fmt in {"carousel", "presentation"},
     )
     design = orchestrator.plan_design(
         topic=prepared.topic,
@@ -200,18 +248,27 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
         design["slides"], photo_filter = pins.search_pins(
             design["slides"],
             topic=prepared.topic,
-            assets=[*prepared.assets, *references],
+            assets=prepared.assets,
         )
         design["slides"], _, pin_fonts = pins.convert_pins(design["slides"], language=prepared.language)
         design["slides"] = _fill_missing_images(
             design["slides"],
             "carousel",
-            [*prepared.assets, *references],
+            prepared.assets,
             prepared.topic,
         )
         design["photo_filter"] = photo_filter["id"]
-        if pin_fonts:
+        if pin_fonts and not references:
             design["fonts"] = {**design["fonts"], **{key: pin_fonts[key] for key in ("display", "body") if pin_fonts.get(key)}}
+        if any(not pins.photo_led(slide) for slide in design["slides"]):
+            try:
+                placed = orchestrator.place_text(design, language=prepared.language, fmt=fmt)
+                design["slides"] = [
+                    before if pins.photo_led(before) and before.get("imageUrl") else after
+                    for before, after in zip(design["slides"], placed["slides"])
+                ]
+            except Exception:
+                pass
     else:
         if fmt == "presentation":
             design["slides"] = _ensure_images(design["slides"], prepared.topic, fmt)
@@ -232,9 +289,11 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
         "fonts": design["fonts"],
         "layer_direction": design.get("layer_direction") or "",
         "format": fmt,
-        "style": "pinterest" if fmt == "carousel" else str(design.get("style") or style_name or "custom"),
-        "direction": design.get("direction") or "",
+        "style": str(design.get("style") or style or style_name or "custom"),
+        "direction": design.get("direction") or style_notes[:120],
         "from_pins": fmt == "carousel",
+        "follow_layout": fmt in {"carousel", "presentation"},
+        "style_notes": style_notes,
         "photo_filter": design.get("photo_filter") or "",
         "model": "are.na" if fmt == "carousel" else "mixed" if fmt == "presentation" else models.image_for(fmt),
     }
@@ -622,9 +681,6 @@ def _ensure_images(slides: list[dict[str, Any]], topic: str, fmt: str) -> list[d
         groups = [{**group, "items": [dict(item) for item in group.get("items") or []]} for group in slide.get("groups") or []]
         prompt = _slide_image_prompt(slide, topic)
         layout = str(slide.get("layout") or "")
-        if layout == "fullbleed":
-            layout = "split"
-            slide = {**slide, "layout": layout}
         has_image = False
         for group in groups:
             items = list(group.get("items") or [])
@@ -638,9 +694,10 @@ def _ensure_images(slides: list[dict[str, Any]], topic: str, fmt: str) -> list[d
                     item["prompt"] = prompt
             group["items"] = items
         if fmt == "presentation" and not has_image:
+            box = {"x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0} if layout == "fullbleed" else {"x": 0.54, "y": 0.16, "w": 0.40, "h": 0.68}
             groups.append({
                 "id": "media",
-                "box": {"x": 0.54, "y": 0.16, "w": 0.40, "h": 0.68},
+                "box": box,
                 "items": [{"kind": "image", "prompt": prompt, "src": "", "text": "", "about": "", "size": 28, "align": "left", "weight": "normal", "font": "body", "color": ""}],
             })
         out.append(compose.normalize_slide({**slide, "groups": groups, "imagePrompt": prompt}, index, fmt))

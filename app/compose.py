@@ -714,9 +714,6 @@ def split_copy_groups(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
 
 def align_presentation_slide(slide: dict[str, Any]) -> dict[str, Any]:
     layout = str(slide.get("layout") or "stack")
-    if layout == "fullbleed":
-        layout = "split"
-        slide = {**slide, "layout": layout}
     heading, about = _copy_anchor(slide)
     groups = _drop_minor_items(_clone_groups(slide), heading, about)
     cleaned = []
@@ -731,8 +728,27 @@ def align_presentation_slide(slide: dict[str, Any]) -> dict[str, Any]:
     return split_copy_groups({**slide, "groups": cleaned}, "presentation")
 
 
+def settle_layout(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
+    groups = _clone_groups(slide)
+    if not groups:
+        return slide
+    copy = [group for group in groups if not _is_media(group) and group.get("items")]
+    usable = any(float(group["box"].get("w") or 0) >= 0.28 and float(group["box"].get("h") or 0) >= 0.12 for group in copy)
+    if not usable and fmt == "presentation":
+        return pack_presentation(slide, "photo-right")
+    if fmt == "presentation":
+        for group in groups:
+            for item in group.get("items") or []:
+                kind = str(item.get("kind") or "")
+                if kind in {"heading", "quote"}:
+                    item["size"] = max(int(item.get("size") or 72), 64)
+                elif kind in {"body", "list", "cta"}:
+                    item["size"] = min(36, max(28, int(item.get("size") or 32)))
+                    item["weight"] = "normal"
+    return {**slide, "groups": _fit_groups(groups)}
+
+
 def vary_presentation_layouts(slides: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    slides = [{**slide, "layout": "split"} if str(slide.get("layout") or "") == "fullbleed" else slide for slide in slides]
     if len(slides) < 3:
         return [align_presentation_slide(slide) for slide in slides]
     out: list[dict[str, Any]] = []
@@ -769,9 +785,12 @@ def pack_presentation(slide: dict[str, Any], direction: str = "photo-right") -> 
     cards = [group for group in groups if _has_cards(group)]
     copy = [group for group in groups if group not in media and group not in cards]
     layout = str(slide.get("layout") or "")
-    if layout == "fullbleed":
-        layout = "split"
-        slide = {**slide, "layout": layout}
+    if layout == "fullbleed" and media:
+        media[0]["box"] = {"x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0}
+        if copy:
+            copy = _stack_groups(copy, {"x": 0.07, "y": 0.58, "w": 0.86, "h": 0.32})
+            _bump_type(copy, 1.15, "presentation")
+        return {**slide, "groups": _fit_groups([*copy, *media[:1]])}
     photo_left = direction == "photo-left"
     text_box = {"x": 0.50, "y": 0.12, "w": 0.44, "h": 0.76} if photo_left else {"x": 0.06, "y": 0.12, "w": 0.44, "h": 0.76}
     if media:
@@ -1268,9 +1287,12 @@ def build_fabric(meta: dict[str, Any], slides: list[dict[str, Any]]) -> dict[str
         slides = [styles.dress_slide(slide, style) for slide in slides]
         meta = {**meta, "fonts": fonts_of(style["fonts"])}
     if fmt == "presentation":
-        slides = vary_presentation_layouts(slides)
-        direction = str(meta.get("layer_direction") or "photo-right")
-        slides = [pack_presentation(slide, direction) for slide in slides]
+        if meta.get("follow_layout"):
+            slides = [settle_layout(slide, fmt) for slide in slides]
+        else:
+            slides = vary_presentation_layouts(slides)
+            direction = str(meta.get("layer_direction") or "photo-right")
+            slides = [pack_presentation(slide, direction) for slide in slides]
     elif fmt == "carousel":
         laid = []
         for slide in slides:

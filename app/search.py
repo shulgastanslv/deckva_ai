@@ -315,13 +315,15 @@ def search_style_references(
     urls, _failed = _collect(
         phrases[:6],
         bearer_token=bearer_token,
-        count=count,
+        count=max(count * 3, count),
         per_page=24,
-        max_pages=1,
+        max_pages=2,
         max_workers=6,
         exclude_urls=None,
         loose=True,
         allow_ui=False,
         allow_design=True,
     )
-    return urls[:count]
+    pool = urls[: max(count * 3, count)]
+    random.shuffle(pool)
+    return pool[:count]
