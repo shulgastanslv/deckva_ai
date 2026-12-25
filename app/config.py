@@ -25,37 +25,39 @@ SIZE_FLOOR = {"heading": 56, "about": 32, "meta": 24, "arrow": 36}
 
 FONT_BAN = {
     "Outfit": "Onest",
-    "Archivo Black": "Unbounded",
-    "Orbitron": "Unbounded",
-    "Syne": "Unbounded",
-    "Italiana": "Literata",
-    "Teko": "Unbounded",
+    "Archivo Black": "Montserrat",
+    "Orbitron": "Montserrat",
+    "Syne": "Montserrat",
+    "Italiana": "PT Serif",
+    "Teko": "Montserrat",
     "Figtree": "Manrope",
     "Epilogue": "Manrope",
-    "Libre Baskerville": "Literata",
+    "Libre Baskerville": "PT Serif",
     "Hind": "Manrope",
     "Tenor Sans": "Manrope",
-    "Bodoni Moda": "Playfair Display",
-    "Fraunces": "Playfair Display",
+    "Bodoni Moda": "PT Serif",
+    "Fraunces": "PT Serif",
     "DM Sans": "Manrope",
+    "Unbounded": "Montserrat",
+    "Playfair Display": "PT Serif",
+    "Cormorant Garamond": "PT Serif",
+    "Literata": "PT Serif",
     "collage_brackets": "Manrope",
-    "bw_serif": "Literata",
+    "bw_serif": "PT Serif",
     "bleed_meta": "Onest",
     "split_thought": "Manrope",
-    "grid_footer": "Unbounded",
+    "grid_footer": "Montserrat",
 }
 
 SAFE_FONTS = (
     "Inter",
     "Manrope",
     "Onest",
-    "Unbounded",
     "Montserrat",
     "Rubik",
     "Nunito",
-    "Playfair Display",
-    "Cormorant Garamond",
-    "Literata",
+    "PT Sans",
+    "PT Serif",
 )
 
 
@@ -87,10 +89,8 @@ def openrouter_headers(*, title: str = "deckva") -> dict[str, str]:
 
 def google_font_url(family: str) -> str:
     name = family.replace(" ", "+")
-    if family in {"Cormorant Garamond", "Playfair Display", "Literata"}:
-        q = f"family={name}:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700"
-    elif family == "Unbounded":
-        q = f"family={name}:wght@500;600;700;800"
+    if family == "PT Serif":
+        q = f"family={name}:ital,wght@0,400;0,700;1,400;1,700"
     else:
         q = f"family={name}:wght@400;500;600;700;800"
     return (

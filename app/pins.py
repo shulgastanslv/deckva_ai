@@ -23,8 +23,8 @@ _CONVERT_SYSTEM = """You convert one found Pinterest-style photo into editable F
 Return JSON only:
 {
   "layout": "cover",
-  "palette": {"bg":"#F4F1EA","text":"#171717","secondary":"#6B6560","accent":"#C4531A"},
-  "fonts": {"display":"Playfair Display","body":"Manrope"},
+  "palette": {"bg":"#FFFFFF","text":"#000000","secondary":"#777777","accent":"#FF5C34"},
+  "fonts": {"display":"PT Serif","body":"Manrope"},
   "groups": [
     {"id":"media","box":{"x":0.0,"y":0.0,"w":1.0,"h":1.0},"items":[{"kind":"image"}]},
     {"id":"copy","box":{"x":0.08,"y":0.62,"w":0.84,"h":0.28},"items":[
@@ -40,7 +40,8 @@ Rules:
 - Match THIS pin. Do not reuse the same text box on every slide.
 - Boxes are fractions of the canvas, from 0 to 1. Keep text inside 6% margins.
 - Fonts must be chosen from the allowed list. Display and body may differ.
-- Heading size 56-96. Body size 32-40, regular weight, never bold. Text blocks stack and never overlap.
+- Heading size 64-112. Body size 36-44, regular weight, never bold. Text blocks stack and never overlap.
+- Fonts are basic Cyrillic faces from the allowed list.
 - Do not add kickers, captions, emoji, hashtags, or a lone leftover word. Keep the given heading and body only.
 - Palette comes from the pin: background, type, secondary, accent. Type must contrast the area behind it.
 - layout is one of: cover, split, stack, quote, close.

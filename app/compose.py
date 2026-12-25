@@ -37,13 +37,11 @@ FONTS = (
     "Inter",
     "Manrope",
     "Onest",
-    "Unbounded",
     "Montserrat",
     "Rubik",
     "Nunito",
-    "Playfair Display",
-    "Cormorant Garamond",
-    "Literata",
+    "PT Sans",
+    "PT Serif",
 )
 LAYOUTS = (
     "cover",
@@ -58,10 +56,10 @@ LAYOUTS = (
 )
 _HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
 _FALLBACK = {
-    "bg": "#F4F1EA",
-    "text": "#171717",
-    "secondary": "#6B6560",
-    "accent": "#C4531A",
+    "bg": "#FFFFFF",
+    "text": "#000000",
+    "secondary": "#777777",
+    "accent": "#FF5C34",
     "surface": "transparent",
 }
 _BLOCK = "transparent"
@@ -72,9 +70,9 @@ _LIST_LINE = re.compile(r"^(?:[-*•–—]|\d+[.)])\s+")
 _CODE_LINE = re.compile(r"^(?:\$ |>>> |cargo |rustc |rustup |npm |pnpm |pip |python |git |curl )", re.I)
 _FENCE = re.compile(r"```(?:\w+)?\n?(.*?)```", re.S)
 _SIZE = {
-    "presentation": {"heading": 112, "body": 40, "list": 40, "kicker": 32, "metric": 96, "quote": 64},
-    "carousel": {"heading": 72, "body": 34, "list": 34, "kicker": 20, "metric": 80, "quote": 48},
-    "reel": {"heading": 64, "body": 28, "list": 28, "kicker": 22, "metric": 72, "quote": 44},
+    "presentation": {"heading": 112, "body": 44, "list": 44, "kicker": 36, "metric": 96, "quote": 72},
+    "carousel": {"heading": 80, "body": 40, "list": 40, "kicker": 28, "metric": 84, "quote": 52},
+    "reel": {"heading": 72, "body": 36, "list": 36, "kicker": 28, "metric": 76, "quote": 48},
 }
 _EMOJI = re.compile(
     "["
@@ -279,7 +277,7 @@ def _item(raw: object, fmt: str) -> dict[str, Any] | None:
         "about": about[:320],
         "prompt": str(data.get("prompt") or "").strip()[:800],
         "src": str(data.get("src") or data.get("url") or "").strip(),
-        "size": int(max(14, min(180, _num(data.get("size") or data.get("fontSize"), sizes.get(kind, sizes["body"]))))),
+        "size": int(max(28, min(180, _num(data.get("size") or data.get("fontSize"), sizes.get(kind, sizes["body"]))))),
         "align": str(data.get("align") or "left") if str(data.get("align") or "") in {"left", "center", "right"} else "left",
         "weight": "bold" if kind in {"heading", "metric", "cta", "quote"} else "normal",
         "font": "code" if kind == "code" else "display" if kind in {"heading", "metric", "quote"} else "body",
@@ -378,7 +376,7 @@ def _group_content_px(group: dict[str, Any], fmt: str, width: int, height: int) 
             title_size = max(28, int(item.get("size") or 32) - 2)
             cursor += _text_height(item.get("text") or "", title_size, inner_w) + 8
             if item.get("about"):
-                about_size = max(30 if fmt == "presentation" else 26, int(item.get("size") or 28) - 10)
+                about_size = max(40 if fmt == "presentation" else 36, int(item.get("size") or 36) - 10)
                 cursor += _text_height(item["about"], about_size, inner_w) + 12
             continue
         size = int(item.get("size") or 28)
@@ -532,10 +530,10 @@ _PHOTO_LAYOUTS = {"cover", "split"}
 _PRESENTATION_RHYTHM = ("cover", "split", "stack", "columns", "quote", "metrics", "close")
 _MINOR_KINDS = {"kicker", "caption", "label"}
 _WORD = re.compile(r"[^\W\d_]+", re.U)
-_PRESENTATION_MIN = {"heading": 80, "quote": 56, "metric": 72, "card": 32, "body": 36, "list": 36, "code": 22, "cta": 36}
-_CAROUSEL_MIN = {"heading": 52, "quote": 36, "metric": 56, "body": 32, "list": 32, "card": 32, "cta": 32}
-_PRESENTATION_BODY_MAX = 44
-_CAROUSEL_BODY_MAX = 40
+_PRESENTATION_MIN = {"heading": 96, "quote": 64, "metric": 80, "card": 36, "body": 40, "list": 40, "code": 28, "cta": 40, "kicker": 32, "caption": 32, "label": 32}
+_CAROUSEL_MIN = {"heading": 64, "quote": 44, "metric": 64, "body": 36, "list": 36, "card": 36, "cta": 36, "kicker": 28, "caption": 28, "label": 28, "code": 28}
+_PRESENTATION_BODY_MAX = 48
+_CAROUSEL_BODY_MAX = 44
 
 
 def _card_item(item: dict[str, Any]) -> dict[str, Any]:
@@ -642,7 +640,7 @@ def ensure_slide_copy(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
     has_thought = any(item.get("kind") in {"body", "list", "quote", "card"} and str(item.get("text") or item.get("about") or "").strip() for group in groups for item in group.get("items") or [])
     target = next((group for group in groups if group.get("id") in _COPY_GROUP_IDS or not _is_media(group)), None)
     if heading and not has_heading:
-        item = _item({"kind": "heading", "text": heading, "size": 72 if fmt == "presentation" else 64}, fmt)
+        item = _item({"kind": "heading", "text": heading, "size": 96 if fmt == "presentation" else 72}, fmt)
         if item:
             if target:
                 target["items"].insert(0, item)
@@ -651,7 +649,7 @@ def ensure_slide_copy(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
                 target = groups[-1]
     if about and not has_thought:
         kind = "list" if _looks_like_list(about) else "body"
-        item = _item({"kind": kind, "text": about, "size": 32 if fmt == "presentation" else 28}, fmt)
+        item = _item({"kind": kind, "text": about, "size": 40 if fmt == "presentation" else 36}, fmt)
         if item:
             if target:
                 target["items"].append(item)
@@ -804,18 +802,18 @@ def settle_layout(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
             for item in group.get("items") or []:
                 kind = str(item.get("kind") or "")
                 if kind in {"heading", "quote"}:
-                    item["size"] = max(int(item.get("size") or 80), 80)
+                    item["size"] = max(int(item.get("size") or 96), 96)
                 elif kind in {"body", "list", "cta"}:
-                    item["size"] = min(_PRESENTATION_BODY_MAX, max(36, int(item.get("size") or 40)))
+                    item["size"] = min(_PRESENTATION_BODY_MAX, max(40, int(item.get("size") or 44)))
                     item["weight"] = "normal"
     elif fmt == "carousel":
         for group in groups:
             for item in group.get("items") or []:
                 kind = str(item.get("kind") or "")
                 if kind in {"heading", "quote"}:
-                    item["size"] = max(int(item.get("size") or 72), 56)
+                    item["size"] = max(int(item.get("size") or 80), 64)
                 elif kind in {"body", "list", "cta"}:
-                    item["size"] = min(_CAROUSEL_BODY_MAX, max(32, int(item.get("size") or 34)))
+                    item["size"] = min(_CAROUSEL_BODY_MAX, max(36, int(item.get("size") or 40)))
                     item["weight"] = "normal"
     return {**slide, "groups": _fit_groups(groups)}
 
@@ -894,7 +892,7 @@ def pack_presentation(slide: dict[str, Any], direction: str = "photo-right") -> 
                 if item.get("kind") in {"heading", "quote"}:
                     item["size"] = max(int(item.get("size") or 88), 88 if media else 112)
                 elif item.get("kind") in {"body", "list", "cta"}:
-                    item["size"] = min(_PRESENTATION_BODY_MAX, max(36, int(item.get("size") or 40)))
+                    item["size"] = min(_PRESENTATION_BODY_MAX, max(40, int(item.get("size") or 44)))
                     item["weight"] = "normal"
     return {**slide, "groups": _fit_groups([*copy, *media[:1]])}
 
@@ -1022,13 +1020,13 @@ def _text_height(text: str, size: int, width: float) -> float:
 
 def _min_type(kind: str, fmt: str) -> int:
     if fmt == "presentation":
-        return _PRESENTATION_MIN.get(kind, 32)
+        return _PRESENTATION_MIN.get(kind, 36)
     if fmt == "carousel":
-        return _CAROUSEL_MIN.get(kind, 16)
-    return 16
+        return _CAROUSEL_MIN.get(kind, 28)
+    return 28
 
 
-def _fit_size(text: str, size: int, width: float, height: float, floor: int = 16) -> int:
+def _fit_size(text: str, size: int, width: float, height: float, floor: int = 28) -> int:
     current = max(floor, size)
     while current > floor and _text_height(text, current, width) > height:
         current -= 2
@@ -1176,7 +1174,7 @@ def slide_objects(meta: dict[str, Any], slide: dict[str, Any], index: int, total
                 cursor += title_h + gap
                 if item["about"]:
                     about_floor = _min_type("body", fmt)
-                    about_size = min(36 if fmt == "presentation" else 32, max(about_floor, int(item.get("size") or 28) - 10))
+                    about_size = min(40 if fmt == "presentation" else 36, max(about_floor, int(item.get("size") or 36) - 4))
                     body_size = _fit_size(item["about"], about_size, inner_w, max(40.0, limit - cursor), about_floor)
                     body_h = _text_height(item["about"], body_size, inner_w)
                     objects.append(_text(item["about"], inner_x, cursor, inner_w, body_h, body_size, palette["text"], fonts["body"], "body", f"{object_id}-body", group_id, align=item["align"], weight="normal"))
@@ -1210,7 +1208,8 @@ def slide_objects(meta: dict[str, Any], slide: dict[str, Any], index: int, total
             cursor += block_h + gap
     footer_id = f"s{index}-footer"
     if meta.get("showNumbers"):
-        objects.append(_text(f"{index + 1:02} / {total:02}", width - 176, 28, 128, 28, 20, palette["secondary"], fonts["body"], "page", f"{footer_id}-page", footer_id, align="right", weight="normal"))
+        page_size = 32 if fmt == "presentation" else 28
+        objects.append(_text(f"{index + 1:02} / {total:02}", width - 196, 28, 148, page_size + 8, page_size, palette["secondary"], fonts["body"], "page", f"{footer_id}-page", footer_id, align="right", weight="normal"))
     return objects
 
 
@@ -1456,7 +1455,7 @@ def build_post_fabric(meta: dict[str, Any], content: dict[str, Any]) -> dict[str
     width, height = canvas_size("text")
     fonts = fonts_of(meta.get("fonts"))
     text = post_text(content)
-    size = 42
+    size = 48
     box = _text(
         text,
         72,

@@ -49,7 +49,7 @@ class ComposeTests(unittest.TestCase):
             {
                 "format": "presentation",
                 "palette": {"bg": "#F4F1EA", "text": "#171717", "secondary": "#6B6560", "accent": "#C4531A", "surface": "#E7E0D4"},
-                "fonts": {"display": "Unbounded", "body": "Manrope"},
+                "fonts": {"display": "Montserrat", "body": "Manrope"},
                 "brand": "Deckva",
             },
             [slide],
@@ -62,7 +62,7 @@ class ComposeTests(unittest.TestCase):
         self.assertFalse(any(obj.get("infinityLayerRole") == "brand" or obj.get("text") == "Deckva" for obj in objects))
         self.assertTrue(all(obj.get("selectable") is not False for obj in texts))
         heading = next(obj for obj in texts if obj["text"] == "Домашний кофе")
-        self.assertEqual(heading["fontFamily"], "Unbounded")
+        self.assertEqual(heading["fontFamily"], "Montserrat")
         self.assertEqual(heading["infinityGroupId"], "s0-heading")
         image = next(obj for obj in objects if obj["type"] == "image")
         self.assertEqual(image["infinityGroupId"], "s0-media")
@@ -163,7 +163,7 @@ class ComposeTests(unittest.TestCase):
         self.assertFalse(any(obj.get("text") == "ранних" for obj in objects))
         heading = next(obj for obj in objects if obj.get("infinityLayerRole") == "heading")
         body = next(obj for obj in objects if obj.get("infinityLayerRole") == "body")
-        self.assertGreaterEqual(body["fontSize"], 28)
+        self.assertGreaterEqual(body["fontSize"], 36)
         self.assertEqual(body["fontWeight"], "normal")
         self.assertLess(body["fontSize"], heading["fontSize"])
         self.assertGreaterEqual(heading["left"], 0)
@@ -202,9 +202,9 @@ class ComposeTests(unittest.TestCase):
         heading = next(obj for obj in texts if obj.get("infinityLayerRole") == "heading")
         body = next(obj for obj in texts if obj.get("infinityLayerRole") == "body")
         self.assertFalse(any(obj.get("infinityLayerRole") == "kicker" for obj in texts))
-        self.assertGreaterEqual(heading["fontSize"], 80)
-        self.assertGreaterEqual(body["fontSize"], 36)
-        self.assertLessEqual(body["fontSize"], 44)
+        self.assertGreaterEqual(heading["fontSize"], 96)
+        self.assertGreaterEqual(body["fontSize"], 40)
+        self.assertLessEqual(body["fontSize"], 48)
         self.assertEqual(body["fontWeight"], "normal")
         self.assertGreaterEqual(body["top"], heading["top"] + heading["height"])
         bottom = max(obj["top"] + obj["height"] for obj in texts)
@@ -425,8 +425,8 @@ class ComposeTests(unittest.TestCase):
         self.assertNotIn("нейросетью", texts)
         heading = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("infinityLayerRole") == "heading")
         body = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("infinityLayerRole") == "body")
-        self.assertGreaterEqual(heading["fontSize"], 56)
-        self.assertGreaterEqual(body["fontSize"], 32)
+        self.assertGreaterEqual(heading["fontSize"], 64)
+        self.assertGreaterEqual(body["fontSize"], 36)
 
     def test_followed_layout_keeps_reference_fonts_and_split_boxes(self) -> None:
         slide = compose.normalize_slide(
@@ -447,14 +447,14 @@ class ComposeTests(unittest.TestCase):
                 "follow_layout": True,
                 "style": "brutalism",
                 "palette": {"bg": "#F4F1EA", "text": "#171717", "secondary": "#6B6560", "accent": "#C4531A"},
-                "fonts": {"display": "Playfair Display", "body": "Literata"},
+                "fonts": {"display": "PT Serif", "body": "PT Sans"},
             },
             [slide],
         )
         heading = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("text") == "Свой ритм")
         body = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("infinityLayerRole") == "body")
-        self.assertEqual(heading["fontFamily"], "Playfair Display")
-        self.assertEqual(body["fontFamily"], "Literata")
+        self.assertEqual(heading["fontFamily"], "PT Serif")
+        self.assertEqual(body["fontFamily"], "PT Sans")
         self.assertGreater(heading["left"], 1920 * 0.45)
         self.assertGreater(body["top"], heading["top"] + heading["height"])
         self.assertGreater(body["top"], 1080 * 0.5)
@@ -560,8 +560,8 @@ class ComposeTests(unittest.TestCase):
         self.assertFalse(any(obj.get("infinityLayerRole") == "page" for obj in objects))
         heading = next(obj for obj in texts if obj.get("infinityLayerRole") == "heading")
         body = next(obj for obj in texts if obj.get("infinityLayerRole") == "body")
-        self.assertGreaterEqual(heading["fontSize"], 80)
-        self.assertGreaterEqual(body["fontSize"], 36)
+        self.assertGreaterEqual(heading["fontSize"], 96)
+        self.assertGreaterEqual(body["fontSize"], 40)
         self.assertEqual(body["fontWeight"], "normal")
         self.assertGreaterEqual(body["top"], heading["top"] + heading["height"])
         numbered = compose.build_fabric(
@@ -597,7 +597,7 @@ class ComposeTests(unittest.TestCase):
                 "format": "carousel",
                 "from_pins": True,
                 "palette": {"bg": "#111111", "text": "#F7F5F0", "secondary": "#DDDDDD", "accent": "#FF00AA"},
-                "fonts": {"display": "Playfair Display", "body": "Manrope"},
+                "fonts": {"display": "PT Serif", "body": "Manrope"},
             },
             [slide],
         )
@@ -686,7 +686,7 @@ class ComposeTests(unittest.TestCase):
                 "format": "carousel",
                 "from_pins": True,
                 "palette": {"bg": "#111111", "text": "#F7F5F0", "secondary": "#DDDDDD", "accent": "#FF00AA"},
-                "fonts": {"display": "Playfair Display", "body": "Manrope"},
+                "fonts": {"display": "PT Serif", "body": "Manrope"},
             },
             [
                 compose.normalize_slide(

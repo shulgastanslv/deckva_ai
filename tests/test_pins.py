@@ -153,13 +153,13 @@ class PinFilterTests(unittest.TestCase):
                 "format": "carousel",
                 "from_pins": True,
                 "palette": {"bg": "#F4F1EA", "text": "#171717", "secondary": "#6B6560", "accent": "#C4531A"},
-                "fonts": {"display": "Playfair Display", "body": "Manrope"},
+                "fonts": {"display": "PT Serif", "body": "Manrope"},
             },
             [slide],
         )
         heading = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("text") == "Кролик")
         image = next(obj for obj in fabric["slides"][0]["objects"] if obj["type"] == "image")
-        self.assertEqual(heading["fontFamily"], "Playfair Display")
+        self.assertEqual(heading["fontFamily"], "PT Serif")
         self.assertEqual(heading["lineHeight"], 1)
         self.assertLess(heading["top"], 1080 * 0.2)
         self.assertGreaterEqual(image["width"], 1080 * 0.95)
