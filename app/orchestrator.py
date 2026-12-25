@@ -23,7 +23,8 @@ Return JSON only:
 Rules:
 - Palette is assigned separately. Do not invent colors.
 - Choose fonts from the allowed list so they fit the reference system. Display and body may differ.
-- Allowed fonts: {fonts}.
+- Allowed fonts are basic faces with solid Cyrillic: {fonts}.
+- Palette is one of the 2026 Pinterest or Threads sets. Do not invent extra hues.
 - layout must be one of: cover, split, stack, columns, cards, metrics, quote, close, fullbleed.
 - Vary layouts across the deck. Do not repeat the same layout on neighboring slides.
 - Cards, columns, and metrics appear at most twice in the whole deck, and never on two slides in a row.
@@ -81,7 +82,7 @@ Rules:
 - Do not invent prices, ratings, discounts, or statistics.
 - kind is one of: heading, body, list, metric, cta, quote, card, image, shape, code. Carousels and presentations do not use kickers, captions, tiny labels, or a lone leftover word where slide numbering would sit.
 - Put the heading in its own group. Put the paragraph in a separate group. Put a list in its own group. Never mix heading, paragraph, and list in one group.
-- Presentation type is big: headings at least 80, body and list 36-44, regular weight, smaller than the heading. Carousel headings at least 56, body and list 32-40. Never stack two text blocks on the same pixels.
+- Presentation type is big: headings at least 96, body and list 40-48, regular weight, smaller than the heading. Carousel headings at least 64, body and list 36-44. Never stack two text blocks on the same pixels.
 - Follow the planned layout from the design, including fullbleed, split, stack, and collage. Do not rewrite every slide into the same photo column.
 - Put commands, snippets, and fenced code into a separate code item. Do not mix code into a body paragraph.
 - A group stacks items from top to bottom. Cards and metrics belong in their own groups, side by side.
@@ -110,8 +111,9 @@ Rules:
 - Boxes are fractions of the canvas. Keep every box inside 0..1.
 - Fill the canvas. Do not leave tall empty card bodies. A card box ends just below its text.
 - Blocks stay transparent. Never paint a group with white, tint, or any fill.
-- heading size: presentation 88-160, carousel 56-104, reel 48-80.
-- Paragraphs stay regular weight. Presentation body size stays 36-44. Carousel body size stays 32-40. A code block fills the remaining height of its group. Text blocks stack with a clear gap and never overlap.
+- heading size: presentation 96-160, carousel 64-112, reel 52-88.
+- Paragraphs stay regular weight. Presentation body size stays 40-48. Carousel body size stays 36-44. A code block fills the remaining height of its group. Text blocks stack with a clear gap and never overlap.
+- Use only the allowed basic Cyrillic fonts. Do not pick display, fashion, or thin serif faces.
 - Prefer fewer words and larger type over shrinking the type to fit a long paragraph.
 - Do not place kickers, captions, or a single stray word as slide numbering.
 - Use the given palette colors only.

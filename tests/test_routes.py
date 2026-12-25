@@ -84,7 +84,7 @@ class RouteTests(unittest.TestCase):
         converted = {
             "layout": "cover",
             "palette": {"bg": "#111111", "text": "#FFFFFF", "secondary": "#AAAAAA", "accent": "#FF00AA"},
-            "fonts": {"display": "Playfair Display", "body": "Manrope"},
+            "fonts": {"display": "PT Serif", "body": "Manrope"},
             "groups": [
                 {"id": "media", "box": {"x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0}, "items": [{"kind": "image"}]},
                 {"id": "copy", "box": {"x": 0.08, "y": 0.62, "w": 0.84, "h": 0.28}, "items": [{"kind": "heading", "text": "Первый", "size": 64}, {"kind": "body", "text": "Мысль", "size": 28}]},

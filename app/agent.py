@@ -261,7 +261,7 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
         )
         design["photo_filter"] = photo_filter["id"]
         if pin_fonts and not references:
-            design["fonts"] = {**design["fonts"], **{key: pin_fonts[key] for key in ("display", "body") if pin_fonts.get(key)}}
+            design["fonts"] = compose.fonts_of({**design["fonts"], **{key: pin_fonts[key] for key in ("display", "body") if pin_fonts.get(key)}})
         if any(not pins.photo_led(slide) for slide in design["slides"]):
             try:
                 placed = orchestrator.place_text(design, language=prepared.language, fmt=fmt)

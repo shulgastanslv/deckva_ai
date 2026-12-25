@@ -45,14 +45,21 @@ class PaletteCatalogTests(unittest.TestCase):
         self.assertTrue(palettes.banned("#351E28"))
         self.assertTrue(palettes.banned("#3D6B3A"))
         self.assertTrue(palettes.banned("#0E1A33"))
-        self.assertFalse(palettes.banned("#1F4BFF"))
         self.assertFalse(palettes.banned("#FF5C34"))
+        self.assertFalse(palettes.banned("#D7EFFF"))
+        self.assertFalse(palettes.banned("#E9F056"))
+        allowed_bg = {"#FFFFFF", "#FAFAFA", "#F4FAFF", "#D7EFFF", "#E9F056", "#FF5C34", "#101010", "#181818"}
+        for item in palettes.PALETTES:
+            self.assertIn(item["bg"], allowed_bg, item["id"])
 
-    def test_reference_palette_is_used_when_it_is_bright(self) -> None:
+    def test_reference_palette_snaps_to_the_2026_catalog(self) -> None:
         chosen = palettes.from_reference({"bg": "#FF4FA3", "text": "#FFF4F8", "secondary": "#FFD0E4", "accent": "#FFE14A"})
         self.assertIsNotNone(chosen)
-        self.assertEqual(chosen["bg"], "#FF4FA3")
-        self.assertEqual(chosen["accent"], "#FFE14A")
+        self.assertIn(chosen["id"], {item["id"] for item in palettes.catalog()})
+        self.assertNotEqual(chosen["bg"], "#FF4FA3")
+        cool = palettes.from_reference({"bg": "#D7EFFF", "text": "#111111", "secondary": "#3E5160", "accent": "#FF5C34"})
+        self.assertIsNotNone(cool)
+        self.assertEqual(cool["bg"], "#D7EFFF")
 
     def test_green_reference_falls_back_to_a_bright_palette(self) -> None:
         chosen = palettes.from_reference({"bg": "#3D6B3A", "text": "#F4F7EE", "secondary": "#D5E2C8", "accent": "#E9F056"})
@@ -66,14 +73,16 @@ class PaletteCatalogTests(unittest.TestCase):
             self.assertGreaterEqual(abs(_luma(item["accent"]) - _luma(item["bg"])), 70)
             self.assertNotEqual(item["accent"], item["bg"])
 
-    def test_most_palettes_use_a_color_field(self) -> None:
-        fields = [item for item in palettes.catalog() if _luma(item["bg"]) < 230]
-        self.assertGreaterEqual(len(fields), 16)
+    def test_catalog_keeps_pinterest_fields_and_threads_grounds(self) -> None:
+        fields = [item for item in palettes.catalog() if item["bg"] in {"#E9F056", "#FF5C34", "#D7EFFF", "#101010", "#181818"}]
+        self.assertGreaterEqual(len(fields), 12)
+        threads = [item for item in palettes.catalog() if item["id"].startswith("threads-")]
+        self.assertGreaterEqual(len(threads), 4)
 
     def test_pick_family_stays_in_family(self) -> None:
-        chosen = palettes.pick("purple")
+        chosen = palettes.pick("yellow")
         source = next(item for item in palettes.PALETTES if item["id"] == chosen["id"])
-        self.assertIn("purple", source["tags"])
+        self.assertIn("yellow", source["tags"])
 
     def test_pick_cycles_through_the_catalog_before_repeating(self) -> None:
         palettes._BAGS.clear()

@@ -1,36 +1,32 @@
-"""Bright designer palettes for decks. Color lives in the field, type, and accent."""
+"""Pinterest Palette 2026 and Threads 2026 colors. Color lives in the field, type, and accent."""
 from __future__ import annotations
 
 import random
 from typing import Any
 
-# Bright fields only. No burgundy, green, navy, or other dark grounds.
+# Pinterest 2026: Cool Blue, Wasabi, Persimmon. Jade and Plum Noir stay out.
+# Threads 2026: white, paper, ink, like-red, link-blue.
 PALETTES: tuple[dict[str, Any], ...] = (
-    {"id": "cool-blue-persimmon", "name": "Cool Blue Persimmon", "tags": ("blue", "orange", "white"), "bg": "#D7EFFF", "text": "#1A1614", "secondary": "#3D4E62", "accent": "#FF5C34", "surface": "#FFFFFF"},
-    {"id": "cool-blue-cherry", "name": "Cool Blue Cherry", "tags": ("blue", "red", "pink"), "bg": "#D7EFFF", "text": "#1A1214", "secondary": "#3A3040", "accent": "#FF2D55", "surface": "#FFFFFF"},
-    {"id": "glacier-cobalt", "name": "Glacier Cobalt", "tags": ("blue", "white"), "bg": "#F4FAFF", "text": "#121212", "secondary": "#34506A", "accent": "#1F4BFF", "surface": "#FFFFFF"},
-    {"id": "cobalt-field", "name": "Cobalt Field", "tags": ("blue",), "bg": "#1F4BFF", "text": "#F7FBFF", "secondary": "#D7EFFF", "accent": "#E9F056", "surface": "#FFFFFF"},
-    {"id": "sky-saffron", "name": "Sky Saffron", "tags": ("blue", "yellow"), "bg": "#D7EFFF", "text": "#1A1608", "secondary": "#3A4638", "accent": "#FFB000", "surface": "#FFFFFF"},
-    {"id": "lilac-ink", "name": "Lilac Ink", "tags": ("purple", "pink"), "bg": "#C9B6FF", "text": "#1C1430", "secondary": "#3A3058", "accent": "#4A22C8", "surface": "#FFFFFF"},
-    {"id": "violet-wasabi", "name": "Violet Wasabi", "tags": ("purple", "yellow"), "bg": "#5B2BFF", "text": "#F7F4FF", "secondary": "#DDD4FF", "accent": "#E9F056", "surface": "#FFFFFF"},
-    {"id": "persimmon-field", "name": "Persimmon Field", "tags": ("orange", "red"), "bg": "#FF5C34", "text": "#1A0C08", "secondary": "#3A1810", "accent": "#FFF4EE", "surface": "#FFFFFF"},
-    {"id": "persimmon-cream", "name": "Persimmon Cream", "tags": ("orange",), "bg": "#FF5C34", "text": "#FFF4EE", "secondary": "#FFE0D4", "accent": "#FFE14A", "surface": "#FFFFFF"},
-    {"id": "persimmon-wasabi", "name": "Persimmon Wasabi", "tags": ("orange", "yellow"), "bg": "#FF6A28", "text": "#1A1008", "secondary": "#3A2010", "accent": "#FFF4C8", "surface": "#FFFFFF"},
-    {"id": "heat-cream", "name": "Heat Cream", "tags": ("orange", "red"), "bg": "#FF4A22", "text": "#FFF6F0", "secondary": "#FFD2C4", "accent": "#FFE14A", "surface": "#FFFFFF"},
-    {"id": "cherry-cool", "name": "Cherry Cool", "tags": ("red", "blue"), "bg": "#FF2D55", "text": "#FFF4F6", "secondary": "#FFD0D8", "accent": "#D7EFFF", "surface": "#FFFFFF"},
-    {"id": "cherry-cream", "name": "Cherry Cream", "tags": ("red",), "bg": "#FF2D55", "text": "#FFF4F6", "secondary": "#FFD0D8", "accent": "#FFF4E8", "surface": "#FFFFFF"},
-    {"id": "wasabi-ink", "name": "Wasabi Ink", "tags": ("yellow",), "bg": "#E9F056", "text": "#1A1C10", "secondary": "#3A3E18", "accent": "#FF5C34", "surface": "#FFFFFF"},
-    {"id": "wasabi-cobalt", "name": "Wasabi Cobalt", "tags": ("yellow", "blue"), "bg": "#E9F056", "text": "#121212", "secondary": "#2A2A28", "accent": "#1F4BFF", "surface": "#FFFFFF"},
+    {"id": "threads-white", "name": "Threads White", "tags": ("white",), "bg": "#FFFFFF", "text": "#000000", "secondary": "#777777", "accent": "#FF3040", "surface": "#FFFFFF"},
+    {"id": "threads-paper", "name": "Threads Paper", "tags": ("white", "blue"), "bg": "#FAFAFA", "text": "#000000", "secondary": "#777777", "accent": "#0095F6", "surface": "#FFFFFF"},
+    {"id": "threads-persimmon", "name": "Threads Persimmon", "tags": ("white", "orange"), "bg": "#FFFFFF", "text": "#111111", "secondary": "#6B6B6B", "accent": "#FF5C34", "surface": "#FFFFFF"},
+    {"id": "threads-ink", "name": "Threads Ink", "tags": ("black", "orange"), "bg": "#101010", "text": "#F3F5F7", "secondary": "#A3A3A3", "accent": "#FF5C34", "surface": "#FFFFFF"},
+    {"id": "threads-ink-link", "name": "Threads Ink Link", "tags": ("black", "blue"), "bg": "#181818", "text": "#F3F5F7", "secondary": "#B0B0B0", "accent": "#4DB5FF", "surface": "#FFFFFF"},
+    {"id": "cool-blue-ink", "name": "Cool Blue Ink", "tags": ("blue", "white"), "bg": "#D7EFFF", "text": "#111111", "secondary": "#3E5160", "accent": "#FF5C34", "surface": "#FFFFFF"},
+    {"id": "cool-blue-black", "name": "Cool Blue Black", "tags": ("blue", "white"), "bg": "#D7EFFF", "text": "#000000", "secondary": "#3A4A56", "accent": "#101010", "surface": "#FFFFFF"},
+    {"id": "cool-blue-persimmon", "name": "Cool Blue Persimmon", "tags": ("blue", "orange"), "bg": "#D7EFFF", "text": "#1A1614", "secondary": "#3D4E62", "accent": "#FF5C34", "surface": "#FFFFFF"},
+    {"id": "cool-blue-link", "name": "Cool Blue Link", "tags": ("blue",), "bg": "#D7EFFF", "text": "#101820", "secondary": "#345066", "accent": "#0066CC", "surface": "#FFFFFF"},
+    {"id": "glacier-paper", "name": "Glacier Paper", "tags": ("blue", "white"), "bg": "#F4FAFF", "text": "#111111", "secondary": "#3A4654", "accent": "#FF5C34", "surface": "#FFFFFF"},
+    {"id": "wasabi-ink", "name": "Wasabi Ink", "tags": ("yellow",), "bg": "#E9F056", "text": "#1A1C10", "secondary": "#3A3E18", "accent": "#111111", "surface": "#FFFFFF"},
     {"id": "wasabi-persimmon", "name": "Wasabi Persimmon", "tags": ("yellow", "orange"), "bg": "#E9F056", "text": "#1C1408", "secondary": "#3A3010", "accent": "#FF5C34", "surface": "#FFFFFF"},
-    {"id": "saffron-ink", "name": "Saffron Ink", "tags": ("yellow", "orange"), "bg": "#FFB000", "text": "#1A1204", "secondary": "#3A2A08", "accent": "#FFF4E8", "surface": "#FFFFFF"},
-    {"id": "chartreuse-cobalt", "name": "Chartreuse Cobalt", "tags": ("yellow", "blue"), "bg": "#D6F23A", "text": "#141408", "secondary": "#2A2A18", "accent": "#1F4BFF", "surface": "#FFFFFF"},
-    {"id": "hotpink-cream", "name": "Hot Pink Cream", "tags": ("pink",), "bg": "#FF4FA3", "text": "#FFF4F8", "secondary": "#FFD0E4", "accent": "#FFE14A", "surface": "#FFFFFF"},
-    {"id": "candy-cobalt", "name": "Candy Cobalt", "tags": ("pink", "blue"), "bg": "#FF8EC8", "text": "#1A1020", "secondary": "#3A2848", "accent": "#1F4BFF", "surface": "#FFFFFF"},
-    {"id": "fuchsia-wasabi", "name": "Fuchsia Wasabi", "tags": ("pink", "yellow"), "bg": "#FF2E93", "text": "#FFF4F8", "secondary": "#FFD0E4", "accent": "#E9F056", "surface": "#FFFFFF"},
-    {"id": "blush-persimmon", "name": "Blush Persimmon", "tags": ("pink", "orange"), "bg": "#FFB3C7", "text": "#2A1018", "secondary": "#5A3040", "accent": "#FF5C34", "surface": "#FFFFFF"},
-    {"id": "swiss-white", "name": "Swiss White", "tags": ("white",), "bg": "#FFFFFF", "text": "#111111", "secondary": "#3A3A3A", "accent": "#FF5C34", "surface": "#FFFFFF"},
-    {"id": "gallery-cobalt", "name": "Gallery Cobalt", "tags": ("white", "blue"), "bg": "#FAFBFF", "text": "#111111", "secondary": "#3A4654", "accent": "#1F4BFF", "surface": "#FFFFFF"},
-    {"id": "sand-persimmon", "name": "Sand Persimmon", "tags": ("beige", "orange"), "bg": "#F0D7B0", "text": "#1C140C", "secondary": "#5A4030", "accent": "#FF5C34", "surface": "#FFFFFF"},
+    {"id": "wasabi-black", "name": "Wasabi Black", "tags": ("yellow", "black"), "bg": "#E9F056", "text": "#111111", "secondary": "#2C2C18", "accent": "#101010", "surface": "#FFFFFF"},
+    {"id": "cool-wasabi", "name": "Cool Wasabi", "tags": ("yellow", "blue"), "bg": "#E9F056", "text": "#12140C", "secondary": "#343820", "accent": "#0B3A66", "surface": "#FFFFFF"},
+    {"id": "persimmon-ink", "name": "Persimmon Ink", "tags": ("orange", "red"), "bg": "#FF5C34", "text": "#1A0C08", "secondary": "#3A1810", "accent": "#1A0C08", "surface": "#FFFFFF"},
+    {"id": "persimmon-cream", "name": "Persimmon Cream", "tags": ("orange",), "bg": "#FF5C34", "text": "#FFF8F4", "secondary": "#FFE4DA", "accent": "#FFFFFF", "surface": "#FFFFFF"},
+    {"id": "persimmon-cool", "name": "Persimmon Cool", "tags": ("orange", "blue"), "bg": "#FF5C34", "text": "#1A0C08", "secondary": "#3A1810", "accent": "#D7EFFF", "surface": "#FFFFFF"},
+    {"id": "persimmon-wasabi", "name": "Persimmon Wasabi", "tags": ("orange", "yellow"), "bg": "#FF5C34", "text": "#1A1008", "secondary": "#3A2010", "accent": "#E9F056", "surface": "#FFFFFF"},
+    {"id": "persimmon-threads", "name": "Persimmon Threads", "tags": ("orange", "black"), "bg": "#FF5C34", "text": "#FFFFFF", "secondary": "#FFE8E0", "accent": "#101010", "surface": "#FFFFFF"},
+    {"id": "paper-wasabi", "name": "Paper Wasabi", "tags": ("white", "yellow"), "bg": "#FAFAFA", "text": "#111111", "secondary": "#5C5C5C", "accent": "#5C6B00", "surface": "#FFFFFF"},
 )
 
 
@@ -130,9 +126,8 @@ def from_reference(raw: object) -> dict[str, str] | None:
         "secondary": str(data["secondary"]),
         "accent": str(data["accent"]),
     }
-    if not allowed(candidate):
-        return nearest(str(data["bg"]))
-    return colors(candidate)
+    # Every deck stays inside the 2026 catalog, even when a reference brings its own hex.
+    return nearest(str(data["bg"]))
 
 
 def pick(family: str | None = None) -> dict[str, str]:

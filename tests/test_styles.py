@@ -10,6 +10,7 @@ sys.path.insert(0, str(ROOT))
 
 import compose
 import orchestrator
+import palettes
 import styles
 
 
@@ -24,7 +25,7 @@ class StyleCatalogTests(unittest.TestCase):
     def test_model_choice_wins_for_carousel(self) -> None:
         chosen = styles.choose("brutalism", "carousel", "s_base")
         self.assertEqual(chosen["id"], "brutalism")
-        self.assertEqual(chosen["fonts"]["display"], "Unbounded")
+        self.assertEqual(chosen["fonts"]["display"], "Montserrat")
 
     def test_unknown_style_falls_back_to_catalog(self) -> None:
         chosen = styles.choose("not-a-style", "presentation")
@@ -34,6 +35,9 @@ class StyleCatalogTests(unittest.TestCase):
         allowed = set(compose.FONTS)
         self.assertNotIn("DM Sans", allowed)
         self.assertNotIn("Fraunces", allowed)
+        self.assertNotIn("Unbounded", allowed)
+        self.assertNotIn("Playfair Display", allowed)
+        self.assertNotIn("Cormorant Garamond", allowed)
         for item in styles.STYLES:
             self.assertIn(item["fonts"]["display"], allowed)
             self.assertIn(item["fonts"]["body"], allowed)
@@ -67,7 +71,7 @@ class StyleApplyTests(unittest.TestCase):
             "title": "Кофе",
             "style": "aesthetic",
             "direction": "quiet",
-            "fonts": {"display": "Playfair Display", "body": "Manrope"},
+            "fonts": {"display": "PT Serif", "body": "Manrope"},
             "slides": [
                 {"layout": "cover", "groups": [{"id": "copy", "items": [{"kind": "heading", "text": "Кофе"}]}]},
                 {"layout": "fullbleed", "groups": [{"id": "copy", "items": [{"kind": "heading", "text": "Зерно"}]}]},
@@ -100,7 +104,7 @@ class StyleApplyTests(unittest.TestCase):
         raw = {
             "title": "Кофе",
             "style": "minimalism",
-            "fonts": {"display": "Unbounded", "body": "Inter"},
+            "fonts": {"display": "Montserrat", "body": "Inter"},
             "slides": [{"layout": "fullbleed", "groups": [{"id": "copy", "items": [{"kind": "heading", "text": "Кофе"}]}]}],
         }
         with patch("orchestrator.llm.chat_json", return_value=raw):
@@ -117,9 +121,10 @@ class StyleApplyTests(unittest.TestCase):
                 style_notes="huge type over a full photo",
                 reference_palette={"bg": "#FF4FA3", "text": "#FFF4F8", "secondary": "#FFD0E4", "accent": "#FFE14A"},
             )
-        self.assertEqual(design["fonts"]["display"], "Unbounded")
+        self.assertEqual(design["fonts"]["display"], "Montserrat")
         self.assertEqual(design["slides"][0]["layout"], "fullbleed")
-        self.assertEqual(design["palette"]["bg"], "#FF4FA3")
+        self.assertIn(design["palette"]["bg"], {item["bg"] for item in palettes.catalog()})
+        self.assertNotEqual(design["palette"]["bg"], "#FF4FA3")
 
     def test_carousel_picks_palette_like_presentation(self) -> None:
         raw = {
@@ -165,9 +170,9 @@ class StyleApplyTests(unittest.TestCase):
         )
         heading = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("text") == "Кофе дома")
         body = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("infinityLayerRole") == "body")
-        self.assertEqual(heading["fontFamily"], "Unbounded")
+        self.assertEqual(heading["fontFamily"], "Montserrat")
         self.assertFalse(any(obj.get("infinityLayerRole") == "kicker" for obj in fabric["slides"][0]["objects"]))
-        self.assertGreaterEqual(body["fontSize"], 28)
+        self.assertGreaterEqual(body["fontSize"], 36)
         self.assertEqual(body["fontWeight"], "normal")
         width, height = compose.canvas_size("carousel")
         self.assertGreaterEqual(heading["left"], 0)
@@ -199,7 +204,7 @@ class StyleApplyTests(unittest.TestCase):
         images = [obj for obj in fabric["slides"][0]["objects"] if obj["type"] == "image"]
         self.assertEqual(len(images), 2)
         heading = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("text") == "Прыжок")
-        self.assertEqual(heading["fontFamily"], "Playfair Display")
+        self.assertEqual(heading["fontFamily"], "PT Serif")
         for image in images:
             overlap = not (
                 image["left"] + image["width"] <= heading["left"]
