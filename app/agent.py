@@ -550,7 +550,7 @@ def _finish_thoughts(slides: list[dict[str, Any]], fmt: str) -> list[dict[str, A
             text = about or heading
             kind = "list" if compose._looks_like_list(text) else "body"
             target = next((group for group in groups if group.get("id") in {"copy", "paragraph", "list"}), None)
-            item = {"kind": kind, "text": text, "size": 32 if fmt == "presentation" else 28, "align": "left", "weight": "normal", "font": "body", "prompt": "", "src": "", "about": "", "color": ""}
+            item = {"kind": kind, "text": text, "size": 40 if fmt == "presentation" else 34, "align": "left", "weight": "normal", "font": "body", "prompt": "", "src": "", "about": "", "color": ""}
             if target:
                 target["items"].append(item)
             else:
@@ -843,7 +843,8 @@ def _photo_prompt(prompt: str, topic: str) -> str:
         f"{subject}. Photograph or clean visual that matches this meaning: {topic}. "
         "Show the real subject of the slide, not a metaphor. "
         "Leave a quiet area for a headline. "
-        "No text, no letters, no words, no captions, no logos, no watermarks."
+        "Natural photograph, real light, believable hands and faces. "
+        "No text, no letters, no words, no captions, no logos, no watermarks, no emoji, no UI, no poster mockup."
     )[:1800]
 
 

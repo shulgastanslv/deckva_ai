@@ -71,20 +71,25 @@ Rules:
 - Follow the chosen style rules: poster and brutalism keep headlines short; editorial and newspaper can use denser body text.
 - On a carousel, add an image item only on slides where the design plan asked for a photo. Leave text-only carousel slides without a media group.
 - On a presentation, every slide must have an image item. Its prompt is a short English description of that slide's real subject and meaning: heading, paragraph, and topic. It is not a metaphor and must not ask for letters.
-- The deck has at least 4 slides. Each slide states one finished thought in a full paragraph or a short list. The last slide closes the idea. Do not leave a slide with only a heading.
+- The deck has at least 4 slides. Each slide states one finished thought in one or two short sentences, or a short list of up to 4 items. The last slide closes the idea. Do not leave a slide with only a heading.
+- Big typography: a presentation heading is 2 to 8 words. A carousel heading is 2 to 7 words. Body text stays short enough to set large. Do not write a dense paragraph.
+- Write like a person who made the deck, not like a generator. No emoji, no hashtags, no decorative symbols, no "swipe", no "листай дальше", no stock CTA such as "узнать больше" or "learn more".
+- Do not use filler openings: "в современном мире", "давайте разберёмся", "важно отметить", "не секрет", "погрузимся", "откройте для себя", "ключ к успеху", "это не просто", "in today's world", "let's dive", "unlock", "elevate", "game-changer".
+- Do not mention AI, generation, prompts, or that the slide was made automatically.
+- Do not start several slides with the same words. Do not use a rhetorical question as the heading of every slide.
 - Use only facts from the brief. If the user pasted slide text, keep that wording.
 - Do not invent prices, ratings, discounts, or statistics.
 - kind is one of: heading, body, list, metric, cta, quote, card, image, shape, code. Carousels and presentations do not use kickers, captions, tiny labels, or a lone leftover word where slide numbering would sit.
 - Put the heading in its own group. Put the paragraph in a separate group. Put a list in its own group. Never mix heading, paragraph, and list in one group.
-- Presentation type stays large for headings, at least 64. Paragraphs stay regular weight and smaller than the heading: presentation body 28-36, carousel body 26-32. Never stack two text blocks on the same pixels.
+- Presentation type is big: headings at least 80, body and list 36-44, regular weight, smaller than the heading. Carousel headings at least 56, body and list 32-40. Never stack two text blocks on the same pixels.
 - Follow the planned layout from the design, including fullbleed, split, stack, and collage. Do not rewrite every slide into the same photo column.
 - Put commands, snippets, and fenced code into a separate code item. Do not mix code into a body paragraph.
 - A group stacks items from top to bottom. Cards and metrics belong in their own groups, side by side.
 - Card about text is two to four short lines, enough to fill the card without empty space.
 - Never ask for colored cards, tinted panels, or empty poster blocks.
 - Presentation image prompts are a short English query for the real subject, usable both as an Are.na search and as a photo generation prompt. They are not metaphors.
-- Keep headings short. Presentations use large type. Fill a slide with the planned layout: photo, statement, columns, or metrics. Do not add cards to a slide that was not planned as cards, columns, or metrics.
-- Every presentation slide has an inset image that matches the slide meaning. Never full bleed.
+- Keep headings short. Presentations and carousels use large type. Fill a slide with the planned layout: photo, statement, columns, or metrics. Do not add cards to a slide that was not planned as cards, columns, or metrics.
+- Every presentation slide has an image that matches the slide meaning. Follow the planned crop, including full bleed.
 """
 
 _PLACE_SYSTEM = """You are the Deckva orchestrator. Place every text block on the canvas after the groups and images exist.
@@ -105,8 +110,9 @@ Rules:
 - Boxes are fractions of the canvas. Keep every box inside 0..1.
 - Fill the canvas. Do not leave tall empty card bodies. A card box ends just below its text.
 - Blocks stay transparent. Never paint a group with white, tint, or any fill.
-- heading size: presentation 72-140, carousel 44-72, reel 48-80.
-- Paragraphs stay regular weight. Presentation body size stays 28-36. Carousel body size stays 26-32. A code block fills the remaining height of its group. Text blocks stack with a clear gap and never overlap.
+- heading size: presentation 88-160, carousel 56-104, reel 48-80.
+- Paragraphs stay regular weight. Presentation body size stays 36-44. Carousel body size stays 32-40. A code block fills the remaining height of its group. Text blocks stack with a clear gap and never overlap.
+- Prefer fewer words and larger type over shrinking the type to fit a long paragraph.
 - Do not place kickers, captions, or a single stray word as slide numbering.
 - Use the given palette colors only.
 - Keep the planned photo crop. A presentation photo may stay inset or full bleed. Put text in the quiet area from the design plan.

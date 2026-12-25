@@ -202,9 +202,9 @@ class ComposeTests(unittest.TestCase):
         heading = next(obj for obj in texts if obj.get("infinityLayerRole") == "heading")
         body = next(obj for obj in texts if obj.get("infinityLayerRole") == "body")
         self.assertFalse(any(obj.get("infinityLayerRole") == "kicker" for obj in texts))
-        self.assertGreaterEqual(heading["fontSize"], 72)
-        self.assertGreaterEqual(body["fontSize"], 28)
-        self.assertLessEqual(body["fontSize"], 36)
+        self.assertGreaterEqual(heading["fontSize"], 80)
+        self.assertGreaterEqual(body["fontSize"], 36)
+        self.assertLessEqual(body["fontSize"], 44)
         self.assertEqual(body["fontWeight"], "normal")
         self.assertGreaterEqual(body["top"], heading["top"] + heading["height"])
         bottom = max(obj["top"] + obj["height"] for obj in texts)
@@ -396,6 +396,38 @@ class ComposeTests(unittest.TestCase):
         self.assertEqual(photo_slides, 4)
         self.assertTrue(bled)
 
+    def test_slide_copy_drops_emoji_hashtags_and_ai_marks(self) -> None:
+        slide = compose.normalize_slide(
+            {
+                "layout": "stack",
+                "groups": [
+                    {"id": "heading", "box": {"x": 0.08, "y": 0.16, "w": 0.84, "h": 0.28}, "items": [{"kind": "heading", "text": "Кофе дома ✨ #утро", "size": 72}]},
+                    {"id": "paragraph", "box": {"x": 0.08, "y": 0.48, "w": 0.84, "h": 0.28}, "items": [{"kind": "body", "text": "Сгенерировано нейросетью. Зерно лежит в закрытой пачке.", "size": 28}]},
+                ],
+            },
+            0,
+            "carousel",
+        )
+        fabric = compose.build_fabric(
+            {
+                "format": "carousel",
+                "follow_layout": True,
+                "palette": {"bg": "#F4F1EA", "text": "#171717", "secondary": "#6B6560", "accent": "#C4531A"},
+                "fonts": {"display": "Manrope", "body": "Manrope"},
+            },
+            [slide],
+        )
+        texts = " ".join(str(obj.get("text") or "") for obj in fabric["slides"][0]["objects"] if obj["type"] == "textbox")
+        self.assertIn("Кофе дома", texts)
+        self.assertIn("Зерно лежит", texts)
+        self.assertNotIn("✨", texts)
+        self.assertNotIn("#утро", texts)
+        self.assertNotIn("нейросетью", texts)
+        heading = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("infinityLayerRole") == "heading")
+        body = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("infinityLayerRole") == "body")
+        self.assertGreaterEqual(heading["fontSize"], 56)
+        self.assertGreaterEqual(body["fontSize"], 32)
+
     def test_followed_layout_keeps_reference_fonts_and_split_boxes(self) -> None:
         slide = compose.normalize_slide(
             {
@@ -528,8 +560,8 @@ class ComposeTests(unittest.TestCase):
         self.assertFalse(any(obj.get("infinityLayerRole") == "page" for obj in objects))
         heading = next(obj for obj in texts if obj.get("infinityLayerRole") == "heading")
         body = next(obj for obj in texts if obj.get("infinityLayerRole") == "body")
-        self.assertGreaterEqual(heading["fontSize"], 64)
-        self.assertGreaterEqual(body["fontSize"], 28)
+        self.assertGreaterEqual(heading["fontSize"], 80)
+        self.assertGreaterEqual(body["fontSize"], 36)
         self.assertEqual(body["fontWeight"], "normal")
         self.assertGreaterEqual(body["top"], heading["top"] + heading["height"])
         numbered = compose.build_fabric(
