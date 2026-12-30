@@ -141,6 +141,13 @@ def _humanize_slide(
             next_item = dict(item)
             if next_item.get("kind") == "code":
                 next_item["text"] = str(next_item.get("text") or "").strip()[:480]
+            elif next_item.get("kind") == "chart":
+                next_item["series"] = compose.chart_series(next_item.get("series"))
+                next_item["chartType"] = compose.chart_type(next_item.get("chartType"))
+            elif next_item.get("kind") == "table":
+                columns, rows = compose.table_data(next_item.get("columns"), next_item.get("rows"))
+                next_item["columns"] = columns
+                next_item["rows"] = rows
             elif next_item.get("kind") not in {"image", "illustration"}:
                 next_item["text"] = compose.clean_copy(str(next_item.get("text") or ""))
                 next_item["about"] = compose.clean_copy(str(next_item.get("about") or ""))
@@ -195,9 +202,9 @@ def _spread(
         about = copy["about"]
         if not heading:
             heading = _short(about or (unused.pop(0) if unused else topic), 56)
-        if not about and unused:
+        if not about and unused and not compose.has_visual_payload(slide):
             about = unused.pop(0)
-        elif not about and heading:
+        elif not about and heading and not compose.has_visual_payload(slide):
             about = heading
             heading = _short(heading, 42)
         if heading.casefold() == about.casefold() and about:
@@ -314,10 +321,12 @@ def _write_copy(
                 heading_done = True
             elif item.get("kind") in {"code", "mark"}:
                 continue
-            elif not about_done and item.get("kind") in {"body", "list", "quote", "cta", "card"}:
-                item["kind"] = "card" if item.get("kind") == "card" else body_kind
+            elif not about_done and item.get("kind") in {"body", "list", "quote", "cta"}:
+                item["kind"] = body_kind
                 item["text"] = about
                 about_done = True
+            elif item.get("kind") == "card":
+                continue
             elif about_done and item.get("kind") in {"body", "list", "quote", "cta"} and str(item.get("text") or "").strip().casefold() == about.casefold():
                 item["text"] = ""
     if heading and not heading_done:
@@ -326,7 +335,7 @@ def _write_copy(
             "box": {"x": 0.08, "y": 0.12, "w": 0.84, "h": 0.28},
             "items": [{"kind": "heading", "text": heading}],
         })
-    if about and not about_done:
+    if about and not about_done and not compose.has_visual_payload({**slide, "groups": groups}):
         groups.append({
             "id": "cta" if body_kind == "cta" else "paragraph",
             "box": {"x": 0.08, "y": 0.46, "w": 0.84, "h": 0.28},
@@ -347,6 +356,8 @@ def _copy_of(slide: dict[str, Any]) -> dict[str, str]:
                 kind = str(item.get("kind") or "body")
                 if not about:
                     about = str(item.get("text") or item.get("about") or "").strip()
+            if not about and item.get("kind") in {"chart", "table", "metric"}:
+                about = str(slide.get("about") or "").strip()
     return {"heading": heading, "about": about, "kind": kind}
 
 

@@ -193,13 +193,21 @@ Rules:
 - Fonts only from the allowed list. Keep the proposed pair unless it is missing.
 - For a carousel, keep the proposed variation: split, stylistic, or minimalism. Rebuild every slide in that one variation.
 - Every group needs an exact box in canvas fractions from 0 to 1.
-- Leave text fields empty. Later copy will fill them. Still reserve one heading and one body or list slot with enough height. Place the body close under the heading, with only a small gap.
-- One idea per slide. Do not add kicker, caption, label, mark, metric, slide numbers, idea numbers, or a second heading or body block.
+- Leave text fields empty. Later copy will fill them. Still reserve one heading. Add a body or list close under the heading when the slide needs a sentence. A chart, table, or comparison can replace the body.
+- One idea per slide. Do not add kicker, caption, label, mark, slide numbers, idea numbers, or a second heading or body block.
 - Image prompts are English searches for the photograph or object that belongs in that crop. No letters in the prompt.
-- Use kind image for photographs. Use kind illustration only if the reference uses a small isolated object, and only when it belongs to the topic.
+- Use kind image for photographs. Use kind illustration when a small isolated object or simple drawing explains the idea better than a photograph.
+- When the brief needs it, add the visual that carries the idea:
+  - kind chart with chartType bar and empty series, only when the brief has real numbers to compare
+  - kind table with empty columns and rows, when several facts share the same fields
+  - two kind card groups, when the idea is A versus B
+  - kind metric, when one real number from the brief is the point of the slide
+  - kind list, when the idea is a short set of steps or parts
+- Use at most one of chart, table, comparison, or photo on a slide. An illustration may sit beside them.
+- Do not invent statistics. If the brief has no numbers, do not add a chart or metric.
 - Set rounded true or false on photos to match the reference crop.
 - Full-bleed photos are allowed when the reference uses them. Keep text off the photo unless the reference places type on a quiet area of the image.
-- If the brief is a guide, each middle slide is one step. If it asks for sources, one slide is a source list. If it is about code, code is its own kind code group.
+- If the brief is a guide, each middle slide is one step. If it asks for sources, one slide is a source list. If it is about code, code is its own kind code group. If it compares options, one slide is a comparison. If it has numbers or a table, one slide can be a chart or table.
 - Do not add slide numbers, page counters, idea counters such as Idea 02, or decorative filler.
 - A carousel is a vertical social card. A presentation is 16:9.
 - Return exactly the requested number of slides.
@@ -219,6 +227,11 @@ Rules:
 - Each slide finishes one complete thought. Spread the brief across slides. Do not dump every fact on slide 1.
 - Slide 1 is a hook. Middle slides carry one idea each.
 - Fill only the first heading and the first body, list, quote, cta, or code. Leave kickers, captions, labels, marks, and any extra heading or body empty.
+- If the slide has a chart, fill series with labels and numbers from the brief only. If the brief has no numbers, leave series empty.
+- If the slide has a table, fill columns and rows from the brief only.
+- If the slide has two cards, write the two sides of the comparison.
+- If the slide has a metric, write only a real number from the brief.
+- Keep illustration prompts as English object searches, with no letters.
 - For a carousel the last slide is a CTA. For a presentation the last slide is thanks.
 - Thanks is only the heading. The last body must say something concrete about the topic.
 - Write only words the audience should read. Ignore placeholder or instructional text from the design plan. Never describe the slide role, never write intros such as вводная часть презентации or первые две идеи, and never write labels such as Идея 02.
@@ -228,6 +241,7 @@ Rules:
 - Headings stay short. Body is one paragraph or a real short list of 2 to 7 items.
 - Write like a person. No em dashes, en dashes, quotation marks, or filler lists.
 - Keep code in kind code. Keep a guide as steps. Keep sources as a readable list of names from the brief.
+- Keep chart numbers, table cells, and comparison cards faithful to the brief. Do not invent missing values.
 - Every sentence must be complete and grammatical. Do not smash two thoughts into one broken line.
 - Write one heading and one body. Do not repeat the same sentence in another group.
 """
@@ -344,7 +358,7 @@ def write_copy(
                             "groups": [
                                 {
                                     "id": group.get("id"),
-                                    "items": [{"kind": item.get("kind"), "prompt": item.get("prompt"), "text": item.get("text")} for item in group.get("items") or []],
+                                    "items": [_copy_slot(item) for item in group.get("items") or []],
                                 }
                                 for group in slide.get("groups") or []
                             ],
@@ -633,9 +647,28 @@ def _merge_copy(planned: dict[str, Any], written: dict[str, Any], fmt: str, inde
             next_item = dict(item)
             update = source_items[offset] if offset < len(source_items) else {}
             written_text = str(update.get("text") or "").strip()
-            if next_item.get("kind") not in {"image", "illustration"} and written_text and not orchestrate.is_meta_copy(written_text):
+            kind = str(next_item.get("kind") or "")
+            if kind == "chart":
+                series = compose.chart_series(update.get("series") or next_item.get("series"))
+                next_item["series"] = series
+                if update.get("chartType"):
+                    next_item["chartType"] = compose.chart_type(update.get("chartType"))
+            elif kind == "table":
+                columns, rows = compose.table_data(
+                    update.get("columns") or next_item.get("columns"),
+                    update.get("rows") or next_item.get("rows"),
+                )
+                next_item["columns"] = columns
+                next_item["rows"] = rows
+            elif kind == "card":
+                written_about = str(update.get("about") or "").strip()
+                if written_text and not orchestrate.is_meta_copy(written_text):
+                    next_item["text"] = written_text
+                if written_about and not orchestrate.is_meta_copy(written_about):
+                    next_item["about"] = written_about
+            elif kind not in {"image", "illustration"} and written_text and not orchestrate.is_meta_copy(written_text):
                 next_item["text"] = written_text
-            elif next_item.get("kind") not in {"image", "illustration"} and orchestrate.is_meta_copy(next_item.get("text")):
+            elif kind not in {"image", "illustration"} and orchestrate.is_meta_copy(next_item.get("text")):
                 next_item["text"] = ""
             items.append(next_item)
         groups.append({**group, "items": items})
@@ -651,6 +684,8 @@ def _merge_copy(planned: dict[str, Any], written: dict[str, Any], fmt: str, inde
 _BRIEF_GUIDE = re.compile(r"(?i)\b(гайд|guide|how to|как сделать|tutorial|инструкц|шаг(?:и|ов)?|roadmap)\b")
 _BRIEF_SOURCE = re.compile(r"(?i)\b(источник|источники|sources?|ссылк|литератур|references?)\b")
 _BRIEF_CODE = re.compile(r"(?i)\b(код|code|python|javascript|typescript|rust|sql|api|функци|function)\b")
+_BRIEF_COMPARE = re.compile(r"(?i)\b(сравн\w*|versus|vs|против|до и после|before and after)\b")
+_BRIEF_DATA = re.compile(r"(?i)\b(метрик\w*|статист\w*|график\w*|диаграмм\w*|таблиц\w*|отчет\w*|отчёт\w*|продаж\w*|процент\w*|chart|table|data|kpi)\b")
 
 
 def brief_form(topic: str) -> str:
@@ -661,7 +696,25 @@ def brief_form(topic: str) -> str:
         return "sources"
     if _BRIEF_GUIDE.search(blob):
         return "guide"
+    if _BRIEF_COMPARE.search(blob):
+        return "compare"
+    if _BRIEF_DATA.search(blob):
+        return "data"
     return "story"
+
+
+def _copy_slot(item: dict[str, Any]) -> dict[str, Any]:
+    slot = {"kind": item.get("kind"), "prompt": item.get("prompt"), "text": item.get("text")}
+    kind = str(item.get("kind") or "")
+    if kind == "chart":
+        slot["chartType"] = item.get("chartType") or "bar"
+        slot["series"] = item.get("series") or []
+    elif kind == "table":
+        slot["columns"] = item.get("columns") or []
+        slot["rows"] = item.get("rows") or []
+    elif kind == "card":
+        slot["about"] = item.get("about") or ""
+    return slot
 
 
 def fill_objects(

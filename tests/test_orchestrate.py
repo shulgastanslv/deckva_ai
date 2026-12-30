@@ -239,6 +239,29 @@ class OrchestrateTests(unittest.TestCase):
         self.assertTrue(orchestrate.is_meta_copy("Первые две идеи включают природу и поезд"))
         self.assertTrue(orchestrate.is_meta_copy("Третья и четвертая идеи предлагают лагерь"))
 
+    def test_keeps_chart_when_copy_is_rewritten(self) -> None:
+        slides = orchestrate.run(
+            [
+                {
+                    "heading": "Продажи выросли",
+                    "about": "",
+                    "groups": [
+                        {"id": "heading", "box": {"x": 0.08, "y": 0.10, "w": 0.70, "h": 0.18}, "items": [{"kind": "heading", "text": "Продажи выросли"}]},
+                        {"id": "chart", "box": {"x": 0.08, "y": 0.34, "w": 0.70, "h": 0.50}, "items": [{"kind": "chart", "chartType": "bar", "series": [{"label": "Весна", "value": 12}, {"label": "Лето", "value": 18}]}]},
+                    ],
+                },
+                _slide("Каналы", "Сайт и магазин"),
+                _slide("Спасибо", "Сверьте цифры с отчётом"),
+            ],
+            fmt="presentation",
+            language="ru",
+            topic="продажи 12 и 18",
+            rewrite=False,
+        )
+        chart = next(item for group in slides[0]["groups"] for item in group.get("items") or [] if item.get("kind") == "chart")
+        self.assertEqual([point["label"] for point in chart["series"]], ["Весна", "Лето"])
+        self.assertEqual(slides[-1]["heading"], "Спасибо")
+
     def test_code_brief_keeps_code_kind(self) -> None:
         slides = orchestrate.shape_for_brief(
             [{

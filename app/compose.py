@@ -98,6 +98,7 @@ FONTS = (
     "Noto Serif Georgian",
 )
 _MEDIA_KINDS = {"image", "illustration"}
+_DATA_KINDS = {"chart", "table"}
 _HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
 _FALLBACK = {
     "bg": "#F0EEE9",
@@ -136,8 +137,9 @@ _PAGE_PAD = re.compile(r"^0\d$")
 _PAGE_NUM = re.compile(r"^\d{1,2}$")
 _PAGE_SEQ = re.compile(r"^(?:0?\d{1,2})(?:\s+0?\d{1,2}){1,}$")
 _IDEA_LABEL = re.compile(r"(?i)^(?:идея|idea|шаг|step|пункт|point|слайд|slide)\s*[#:]?\s*0*\d{1,2}\.?$")
-_NOISE_KINDS = {"kicker", "caption", "label", "mark", "metric"}
-_BODY_KINDS = {"body", "list", "quote", "cta", "card"}
+_NOISE_KINDS = {"kicker", "caption", "label", "mark"}
+_BODY_KINDS = {"body", "list", "quote", "cta"}
+_LOCKED_ROLES = {"chart", "table", "page"}
 _META_COPY = re.compile(
     r"(?i)("
     r"concluding slide|wrapping up the presentation|encouraging thank|"
@@ -273,6 +275,69 @@ def default_box() -> dict[str, float]:
     return {"x": x, "y": y, "w": w, "h": h}
 
 
+def _chart_value(raw: object) -> float | None:
+    if isinstance(raw, bool) or raw is None:
+        return None
+    if isinstance(raw, (int, float)):
+        return float(raw)
+    text = str(raw).strip().replace("%", "").replace(",", ".")
+    if not text:
+        return None
+    try:
+        return float(text)
+    except ValueError:
+        return None
+
+
+def chart_series(raw: object) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    if not isinstance(raw, list):
+        return out
+    for entry in raw[:8]:
+        label = ""
+        value: float | None = None
+        if isinstance(entry, dict):
+            label = clean_copy(str(entry.get("label") or entry.get("name") or entry.get("text") or ""))
+            value = _chart_value(entry.get("value") if "value" in entry else entry.get("y"))
+        elif isinstance(entry, (list, tuple)) and len(entry) >= 2:
+            label = clean_copy(str(entry[0]))
+            value = _chart_value(entry[1])
+        if value is None:
+            continue
+        out.append({"label": (label or str(len(out) + 1))[:40], "value": value})
+    return out
+
+
+def chart_type(raw: object) -> str:
+    name = str(raw or "bar").strip().lower()
+    if name in {"pie", "donut", "share", "doughnut"}:
+        return "share"
+    if name in {"line", "trend"}:
+        return "line"
+    return "bar"
+
+
+def table_data(columns_raw: object, rows_raw: object) -> tuple[list[str], list[list[str]]]:
+    columns = [clean_copy(str(item))[:40] for item in (columns_raw or []) if str(item).strip()][:4] if isinstance(columns_raw, list) else []
+    rows: list[list[str]] = []
+    if isinstance(rows_raw, list):
+        for row in rows_raw[:6]:
+            cells: list[str] = []
+            if isinstance(row, dict):
+                source = [row.get(column) for column in columns] if columns else list(row.values())
+                cells = [clean_copy(str(item or ""))[:40] for item in source]
+            elif isinstance(row, list):
+                cells = [clean_copy(str(item or ""))[:40] for item in row[:4]]
+            if any(cells):
+                rows.append(cells)
+    width = max([len(columns), *[len(row) for row in rows]], default=0)
+    width = min(4, width)
+    if width:
+        columns = (columns + [""] * width)[:width]
+        rows = [(row + [""] * width)[:width] for row in rows]
+    return columns, rows
+
+
 def looks_like_list(text: str) -> bool:
     lines = [line.strip() for line in str(text or "").splitlines() if line.strip()]
     return len(lines) >= 2 and sum(1 for line in lines if _LIST_LINE.match(line)) >= 2
@@ -305,7 +370,12 @@ def _item(raw: object, fmt: str) -> dict[str, Any] | None:
         kind = "code"
     if kind in {"aside", "note", "annotation"}:
         kind = "mark"
-    if kind not in _TEXT_KINDS | _MEDIA_KINDS | {"card", "shape"}:
+    if kind in {"graph", "bar", "bars", "plot", "pie", "donut"}:
+        data = {**data, "chartType": data.get("chartType") or kind}
+        kind = "chart"
+    if kind in {"grid", "matrix"}:
+        kind = "table"
+    if kind not in _TEXT_KINDS | _MEDIA_KINDS | _DATA_KINDS | {"card", "shape"}:
         return None
     sizes = _SIZE.get(fmt) or _SIZE["carousel"]
     text = str(data.get("text") or data.get("title") or data.get("code") or "").strip()
@@ -331,6 +401,15 @@ def _item(raw: object, fmt: str) -> dict[str, Any] | None:
         item["rounded"] = bool(data.get("rounded") or data.get("radius"))
     if kind in _MEDIA_KINDS and not item["prompt"] and not item["src"]:
         return None
+    if kind == "chart":
+        item["chartType"] = chart_type(data.get("chartType") or data.get("type"))
+        item["series"] = chart_series(data.get("series") or data.get("values") or data.get("points"))
+        item["text"] = clean_copy(str(data.get("text") or ""))[:80]
+    if kind == "table":
+        columns, rows = table_data(data.get("columns") or data.get("headers"), data.get("rows"))
+        item["columns"] = columns
+        item["rows"] = rows
+        item["text"] = clean_copy(str(data.get("text") or ""))[:80]
     if kind == "body" and looks_like_list(item["text"]):
         item["kind"] = "list"
         item["text"] = _list_text(item["text"])
@@ -340,8 +419,6 @@ def _item(raw: object, fmt: str) -> dict[str, Any] | None:
         item["kind"] = "code"
         item["font"] = "code"
         item["text"] = _FENCE.sub(lambda match: match.group(1).strip(), item["text"]).strip()[:480]
-    if kind == "card" and not item["text"] and not item["about"]:
-        return None
     return item
 
 
@@ -378,6 +455,8 @@ def normalize_slide(raw: object, index: int, fmt: str) -> dict[str, Any]:
             groups.append({"id": "copy", "box": default_box(), "items": [item for item in items if item]})
     heading = next((item["text"] for group in groups for item in group["items"] if item["kind"] == "heading"), "")
     about = next((item["text"] for group in groups for item in group["items"] if item["kind"] in {"body", "quote", "list"}), "")
+    if not about:
+        about = _visual_about(groups)
     media_items = [item for group in groups for item in group["items"] if item["kind"] in _MEDIA_KINDS]
     image = next((item for item in media_items if item["kind"] == "image"), None) or next(iter(media_items), None)
     packed = {
@@ -427,7 +506,7 @@ def without_page_marks(slide: dict[str, Any]) -> dict[str, Any]:
     if is_page_mark(heading):
         packed["heading"] = next((item["text"] for group in groups for item in group.get("items") or [] if item.get("kind") == "heading"), "")
     if is_page_mark(about):
-        packed["about"] = next((item["text"] for group in groups for item in group.get("items") or [] if item.get("kind") in {"body", "quote", "list"}), "")
+        packed["about"] = next((item["text"] for group in groups for item in group.get("items") or [] if item.get("kind") in {"body", "quote", "list"}), "") or _visual_about(groups)
     return packed
 
 
@@ -453,6 +532,49 @@ def _kept_copy(text: object, box: dict[str, Any] | None = None, kind: str = "") 
     return value
 
 
+def _visual_about(groups: list[dict[str, Any]]) -> str:
+    cards = [
+        str(item.get("about") or item.get("text") or "").strip()
+        for group in groups
+        for item in group.get("items") or []
+        if item.get("kind") == "card"
+    ]
+    if any(cards):
+        return " ".join(part for part in cards if part)
+    for group in groups:
+        for item in group.get("items") or []:
+            if item.get("kind") == "table":
+                rows = item.get("rows") if isinstance(item.get("rows"), list) else []
+                cells = [str(cell).strip() for row in rows if isinstance(row, list) for cell in row if str(cell).strip()]
+                if cells:
+                    return ", ".join(cells[:6])
+            if item.get("kind") == "chart":
+                labels = [str(point.get("label") or "").strip() for point in item.get("series") or [] if isinstance(point, dict)]
+                if any(labels):
+                    return ", ".join(label for label in labels if label)
+            if item.get("kind") == "metric" and str(item.get("text") or "").strip():
+                return str(item.get("text") or "").strip()
+    return ""
+
+
+def has_visual_payload(slide: dict[str, Any]) -> bool:
+    cards = 0
+    for group in slide.get("groups") or []:
+        for item in group.get("items") or []:
+            kind = str(item.get("kind") or "")
+            if kind == "chart" and chart_series(item.get("series")):
+                return True
+            if kind == "table":
+                _columns, rows = table_data(item.get("columns"), item.get("rows"))
+                if rows:
+                    return True
+            if kind == "card":
+                cards += 1
+            if kind == "metric" and str(item.get("text") or "").strip():
+                return True
+    return cards >= 2
+
+
 def without_extra_copy(slide: dict[str, Any]) -> dict[str, Any]:
     groups_in = slide.get("groups") if isinstance(slide.get("groups"), list) else []
     has_heading = any(
@@ -462,14 +584,24 @@ def without_extra_copy(slide: dict[str, Any]) -> dict[str, Any]:
         if not _noise_text(item.get("text"), group.get("box") if isinstance(group.get("box"), dict) else {}, str(item.get("kind") or ""))
     )
     has_body = any(
-        str(item.get("kind") or "") in _BODY_KINDS
+        str(item.get("kind") or "") in _BODY_KINDS | {"card"}
         for group in groups_in
         for item in group.get("items") or []
         if not _noise_text(item.get("text"), group.get("box") if isinstance(group.get("box"), dict) else {}, str(item.get("kind") or ""))
     )
+    planned_cards = sum(
+        1
+        for group in groups_in
+        for item in group.get("items") or []
+        if str(item.get("kind") or "") == "card"
+    )
     heading_kept = False
     body_kept = False
     code_kept = False
+    chart_kept = False
+    table_kept = False
+    metric_kept = False
+    cards_kept = 0
     groups: list[dict[str, Any]] = []
     for group in groups_in:
         box = group.get("box") if isinstance(group.get("box"), dict) else {}
@@ -500,8 +632,24 @@ def without_extra_copy(slide: dict[str, Any]) -> dict[str, Any]:
                 if code_kept:
                     continue
                 code_kept = True
+            elif kind == "chart":
+                if chart_kept:
+                    continue
+                chart_kept = True
+            elif kind == "table":
+                if table_kept:
+                    continue
+                table_kept = True
+            elif kind == "metric":
+                if metric_kept:
+                    continue
+                metric_kept = True
+            elif kind == "card":
+                if cards_kept >= 2:
+                    continue
+                cards_kept += 1
             elif kind in _BODY_KINDS:
-                if body_kept:
+                if planned_cards >= 2 or body_kept:
                     continue
                 body_kept = True
             else:
@@ -510,12 +658,12 @@ def without_extra_copy(slide: dict[str, Any]) -> dict[str, Any]:
         if items:
             groups.append({**group, "items": items})
     heading = next((str(item.get("text") or "").strip() for group in groups for item in group.get("items") or [] if item.get("kind") == "heading"), "")
-    about = next((str(item.get("text") or item.get("about") or "").strip() for group in groups for item in group.get("items") or [] if item.get("kind") in _BODY_KINDS), "")
+    about = next((str(item.get("text") or item.get("about") or "").strip() for group in groups for item in group.get("items") or [] if item.get("kind") in _BODY_KINDS | {"card"}), "")
     return {
         **slide,
         "groups": groups,
         "heading": heading or _kept_copy(slide.get("heading")),
-        "about": about or _kept_copy(slide.get("about")),
+        "about": about or _visual_about(groups) or _kept_copy(slide.get("about")),
     }
 
 
@@ -686,6 +834,117 @@ def compose_shape_fill(item: dict[str, Any], palette: dict[str, str]) -> str:
     return palette["accent"]
 
 
+def _format_value(value: float) -> str:
+    if float(value).is_integer():
+        return str(int(value))
+    return f"{value:.1f}".rstrip("0").rstrip(".")
+
+
+def _chart_objects(
+    item: dict[str, Any],
+    gx: float,
+    gy: float,
+    gw: float,
+    gh: float,
+    palette: dict[str, str],
+    fonts: dict[str, str],
+    group_id: str,
+    object_id: str,
+    fmt: str,
+) -> list[dict[str, Any]]:
+    series = chart_series(item.get("series"))
+    if not series:
+        return []
+    objects: list[dict[str, Any]] = []
+    kind = chart_type(item.get("chartType"))
+    label_size = 22 if fmt == "presentation" else 18
+    if kind == "share":
+        total = sum(max(0.0, point["value"]) for point in series) or 1.0
+        cursor = gx
+        bar_h = min(36.0, max(18.0, gh * 0.18))
+        bar_y = gy + 8
+        for index, point in enumerate(series):
+            width = max(8.0, gw * max(0.0, point["value"]) / total)
+            if cursor + width > gx + gw:
+                width = max(8.0, gx + gw - cursor)
+            objects.append(_rect(cursor, bar_y, width, bar_h, palette["accent"] if index % 2 == 0 else palette["secondary"], "chart", f"{object_id}-share-{index}", group_id, radius=4))
+            cursor += width
+        legend_y = bar_y + bar_h + 16
+        row_h = max(label_size * 1.4, (gy + gh - legend_y) / max(1, len(series)))
+        for index, point in enumerate(series):
+            text = f"{point['label']}  {_format_value(point['value'])}"
+            objects.append(_text(text, gx, legend_y + index * row_h, gw, row_h, label_size, palette["text"], fonts["body"], "chart", f"{object_id}-legend-{index}", group_id, align="left", weight="normal", kind="body"))
+        return objects
+    row_h = gh / max(1, len(series))
+    label_w = min(gw * 0.34, 220.0)
+    value_w = min(gw * 0.16, 88.0)
+    bar_max = max(24.0, gw - label_w - value_w - 16)
+    peak = max(abs(point["value"]) for point in series) or 1.0
+    for index, point in enumerate(series):
+        top = gy + index * row_h
+        text_h = min(row_h - 6, label_size * 1.3)
+        text_y = top + max(0.0, (row_h - text_h) / 2)
+        objects.append(_text(point["label"], gx, text_y, label_w, text_h, label_size, palette["text"], fonts["body"], "chart", f"{object_id}-label-{index}", group_id, align="left", weight="normal", kind="body"))
+        bar_h = min(22.0, max(10.0, row_h * 0.38))
+        bar_y = top + max(0.0, (row_h - bar_h) / 2)
+        bar_w = max(8.0, bar_max * abs(point["value"]) / peak)
+        objects.append(_rect(gx + label_w + 8, bar_y, bar_w, bar_h, palette["accent"], "chart", f"{object_id}-bar-{index}", group_id, radius=4))
+        objects.append(_text(_format_value(point["value"]), gx + label_w + bar_max + 12, text_y, value_w, text_h, label_size, palette["text"], fonts["body"], "chart", f"{object_id}-value-{index}", group_id, align="left", weight="bold", kind="body"))
+    return objects
+
+
+def _table_objects(
+    item: dict[str, Any],
+    gx: float,
+    gy: float,
+    gw: float,
+    gh: float,
+    palette: dict[str, str],
+    fonts: dict[str, str],
+    group_id: str,
+    object_id: str,
+    fmt: str,
+) -> list[dict[str, Any]]:
+    columns, rows = table_data(item.get("columns"), item.get("rows"))
+    if not rows:
+        return []
+    objects: list[dict[str, Any]] = []
+    header = any(columns)
+    line_count = len(rows) + (1 if header else 0)
+    row_h = gh / max(1, line_count)
+    col_w = gw / max(1, len(columns) or len(rows[0]))
+    size = 22 if fmt == "presentation" else 18
+    lines = ([columns] if header else []) + rows
+    for row_index, row in enumerate(lines):
+        top = gy + row_index * row_h
+        fill = palette["accent"] if header and row_index == 0 else palette["bg"]
+        text_color = palette["bg"] if header and row_index == 0 and abs(_luma(palette["accent"]) - _luma(palette["bg"])) >= 70 else palette["text"]
+        if header and row_index == 0 and text_color == palette["text"]:
+            fill = palette["secondary"]
+            text_color = palette["bg"] if abs(_luma(palette["secondary"]) - _luma(palette["bg"])) >= 70 else palette["text"]
+        objects.append(_rect(gx, top, gw, row_h, fill, "table", f"{object_id}-row-{row_index}", group_id, opacity=0.18 if not (header and row_index == 0) else 1, radius=0))
+        for col_index, cell in enumerate(row):
+            if not str(cell).strip():
+                continue
+            objects.append(_text(
+                str(cell),
+                gx + col_index * col_w + 10,
+                top + max(4.0, (row_h - size * 1.2) / 2),
+                max(24.0, col_w - 16),
+                max(size * 1.2, row_h - 8),
+                size,
+                text_color,
+                fonts["display"] if header and row_index == 0 else fonts["body"],
+                "table",
+                f"{object_id}-cell-{row_index}-{col_index}",
+                group_id,
+                align="left",
+                weight="bold" if header and row_index == 0 else "normal",
+                kind="body",
+            ))
+    return objects
+
+
 def slide_objects(meta: dict[str, Any], slide: dict[str, Any], index: int, total: int) -> list[dict[str, Any]]:
     fmt = str(meta.get("format") or "carousel")
     width, height = canvas_size(fmt)
@@ -720,6 +979,12 @@ def slide_objects(meta: dict[str, Any], slide: dict[str, Any], index: int, total
                     fit="contain" if illustration else "cover",
                     rounded=bool(item.get("rounded")) and not illustration,
                 ))
+                continue
+            if item["kind"] == "chart":
+                objects.extend(_chart_objects(item, gx, gy, gw, gh, palette, fonts, group_id, object_id, fmt))
+                continue
+            if item["kind"] == "table":
+                objects.extend(_table_objects(item, gx, gy, gw, gh, palette, fonts, group_id, object_id, fmt))
                 continue
             if item["kind"] in _TEXT_KINDS and not str(item.get("text") or "").strip():
                 continue
@@ -799,7 +1064,7 @@ def _text_overlap(left: dict[str, Any], right: dict[str, Any]) -> bool:
 
 def text_hits_photos(objects: list[dict[str, Any]]) -> bool:
     images = [obj for obj in objects if obj.get("type") == "image"]
-    texts = [obj for obj in objects if obj.get("type") == "textbox" and obj.get("infinityLayerRole") != "page"]
+    texts = [obj for obj in objects if obj.get("type") == "textbox" and obj.get("infinityLayerRole") not in _LOCKED_ROLES]
     return any(_text_overlap(text, image) for text in texts for image in images)
 
 
@@ -839,7 +1104,7 @@ def pull_copy_under_heading(objects: list[dict[str, Any]], gap: float) -> list[d
 def separate_text(objects: list[dict[str, Any]], height: int) -> list[dict[str, Any]]:
     texts = [
         obj for obj in objects
-        if obj.get("type") == "textbox" and obj.get("infinityLayerRole") != "page"
+        if obj.get("type") == "textbox" and obj.get("infinityLayerRole") not in _LOCKED_ROLES
     ]
     if not texts:
         return objects
@@ -1074,7 +1339,7 @@ def contrast_text_on_photos(objects: list[dict[str, Any]]) -> list[dict[str, Any
     if not images:
         return objects
     for obj in objects:
-        if obj.get("type") != "textbox" or obj.get("infinityLayerRole") == "page":
+        if obj.get("type") != "textbox" or obj.get("infinityLayerRole") in _LOCKED_ROLES:
             continue
         luma = None
         for image in images:

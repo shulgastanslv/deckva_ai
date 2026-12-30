@@ -305,6 +305,143 @@ class StructurePipelineTests(unittest.TestCase):
         self.assertNotIn("Идея 02", blob)
         self.assertNotIn("Поезд к морю", blob)
 
+    def test_director_keeps_chart_table_compare_and_illustration(self) -> None:
+        deck = {
+            "title": "Отчёт",
+            "direction": "quiet data",
+            "palette": {"bg": "#F4F1EA", "text": "#1A1A1A", "secondary": "#6B675F", "accent": "#C45A2A"},
+            "fonts": {"display": "Yeseva One", "body": "Golos Text"},
+            "slides": [
+                {
+                    "groups": [
+                        _slot("heading", {"x": 0.06, "y": 0.08, "w": 0.50, "h": 0.16}),
+                        {
+                            "id": "chart",
+                            "box": {"x": 0.06, "y": 0.30, "w": 0.56, "h": 0.58},
+                            "items": [{"kind": "chart", "chartType": "bar", "series": []}],
+                        },
+                        _slot("illustration", {"x": 0.70, "y": 0.12, "w": 0.20, "h": 0.18}, prompt="ceramic cup sticker"),
+                    ]
+                },
+                {
+                    "groups": [
+                        _slot("heading", {"x": 0.06, "y": 0.08, "w": 0.80, "h": 0.14}),
+                        {
+                            "id": "table",
+                            "box": {"x": 0.06, "y": 0.28, "w": 0.88, "h": 0.60},
+                            "items": [{"kind": "table", "columns": [], "rows": []}],
+                        },
+                    ]
+                },
+                {
+                    "groups": [
+                        _slot("heading", {"x": 0.06, "y": 0.08, "w": 0.80, "h": 0.14}),
+                        {"id": "left", "box": {"x": 0.06, "y": 0.30, "w": 0.42, "h": 0.50}, "items": [{"kind": "card", "text": "", "about": ""}]},
+                        {"id": "right", "box": {"x": 0.52, "y": 0.30, "w": 0.42, "h": 0.50}, "items": [{"kind": "card", "text": "", "about": ""}]},
+                    ]
+                },
+                {
+                    "groups": [
+                        _slot("heading", {"x": 0.10, "y": 0.36, "w": 0.80, "h": 0.28}),
+                    ]
+                },
+            ],
+        }
+        with patch.object(agent.llm, "chat_json", return_value=deck):
+            design = agent.choose_design(
+                topic="сравни продажи 12 и 18, таблица каналов",
+                answers=[],
+                language="ru",
+                fmt="presentation",
+                slides_count=4,
+                style_name=None,
+                brand=None,
+                references=["https://img.example/a.jpg"],
+            )
+        kinds = [
+            [item.get("kind") for group in slide["groups"] for item in group.get("items") or []]
+            for slide in design["slides"]
+        ]
+        self.assertIn("chart", kinds[0])
+        self.assertIn("illustration", kinds[0])
+        self.assertIn("table", kinds[1])
+        self.assertEqual(kinds[2].count("card"), 2)
+        self.assertIn("chart", agent._DIRECTOR_SYSTEM)
+        self.assertIn("table", agent._DIRECTOR_SYSTEM)
+        self.assertIn("illustration", agent._DIRECTOR_SYSTEM)
+
+    def test_write_copy_fills_chart_table_and_compare(self) -> None:
+        design = {
+            "title": "Отчёт",
+            "slides": [
+                compose.without_extra_copy(compose.normalize_slide({
+                    "groups": [
+                        {**_slot("heading", {"x": 0.06, "y": 0.08, "w": 0.50, "h": 0.16}), "id": "heading"},
+                        {"id": "chart", "box": {"x": 0.06, "y": 0.30, "w": 0.56, "h": 0.58}, "items": [{"kind": "chart", "chartType": "bar", "series": []}]},
+                    ]
+                }, 0, "presentation")),
+                compose.without_extra_copy(compose.normalize_slide({
+                    "groups": [
+                        {**_slot("heading", {"x": 0.06, "y": 0.08, "w": 0.80, "h": 0.14}), "id": "heading"},
+                        {"id": "table", "box": {"x": 0.06, "y": 0.28, "w": 0.88, "h": 0.60}, "items": [{"kind": "table", "columns": [], "rows": []}]},
+                    ]
+                }, 1, "presentation")),
+                compose.without_extra_copy(compose.normalize_slide({
+                    "groups": [
+                        {**_slot("heading", {"x": 0.06, "y": 0.08, "w": 0.80, "h": 0.14}), "id": "heading"},
+                        {"id": "left", "box": {"x": 0.06, "y": 0.30, "w": 0.42, "h": 0.50}, "items": [{"kind": "card", "text": "", "about": ""}]},
+                        {"id": "right", "box": {"x": 0.52, "y": 0.30, "w": 0.42, "h": 0.50}, "items": [{"kind": "card", "text": "", "about": ""}]},
+                    ]
+                }, 2, "presentation")),
+            ],
+        }
+        written = {
+            "title": "Отчёт",
+            "slides": [
+                {
+                    "heading": "Продажи выросли",
+                    "about": "",
+                    "groups": [
+                        {"id": "heading", "items": [{"kind": "heading", "text": "Продажи выросли"}]},
+                        {"id": "chart", "items": [{"kind": "chart", "series": [{"label": "Весна", "value": 12}, {"label": "Лето", "value": 18}]}]},
+                    ],
+                },
+                {
+                    "heading": "Каналы",
+                    "about": "",
+                    "groups": [
+                        {"id": "heading", "items": [{"kind": "heading", "text": "Каналы"}]},
+                        {"id": "table", "items": [{"kind": "table", "columns": ["Канал", "Доля"], "rows": [["Сайт", "40"], ["Магазин", "60"]]}]},
+                    ],
+                },
+                {
+                    "heading": "До и после",
+                    "about": "",
+                    "groups": [
+                        {"id": "heading", "items": [{"kind": "heading", "text": "До и после"}]},
+                        {"id": "left", "items": [{"kind": "card", "text": "До", "about": "Ручной учёт"}]},
+                        {"id": "right", "items": [{"kind": "card", "text": "После", "about": "Одна таблица"}]},
+                    ],
+                },
+            ],
+        }
+        with patch.object(agent.llm, "chat_json", return_value=written):
+            filled = agent.write_copy(
+                design,
+                topic="продажи 12 и 18, каналы сайт и магазин",
+                answers=[],
+                language="ru",
+                fmt="presentation",
+                brand=None,
+            )
+        chart = next(item for group in filled["slides"][0]["groups"] for item in group["items"] if item.get("kind") == "chart")
+        table = next(item for group in filled["slides"][1]["groups"] for item in group["items"] if item.get("kind") == "table")
+        cards = [item for group in filled["slides"][2]["groups"] for item in group["items"] if item.get("kind") == "card"]
+        self.assertEqual([point["value"] for point in chart["series"]], [12.0, 18.0])
+        self.assertEqual(table["columns"], ["Канал", "Доля"])
+        self.assertEqual(table["rows"][1], ["Магазин", "60"])
+        self.assertEqual([card["text"] for card in cards], ["До", "После"])
+
     def test_fabric_keeps_structure_positions(self) -> None:
         fabric = compose.build_fabric(
             {

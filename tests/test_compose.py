@@ -386,6 +386,66 @@ class ReadableLayoutTests(unittest.TestCase):
         self.assertGreaterEqual(gap, 16)
         self.assertLessEqual(gap, 28)
 
+    def test_chart_and_table_render_from_structure(self) -> None:
+        fabric = compose.build_fabric(
+            {"format": "presentation", "palette": {"bg": "#F4F1EA", "text": "#1A1A1A", "secondary": "#6B675F", "accent": "#C45A2A"}},
+            [
+                {
+                    "heading": "Продажи выросли",
+                    "about": "",
+                    "groups": [
+                        {"id": "heading", "box": {"x": 0.06, "y": 0.08, "w": 0.50, "h": 0.16}, "items": [{"kind": "heading", "text": "Продажи выросли"}]},
+                        {"id": "chart", "box": {"x": 0.06, "y": 0.30, "w": 0.70, "h": 0.56}, "items": [{"kind": "chart", "chartType": "bar", "series": [{"label": "Весна", "value": 12}, {"label": "Лето", "value": 18}]}]},
+                    ],
+                },
+                {
+                    "heading": "Каналы",
+                    "about": "",
+                    "groups": [
+                        {"id": "heading", "box": {"x": 0.06, "y": 0.08, "w": 0.80, "h": 0.14}, "items": [{"kind": "heading", "text": "Каналы"}]},
+                        {"id": "table", "box": {"x": 0.06, "y": 0.28, "w": 0.88, "h": 0.60}, "items": [{"kind": "table", "columns": ["Канал", "Доля"], "rows": [["Сайт", "40"], ["Магазин", "60"]]}]},
+                    ],
+                },
+                {
+                    "heading": "До и после",
+                    "about": "",
+                    "groups": [
+                        {"id": "heading", "box": {"x": 0.06, "y": 0.08, "w": 0.80, "h": 0.14}, "items": [{"kind": "heading", "text": "До и после"}]},
+                        {"id": "left", "box": {"x": 0.06, "y": 0.30, "w": 0.42, "h": 0.50}, "items": [{"kind": "card", "text": "До", "about": "Ручной учёт"}]},
+                        {"id": "right", "box": {"x": 0.52, "y": 0.30, "w": 0.42, "h": 0.50}, "items": [{"kind": "card", "text": "После", "about": "Одна таблица"}]},
+                    ],
+                },
+            ],
+        )
+        chart_bars = [obj for obj in fabric["slides"][0]["objects"] if obj.get("infinityLayerRole") == "chart" and obj.get("type") == "rect"]
+        chart_labels = [str(obj.get("text") or "") for obj in fabric["slides"][0]["objects"] if obj.get("infinityLayerRole") == "chart" and obj.get("type") == "textbox"]
+        table_cells = [str(obj.get("text") or "") for obj in fabric["slides"][1]["objects"] if obj.get("infinityLayerRole") == "table"]
+        compare = [str(obj.get("text") or "") for obj in fabric["slides"][2]["objects"] if obj.get("type") == "textbox"]
+        self.assertEqual(len(chart_bars), 2)
+        self.assertGreater(float(chart_bars[1]["width"]), float(chart_bars[0]["width"]))
+        self.assertIn("Весна", chart_labels)
+        self.assertIn("18", chart_labels)
+        self.assertIn("Канал", table_cells)
+        self.assertIn("Магазин", table_cells)
+        self.assertIn("До", compare)
+        self.assertIn("После", compare)
+        self.assertIn("Ручной учёт", compare)
+
+    def test_empty_chart_is_not_drawn(self) -> None:
+        fabric = compose.build_fabric(
+            {"format": "presentation", "palette": {"bg": "#F4F1EA", "text": "#1A1A1A", "secondary": "#6B675F", "accent": "#C45A2A"}},
+            [{
+                "heading": "Продажи",
+                "about": "Цифр в брифе нет",
+                "groups": [
+                    {"id": "heading", "box": {"x": 0.06, "y": 0.08, "w": 0.50, "h": 0.16}, "items": [{"kind": "heading", "text": "Продажи"}]},
+                    {"id": "chart", "box": {"x": 0.06, "y": 0.30, "w": 0.70, "h": 0.56}, "items": [{"kind": "chart", "chartType": "bar", "series": []}]},
+                    {"id": "body", "box": {"x": 0.06, "y": 0.88, "w": 0.50, "h": 0.08}, "items": [{"kind": "body", "text": "Цифр в брифе нет"}]},
+                ],
+            }],
+        )
+        self.assertFalse(any(obj.get("infinityLayerRole") == "chart" for obj in fabric["slides"][0]["objects"]))
+
     def test_dark_photo_is_detected(self) -> None:
         dark = Image.new("RGB", (80, 80), (8, 8, 10))
         lit = Image.new("RGB", (80, 80), (180, 160, 140))

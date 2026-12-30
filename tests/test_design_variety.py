@@ -80,6 +80,8 @@ class DesignReferenceTests(unittest.TestCase):
         self.assertEqual(agent.brief_form("гайд по керамике"), "guide")
         self.assertEqual(agent.brief_form("источники по цвету"), "sources")
         self.assertEqual(agent.brief_form("пример кода на python"), "code")
+        self.assertEqual(agent.brief_form("сравни продажи по каналам"), "compare")
+        self.assertEqual(agent.brief_form("таблица метрик за квартал"), "data")
 
 
 if __name__ == "__main__":
