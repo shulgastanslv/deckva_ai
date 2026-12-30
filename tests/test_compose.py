@@ -243,6 +243,7 @@ class ReadableLayoutTests(unittest.TestCase):
         )
         self.assertFalse(overlap)
         self.assertGreaterEqual(float(body["top"]), float(heading["top"]) + float(heading["height"]))
+        self.assertLessEqual(float(body["top"]) - (float(heading["top"]) + float(heading["height"])), 28)
 
     def test_copy_stays_in_director_boxes_beside_photo(self) -> None:
         image = Image.new("RGB", (240, 240), (40, 90, 70))
@@ -307,16 +308,12 @@ class ReadableLayoutTests(unittest.TestCase):
                 ],
             }],
         )
-        block = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("infinityLayerRole") == "code" and obj.get("type") == "rect")
+        blocks = [obj for obj in fabric["slides"][0]["objects"] if obj.get("infinityLayerRole") == "code" and obj.get("type") == "rect"]
         code = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("type") == "textbox" and obj.get("infinityLayerRole") == "code")
         body_size = compose._SIZE["presentation"]["body"]
-        self.assertFalse(block.get("rx"))
-        self.assertFalse(block.get("ry"))
-        self.assertNotEqual(str(block.get("fill") or "").upper(), "#000000")
-        self.assertNotEqual(str(block.get("fill") or "").upper(), "#000")
-        self.assertNotEqual(str(code.get("fill") or "").upper(), "#000000")
+        self.assertEqual(blocks, [])
+        self.assertEqual(code.get("fill"), "#351E28")
         self.assertEqual(int(code.get("fontSize") or 0), body_size)
-        self.assertLessEqual(float(block.get("height") or 0), float(code.get("height") or 0) + 40)
         self.assertEqual(code.get("fontFamily"), "JetBrains Mono")
         self.assertEqual(code.get("text"), "fn main() {}")
 
@@ -360,9 +357,11 @@ class ReadableLayoutTests(unittest.TestCase):
         )
         heading = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("infinityLayerRole") == "heading")
         body = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("infinityLayerRole") == "body")
+        gap = float(body["top"]) - (float(heading["top"]) + float(heading["height"]))
         self.assertAlmostEqual(float(heading["left"]) / 1920, 0.07, places=2)
         self.assertAlmostEqual(float(body["left"]) / 1920, 0.11, places=2)
-        self.assertAlmostEqual(float(body["top"]) / 1080, 0.58, places=2)
+        self.assertGreaterEqual(gap, 16)
+        self.assertLessEqual(gap, 28)
 
     def test_dark_photo_is_detected(self) -> None:
         dark = Image.new("RGB", (80, 80), (8, 8, 10))

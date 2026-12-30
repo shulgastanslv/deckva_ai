@@ -831,23 +831,7 @@ def _text(
     }
 
 
-def _near_black(color: str) -> bool:
-    return _luma(color) < 32
-
-
-def _code_plate(palette: dict[str, str]) -> tuple[str, str]:
-    fill = palette["text"]
-    ink = palette["bg"]
-    if _near_black(fill):
-        fill = palette["accent"] if not _near_black(palette["accent"]) else "#351E28"
-    if abs(_luma(fill) - _luma(ink)) < 70:
-        ink = "#F0EEE9" if _luma(fill) < 140 else "#351E28"
-    return fill, ink
-
-
 def _color_for(item: dict[str, Any], palette: dict[str, str]) -> str:
-    if item["kind"] == "code":
-        return _code_plate(palette)[1]
     fallback = palette["accent"] if item["kind"] in {"kicker", "metric", "cta", "mark"} else palette["text"]
     raw = str(item.get("color") or "")
     if _HEX.match(raw) and abs(_luma(raw) - _luma(palette["bg"])) >= 70:
@@ -923,21 +907,18 @@ def slide_objects(meta: dict[str, Any], slide: dict[str, Any], index: int, total
                 continue
             remain = max(16.0, limit - cursor)
             code = item["kind"] == "code"
-            code_pad = 16.0 if code else 0.0
-            text_w = max(24.0, inner_w - code_pad * 2)
+            text_w = max(24.0, inner_w)
             floor = _min_type("body" if code else str(item.get("kind") or "body"), fmt)
             wanted = max(floor, int(item["size"] or floor), (_SIZE.get(fmt) or _SIZE["carousel"])["body"] if code else floor)
-            size = _fit_size(item["text"], wanted, text_w, max(16.0, remain - code_pad * 2), floor, "body" if code else str(item.get("kind") or "body"))
-            text_h = _text_height(item["text"], size, text_w, str(item.get("kind") or "body"))
-            block_h = text_h + code_pad * 2
+            size = _fit_size(item["text"], wanted, text_w, remain, floor, "body" if code else str(item.get("kind") or "body"))
+            text_h = _text_height(item["text"], size, text_w, "body" if code else str(item.get("kind") or "body"))
+            block_h = text_h
             if cursor + block_h > limit and size > floor:
-                size = _fit_size(item["text"], size, text_w, max(16.0, limit - cursor - code_pad * 2), floor, str(item.get("kind") or "body"))
-                text_h = _text_height(item["text"], size, text_w, str(item.get("kind") or "body"))
-                block_h = text_h + code_pad * 2
+                size = _fit_size(item["text"], size, text_w, max(16.0, limit - cursor), floor, "body" if code else str(item.get("kind") or "body"))
+                text_h = _text_height(item["text"], size, text_w, "body" if code else str(item.get("kind") or "body"))
+                block_h = text_h
             if code:
-                fill, ink = _code_plate(palette)
-                objects.append(_rect(inner_x, cursor, inner_w, block_h, fill, "code", f"{object_id}-block", group_id))
-                objects.append(_text(item["text"], inner_x + code_pad, cursor + code_pad, text_w, text_h, size, ink, "JetBrains Mono", "code", object_id, group_id, align="left", weight="normal", kind="code"))
+                objects.append(_text(item["text"], _snap_px(inner_x, grid_px), _snap_px(cursor, grid_px), text_w, text_h, size, palette["text"], "JetBrains Mono", "code", object_id, group_id, align="left", weight="normal", kind="code"))
                 cursor += block_h + gap
                 continue
             font = fonts["display"] if item.get("font") == "display" or item.get("kind") in {"heading", "metric", "quote"} else fonts["body"]
@@ -980,6 +961,39 @@ def text_hits_photos(objects: list[dict[str, Any]]) -> bool:
     images = [obj for obj in objects if obj.get("type") == "image"]
     texts = [obj for obj in objects if obj.get("type") == "textbox" and obj.get("infinityLayerRole") != "page"]
     return any(_text_overlap(text, image) for text in texts for image in images)
+
+
+def _same_column(left: dict[str, Any], right: dict[str, Any]) -> bool:
+    overlap = min(float(left["left"]) + float(left["width"]), float(right["left"]) + float(right["width"])) - max(float(left["left"]), float(right["left"]))
+    if overlap <= 0:
+        return False
+    narrower = min(float(left["width"]), float(right["width"]))
+    return overlap >= narrower * 0.4
+
+
+def pull_copy_under_heading(objects: list[dict[str, Any]], gap: float) -> list[dict[str, Any]]:
+    headings = [obj for obj in objects if obj.get("type") == "textbox" and obj.get("infinityLayerRole") == "heading"]
+    copies = [
+        obj for obj in objects
+        if obj.get("type") == "textbox" and obj.get("infinityLayerRole") in {"body", "list", "quote", "cta", "code"}
+    ]
+    images = [obj for obj in objects if obj.get("type") == "image"]
+    for copy in copies:
+        partners = [
+            heading for heading in headings
+            if _same_column(heading, copy) and float(copy["top"]) >= float(heading["top"])
+        ]
+        if not partners:
+            continue
+        heading = max(partners, key=lambda item: float(item["top"]) + float(item["height"]))
+        target = float(heading["top"]) + float(heading["height"]) + gap
+        if float(copy["top"]) <= target + 4:
+            continue
+        probe = {**copy, "top": target}
+        if any(_text_overlap(probe, image) for image in images):
+            continue
+        copy["top"] = target
+    return objects
 
 
 def separate_text(objects: list[dict[str, Any]], height: int) -> list[dict[str, Any]]:
@@ -1256,6 +1270,8 @@ def build_fabric(meta: dict[str, Any], slides: list[dict[str, Any]]) -> dict[str
     fabric_slides = []
     for index, slide in enumerate(slides):
         objects = [_clamp_object(obj, width, height) for obj in slide_objects(meta, slide, index, len(slides))]
+        objects = pull_copy_under_heading(objects, 20.0 if fmt == "presentation" else 16.0)
+        objects = [_clamp_object(obj, width, height) for obj in objects]
         if fmt in _TIGHT_FORMATS:
             objects = separate_text(objects, height)
             objects = [_clamp_object(obj, width, height) for obj in objects]

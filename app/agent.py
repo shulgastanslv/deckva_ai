@@ -141,7 +141,7 @@ Rules:
 - Extract the palette from the chosen reference. Use those actual colors. Keep text readable against the background.
 - Fonts only from the allowed list. Match the reference mood: expressive display, calm body.
 - Every group needs an exact box in canvas fractions from 0 to 1.
-- Leave text fields empty. Later copy will fill them. Still reserve one heading and one body or list slot with enough height.
+- Leave text fields empty. Later copy will fill them. Still reserve one heading and one body or list slot with enough height. Place the body close under the heading, with only a small gap.
 - One idea per slide. Do not add kicker, caption, label, mark, metric, slide numbers, idea numbers, or a second heading or body block.
 - Image prompts are English searches for the photograph or object that belongs in that crop. No letters in the prompt.
 - Use kind image for photographs. Use kind illustration only if the reference uses a small isolated object, and only when it belongs to the topic.

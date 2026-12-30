@@ -247,11 +247,15 @@ class StructurePipelineTests(unittest.TestCase):
         )
         self.assertEqual(fabric["slides"][0]["background"], "#3E5348")
         heading = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("infinityLayerRole") == "heading")
+        body = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("infinityLayerRole") == "body")
         photo = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("type") == "image")
         width, height = compose.canvas_size("presentation")
+        gap = float(body["top"]) - (float(heading["top"]) + float(heading["height"]))
         self.assertAlmostEqual(float(heading["left"]) / width, 0.62, places=2)
         self.assertAlmostEqual(float(photo["width"]) / width, 0.58, places=2)
         self.assertAlmostEqual(float(photo["height"]) / height, 1.00, places=2)
+        self.assertGreaterEqual(gap, 16)
+        self.assertLessEqual(gap, 28)
 
 
 if __name__ == "__main__":
