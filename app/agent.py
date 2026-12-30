@@ -1,74 +1,22 @@
 """One brief in, layered Fabric slides out."""
 from __future__ import annotations
 
-import threading
-from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 import analyze as analyze_mod
 import brief as brief_mod
 import compose
-import config
+import director
+import fonts as fonts_mod
+import humanize
+import illustrate
 import intake
 import llm
 import media
 import models
-import orchestrator
 import pins
-import styles
-from search import search_arena_for_images, search_style_references
 
 _MAX_SLIDES = 12
-
-
-def _style_queries(style: str, fmt: str) -> list[str]:
-    fallback = [
-        f"{style} {fmt} design",
-        f"{style} layout",
-        f"{style} editorial",
-    ]
-    try:
-        raw = llm.chat_json(
-            system=(
-                "You collect visual references for a named design style. "
-                "Return JSON only: {\"queries\":[\"\",\"\",\"\"]}. "
-                "Each query is a short Are.na search for slides, posters, or layouts in that style. "
-                "Do not search for random photos."
-            ),
-            user=f"Style: {style}\nFormat: {fmt}",
-            temperature=0.2,
-            timeout=40,
-            title="style-reference-queries",
-            model=models.for_task("analyze"),
-        )
-    except Exception:
-        return fallback
-    queries = [str(item).strip() for item in (raw.get("queries") or []) if str(item).strip()]
-    return queries[:4] or fallback
-
-
-def _read_style_references(style: str, references: list[str]) -> str:
-    if not references:
-        return ""
-    try:
-        raw = llm.chat_json(
-            system=(
-                "Read the style references and describe the shared visual system. "
-                "Return JSON only: {\"notes\":\"\"}. "
-                "Cover layout, margins, type scale, photo crop, and contrast. Do not copy any words from the images."
-            ),
-            user=[
-                {"type": "text", "text": f"Requested style: {style}"},
-                *[{"type": "image_url", "image_url": {"url": url}} for url in references[:4]],
-            ],
-            temperature=0.2,
-            timeout=60,
-            title="style-reference-read",
-            model=models.for_task("vision"),
-        )
-    except Exception:
-        return ""
-    return str(raw.get("notes") or "").strip()[:800]
 
 
 def collect_style_references(
@@ -78,20 +26,13 @@ def collect_style_references(
     answers: list[str],
     fmt: str,
     references: list[str],
+    search_now: bool = False,
 ) -> tuple[str, list[str], str]:
-    style = styles.requested(topic, style_name, answers, fmt)
-    found = [item for item in references if item][:4]
-    if not style:
-        return "", found, ""
-    if not found:
-        token = config.optional_env("ARENA_TOKEN")
-        if token:
-            try:
-                found = search_style_references(_style_queries(style, fmt), 4, bearer_token=token)
-            except Exception:
-                found = []
-    notes = _read_style_references(style, found)
-    return style, found, notes
+    hint = str(style_name or "").strip()
+    found = [item for item in references if item][:8]
+    if search_now:
+        found = director.find_references(topic=topic, fmt=fmt, style_hint=hint or None, references=found)
+    return hint, found, ""
 
 
 def analyze(payload: dict[str, Any]) -> dict[str, Any]:
@@ -164,65 +105,55 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
     brand = str(payload.get("brand") or "").strip() or None
     style_name = str(payload.get("style_name") or "").strip() or None
     show_numbers = analyze_mod.parse_numbering(prepared.answers) is True
-    style, references, style_notes = collect_style_references(
+    style, references, _style_notes = collect_style_references(
         topic=prepared.topic,
         style_name=style_name,
         answers=prepared.answers,
         fmt=fmt,
         references=prepared.references,
+        search_now=True,
     )
-    design = orchestrator.plan_design(
+    design = director.choose_design(
         topic=prepared.topic,
         answers=prepared.answers,
-        assets=prepared.assets,
         language=prepared.language,
         fmt=fmt,
         slides_count=count,
         style_name=style or style_name,
         brand=brand,
         references=references,
-        style_notes=style_notes,
     )
-    design = orchestrator.write_groups(
+    design = director.write_copy(
         design,
         topic=prepared.topic,
         answers=prepared.answers,
-        assets=prepared.assets,
         language=prepared.language,
         fmt=fmt,
         brand=brand,
     )
+    design["fonts"] = fonts_mod.choose(
+        language=prepared.language,
+        current=design.get("fonts"),
+        direction=str(design.get("direction") or "Pinterest Style"),
+        topic=prepared.topic,
+    )
     design["slides"] = _pad_slides(design["slides"], count, fmt, prepared.topic)
     design["slides"] = _finish_thoughts(design["slides"], fmt)
     design["slides"] = _lock_copy(design["slides"], locked, fmt)
-    design["slides"] = _attach_user_images(design["slides"], prepared.assets)
-    if fmt == "carousel":
-        design["slides"], photo_filter = pins.search_pins(
-            design["slides"],
-            topic=prepared.topic,
-            assets=[*prepared.assets, *references],
-        )
-        design["slides"], _, pin_fonts = pins.convert_pins(design["slides"], language=prepared.language)
-        design["slides"] = _fill_missing_images(
-            design["slides"],
-            "carousel",
-            [*prepared.assets, *references],
-            prepared.topic,
-        )
-        design["photo_filter"] = photo_filter["id"]
-        if pin_fonts:
-            design["fonts"] = {**design["fonts"], **{key: pin_fonts[key] for key in ("display", "body") if pin_fonts.get(key)}}
-    else:
-        if fmt == "presentation":
-            design["slides"] = _ensure_images(design["slides"], prepared.topic, fmt)
-            design["slides"] = _mix_presentation_images(design["slides"], prepared.topic, prepared.assets)
-            design["slides"] = _fill_missing_images(design["slides"], "presentation", prepared.assets, prepared.topic)
-        else:
-            design["slides"] = _render_images(design["slides"], fmt, prepared.assets)
-        try:
-            design = orchestrator.place_text(design, language=prepared.language, fmt=fmt)
-        except Exception:
-            pass
+    design["slides"] = illustrate.plan(
+        design["slides"],
+        topic=prepared.topic,
+        language=prepared.language,
+        fmt=fmt,
+        motifs=design.get("motifs") if isinstance(design.get("motifs"), list) else [],
+    )
+    design["slides"] = pins.fill_objects(
+        design["slides"],
+        topic=prepared.topic,
+        fmt=fmt,
+        assets=prepared.assets,
+    )
+    design["slides"] = humanize.apply(design["slides"], fmt)
     design["slides"] = _lock_copy(design["slides"], locked, fmt)
     meta = {
         "title": design.get("title") or prepared.topic[:80],
@@ -232,11 +163,13 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
         "fonts": design["fonts"],
         "layer_direction": design.get("layer_direction") or "",
         "format": fmt,
-        "style": "pinterest" if fmt == "carousel" else str(design.get("style") or style_name or "custom"),
+        "style": "pinterest",
         "direction": design.get("direction") or "",
-        "from_pins": fmt == "carousel",
-        "photo_filter": design.get("photo_filter") or "",
-        "model": "are.na" if fmt == "carousel" else "mixed" if fmt == "presentation" else models.image_for(fmt),
+        "from_reference": True,
+        "reference": design.get("reference") or "",
+        "motifs": design.get("motifs") or [],
+        "photo_filter": "",
+        "model": "reference",
     }
     fabric = compose.build_fabric(meta, design["slides"])
     slides = [
@@ -260,7 +193,7 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
         "canvas": {"format": compose.canvas_id(fmt)},
         "media": {
             "kind": "image",
-            "model": "are.na" if fmt == "carousel" else "mixed" if fmt == "presentation" else models.image_for(fmt),
+            "model": "reference",
             "images": [{"url": slide.get("imageUrl"), "prompt": slide.get("imagePrompt")} for slide in slides if slide.get("imageUrl")],
         },
         "brief": {"answers": prepared.answers},
@@ -476,7 +409,7 @@ def _pad_slides(slides: list[dict[str, Any]], count: int, fmt: str, topic: str) 
     out = [dict(slide) for slide in slides]
     while len(out) < count:
         index = len(out)
-        out.append(compose.normalize_slide({"layout": "cover" if index == 0 else "stack", "heading": topic[:80]}, index, fmt))
+        out.append(compose.normalize_slide({"heading": topic[:80]}, index, fmt))
     return out[:count]
 
 
@@ -497,41 +430,6 @@ def _finish_thoughts(slides: list[dict[str, Any]], fmt: str) -> list[dict[str, A
             else:
                 groups.append({"id": "paragraph" if kind == "body" else "list", "box": {"x": 0.08, "y": 0.42, "w": 0.84, "h": 0.28}, "items": [item]})
         out.append(compose.normalize_slide({**slide, "groups": groups, "about": about or heading}, index, fmt))
-    return out
-
-
-def _fill_missing_images(slides: list[dict[str, Any]], fmt: str, assets: list[str], topic: str) -> list[dict[str, Any]]:
-    out = _clone_slides(slides)
-    used: set[str] = {
-        str(item.get("src") or "")
-        for slide in out
-        for group in slide.get("groups") or []
-        for item in group.get("items") or []
-        if item.get("kind") == "image" and item.get("src")
-    }
-    lock = threading.Lock()
-
-    def one(pair: tuple[int, dict[str, Any]]) -> tuple[int, dict[str, Any]]:
-        index, slide = pair
-        image = next((item for group in slide.get("groups") or [] for item in group.get("items") or [] if item.get("kind") == "image"), None)
-        if not image:
-            return index, slide
-        if image.get("src"):
-            slide["imageUrl"] = image.get("src")
-            return index, slide
-        prompt = str(image.get("prompt") or slide.get("imagePrompt") or slide.get("heading") or topic)
-        url = _generate_one({"prompt": prompt}, fmt, assets, topic) or _search_one(topic, str(slide.get("heading") or ""), prompt, used, lock)
-        if not url:
-            return index, slide
-        image["src"] = url
-        slide["imageUrl"] = url
-        return index, compose.normalize_slide(slide, index, fmt)
-
-    workers = min(6, max(1, len(out)))
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        filled = list(pool.map(one, list(enumerate(out))))
-    for index, slide in filled:
-        out[index] = slide
     return out
 
 
@@ -579,205 +477,9 @@ def _replace_kind(slide: dict[str, Any], kind: str, text: str, fmt: str, index: 
         groups.append({**group, "items": items})
     if not replaced:
         if not groups:
-            groups = [{"id": "copy", "box": compose.preset_groups("stack", fmt)[0]["box"], "items": []}]
+            groups = [{"id": "copy", "box": compose.default_box(), "items": []}]
         groups[0]["items"] = [{"kind": kind, "text": text, "size": 56 if kind == "heading" else 28, "align": "left", "weight": "bold" if kind == "heading" else "normal", "font": "display" if kind == "heading" else "body", "prompt": "", "src": "", "about": "", "color": ""}, *groups[0].get("items", [])]
     return compose.normalize_slide({**slide, "groups": groups}, index, fmt)
-
-
-def _attach_user_images(slides: list[dict[str, Any]], assets: list[str]) -> list[dict[str, Any]]:
-    pending = [item for item in assets if item]
-    if not pending:
-        return slides
-    out = []
-    cursor = 0
-    for slide in slides:
-        groups = []
-        used = False
-        for group in slide.get("groups") or []:
-            items = []
-            for item in group.get("items") or []:
-                next_item = dict(item)
-                if not used and next_item.get("kind") == "image" and cursor < len(pending):
-                    next_item["src"] = pending[cursor]
-                    cursor += 1
-                    used = True
-                items.append(next_item)
-            groups.append({**group, "items": items})
-        image = next((item.get("src") for group in groups for item in group.get("items") or [] if item.get("kind") == "image" and item.get("src")), "")
-        out.append({**slide, "groups": groups, "imageUrl": image or slide.get("imageUrl") or ""})
-    return out
-
-
-def _slide_image_prompt(slide: dict[str, Any], topic: str) -> str:
-    heading = str(slide.get("heading") or "").strip()
-    about = str(slide.get("about") or "").strip()
-    existing = str(slide.get("imagePrompt") or "").strip()
-    meaning = ". ".join(part for part in (existing, heading, about, topic) if part)
-    return meaning[:800] or topic
-
-
-def _ensure_images(slides: list[dict[str, Any]], topic: str, fmt: str) -> list[dict[str, Any]]:
-    out = []
-    for index, slide in enumerate(slides):
-        groups = [{**group, "items": [dict(item) for item in group.get("items") or []]} for group in slide.get("groups") or []]
-        prompt = _slide_image_prompt(slide, topic)
-        layout = str(slide.get("layout") or "")
-        if layout == "fullbleed":
-            layout = "split"
-            slide = {**slide, "layout": layout}
-        has_image = False
-        for group in groups:
-            items = list(group.get("items") or [])
-            if str(group.get("id") or "").startswith("media") and not any(item.get("kind") == "image" for item in items):
-                items.append({"kind": "image", "prompt": prompt, "src": "", "text": "", "about": "", "size": 28, "align": "left", "weight": "normal", "font": "body", "color": ""})
-            for item in items:
-                if item.get("kind") != "image":
-                    continue
-                has_image = True
-                if not str(item.get("prompt") or "").strip():
-                    item["prompt"] = prompt
-            group["items"] = items
-        if fmt == "presentation" and not has_image:
-            groups.append({
-                "id": "media",
-                "box": {"x": 0.54, "y": 0.16, "w": 0.40, "h": 0.68},
-                "items": [{"kind": "image", "prompt": prompt, "src": "", "text": "", "about": "", "size": 28, "align": "left", "weight": "normal", "font": "body", "color": ""}],
-            })
-        out.append(compose.normalize_slide({**slide, "groups": groups, "imagePrompt": prompt}, index, fmt))
-    return out
-
-
-def _clone_slides(slides: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    return [{**slide, "groups": [{**group, "items": [dict(item) for item in group.get("items") or []]} for group in slide.get("groups") or []]} for slide in slides]
-
-
-def _claim_url(url: str, used: set[str], lock: threading.Lock) -> bool:
-    if not url:
-        return False
-    with lock:
-        if url in used:
-            return False
-        used.add(url)
-        return True
-
-
-def _search_one(topic: str, heading: str, prompt: str, used: set[str], lock: threading.Lock | None = None) -> str:
-    token = config.optional_env("ARENA_TOKEN")
-    if not token:
-        return ""
-    held = lock or threading.Lock()
-    for _attempt in range(2):
-        with held:
-            exclude = set(used)
-        try:
-            found = search_arena_for_images(
-                topic,
-                6,
-                bearer_token=token,
-                image_prompt=prompt,
-                heading=heading,
-                exclude_urls=exclude,
-            )
-        except Exception:
-            return ""
-        for url in found:
-            if _claim_url(url, used, held):
-                return url
-    return ""
-
-
-def _generate_one(item: dict[str, Any], fmt: str, assets: list[str], topic: str) -> str:
-    prompt = _photo_prompt(str(item.get("prompt") or ""), topic or str(item.get("text") or ""))
-    try:
-        result = media.generate_image(
-            prompt,
-            model=models.image_for(fmt),
-            aspect_ratio=compose.aspect_for(fmt),
-            references=[asset for asset in assets if asset][:4],
-            resolution="2K",
-        )
-    except Exception:
-        return ""
-    images = result.get("images") or []
-    first = images[0] if images and isinstance(images[0], dict) else {}
-    url = str(first.get("url") or "")
-    if not url and first.get("b64_json"):
-        url = "data:image/png;base64," + str(first.get("b64_json"))
-    return url
-
-
-def _mix_presentation_images(slides: list[dict[str, Any]], topic: str, assets: list[str]) -> list[dict[str, Any]]:
-    jobs = compose.image_jobs(slides)
-    if not jobs:
-        return slides
-    out = _clone_slides(slides)
-    used: set[str] = {
-        str(item.get("src") or "")
-        for _slide_index, _group_index, _item_index, item in jobs
-        if item.get("src")
-    }
-    lock = threading.Lock()
-
-    def one(job: tuple[int, int, int, dict[str, Any]]) -> tuple[int, int, int, str]:
-        slide_index, group_index, item_index, item = job
-        current = out[slide_index]["groups"][group_index]["items"][item_index]
-        if current.get("src"):
-            return slide_index, group_index, item_index, str(current.get("src") or "")
-        heading = str(out[slide_index].get("heading") or "")
-        about = str(out[slide_index].get("about") or "")
-        prompt = str(item.get("prompt") or "").strip() or _slide_image_prompt(out[slide_index], topic)
-        current["prompt"] = prompt
-        url = _generate_one({"prompt": prompt, "text": about or heading}, "presentation", assets, topic)
-        if not url:
-            url = _search_one(topic, heading, prompt, used, lock)
-        if url:
-            _claim_url(url, used, lock)
-        return slide_index, group_index, item_index, url
-
-    workers = min(6, max(1, len(jobs)))
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        rendered = list(pool.map(one, jobs))
-    for slide_index, group_index, item_index, url in rendered:
-        if not url:
-            continue
-        out[slide_index]["groups"][group_index]["items"][item_index]["src"] = url
-        if not out[slide_index].get("imageUrl"):
-            out[slide_index]["imageUrl"] = url
-    return out
-
-
-def _render_images(slides: list[dict[str, Any]], fmt: str, assets: list[str]) -> list[dict[str, Any]]:
-    jobs = compose.image_jobs(slides)
-    if not jobs:
-        return slides
-    aspect = compose.aspect_for(fmt)
-    refs = [item for item in assets if item][:4]
-
-    def one(job: tuple[int, int, int, dict[str, Any]]) -> tuple[int, int, int, str]:
-        slide_index, group_index, item_index, item = job
-        prompt = _photo_prompt(str(item.get("prompt") or ""), str(item.get("text") or ""))
-        try:
-            result = media.generate_image(prompt, model=models.image_for(fmt), aspect_ratio=aspect, references=refs, resolution="2K")
-        except Exception:
-            return slide_index, group_index, item_index, ""
-        images = result.get("images") or []
-        first = images[0] if images and isinstance(images[0], dict) else {}
-        url = str(first.get("url") or "")
-        if not url and first.get("b64_json"):
-            url = "data:image/png;base64," + str(first.get("b64_json"))
-        return slide_index, group_index, item_index, url
-
-    workers = min(6, max(1, len(jobs)))
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        rendered = list(pool.map(one, jobs))
-    out = [{**slide, "groups": [{**group, "items": [dict(item) for item in group.get("items") or []]} for group in slide.get("groups") or []]} for slide in slides]
-    for slide_index, group_index, item_index, url in rendered:
-        if not url:
-            continue
-        out[slide_index]["groups"][group_index]["items"][item_index]["src"] = url
-        if not out[slide_index].get("imageUrl"):
-            out[slide_index]["imageUrl"] = url
-    return out
 
 
 def _photo_prompt(prompt: str, topic: str) -> str:

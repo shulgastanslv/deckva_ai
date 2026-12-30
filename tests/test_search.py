@@ -104,8 +104,15 @@ class ArenaSearchTests(unittest.TestCase):
                 return {"data": [_block("https://images.are.na/poster.jpg", title="brutalist poster layout")]}
 
         with patch("search.requests.get", return_value=FakeResponse()):
-            found = search.search_style_references(["brutalist presentation"], 1, bearer_token="token")
+            found = search.search_style_references(["brutalist presentation"], 1, bearer_token="token", page=1)
         self.assertEqual(found, ["https://images.are.na/poster.jpg"])
+
+    def test_design_queries_are_topic_specific(self) -> None:
+        queries = search.build_design_queries("керамическая мастерская", "carousel", "collage")
+        self.assertTrue(queries)
+        self.assertTrue(any("керамическая" in query or "мастерская" in query for query in queries))
+        self.assertTrue(any("collage" in query for query in queries))
+        self.assertTrue(all("pinterest" in query for query in queries))
 
 
 if __name__ == "__main__":

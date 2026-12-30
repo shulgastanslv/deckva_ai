@@ -5,7 +5,6 @@ import re
 from typing import Any
 
 import intent
-import palettes
 
 _SLIDES = re.compile(
     r"(?:на\s+)?(\d{1,2})\s*(?:слайд(?:а|ов)?|slides?|кадр(?:а|ов)?|страниц)",
@@ -58,7 +57,6 @@ def extract(text: str) -> dict[str, Any]:
     for name, markers in _COLORS:
         if any(marker in low for marker in markers):
             found["color"] = name
-            found["palette"] = palettes.pick(name)
             break
     handle = _HANDLE.search(raw)
     if handle:
@@ -89,8 +87,7 @@ def merge(payload: dict[str, Any], extracted: dict[str, Any]) -> dict[str, Any]:
         next_payload["slides_count"] = extracted["slides_count"]
     if extracted.get("brand") and not str(payload.get("brand") or "").strip():
         next_payload["brand"] = extracted["brand"]
-    if extracted.get("palette"):
-        next_payload["palette"] = extracted["palette"]
+    if extracted.get("color"):
         next_payload["color"] = extracted.get("color")
     if extracted.get("canvas") and not payload.get("canvas_format"):
         next_payload["canvas_format"] = extracted["canvas"]

@@ -8,7 +8,6 @@ from fastapi import HTTPException
 
 APP_DIR = Path(__file__).resolve().parent
 PROJECT_DIR = APP_DIR.parent
-STYLES_DIR = APP_DIR / "styles"
 PROMPTS_DIR = APP_DIR / "prompts"
 OUT_DIR = APP_DIR / "out"
 TEMPLATES_DIR = OUT_DIR / "templates"
@@ -24,7 +23,6 @@ OPENROUTER_URL = os.getenv("OPENROUTER_URL", f"{OPENROUTER_BASE}/chat/completion
 SIZE_FLOOR = {"heading": 56, "about": 32, "meta": 24, "arrow": 36}
 
 FONT_BAN = {
-    "Outfit": "Onest",
     "Archivo Black": "Unbounded",
     "Orbitron": "Unbounded",
     "Syne": "Unbounded",
@@ -36,8 +34,6 @@ FONT_BAN = {
     "Hind": "Manrope",
     "Tenor Sans": "Manrope",
     "Bodoni Moda": "Playfair Display",
-    "Fraunces": "Playfair Display",
-    "DM Sans": "Manrope",
     "collage_brackets": "Manrope",
     "bw_serif": "Literata",
     "bleed_meta": "Onest",
@@ -87,16 +83,42 @@ def openrouter_headers(*, title: str = "deckva") -> dict[str, str]:
 
 def google_font_url(family: str) -> str:
     name = family.replace(" ", "+")
-    if family in {"Cormorant Garamond", "Playfair Display", "Literata"}:
+    if family in {"Cormorant Garamond", "Playfair Display", "Literata", "Fraunces"}:
         q = f"family={name}:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700"
     elif family == "Unbounded":
         q = f"family={name}:wght@500;600;700;800"
     else:
         q = f"family={name}:wght@400;500;600;700;800"
-    return (
-        f"https://fonts.googleapis.com/css2?{q}"
-        f"&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext"
-    )
+    subset = "latin,latin-ext"
+    if family in {
+        "Inter", "Manrope", "Onest", "Unbounded", "Montserrat", "Rubik", "Nunito",
+        "Playfair Display", "Cormorant Garamond", "Literata",
+    }:
+        subset = "cyrillic,cyrillic-ext,latin,latin-ext"
+    script_subsets = {
+        "Noto Sans": "greek,latin,latin-ext",
+        "Noto Sans JP": "japanese,latin",
+        "Noto Serif JP": "japanese,latin",
+        "Noto Sans SC": "chinese-simplified,latin",
+        "Noto Serif SC": "chinese-simplified,latin",
+        "Noto Sans KR": "korean,latin",
+        "Noto Serif KR": "korean,latin",
+        "Noto Sans Arabic": "arabic,latin",
+        "Noto Naskh Arabic": "arabic,latin",
+        "Noto Sans Hebrew": "hebrew,latin",
+        "Noto Serif Hebrew": "hebrew,latin",
+        "Noto Sans Devanagari": "devanagari,latin",
+        "Noto Serif Devanagari": "devanagari,latin",
+        "Noto Sans Thai": "thai,latin",
+        "Noto Serif Thai": "thai,latin",
+        "Noto Sans Armenian": "armenian,latin",
+        "Noto Serif Armenian": "armenian,latin",
+        "Noto Sans Georgian": "georgian,latin",
+        "Noto Serif Georgian": "georgian,latin",
+    }
+    if family in script_subsets:
+        subset = script_subsets[family]
+    return f"https://fonts.googleapis.com/css2?{q}&display=swap&subset={subset}"
 
 
 def font_family_name(value: object) -> str:

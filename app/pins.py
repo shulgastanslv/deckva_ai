@@ -1,4 +1,4 @@
-"""Carousel pins: find a filtered Are.na photo, then convert it into Fabric layers."""
+"""Find or generate separate slide objects. Search first, generate only missing pieces."""
 from __future__ import annotations
 
 import threading
@@ -7,299 +7,138 @@ from typing import Any
 
 import compose
 import config
-import llm
 import media
 import models
-import search
 from search import search_arena_for_images
 
-_CHECK_SYSTEM = """Look at this image and decide if it can be a carousel background.
-Return JSON only: {"ok": true}
-ok is true only for a photograph or aesthetic visual: people, objects, places, textures, fashion, street, food, nature.
-ok is false for a screenshot, UI, comments thread, book or magazine page, document, scan, PDF, poster, slide, or any picture whose main content is readable text.
-"""
 
-_CONVERT_SYSTEM = """You convert one found Pinterest-style photo into editable Fabric layers.
-Return JSON only:
-{
-  "layout": "cover",
-  "palette": {"bg":"#F4F1EA","text":"#171717","secondary":"#6B6560","accent":"#C4531A"},
-  "fonts": {"display":"Playfair Display","body":"Manrope"},
-  "groups": [
-    {"id":"media","box":{"x":0.0,"y":0.0,"w":1.0,"h":1.0},"items":[{"kind":"image"}]},
-    {"id":"copy","box":{"x":0.08,"y":0.62,"w":0.84,"h":0.28},"items":[
-      {"kind":"heading","text":"<exact heading>","size":64,"align":"left"},
-      {"kind":"body","text":"<exact body>","size":42,"align":"left"}
-    ]}
-  ]
-}
-Rules:
-- Keep the exact heading and body given in the brief. Do not rewrite, translate, or shorten them. Never return an empty text item.
-- The generated image is one media layer. Do not invent extra photos.
-- Place the copy group only in the quiet area of this image. Never cover the face, product, or focal subject.
-- Match THIS pin. Do not reuse the same text box on every slide.
-- Boxes are fractions of the canvas, from 0 to 1. Keep text inside 6% margins.
-- Fonts must be chosen from the allowed list. Display and body may differ.
-- Heading size 52-76. Body size 26-34, regular weight, never bold. Text blocks stack and never overlap.
-- Do not add kickers, captions, or a lone leftover word. Keep the given heading and body only.
-- Palette comes from the pin: background, type, secondary, accent. Type must contrast the area behind it.
-- layout is one of: cover, split, stack, quote, close.
-"""
+def fill_objects(
+    slides: list[dict[str, Any]],
+    *,
+    topic: str,
+    fmt: str,
+    assets: list[str] | None = None,
+) -> list[dict[str, Any]]:
+    pending_assets = [item for item in (assets or []) if item]
+    used: set[str] = set()
+    jobs: list[tuple[int, int, int]] = []
+    out = _clone(slides)
+    asset_cursor = 0
+    for slide_index, slide in enumerate(out):
+        for group_index, group in enumerate(slide.get("groups") or []):
+            for item_index, item in enumerate(group.get("items") or []):
+                if item.get("kind") not in {"image", "illustration"}:
+                    continue
+                src = str(item.get("src") or "").strip()
+                if src:
+                    used.add(src)
+                    continue
+                if item.get("kind") == "image" and asset_cursor < len(pending_assets):
+                    item["src"] = pending_assets[asset_cursor]
+                    used.add(pending_assets[asset_cursor])
+                    asset_cursor += 1
+                    continue
+                jobs.append((slide_index, group_index, item_index))
+    if not jobs:
+        return [_stamp(slide, index, fmt) for index, slide in enumerate(out)]
+
+    lock = threading.Lock()
+
+    def one(job: tuple[int, int, int]) -> tuple[int, int, int, str]:
+        slide_index, group_index, item_index = job
+        item = out[slide_index]["groups"][group_index]["items"][item_index]
+        heading = str(out[slide_index].get("heading") or "")
+        prompt = str(item.get("prompt") or heading or topic).strip() or topic
+        illustration = item.get("kind") == "illustration"
+        url = "" if illustration else _search_one(topic, heading, prompt, used, lock)
+        if not url:
+            url = _generate_one(prompt, fmt, topic, illustration=illustration)
+        if url:
+            with lock:
+                used.add(url)
+        return slide_index, group_index, item_index, url
+
+    workers = min(6, max(1, len(jobs)))
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        filled = list(pool.map(one, jobs))
+    for slide_index, group_index, item_index, url in filled:
+        if not url:
+            continue
+        out[slide_index]["groups"][group_index]["items"][item_index]["src"] = url
+    return [_stamp(slide, index, fmt) for index, slide in enumerate(out)]
 
 
-def _image_url(result: dict[str, Any]) -> str:
+def _clone(slides: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [
+        {**slide, "groups": [{**group, "items": [dict(item) for item in group.get("items") or []]} for group in slide.get("groups") or []]}
+        for slide in slides
+    ]
+
+
+def _stamp(slide: dict[str, Any], index: int, fmt: str) -> dict[str, Any]:
+    normalized = compose.normalize_slide(slide, index, fmt)
+    media = [item for group in normalized.get("groups") or [] for item in group.get("items") or [] if item.get("kind") in {"image", "illustration"}]
+    photo = next((item for item in media if item.get("kind") == "image" and item.get("src")), None)
+    fallback = next((item for item in media if item.get("src")), None)
+    chosen = photo or fallback
+    image = (chosen or {}).get("src") or ""
+    prompt = next((item.get("prompt") for item in media if item.get("kind") == "image"), "") or next((item.get("prompt") for item in media), "")
+    normalized["imageUrl"] = image or ""
+    normalized["imagePrompt"] = prompt or ""
+    return normalized
+
+
+def _search_one(topic: str, heading: str, prompt: str, used: set[str], lock: threading.Lock) -> str:
+    token = config.optional_env("ARENA_TOKEN")
+    if not token:
+        return ""
+    with lock:
+        exclude = set(used)
+    try:
+        found = search_arena_for_images(
+            topic,
+            6,
+            bearer_token=token,
+            image_prompt=prompt,
+            heading=heading,
+            exclude_urls=exclude,
+        )
+    except Exception:
+        return ""
+    for url in found:
+        with lock:
+            if url in used:
+                continue
+            used.add(url)
+            return url
+    return ""
+
+
+def _generate_one(prompt: str, fmt: str, topic: str, *, illustration: bool = False) -> str:
+    if illustration:
+        scene = (
+            f"{prompt or topic}. Isolated Pinterest Style filler object: arrow, doodle, sticker, or small illustration. "
+            "One object only, plain clean background, no text, no letters, no words, no captions, no logos, no watermarks."
+        )[:1800]
+        aspect = "1:1"
+    else:
+        scene = (
+            f"{prompt or topic}. Isolated object or photograph for a designed slide. "
+            "Show the real subject. No text, no letters, no words, no captions, no logos, no watermarks."
+        )[:1800]
+        aspect = compose.aspect_for(fmt)
+    try:
+        result = media.generate_image(
+            scene,
+            model=models.image_for(fmt),
+            aspect_ratio=aspect,
+            resolution="1K",
+        )
+    except Exception:
+        return ""
     images = result.get("images") or []
     first = images[0] if images and isinstance(images[0], dict) else {}
     url = str(first.get("url") or "")
     if not url and first.get("b64_json"):
         url = "data:image/png;base64," + str(first.get("b64_json"))
     return url
-
-
-def background_ok(url: str) -> bool:
-    if not url:
-        return False
-    try:
-        raw = llm.chat_json(
-            system=_CHECK_SYSTEM,
-            user=[
-                {"type": "text", "text": "Can this image be a clean carousel background?"},
-                {"type": "image_url", "image_url": {"url": url}},
-            ],
-            temperature=0.1,
-            timeout=45,
-            title="carousel-bg-check",
-            model=models.for_task("vision"),
-        )
-    except Exception:
-        return False
-    return bool(raw.get("ok"))
-
-
-def generate_background(prompt: str, photo_filter: dict[str, str], assets: list[str] | None = None) -> str:
-    scene = (
-        f"{prompt}. {photo_filter.get('query') or 'aesthetic photo'}. "
-        "Pinterest-style vertical photograph for a carousel background. "
-        "Real subject, tactile light, quiet area for later type. "
-        "No text, no letters, no words, no captions, no logos, no watermarks, no screenshots, no book pages, no UI."
-    )[:1800]
-    try:
-        result = media.generate_image(
-            scene,
-            model=models.image_for("carousel"),
-            aspect_ratio=compose.aspect_for("carousel"),
-            references=[item for item in (assets or []) if item][:4],
-            resolution="2K",
-        )
-    except Exception:
-        return ""
-    return _image_url(result)
-
-
-def _claim(url: str, used: set[str], lock: threading.Lock) -> bool:
-    if not url:
-        return False
-    with lock:
-        if url in used:
-            return False
-        used.add(url)
-        return True
-
-
-def _pin_slide(slide: dict[str, Any], index: int, url: str, prompt: str, chosen: dict[str, str]) -> dict[str, Any]:
-    groups = [
-        {
-            "id": "media",
-            "box": {"x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0},
-            "items": [{"kind": "image", "src": url, "prompt": f"{prompt} {chosen['query']}".strip(), "text": "", "about": "", "size": 28, "align": "left", "weight": "normal", "font": "body", "color": ""}],
-        },
-        {
-            "id": "copy",
-            "box": {"x": 0.08, "y": 0.62, "w": 0.84, "h": 0.28},
-            "items": [item for group in slide.get("groups") or [] for item in group.get("items") or [] if item.get("kind") != "image"],
-        },
-    ]
-    if not groups[1]["items"]:
-        heading = str(slide.get("heading") or "").strip()
-        about = str(slide.get("about") or "").strip()
-        items = []
-        if heading:
-            items.append({"kind": "heading", "text": heading, "size": 64, "align": "left", "weight": "bold", "font": "display", "prompt": "", "src": "", "about": "", "color": ""})
-        if about:
-            items.append({"kind": "body", "text": about, "size": 28, "align": "left", "weight": "normal", "font": "body", "prompt": "", "src": "", "about": "", "color": ""})
-        groups[1]["items"] = items
-    return compose.normalize_slide({**slide, "layout": slide.get("layout") or "cover", "groups": groups, "imageUrl": url, "imagePrompt": prompt}, index, "carousel")
-
-
-def wants_image(slide: dict[str, Any]) -> bool:
-    if str(slide.get("imageUrl") or slide.get("imagePrompt") or "").strip():
-        return True
-    return any(
-        str(group.get("id") or "").startswith("media")
-        or any(item.get("kind") == "image" for item in group.get("items") or [])
-        for group in slide.get("groups") or []
-    )
-
-
-def search_pins(
-    slides: list[dict[str, Any]],
-    *,
-    topic: str,
-    photo_filter: str | None = None,
-    assets: list[str] | None = None,
-) -> tuple[list[dict[str, Any]], dict[str, str]]:
-    chosen = search.pick_photo_filter(photo_filter)
-    if not any(wants_image(slide) for slide in slides):
-        return slides, chosen
-    token = config.require_env("ARENA_TOKEN")
-    used: set[str] = set()
-    lock = threading.Lock()
-
-    want = max(6, len(slides))
-
-    def pick(prompt: str, heading: str) -> str:
-        for _attempt in range(2):
-            with lock:
-                exclude = set(used)
-            found = search_arena_for_images(
-                topic,
-                want,
-                bearer_token=token,
-                photo_kind=chosen["id"],
-                image_prompt=prompt,
-                heading=heading,
-                exclude_urls=exclude,
-            )
-            for candidate in found:
-                if not _claim(candidate, used, lock):
-                    continue
-                if background_ok(candidate):
-                    return candidate
-        return ""
-
-    def one(pair: tuple[int, dict[str, Any]]) -> dict[str, Any]:
-        index, slide = pair
-        if not wants_image(slide):
-            return slide
-        prompt = str(slide.get("imagePrompt") or slide.get("heading") or topic).strip() or topic
-        url = pick(prompt, str(slide.get("heading") or ""))
-        if not url:
-            url = generate_background(prompt, chosen, assets)
-        if not url:
-            url = generate_background(prompt, chosen, assets)
-        if url:
-            _claim(url, used, lock)
-        return _pin_slide(slide, index, url, prompt, chosen)
-
-    workers = min(6, max(1, len(slides)))
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        out = list(pool.map(one, list(enumerate(slides))))
-    return out, chosen
-
-
-def _fallback_slide(slide: dict[str, Any], index: int) -> dict[str, Any]:
-    url = str(slide.get("imageUrl") or "")
-    prompt = str(slide.get("imagePrompt") or "")
-    copy_items = [item for group in slide.get("groups") or [] for item in group.get("items") or [] if item.get("kind") != "image"]
-    quiet_top = index % 2 == 1
-    groups = [
-        {"id": "media", "box": {"x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0}, "items": [{"kind": "image", "src": url, "prompt": prompt}]},
-        {"id": "copy", "box": {"x": 0.08, "y": 0.08 if quiet_top else 0.62, "w": 0.84, "h": 0.28}, "items": copy_items},
-    ]
-    return compose.normalize_slide({**slide, "groups": groups, "imageUrl": url, "imagePrompt": prompt}, index, "carousel")
-
-
-def convert_pin(slide: dict[str, Any], *, language: str, index: int, total: int) -> dict[str, Any]:
-    url = str(slide.get("imageUrl") or "")
-    if not url:
-        return _fallback_slide(slide, index)
-    heading = str(slide.get("heading") or "")
-    about = str(slide.get("about") or "")
-    try:
-        raw = llm.chat_json(
-            system=_CONVERT_SYSTEM + "\nAllowed fonts: " + ", ".join(compose.FONTS),
-            user=[
-                {
-                    "type": "text",
-                    "text": (
-                        f"Language: {language}\nSlide {index + 1} of {total}\n"
-                        f"Exact heading: {heading}\nExact body: {about or '-'}\n"
-                        "Convert this pin into Fabric groups."
-                    ),
-                },
-                {"type": "image_url", "image_url": {"url": url}},
-            ],
-            temperature=0.3,
-            timeout=90,
-            title="carousel-pin-convert",
-            model=models.for_task("vision"),
-        )
-    except Exception:
-        return _fallback_slide(slide, index)
-    groups = []
-    for group in raw.get("groups") or []:
-        if not isinstance(group, dict):
-            continue
-        items = []
-        for item in group.get("items") or []:
-            if not isinstance(item, dict):
-                continue
-            next_item = dict(item)
-            if next_item.get("kind") == "image" or group.get("id") == "media":
-                next_item = {"kind": "image", "src": url, "prompt": slide.get("imagePrompt") or ""}
-            items.append(next_item)
-        if items:
-            groups.append({"id": group.get("id") or f"group-{len(groups) + 1}", "box": group.get("box"), "items": items})
-    if not any(item.get("kind") == "image" for group in groups for item in group.get("items") or []):
-        groups.insert(0, {"id": "media", "box": {"x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0}, "items": [{"kind": "image", "src": url, "prompt": slide.get("imagePrompt") or ""}]})
-    text_groups = [group for group in groups if group.get("id") != "media"]
-    texts = [item for group in text_groups for item in group.get("items") or [] if item.get("kind") != "image"]
-    if heading:
-        heading_item = next((item for item in texts if item.get("kind") == "heading"), None)
-        if heading_item:
-            heading_item["text"] = heading
-        elif text_groups:
-            text_groups[0].setdefault("items", []).insert(0, {"kind": "heading", "text": heading, "size": 64})
-        else:
-            groups.append({"id": "heading", "box": {"x": 0.08, "y": 0.62, "w": 0.84, "h": 0.28}, "items": [{"kind": "heading", "text": heading, "size": 64}]})
-            text_groups = [groups[-1]]
-    if about:
-        body_item = next((item for item in texts if item.get("kind") in {"body", "list", "quote"}), None)
-        if body_item:
-            body_item["text"] = about
-        elif text_groups:
-            text_groups[-1].setdefault("items", []).append({"kind": "body", "text": about, "size": 42})
-        else:
-            groups.append({"id": "paragraph", "box": {"x": 0.08, "y": 0.72, "w": 0.84, "h": 0.2}, "items": [{"kind": "body", "text": about, "size": 42}]})
-    converted = compose.normalize_slide(
-        {**slide, "layout": raw.get("layout") or slide.get("layout") or "cover", "groups": groups or slide.get("groups"), "imageUrl": url},
-        index,
-        "carousel",
-    )
-    converted["palette"] = raw.get("palette") if isinstance(raw.get("palette"), dict) else {}
-    converted["fonts"] = raw.get("fonts") if isinstance(raw.get("fonts"), dict) else {}
-    return converted
-
-
-def convert_pins(slides: list[dict[str, Any]], *, language: str) -> tuple[list[dict[str, Any]], dict[str, Any], dict[str, Any]]:
-    total = len(slides)
-
-    def one(pair: tuple[int, dict[str, Any]]) -> dict[str, Any]:
-        index, slide = pair
-        if not str(slide.get("imageUrl") or "").strip():
-            return slide
-        return convert_pin(slide, language=language, index=index, total=total)
-
-    workers = min(6, max(1, total))
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        converted = list(pool.map(one, list(enumerate(slides))))
-    palette: dict[str, Any] = {}
-    fonts: dict[str, Any] = {}
-    cleaned = []
-    for slide in converted:
-        if not palette and isinstance(slide.get("palette"), dict):
-            palette = dict(slide.get("palette") or {})
-        if not fonts and isinstance(slide.get("fonts"), dict):
-            fonts = dict(slide.get("fonts") or {})
-        cleaned.append({key: value for key, value in slide.items() if key not in {"palette", "fonts"}})
-    return cleaned, palette, fonts

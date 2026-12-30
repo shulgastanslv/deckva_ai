@@ -216,10 +216,12 @@ def _collect(
     loose: bool,
     allow_ui: bool,
     allow_design: bool = False,
+    page: int = 1,
 ) -> tuple[list[str], bool]:
     if not phrases:
         return [], False
-    tasks = [(query_rank, query, page) for query_rank, query in enumerate(phrases) for page in range(1, max_pages + 1)]
+    start = max(1, int(page or 1))
+    tasks = [(query_rank, query, start + offset) for query_rank, query in enumerate(phrases) for offset in range(max_pages)]
     failed_all = True
     pool_by_url: dict[str, _Candidate] = {}
     with ThreadPoolExecutor(max_workers=max(1, min(max_workers, 8))) as pool:
@@ -303,15 +305,39 @@ def search_arena_for_images(
     return urls[:count]
 
 
+def topic_subject(topic: str) -> str:
+    terms = _terms(topic)
+    return " ".join(terms[:4]) or (topic.strip()[:48] if topic.strip() else "design")
+
+
+def build_design_queries(topic: str, fmt: str, style_hint: str | None = None) -> list[str]:
+    subject = topic_subject(topic)
+    hint = str(style_hint or "").strip()
+    kind = "presentation slides" if fmt == "presentation" else "instagram carousel"
+    queries = [
+        f"pinterest style {kind} {subject}",
+        f"pinterest {subject} editorial layout",
+        f"pinterest style {subject} collage",
+        f"pinterest {kind} {subject}",
+        f"pinterest style {subject} scrapbook pin",
+    ]
+    if hint:
+        queries.insert(0, f"pinterest style {hint} {kind} {subject}")
+        queries.insert(1, f"pinterest {hint} {fmt} design")
+    return list(dict.fromkeys(query.strip()[:96] for query in queries if query.strip()))[:6]
+
+
 def search_style_references(
     queries: list[str],
     count: int,
     *,
     bearer_token: str,
+    page: int | None = None,
 ) -> list[str]:
     phrases = [query.strip() for query in queries if isinstance(query, str) and query.strip()]
     if not phrases or count <= 0:
         return []
+    start = max(1, int(page or random.randint(1, 3)))
     urls, _failed = _collect(
         phrases[:6],
         bearer_token=bearer_token,
@@ -323,5 +349,21 @@ def search_style_references(
         loose=True,
         allow_ui=False,
         allow_design=True,
+        page=start,
+    )
+    if urls or start == 1:
+        return urls[:count]
+    urls, _failed = _collect(
+        phrases[:6],
+        bearer_token=bearer_token,
+        count=count,
+        per_page=24,
+        max_pages=1,
+        max_workers=6,
+        exclude_urls=None,
+        loose=True,
+        allow_ui=False,
+        allow_design=True,
+        page=1,
     )
     return urls[:count]

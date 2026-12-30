@@ -5,8 +5,9 @@ import os
 
 ROUTES = {
     "analyze": os.getenv("OPENROUTER_ANALYZE_MODEL", "google/gemini-3.5-flash-lite"),
-    "copy": os.getenv("OPENROUTER_COPY_MODEL", "anthropic/claude-sonnet-5.6"),
-    "astra": os.getenv("OPENROUTER_ASTRA_MODEL", "anthropic/claude-sonnet-5.6"),
+    "copy": os.getenv("OPENROUTER_COPY_MODEL", "google/gemini-3.8-flash"),
+    "astra": os.getenv("OPENROUTER_ASTRA_MODEL", "google/gemini-3.8-flash"),
+    "director": os.getenv("OPENROUTER_DIRECTOR_MODEL", "anthropic/claude-sonnet-5.6"),
     "orchestrator": os.getenv("OPENROUTER_ORCHESTRATOR_MODEL", "anthropic/claude-sonnet-5.6"),
     "vision": os.getenv("OPENROUTER_VISION_MODEL", "google/gemini-3.8-flash"),
     "fallback": os.getenv("OPENROUTER_FALLBACK_MODEL", "google/gemini-3.8-flash"),
@@ -19,6 +20,11 @@ ROUTES = {
 _TITLE_TASK = {
     "design-analyze": "analyze",
     "carousel-analyze": "analyze",
+    "design-reference-queries": "analyze",
+    "director-design": "director",
+    "director-copy": "copy",
+    "font-language": "analyze",
+    "illustration-plan": "copy",
     "orchestrator-design": "orchestrator",
     "astra-copy": "astra",
     "orchestrator-place": "orchestrator",
@@ -28,8 +34,6 @@ _TITLE_TASK = {
     "agent-video": "copy",
     "user-image-vision": "vision",
     "deckva-describe": "vision",
-    "carousel-pin-convert": "vision",
-    "carousel-bg-check": "vision",
     "style-reference-queries": "analyze",
     "style-reference-read": "vision",
 }
@@ -55,13 +59,14 @@ def catalog() -> dict:
     return {
         "routes": dict(ROUTES),
         "why": {
-            "analyze": "Fast structured decisions: format and clarifying questions.",
-            "copy": "Post copy and media prompts.",
-            "astra": "Writes slide groups, cards, and image prompts step by step.",
-            "orchestrator": "Chooses the design system, layouts, and final text placement.",
-            "vision": "Reads attached photos and library images.",
+            "analyze": "Fast structured decisions: format, clarifying questions, and reference queries.",
+            "copy": "Cheap model that fills slide copy after the design system is chosen.",
+            "astra": "Same cheap copy path, kept for older titles.",
+            "director": "Strong model that picks a unique Pinterest Style reference for the topic and copies its design system.",
+            "orchestrator": "Alias of the Pinterest Style director route.",
+            "vision": "Reads attached photos when a dedicated vision pass is required.",
             "fallback": "Used when the primary chat model is blocked in the region.",
-            "image": "Nano Banana 3 photos, slide visuals, and finished ad creatives.",
+            "image": "Nano Banana 3 generates only objects that search could not find.",
             "image_fast": "Same-price Nano Banana fallback.",
             "video": "Seedance 2.6 video.",
             "video_fast": "Cheaper Seedance draft video.",

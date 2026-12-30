@@ -17,9 +17,14 @@ class ModelRouteTests(unittest.TestCase):
         self.assertNotEqual(models.for_task("analyze"), models.for_task("copy"))
 
     def test_visuals_use_budget_quality_models(self) -> None:
-        self.assertEqual(models.for_task("astra"), "anthropic/claude-sonnet-5.6")
+        self.assertEqual(models.for_task("director"), "anthropic/claude-sonnet-5.6")
         self.assertEqual(models.for_task("orchestrator"), "anthropic/claude-sonnet-5.6")
-        self.assertEqual(models.for_task("copy"), "anthropic/claude-sonnet-5.6")
+        self.assertEqual(models.for_task("copy"), "google/gemini-3.8-flash")
+        self.assertEqual(models.for_task("astra"), "google/gemini-3.8-flash")
+        self.assertEqual(models.for_title("director-design"), models.for_task("director"))
+        self.assertEqual(models.for_title("director-copy"), models.for_task("copy"))
+        self.assertEqual(models.for_title("font-language"), models.for_task("analyze"))
+        self.assertEqual(models.for_title("illustration-plan"), models.for_task("copy"))
         self.assertEqual(models.image_for("ad"), "google/gemini-nano-banana-3")
         self.assertEqual(models.image_for("presentation"), "google/gemini-nano-banana-3")
         self.assertEqual(models.image_for("image"), "google/gemini-nano-banana-3")

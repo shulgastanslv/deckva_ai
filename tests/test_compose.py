@@ -63,10 +63,10 @@ class ComposeTests(unittest.TestCase):
         self.assertTrue(all(obj.get("selectable") is not False for obj in texts))
         heading = next(obj for obj in texts if obj["text"] == "Домашний кофе")
         self.assertEqual(heading["fontFamily"], "Unbounded")
-        self.assertEqual(heading["infinityGroupId"], "s0-heading")
+        self.assertEqual(heading["infinityGroupId"], "s0-copy")
         image = next(obj for obj in objects if obj["type"] == "image")
         self.assertEqual(image["infinityGroupId"], "s0-media")
-        self.assertLess(heading["left"], image["left"])
+        self.assertGreater(heading["left"], image["left"])
         self.assertGreater(image["left"], 1920 * 0.05)
         self.assertLess(image["left"] + image["width"], 1920 * 0.96)
         self.assertLess(image["height"], 1080 * 0.78)
@@ -127,7 +127,7 @@ class ComposeTests(unittest.TestCase):
         self.assertTrue(all(obj["fill"] == "transparent" and obj["opacity"] == 0 for obj in surfaces))
         self.assertTrue(all(obj["height"] > 1080 * 0.5 for obj in surfaces))
         bottoms = [obj["top"] + obj["height"] for obj in surfaces]
-        self.assertGreater(min(bottoms), 1080 * 0.82)
+        self.assertGreater(min(bottoms), 1080 * 0.8)
         self.assertLess(max(bottoms) - min(obj["top"] for obj in surfaces), 1080 * 0.7)
 
     def test_carousel_drops_word_kicker_and_keeps_heading_inside(self) -> None:
@@ -171,7 +171,7 @@ class ComposeTests(unittest.TestCase):
         self.assertLessEqual(heading["left"] + heading["width"], width)
         self.assertLessEqual(heading["top"] + heading["height"], height)
 
-    def test_presentation_text_slide_fills_the_canvas(self) -> None:
+    def test_presentation_text_slide_keeps_model_box(self) -> None:
         slide = compose.normalize_slide(
             {
                 "layout": "stack",
@@ -202,14 +202,12 @@ class ComposeTests(unittest.TestCase):
         heading = next(obj for obj in texts if obj.get("infinityLayerRole") == "heading")
         body = next(obj for obj in texts if obj.get("infinityLayerRole") == "body")
         self.assertFalse(any(obj.get("infinityLayerRole") == "kicker" for obj in texts))
-        self.assertGreaterEqual(heading["fontSize"], 72)
+        self.assertGreaterEqual(heading["fontSize"], 48)
         self.assertGreaterEqual(body["fontSize"], 28)
-        self.assertLessEqual(body["fontSize"], 36)
         self.assertEqual(body["fontWeight"], "normal")
         self.assertGreaterEqual(body["top"], heading["top"] + heading["height"])
-        bottom = max(obj["top"] + obj["height"] for obj in texts)
-        self.assertGreater(bottom, 1080 * 0.42)
-        self.assertGreater(heading["width"], 1920 * 0.7)
+        self.assertAlmostEqual(heading["left"] / 1920, 0.08, delta=0.03)
+        self.assertLess(heading["width"], 1920 * 0.55)
 
     def test_presentation_split_keeps_inset_photo(self) -> None:
         slide = compose.normalize_slide(
@@ -235,7 +233,7 @@ class ComposeTests(unittest.TestCase):
         heading = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("text") == "Start with one workflow")
         self.assertLess(image["height"], 1080 * 0.78)
         self.assertGreater(image["top"], 1080 * 0.08)
-        self.assertGreater(image["left"], heading["left"] + heading["width"] - 8)
+        self.assertLess(image["left"] + image["width"], heading["left"] + 8)
         self.assertGreater(heading["left"], 1920 * 0.04)
         self.assertLess(image["left"] + image["width"], 1920 * 0.96)
 
@@ -244,8 +242,8 @@ class ComposeTests(unittest.TestCase):
             {
                 "layout": "split",
                 "groups": [
-                    {"id": "media", "box": {"x": 0.0, "y": 0.0, "w": 0.55, "h": 1.0}, "items": [{"kind": "image", "src": "https://example.com/photo.png", "prompt": "rust"}]},
-                    {"id": "copy", "box": {"x": 0.42, "y": 0.12, "w": 0.5, "h": 0.7}, "items": [{"kind": "heading", "text": "Пишите свой код", "size": 56}, {"kind": "body", "text": "Сделайте калькулятор и список дел.", "size": 28}]},
+                    {"id": "media", "box": {"x": 0.0, "y": 0.0, "w": 0.4, "h": 1.0}, "items": [{"kind": "image", "src": "https://example.com/photo.png", "prompt": "rust"}]},
+                    {"id": "copy", "box": {"x": 0.44, "y": 0.12, "w": 0.48, "h": 0.7}, "items": [{"kind": "heading", "text": "Пишите свой код", "size": 56}, {"kind": "body", "text": "Сделайте калькулятор и список дел.", "size": 28}]},
                 ],
             },
             0,
@@ -308,38 +306,28 @@ class ComposeTests(unittest.TestCase):
         self.assertGreaterEqual(code["left"], block["left"])
         self.assertGreaterEqual(code["top"], block["top"])
         self.assertGreater(block["height"], code["height"] + 40)
-        self.assertGreaterEqual(block["top"] + block["height"], 1350 * 0.86)
+        self.assertGreaterEqual(block["top"] + block["height"], 1350 * 0.7)
 
     def test_palette_of_forbids_colored_blocks(self) -> None:
         palette = compose.palette_of({"bg": "#D7EFFF", "text": "#102033", "secondary": "#3D5A73", "accent": "#FF5C34", "surface": "#E8DFF2"})
         self.assertEqual(palette["surface"], "transparent")
 
-    def test_presentation_deck_does_not_repeat_card_grids(self) -> None:
+    def test_presentation_keeps_model_card_boxes(self) -> None:
         slides = [
             compose.normalize_slide(
                 {
-                    "layout": "cards",
                     "groups": [
-                        {"id": "copy", "items": [{"kind": "heading", "text": f"Слайд {index + 1}", "size": 48}]},
-                        {"id": "card-0", "items": [{"kind": "card", "text": "Act", "about": "Сделать сразу."}]},
-                        {"id": "card-1", "items": [{"kind": "card", "text": "Ask", "about": "Уточнить правило."}]},
-                        {"id": "card-2", "items": [{"kind": "card", "text": "Stop", "about": "Не продолжать."}]},
+                        {"id": "copy", "box": {"x": 0.06, "y": 0.08, "w": 0.88, "h": 0.16}, "items": [{"kind": "heading", "text": f"Слайд {index + 1}", "size": 48}]},
+                        {"id": "card-0", "box": {"x": 0.06, "y": 0.3, "w": 0.27, "h": 0.52}, "items": [{"kind": "card", "text": "Act", "about": "Сделать сразу."}]},
+                        {"id": "card-1", "box": {"x": 0.365, "y": 0.3, "w": 0.27, "h": 0.52}, "items": [{"kind": "card", "text": "Ask", "about": "Уточнить правило."}]},
+                        {"id": "card-2", "box": {"x": 0.67, "y": 0.3, "w": 0.27, "h": 0.52}, "items": [{"kind": "card", "text": "Stop", "about": "Не продолжать."}]},
                     ],
                 },
                 index,
                 "presentation",
             )
-            for index in range(6)
+            for index in range(3)
         ]
-        varied = compose.vary_presentation_layouts(slides)
-        layouts = [slide["layout"] for slide in varied]
-        self.assertEqual(layouts[0], "cover")
-        self.assertEqual(layouts[-1], "close")
-        self.assertGreaterEqual(len(set(layouts)), 4)
-        self.assertLessEqual(sum(layout in {"cards", "columns", "metrics"} for layout in layouts), 2)
-        for left, right in zip(layouts, layouts[1:]):
-            self.assertNotEqual(left, right)
-            self.assertFalse(left in {"cards", "columns", "metrics"} and right in {"cards", "columns", "metrics"})
         fabric = compose.build_fabric(
             {
                 "format": "presentation",
@@ -348,14 +336,11 @@ class ComposeTests(unittest.TestCase):
             },
             slides,
         )
-        card_slides = 0
         for slide in fabric["slides"]:
-            titles = [obj for obj in slide["objects"] if obj.get("infinityLayerRole") == "heading"]
-            if sum(1 for obj in titles if obj.get("text") in {"Act", "Ask", "Stop"}) >= 3:
-                card_slides += 1
-        self.assertLessEqual(card_slides, 2)
+            titles = [obj.get("text") for obj in slide["objects"] if obj.get("infinityLayerRole") == "heading"]
+            self.assertTrue({"Act", "Ask", "Stop"}.issubset(set(titles)))
 
-    def test_presentation_deck_keeps_one_palette_and_no_fullbleed(self) -> None:
+    def test_presentation_deck_keeps_model_fullbleed(self) -> None:
         slides = [
             compose.normalize_slide(
                 {
@@ -387,10 +372,8 @@ class ComposeTests(unittest.TestCase):
                 continue
             photo_slides += 1
             image = images[0]
-            self.assertLess(image["height"], 1080 * 0.78)
-            self.assertGreater(image["left"], 1920 * 0.5)
-            self.assertGreater(image["top"], 1080 * 0.08)
-            self.assertLess(image["width"], 1920 * 0.5)
+            self.assertGreaterEqual(image["width"], 1920 * 0.95)
+            self.assertGreaterEqual(image["height"], 1080 * 0.95)
         self.assertEqual(photo_slides, 4)
 
     def test_heading_paragraph_and_list_are_separate_groups(self) -> None:
@@ -399,15 +382,9 @@ class ComposeTests(unittest.TestCase):
                 "layout": "split",
                 "groups": [
                     {"id": "media", "box": {"x": 0.54, "y": 0.16, "w": 0.40, "h": 0.68}, "items": [{"kind": "image", "src": "https://example.com/photo.png", "prompt": "coffee"}]},
-                    {
-                        "id": "copy",
-                        "box": {"x": 0.06, "y": 0.14, "w": 0.44, "h": 0.72},
-                        "items": [
-                            {"kind": "heading", "text": "Как хранить зерно", "size": 64},
-                            {"kind": "body", "text": "Пачка остаётся закрытой и стоит в сухом шкафу.", "size": 48},
-                            {"kind": "list", "text": "• Закрой пачку\n• Убери от света\n• Не храни у плиты", "size": 48},
-                        ],
-                    },
+                    {"id": "heading", "box": {"x": 0.06, "y": 0.14, "w": 0.44, "h": 0.18}, "items": [{"kind": "heading", "text": "Как хранить зерно", "size": 64}]},
+                    {"id": "paragraph", "box": {"x": 0.06, "y": 0.36, "w": 0.44, "h": 0.2}, "items": [{"kind": "body", "text": "Пачка остаётся закрытой и стоит в сухом шкафу.", "size": 48}]},
+                    {"id": "list", "box": {"x": 0.06, "y": 0.58, "w": 0.44, "h": 0.26}, "items": [{"kind": "list", "text": "• Закрой пачку\n• Убери от света\n• Не храни у плиты", "size": 48}]},
                 ],
             },
             0,

@@ -20,50 +20,68 @@ def _prepared(fmt: str, prompt: str = "Сделай материал про ко
     }
 
 
-def _arena_pool(prefix: str):
-    urls = [f"https://images.are.na/{prefix}-{index}.jpg" for index in range(12)]
-
-    def search(topic: str, count: int = 1, **kwargs: object) -> list[str]:
-        del topic
-        exclude = kwargs.get("exclude_urls") or set()
-        found = [url for url in urls if url not in exclude]
-        return found[: max(int(count or 1), 1)]
-
-    return search
-
-
 def _design() -> dict:
+    slides = []
+    recipes = ("cover", "split", "statement", "close")
+    for index, recipe in enumerate(recipes):
+        slides.append({
+            "layout": "cover" if recipe == "cover" else "split" if recipe == "split" else "quote" if recipe == "statement" else "close",
+            "recipe": recipe,
+            "heading": f"Слайд {index + 1}",
+            "about": "Мысль",
+            "groups": [
+                {"id": "media", "box": {"x": 0.08, "y": 0.12, "w": 0.84, "h": 0.4}, "items": [{"kind": "image", "prompt": "coffee", "src": ""}]},
+                {"id": "heading", "box": {"x": 0.08, "y": 0.56, "w": 0.84, "h": 0.16}, "items": [{"kind": "heading", "text": f"Слайд {index + 1}", "size": 56}]},
+                {"id": "paragraph", "box": {"x": 0.08, "y": 0.74, "w": 0.84, "h": 0.16}, "items": [{"kind": "body", "text": "Мысль", "size": 28}]},
+            ],
+        })
     return {
         "title": "Кофе",
-        "direction": "editorial",
-        "palette": {"bg": "#F4F1EA", "text": "#171717", "secondary": "#6B6560", "accent": "#C4531A", "surface": "#E7E0D4"},
-        "fonts": {"display": "Manrope", "body": "Manrope"},
-        "slides": [
-            {
-                "layout": "split",
-                "heading": "Первый",
-                "about": "Мысль",
-                "groups": [
-                    {"id": "media", "box": {"x": 0.05, "y": 0.14, "w": 0.44, "h": 0.72}, "items": [{"kind": "image", "prompt": "coffee beans", "src": ""}]},
-                    {"id": "copy", "box": {"x": 0.53, "y": 0.18, "w": 0.42, "h": 0.66}, "items": [{"kind": "heading", "text": "Первый", "size": 84}, {"kind": "body", "text": "Мысль", "size": 28}]},
-                ],
-            },
-            {
-                "layout": "stack",
-                "heading": "Второй",
-                "about": "",
-                "groups": [
-                    {"id": "copy", "box": {"x": 0.08, "y": 0.16, "w": 0.84, "h": 0.68}, "items": [{"kind": "heading", "text": "Второй", "size": 72}]},
-                ],
-            },
-        ],
+        "direction": "editorial collage",
+        "style": "reference",
+        "reference": "https://images.are.na/ref-coffee.jpg",
+        "references": ["https://images.are.na/ref-coffee.jpg"],
+        "motifs": ["frame"],
+        "palette": {"bg": "#F4F1EA", "text": "#171717", "secondary": "#6B6560", "accent": "#C4531A", "surface": "transparent"},
+        "fonts": {"display": "Playfair Display", "body": "Manrope"},
+        "slides": slides,
     }
+
+
+def _filled(slides: list[dict], **kwargs: object) -> list[dict]:
+    del kwargs
+    out = []
+    for index, slide in enumerate(slides):
+        groups = []
+        for group in slide.get("groups") or []:
+            items = []
+            for item in group.get("items") or []:
+                next_item = dict(item)
+                if next_item.get("kind") in {"image", "illustration"} and not next_item.get("src"):
+                    next_item["src"] = f"https://images.are.na/object-{index}.jpg"
+                items.append(next_item)
+            groups.append({**group, "items": items})
+        image = next((item.get("src") for group in groups for item in group.get("items") or [] if item.get("kind") == "image"), "")
+        out.append({**slide, "groups": groups, "imageUrl": image})
+    return out
+
+
+def _fonts(*, language: str, current: object = None, **kwargs: object) -> dict:
+    del language, kwargs
+    if isinstance(current, dict) and current.get("display") and current.get("body"):
+        return {"display": str(current["display"]), "body": str(current["body"])}
+    return {"display": "Playfair Display", "body": "Manrope"}
+
+
+def _illustrations(slides: list[dict], **kwargs: object) -> list[dict]:
+    del kwargs
+    return slides
 
 
 class RouteTests(unittest.TestCase):
     def test_text_stays_text(self) -> None:
         with patch("agent.llm.chat_json", return_value={"title": "Кофе", "hook": "Зерно дома", "body": "Храни пачку закрытой.", "cta": "Попробуй", "hashtags": []}), patch(
-            "agent.orchestrator.plan_design"
+            "agent.director.choose_design"
         ) as plan, patch("agent.media.generate_image") as image:
             result = agent.produce(_prepared("text", "Напиши пост про хранение кофе"))
         plan.assert_not_called()
@@ -77,128 +95,92 @@ class RouteTests(unittest.TestCase):
         self.assertFalse(any(obj.get("type") == "rect" for obj in objects))
         self.assertFalse(any(obj.get("infinityLayerRole") == "brand" for obj in objects))
 
-    def test_carousel_searches_filtered_arena_then_fabric(self) -> None:
+    def test_carousel_copies_reference_then_fills_objects(self) -> None:
         design = _design()
-        converted = {
-            "layout": "cover",
-            "palette": {"bg": "#111111", "text": "#FFFFFF", "secondary": "#AAAAAA", "accent": "#FF00AA"},
-            "fonts": {"display": "Playfair Display", "body": "Manrope"},
-            "groups": [
-                {"id": "media", "box": {"x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0}, "items": [{"kind": "image"}]},
-                {"id": "copy", "box": {"x": 0.08, "y": 0.62, "w": 0.84, "h": 0.28}, "items": [{"kind": "heading", "text": "Первый", "size": 64}, {"kind": "body", "text": "Мысль", "size": 28}]},
-            ],
-        }
-        with patch("agent.orchestrator.plan_design", return_value=design), patch(
-            "agent.orchestrator.write_groups", return_value=design
-        ), patch("agent.orchestrator.place_text") as place, patch(
-            "pins.config.require_env", return_value="arena-token"
-        ), patch("pins.llm.chat_json", return_value=converted) as vision, patch(
-            "pins.background_ok", return_value=True
-        ), patch(
-            "pins.media.generate_image"
-        ) as image, patch(
-            "pins.search_arena_for_images",
-            side_effect=_arena_pool("rabbit"),
-        ) as search, patch("pins.search.pick_photo_filter", return_value={"id": "street", "query": "street photography"}):
+        with patch("agent.director.find_references", return_value=design["references"]) as refs, patch(
+            "agent.director.choose_design", return_value=design
+        ) as plan, patch(
+            "agent.director.write_copy", return_value=design
+        ) as copy, patch(
+            "agent.fonts_mod.choose", side_effect=_fonts
+        ) as fonts, patch(
+            "agent.illustrate.plan", side_effect=_illustrations
+        ) as illustrate, patch(
+            "agent.pins.fill_objects", side_effect=_filled
+        ) as fill, patch(
+            "agent.media.generate_image"
+        ) as image:
             result = agent.produce(_prepared("carousel", "Сделай карусель про кролика"))
-        place.assert_not_called()
+        refs.assert_called()
+        plan.assert_called_once()
+        copy.assert_called_once()
+        fonts.assert_called_once()
+        illustrate.assert_called_once()
+        fill.assert_called_once()
         image.assert_not_called()
-        self.assertGreaterEqual(search.call_count, 1)
-        self.assertEqual(search.call_args.kwargs["photo_kind"], "street")
-        self.assertGreaterEqual(vision.call_count, 1)
         self.assertEqual(result["format"], "carousel")
-        self.assertEqual(result["media"]["model"], "are.na")
+        self.assertEqual(result["media"]["model"], "reference")
         self.assertEqual(len(result["content"]["slides"]), 4)
-        self.assertTrue(str(result["content"]["slides"][0].get("imageUrl") or "").startswith("https://images.are.na/rabbit-"))
-        self.assertFalse(result["content"]["slides"][1].get("imageUrl"))
-        self.assertEqual(result["fabric"]["meta"]["palette"]["bg"], design["palette"]["bg"])
-        self.assertEqual(result["fabric"]["meta"]["photo_filter"], "street")
-        self.assertTrue(result["fabric"]["meta"]["from_pins"])
+        self.assertTrue(str(result["content"]["slides"][0].get("imageUrl") or "").startswith("https://images.are.na/object-"))
+        self.assertTrue(result["fabric"]["meta"]["from_reference"])
+        self.assertEqual(result["fabric"]["meta"]["reference"], design["reference"])
         objects = result["fabric"]["slides"][0]["objects"]
         self.assertTrue(any(obj.get("type") == "image" for obj in objects))
-        self.assertTrue(any(obj.get("text") == "Первый" for obj in objects))
-        heading = next(obj for obj in objects if obj.get("text") == "Первый")
+        self.assertTrue(any(obj.get("text") == "Слайд 1" for obj in objects))
+        heading = next(obj for obj in objects if obj.get("text") == "Слайд 1")
         self.assertEqual(heading["lineHeight"], 1)
+        recipes = [slide.get("recipe") for slide in design["slides"]]
+        self.assertEqual(len(recipes), len(set(recipes)))
 
-    def test_presentation_builds_fabric_layers(self) -> None:
+    def test_presentation_builds_fabric_layers_without_slide_generation(self) -> None:
         design = _design()
-        design["layer_direction"] = "photo-right"
-        design["slides"] = [
-            design["slides"][0],
-            {
-                "layout": "split",
-                "heading": "Второй",
-                "about": "Мысль",
-                "groups": [
-                    {"id": "media", "box": {"x": 0.05, "y": 0.14, "w": 0.44, "h": 0.72}, "items": [{"kind": "image", "prompt": "coffee cup", "src": ""}]},
-                    {"id": "copy", "box": {"x": 0.53, "y": 0.18, "w": 0.42, "h": 0.66}, "items": [{"kind": "heading", "text": "Второй", "size": 84}, {"kind": "body", "text": "Мысль", "size": 28}]},
-                ],
-            },
-            design["slides"][1],
-        ]
-        with patch("agent.orchestrator.plan_design", return_value=design) as plan, patch(
-            "agent.orchestrator.write_groups", return_value=design
-        ) as copy, patch("agent.orchestrator.place_text", return_value=design) as place, patch(
-            "agent.config.optional_env", return_value="arena-token"
+        with patch("agent.director.find_references", return_value=design["references"]), patch(
+            "agent.director.choose_design", return_value=design
+        ) as plan, patch(
+            "agent.director.write_copy", return_value=design
+        ) as copy, patch(
+            "agent.fonts_mod.choose", side_effect=_fonts
         ), patch(
-            "agent.search_arena_for_images",
-            side_effect=_arena_pool("coffee"),
-        ) as search, patch(
-            "agent.media.generate_image",
-            return_value={"images": [{"url": "https://example.com/slide.png"}]},
+            "agent.illustrate.plan", side_effect=_illustrations
+        ), patch(
+            "agent.pins.fill_objects", side_effect=_filled
+        ) as fill, patch(
+            "agent.media.generate_image"
         ) as image:
             result = agent.produce({**_prepared("presentation", "Сделай презентацию про кофе"), "slides_count": 3})
         plan.assert_called_once()
         copy.assert_called_once()
-        place.assert_called_once()
-        self.assertGreaterEqual(image.call_count, 4)
-        self.assertEqual(image.call_args.kwargs["model"], "google/gemini-nano-banana-3")
+        fill.assert_called_once()
+        image.assert_not_called()
         self.assertEqual(result["format"], "presentation")
         self.assertEqual(len(result["content"]["slides"]), 4)
         self.assertTrue(all(slide.get("imageUrl") for slide in result["content"]["slides"]))
         self.assertTrue(all(any(obj.get("type") == "image" for obj in slide["objects"]) for slide in result["fabric"]["slides"]))
-        prompts = [call.kwargs.get("prompt") or call.args[0] for call in image.call_args_list]
-        self.assertTrue(any("Первый" in prompt or "coffee" in prompt.lower() or "кофе" in prompt.lower() for prompt in prompts))
         self.assertIn("fabric", result)
         objects = result["fabric"]["slides"][0]["objects"]
-        self.assertTrue(any(obj.get("text") == "Первый" for obj in objects))
+        self.assertTrue(any(obj.get("text") == "Слайд 1" for obj in objects))
         self.assertEqual({slide["background"] for slide in result["fabric"]["slides"]}, {"#F4F1EA"})
         self.assertFalse(any(obj.get("infinityLayerRole") == "page" for obj in objects))
-        prompt = image.call_args.kwargs.get("prompt") or image.call_args.args[0]
-        self.assertIn("No text", prompt)
-        self.assertIn("matches this meaning", prompt)
 
-    def test_named_style_searches_references_before_design(self) -> None:
+    def test_topic_references_are_searched_before_design(self) -> None:
         design = _design()
-        design["layer_direction"] = "photo-right"
         order: list[str] = []
 
         def plan(**kwargs: object) -> dict:
             order.append("design")
-            self.assertEqual(kwargs.get("style_name"), "brutalism")
             self.assertEqual(kwargs.get("references"), ["https://images.are.na/brutal-ref.jpg"])
-            self.assertIn("hard grid", str(kwargs.get("style_notes") or ""))
             return design
 
-        with patch("agent.orchestrator.plan_design", side_effect=plan), patch(
-            "agent.orchestrator.write_groups", return_value=design
-        ), patch("agent.orchestrator.place_text", return_value=design), patch(
-            "agent.config.optional_env", return_value="arena-token"
+        with patch("agent.director.find_references", return_value=["https://images.are.na/brutal-ref.jpg"]) as refs, patch(
+            "agent.director.choose_design", side_effect=plan
         ), patch(
-            "agent.llm.chat_json",
-            side_effect=[
-                {"queries": ["brutalist presentation slide"]},
-                {"notes": "hard grid, huge type, black field"},
-            ],
+            "agent.director.write_copy", return_value=design
         ), patch(
-            "agent.search_style_references",
-            return_value=["https://images.are.na/brutal-ref.jpg"],
-        ) as refs, patch(
-            "agent.search_arena_for_images",
-            side_effect=_arena_pool("coffee"),
+            "agent.fonts_mod.choose", side_effect=_fonts
         ), patch(
-            "agent.media.generate_image",
-            return_value={"images": [{"url": "https://example.com/slide.png"}]},
+            "agent.illustrate.plan", side_effect=_illustrations
+        ), patch(
+            "agent.pins.fill_objects", side_effect=_filled
         ):
             order.append("start")
             result = agent.produce(_prepared("presentation", "Хочу презентацию в стиле брутализм про кофе"))
@@ -214,7 +196,7 @@ class RouteTests(unittest.TestCase):
                 "prompt": "studio coffee bag on a cobalt field",
                 "caption": "Реклама кофе",
             },
-        ), patch("agent.orchestrator.plan_design") as plan, patch(
+        ), patch("agent.director.choose_design") as plan, patch(
             "agent.media.generate_image",
             return_value={"kind": "image", "images": [{"url": "https://example.com/ad.png"}]},
         ) as image:
@@ -261,6 +243,8 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(photo["media"]["model"], "google/gemini-nano-banana-3")
 
         with patch("agent.llm.chat_json", return_value={"prompt": "coffee pour", "caption": "Налив", "duration": 5}), patch(
+            "agent.media.generate_image"
+        ) as image, patch(
             "agent.media.submit_video",
             return_value={"kind": "video", "model": "bytedance/seedance-2.6", "job_id": "job-1"},
         ) as video:

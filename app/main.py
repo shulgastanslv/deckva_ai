@@ -37,15 +37,6 @@ from schemas import (
 )
 from search import search_arena_for_images
 
-STYLE_HINTS = (
-    ("s_base", "Base", "Спокойная сетка: заголовок, текст и фото отдельными блоками."),
-    ("s_aesthetic", "Aesthetic", "Крупный кадр и короткая подпись."),
-    ("s_faq", "FAQ", "Вопрос и ответ в соседних группах."),
-    ("s_checklist", "Checklist", "Список карточек рядом друг с другом."),
-    ("p_pitch", "Pitch", "Презентация 16:9 с крупной типографикой."),
-    ("c_offer", "Offer", "Рекламный кадр: продукт, оффер и CTA."),
-)
-
 app = FastAPI(title="deckva", version="2.0.0")
 
 
@@ -56,18 +47,12 @@ def health() -> dict[str, str]:
 
 @app.get("/styles", response_model=StylesResponse)
 def get_styles() -> StylesResponse:
-    items = [StyleInfo(name=name, label=label, description=description) for name, label, description in STYLE_HINTS]
-    return StylesResponse(styles=items, count=len(items))
+    return StylesResponse(styles=[], count=0)
 
 
 @app.get("/looks")
 def get_looks() -> dict:
-    looks = [
-        {"id": name, "label": label, "layout": None, "canvas": None}
-        for name, label, _description in STYLE_HINTS
-        if name.startswith(("p_", "c_"))
-    ]
-    return {"looks": looks, "count": len(looks)}
+    return {"looks": [], "count": 0}
 
 
 @app.get("/templates")

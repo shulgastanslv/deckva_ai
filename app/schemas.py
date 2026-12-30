@@ -50,7 +50,7 @@ class GenerateRequest(BaseModel):
     topic: str = Field(..., min_length=1, description="Тема карусели")
     style_name: str | None = Field(
         None,
-        description="Имя стиля из /styles. Если стиль есть в библиотеке, карусель собирается по шаблону без Vision.",
+        description="Свободная подсказка стиля. Дизайн выбирает сильная модель по референсу.",
     )
     slides_count: int = Field(6, ge=1, le=20, description="Количество слайдов")
     show_arrow: bool = Field(True, description="Показывать стрелку на слайдах")
@@ -74,7 +74,7 @@ class GenerateRequest(BaseModel):
     )
     references: list[str] = Field(
         default_factory=list,
-        description="Слайды public work без известного стиля. Vision читает структуру и палитру. При известном style_name поле игнорируется.",
+        description="Референсы дизайна. Сильная модель выбирает один и копирует его систему.",
         max_length=8,
     )
     selection: str | None = Field(
@@ -89,7 +89,7 @@ class AnalyzeRequest(BaseModel):
     topic: str = Field(..., min_length=1)
     language: str = Field("ru")
     style_name: str | None = Field(
-        None, description="Имя стиля из /styles. Если задано — вопросы учитывают шаблон стиля."
+        None, description="Свободная подсказка стиля для поиска референсов."
     )
     answers: list[str] = Field(
         default_factory=list,
