@@ -140,6 +140,24 @@ class PaletteTests(unittest.TestCase):
         backgrounds = {minimal["bg"], vivid["bg"], pastel["bg"], dark["bg"]}
         self.assertEqual(len(backgrounds), 4)
 
+    def test_catalog_has_hundred_readable_palettes(self) -> None:
+        palettes = compose._PALETTES
+        self.assertEqual(len(palettes), 100)
+        backgrounds = [item["bg"] for item in palettes]
+        self.assertEqual(len(set(backgrounds)), 100)
+        moods = {item["mood"] for item in palettes}
+        self.assertEqual(moods, {"minimal", "pastel", "vivid", "dark", "editorial"})
+        for item in palettes:
+            resolved = compose.palette_of(item)
+            self.assertFalse(compose.is_generic_palette(resolved))
+            self.assertEqual(resolved["bg"], item["bg"])
+            self.assertEqual(resolved["text"], item["text"])
+            self.assertEqual(resolved["secondary"], item["secondary"])
+            self.assertEqual(resolved["accent"], item["accent"])
+        trend = {"#D7EFFF", "#AEB8A0", "#351E28", "#E9F056", "#FF5C34"}
+        used = {color for item in palettes for color in (item["bg"], item["accent"], item["text"])}
+        self.assertTrue(trend <= used)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -144,7 +144,7 @@ Rules:
 - Search designed pins and layouts. Do not search for random photography, app screenshots, or memes.
 """
 
-_DIRECTOR_SYSTEM = """You design in Pinterest Style. Choose one Pinterest Style reference and copy its visual system 1:1 onto this brief.
+_DIRECTOR_SYSTEM = """You design in Pinterest Style. Choose one Pinterest Style reference for mood, then invent the slide structures yourself.
 Return JSON only:
 {
   "reference_index": 0,
@@ -155,24 +155,24 @@ Return JSON only:
   "motifs": [""],
   "slides": [{
     "groups": [{
-      "id": "media",
-      "box": {"x":0.0,"y":0.0,"w":1.0,"h":1.0},
-      "items": [{"kind":"image","prompt":"","angle":0}]
-    },{
-      "id": "heading",
-      "box": {"x":0.08,"y":0.10,"w":0.84,"h":0.28},
-      "items": [{"kind":"heading","text":"","size":112}]
+      "id": "",
+      "box": {"x":0.0,"y":0.0,"w":0.0,"h":0.0},
+      "items": [{"kind":"heading","text":"","size":72}]
     }]
   }]
 }
 Rules:
 - Stay in Pinterest Style: layered objects, tactile crops, collage or editorial pin layouts, human slide rhythm.
 - Look at the attached references. Pick the Pinterest Style reference that best fits THIS topic. Do not pick a generic template.
-- Copy that reference as a SYSTEM: type scale, margins, crop, overlap, object types, and layering.
-- Do not paste the reference image as a slide. Recreate the layout with new objects.
-- Slide 1 reconstructs the chosen reference structure. Later slides keep the same theme, palette, fonts, and motifs.
+- Take from the reference only the visual system: type scale, palette mood, crop feel, object types, and layering.
+- Do not clone the reference frame, and do not paste the reference image as a slide.
+- You decide how every slide looks. Invent the composition from the brief, not from a stock carousel recipe.
+- Do not default to a full-bleed photo with a heading on top. Use that only if this topic truly needs it, and never on most slides.
+- Mix structures across the deck: type-led slides, split photo and copy, offset crops, stacked photos, asymmetric margins, overlapping objects, quiet text slides.
 - Invent a distinct composition for every slide. Neighboring slides must not share the same structure.
+- The same deck brief generated again must be free to look different. Do not reuse one safe arrangement.
 - Do not use named layout templates. Place every group yourself with exact boxes.
+- Every group must have its own box. Do not omit boxes.
 - Separate every object: photo, cutout, ui card, frame, tape, shape, texture. One image item per media group.
 - Image prompts are English object searches, not full-slide scenes, and must not ask for letters.
 - Use kind illustration for stickers, tape, stamps, doodles, clay, and other isolated objects. Use kind image for photographs.
@@ -184,6 +184,7 @@ Rules:
 - Do not add slide numbers, page counters, or marks like 01, 02, 01 / 04. Numbering is added separately.
 - Fonts only from the allowed list.
 - Invent a distinct palette for this deck. Moods include minimal, vivid, pastel, dark, and editorial.
+- Prefer 2026 trend colors: Cool Blue, Jade, Plum Noir, Wasabi, Persimmon, plus Threads ink black, off-white, and one sharp accent.
 - Do not default to cream paper, beige, or the same muted neutrals. Background, text, and accent must be clearly different.
 - Take only the mood of the reference palette, then make the colors specific to this topic.
 - Do not write the final marketing copy. Leave short placeholders or empty text.
@@ -249,8 +250,10 @@ def choose_design(
     shown = [item for item in references if item][:4]
     brief_text = _brief(topic, answers, language, fmt, slides_count, style_name, brand, shown)
     raw = _ask_director(brief_text, shown, language)
-    if not _complete(raw, slides_count):
-        raw = _ask_director(brief_text + "\nPrevious answer was incomplete. Return a full palette, fonts, and every slide with groups and boxes.", shown, language)
+    if not _ready(raw, slides_count):
+        retry = _ask_director(brief_text + "\n" + _director_retry_note(raw, slides_count), shown, language)
+        if _better_design(retry, raw, slides_count):
+            raw = retry
     design = _normalize_choice(raw, fmt, slides_count, topic, language, style_name)
     index = int(raw.get("reference_index") or 0) if isinstance(raw, dict) else 0
     if shown:
@@ -318,7 +321,7 @@ def _ask_director(brief_text: str, references: list[str], language: str) -> dict
         raw = llm.chat_json(
             system=_DIRECTOR_SYSTEM + "\nAllowed fonts: " + ", ".join(allowed(language)),
             user=_with_images(brief_text, references),
-            temperature=0.7,
+            temperature=0.9,
             timeout=90,
             title="director-design",
             model=config.for_task("director"),
@@ -339,9 +342,85 @@ def _complete(raw: dict[str, Any], slides_count: int) -> bool:
         groups = slide.get("groups") if isinstance(slide.get("groups"), list) else []
         if not groups:
             return False
-        if not any(isinstance(group, dict) and group.get("box") for group in groups):
+        if not all(isinstance(group, dict) and isinstance(group.get("box"), dict) for group in groups):
+            return False
+        if any(not group.get("box") for group in groups if isinstance(group, dict)):
             return False
     return True
+
+
+def _ready(raw: dict[str, Any], slides_count: int) -> bool:
+    return _complete(raw, slides_count) and design_is_varied((raw.get("slides") or [])[:slides_count])
+
+
+def _director_retry_note(raw: dict[str, Any], slides_count: int) -> str:
+    if not _complete(raw, slides_count):
+        return "Previous answer was incomplete. Return a full palette, fonts, and every slide with groups and boxes."
+    return (
+        "Previous slide structures were too similar. Invent a new composition for every slide. "
+        "Do not repeat a full-bleed photo with a heading on top. Neighboring slides must look different."
+    )
+
+
+def _better_design(candidate: dict[str, Any], current: dict[str, Any], slides_count: int) -> bool:
+    if _ready(candidate, slides_count):
+        return True
+    if not _complete(candidate, slides_count):
+        return False
+    if not _complete(current, slides_count):
+        return True
+    return _unique_structures(candidate.get("slides") or [], slides_count) > _unique_structures(current.get("slides") or [], slides_count)
+
+
+def design_is_varied(slides: list[dict[str, Any]]) -> bool:
+    prints = [_structure_key(slide) for slide in slides if isinstance(slide, dict)]
+    if len(prints) < 2:
+        return True
+    if any(left == right for left, right in zip(prints, prints[1:])):
+        return False
+    needed = max(2, (len(prints) + 1) // 2)
+    return len(set(prints)) >= needed
+
+
+def _unique_structures(slides: list[Any], slides_count: int) -> int:
+    prints = [_structure_key(slide) for slide in slides[:slides_count] if isinstance(slide, dict)]
+    return len(set(prints))
+
+
+def _structure_key(slide: dict[str, Any]) -> str:
+    parts: list[str] = []
+    groups = slide.get("groups") if isinstance(slide.get("groups"), list) else []
+    ranked = []
+    for group in groups:
+        if not isinstance(group, dict):
+            continue
+        box = group.get("box") if isinstance(group.get("box"), dict) else {}
+        kinds = "+".join(sorted(
+            str(item.get("kind") or "")
+            for item in (group.get("items") or [])
+            if isinstance(item, dict) and item.get("kind")
+        )) or "group"
+        ranked.append((
+            round(float(box.get("y") or 0), 2),
+            round(float(box.get("x") or 0), 2),
+            kinds,
+            _quantize_box(box),
+        ))
+    ranked.sort()
+    for _y, _x, kinds, box in ranked:
+        parts.append(f"{kinds}:{box}")
+    return "|".join(parts) or "empty"
+
+
+def _quantize_box(box: dict[str, Any]) -> str:
+    values = []
+    for key in ("x", "y", "w", "h"):
+        try:
+            raw = float(box.get(key) or 0)
+        except (TypeError, ValueError):
+            raw = 0.0
+        values.append(str(int(max(0.0, min(1.0, raw)) * 4)))
+    return ",".join(values)
 
 
 def _design_queries(topic: str, fmt: str, style_hint: str | None) -> list[str]:
@@ -384,7 +463,7 @@ def _with_images(brief_text: str, references: list[str]) -> str | list[dict[str,
     if not references:
         return brief_text + "\nNo reference images were found. Invent a Pinterest Style system from the topic. Place every object yourself."
     return [
-        {"type": "text", "text": brief_text + "\nPick one attached Pinterest Style reference by index, starting at 0. Copy its system 1:1."},
+        {"type": "text", "text": brief_text + "\nPick one attached Pinterest Style reference by index, starting at 0. Take its type scale, palette mood, and object language. Invent every slide structure yourself."},
         *[{"type": "image_url", "image_url": {"url": url}} for url in references],
     ]
 
