@@ -8,10 +8,7 @@ from fastapi import HTTPException
 
 APP_DIR = Path(__file__).resolve().parent
 PROJECT_DIR = APP_DIR.parent
-PROMPTS_DIR = APP_DIR / "prompts"
 OUT_DIR = APP_DIR / "out"
-TEMPLATES_DIR = OUT_DIR / "templates"
-PREVIEW_DIR = APP_DIR / "preview"
 ENV_PATH = PROJECT_DIR / ".env"
 
 load_dotenv(ENV_PATH)
@@ -19,8 +16,6 @@ load_dotenv()
 
 OPENROUTER_BASE = os.getenv("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1").rstrip("/")
 OPENROUTER_URL = os.getenv("OPENROUTER_URL", f"{OPENROUTER_BASE}/chat/completions")
-
-SIZE_FLOOR = {"heading": 56, "about": 32, "meta": 24, "arrow": 36}
 
 FONT_BAN = {
     "Archivo Black": "Unbounded",
@@ -40,21 +35,6 @@ FONT_BAN = {
     "split_thought": "Manrope",
     "grid_footer": "Unbounded",
 }
-
-SAFE_FONTS = (
-    "Inter",
-    "Manrope",
-    "Onest",
-    "Unbounded",
-    "Montserrat",
-    "Rubik",
-    "Nunito",
-    "PT Sans",
-    "PT Serif",
-    "Playfair Display",
-    "Cormorant Garamond",
-    "Literata",
-)
 
 
 def require_env(name: str) -> str:
@@ -134,3 +114,68 @@ def font_family_name(value: object) -> str:
     else:
         name = "Inter"
     return FONT_BAN.get(name, name)
+
+
+ROUTES = {
+    "analyze": os.getenv("OPENROUTER_ANALYZE_MODEL", "google/gemini-3.5-flash-lite"),
+    "copy": os.getenv("OPENROUTER_COPY_MODEL", "google/gemini-3.8-flash"),
+    "director": os.getenv("OPENROUTER_DIRECTOR_MODEL", "anthropic/claude-sonnet-5.6"),
+    "vision": os.getenv("OPENROUTER_VISION_MODEL", "google/gemini-3.8-flash"),
+    "fallback": os.getenv("OPENROUTER_FALLBACK_MODEL", "google/gemini-3.8-flash"),
+    "image": os.getenv("OPENROUTER_IMAGE_MODEL", "google/gemini-nano-banana-3"),
+    "image_fast": os.getenv("OPENROUTER_IMAGE_FAST_MODEL", "google/gemini-nano-banana-2.1"),
+    "video": os.getenv("OPENROUTER_VIDEO_MODEL", "bytedance/seedance-2.6"),
+    "video_fast": os.getenv("OPENROUTER_VIDEO_FAST_MODEL", "bytedance/seedance-2.6-flash"),
+}
+
+_TITLE_TASK = {
+    "design-analyze": "analyze",
+    "carousel-analyze": "analyze",
+    "design-reference-queries": "analyze",
+    "director-design": "director",
+    "director-copy": "copy",
+    "orchestrate-copy": "copy",
+    "font-language": "analyze",
+    "illustration-plan": "copy",
+    "agent-text": "copy",
+    "agent-image": "copy",
+    "agent-ad": "copy",
+    "agent-video": "copy",
+    "user-image-vision": "vision",
+    "deckva-describe": "vision",
+    "style-reference-queries": "analyze",
+    "style-reference-read": "vision",
+}
+
+
+def for_task(task: str) -> str:
+    return ROUTES.get(task) or ROUTES["copy"]
+
+
+def for_title(title: str | None, explicit: str | None = None) -> str:
+    if explicit:
+        return explicit
+    task = _TITLE_TASK.get(str(title or ""), "copy")
+    return for_task(task)
+
+
+def image_for(fmt: str | None = None) -> str:
+    del fmt
+    return ROUTES["image"]
+
+
+def catalog() -> dict:
+    return {
+        "routes": dict(ROUTES),
+        "why": {
+            "analyze": "Fast structured decisions: format, clarifying questions, and reference queries.",
+            "copy": "Cheap model that fills slide copy after the design system is chosen.",
+            "director": "Strong model that picks a unique Pinterest Style reference for the topic and copies its design system.",
+            "vision": "Reads attached photos when a dedicated vision pass is required.",
+            "fallback": "Used when the primary chat model is blocked in the region.",
+            "image": "Nano Banana 3 generates only objects that search could not find.",
+            "image_fast": "Same-price Nano Banana fallback.",
+            "video": "Seedance 2.6 video.",
+            "video_fast": "Cheaper Seedance draft video.",
+        },
+    }

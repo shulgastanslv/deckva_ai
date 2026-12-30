@@ -4,9 +4,11 @@ from __future__ import annotations
 import base64
 import io
 import re
+from collections import deque
 from functools import lru_cache
 from typing import Any
 
+import numpy as np
 import requests
 from PIL import Image
 
@@ -85,14 +87,14 @@ _LIST_LINE = re.compile(r"^(?:[-*•–—]|\d+[.)])\s+")
 _CODE_LINE = re.compile(r"^(?:\$ |>>> |cargo |rustc |rustup |npm |pnpm |pip |python |git |curl )", re.I)
 _FENCE = re.compile(r"```(?:\w+)?\n?(.*?)```", re.S)
 _SIZE = {
-    "presentation": {"heading": 92, "body": 32, "list": 32, "kicker": 32, "metric": 84, "quote": 48},
-    "carousel": {"heading": 56, "body": 28, "list": 28, "kicker": 20, "metric": 72, "quote": 36},
-    "reel": {"heading": 64, "body": 28, "list": 28, "kicker": 22, "metric": 72, "quote": 44},
+    "presentation": {"heading": 112, "body": 36, "list": 36, "kicker": 28, "metric": 96, "quote": 56},
+    "carousel": {"heading": 72, "body": 32, "list": 32, "kicker": 24, "metric": 80, "quote": 44},
+    "reel": {"heading": 76, "body": 32, "list": 32, "kicker": 24, "metric": 80, "quote": 48},
 }
 _MINOR_KINDS = {"kicker", "caption", "label"}
 _WORD = re.compile(r"[^\W\d_]+", re.U)
-_PRESENTATION_MIN = {"heading": 64, "quote": 40, "metric": 56, "card": 28, "body": 28, "list": 28, "code": 22, "cta": 32}
-_CAROUSEL_MIN = {"body": 28, "list": 28, "card": 28, "cta": 28}
+_PRESENTATION_MIN = {"heading": 84, "quote": 44, "metric": 64, "card": 32, "body": 32, "list": 32, "code": 24, "cta": 36}
+_CAROUSEL_MIN = {"heading": 56, "quote": 36, "metric": 52, "body": 28, "list": 28, "card": 28, "cta": 28}
 _DEFAULT_BOX = (0.08, 0.16, 0.84, 0.68)
 _EMOJI = re.compile(
     "["
@@ -114,9 +116,14 @@ def clean_copy(text: str) -> str:
     cleaned = _EMOJI.sub("", str(text or ""))
     cleaned = _HASHTAG.sub(r"\1", cleaned)
     cleaned = _AI_MARK.sub("", cleaned)
+    cleaned = cleaned.replace("—", ", ").replace("–", ", ").replace("―", ", ")
+    for mark in ("«", "»", "“", "”", "„", "‟", "‹", "›", '"'):
+        cleaned = cleaned.replace(mark, "")
+    cleaned = re.sub(r"\s+,", ",", cleaned)
+    cleaned = re.sub(r",\s*,+", ",", cleaned)
     cleaned = re.sub(r"[ \t]{2,}", " ", cleaned)
     cleaned = re.sub(r"\n{3,}", "\n\n", cleaned)
-    return cleaned.strip(" \t|")
+    return cleaned.strip(" \t|,")
 
 
 def canvas_id(fmt: str) -> str:
@@ -203,7 +210,7 @@ def default_box() -> dict[str, float]:
     return {"x": x, "y": y, "w": w, "h": h}
 
 
-def _looks_like_list(text: str) -> bool:
+def looks_like_list(text: str) -> bool:
     lines = [line.strip() for line in str(text or "").splitlines() if line.strip()]
     return len(lines) >= 2 and sum(1 for line in lines if _LIST_LINE.match(line)) >= 2
 
@@ -244,11 +251,11 @@ def _item(raw: object, fmt: str) -> dict[str, Any] | None:
     code_like = kind == "code" or bool(_FENCE.search(text) or _CODE_LINE.search(text))
     item = {
         "kind": kind,
-        "text": text[:480] if code_like or kind == "list" or _looks_like_list(text) else text[:240],
+        "text": text[:480] if code_like or kind == "list" or looks_like_list(text) else text[:240],
         "about": about[:320],
         "prompt": str(data.get("prompt") or "").strip()[:800],
         "src": str(data.get("src") or data.get("url") or "").strip(),
-        "size": int(max(14, min(180, _num(data.get("size") or data.get("fontSize"), sizes.get(kind, sizes["body"]))))),
+        "size": int(max(sizes.get(kind, sizes["body"]), min(180, _num(data.get("size") or data.get("fontSize"), sizes.get(kind, sizes["body"]))))),
         "align": str(data.get("align") or "left") if str(data.get("align") or "") in {"left", "center", "right"} else "left",
         "weight": "bold" if kind in {"heading", "metric", "cta", "quote"} else "normal",
         "font": "code" if kind == "code" else "display" if kind in {"heading", "metric", "quote"} else "body",
@@ -259,7 +266,7 @@ def _item(raw: object, fmt: str) -> dict[str, Any] | None:
         return None
     if kind in _TEXT_KINDS and not item["text"]:
         return None
-    if kind == "body" and _looks_like_list(item["text"]):
+    if kind == "body" and looks_like_list(item["text"]):
         item["kind"] = "list"
         item["text"] = _list_text(item["text"])
     if kind == "list":
@@ -393,7 +400,7 @@ def ensure_slide_copy(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
     has_thought = any(item.get("kind") in {"body", "list", "quote", "card"} and str(item.get("text") or item.get("about") or "").strip() for group in groups for item in group.get("items") or [])
     target = next((group for group in groups if group.get("id") in _COPY_GROUP_IDS or not _is_media(group)), None)
     if heading and not has_heading:
-        item = _item({"kind": "heading", "text": heading, "size": 72 if fmt == "presentation" else 64}, fmt)
+        item = _item({"kind": "heading", "text": heading, "size": 112 if fmt == "presentation" else 72}, fmt)
         if item:
             if target:
                 target["items"].insert(0, item)
@@ -401,29 +408,14 @@ def ensure_slide_copy(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
                 groups.append({"id": "heading", "box": _text_box(fmt), "items": [item]})
                 target = groups[-1]
     if about and not has_thought:
-        kind = "list" if _looks_like_list(about) else "body"
-        item = _item({"kind": kind, "text": about, "size": 32 if fmt == "presentation" else 28}, fmt)
+        kind = "list" if looks_like_list(about) else "body"
+        item = _item({"kind": kind, "text": about, "size": 36 if fmt == "presentation" else 32}, fmt)
         if item:
             if target:
                 target["items"].append(item)
             else:
                 groups.append({"id": "paragraph" if kind == "body" else "list", "box": _text_box(fmt), "items": [item]})
     return {**slide, "groups": groups}
-
-
-def normalize_design(raw: object, fmt: str) -> dict[str, Any]:
-    data = raw if isinstance(raw, dict) else {}
-    slides_in = data.get("slides") if isinstance(data.get("slides"), list) else []
-    slides = [normalize_slide(slide, index, fmt) for index, slide in enumerate(slides_in)]
-    fonts = fonts_of(data.get("fonts") if isinstance(data.get("fonts"), dict) else data)
-    return {
-        "title": str(data.get("title") or "").strip()[:80],
-        "direction": str(data.get("direction") or data.get("artDirection") or "").strip()[:240],
-        "style": str(data.get("style") or "").strip()[:40],
-        "palette": palette_of(data.get("palette")),
-        "fonts": fonts,
-        "slides": slides,
-    }
 
 
 def _px(box: dict[str, float], width: int, height: int) -> tuple[float, float, float, float]:
@@ -435,11 +427,11 @@ def _px(box: dict[str, float], width: int, height: int) -> tuple[float, float, f
 
 
 def _text_height(text: str, size: int, width: float) -> float:
-    chars = max(3, int(width / max(8.0, size * 0.72)))
+    chars = max(3, int(width / max(8.0, size * 0.58)))
     lines = 0
     for part in str(text).split("\n"):
         lines += max(1, (len(part) + chars - 1) // chars) if part else 1
-    return lines * size * 1.42 + 16
+    return lines * size * 1.16 + 8
 
 
 def _min_type(kind: str, fmt: str) -> int:
@@ -475,7 +467,7 @@ def _rect(x: float, y: float, w: float, h: float, fill: str, role: str, object_i
     }
 
 
-def _image(src: str, x: float, y: float, w: float, h: float, object_id: str, group_id: str, *, angle: float = 0) -> dict[str, Any]:
+def _image(src: str, x: float, y: float, w: float, h: float, object_id: str, group_id: str, *, angle: float = 0, fit: str = "cover") -> dict[str, Any]:
     item = {
         "type": "image",
         "version": "6.0.0",
@@ -489,7 +481,7 @@ def _image(src: str, x: float, y: float, w: float, h: float, object_id: str, gro
         "name": "image",
         "infinityLayerRole": "image",
         "infinityGroupId": group_id,
-        "infinityFitMode": "cover",
+        "infinityFitMode": fit,
     }
     if angle:
         item["angle"] = round(float(angle), 2)
@@ -555,14 +547,6 @@ def compose_shape_fill(item: dict[str, Any], palette: dict[str, str]) -> str:
     return palette["accent"]
 
 
-def slide_has_image(slide: dict[str, Any]) -> bool:
-    return any(
-        item.get("kind") in _MEDIA_KINDS and str(item.get("src") or "").strip()
-        for group in slide.get("groups") or []
-        for item in group.get("items") or []
-    )
-
-
 def slide_objects(meta: dict[str, Any], slide: dict[str, Any], index: int, total: int) -> list[dict[str, Any]]:
     fmt = str(meta.get("format") or "carousel")
     width, height = canvas_size(fmt)
@@ -577,11 +561,7 @@ def slide_objects(meta: dict[str, Any], slide: dict[str, Any], index: int, total
         group_id = f"s{index}-{group['id']}"
         gx, gy, gw, gh = _px(group["box"], width, height)
         items = [item for item in group.get("items") or [] if not (fmt in _TIGHT_FORMATS and item.get("kind") in _MINOR_KINDS)]
-        has_card = any(item["kind"] in {"card", "metric"} for item in items)
         media_only = items and all(item["kind"] in _MEDIA_KINDS for item in items)
-        on_block = bool(has_card or (items and not media_only and group["id"] not in _COPY_GROUP_IDS))
-        if on_block:
-            objects.append(_rect(gx, gy, gw, gh, _BLOCK, "surface", f"{group_id}-surface", group_id, opacity=0))
         inset = 0.0 if media_only else min(float(pad), max(0.0, (gw - 40.0) / 2), max(0.0, (gh - 28.0) / 2))
         cursor = gy + inset
         inner_x = gx + inset
@@ -590,7 +570,11 @@ def slide_objects(meta: dict[str, Any], slide: dict[str, Any], index: int, total
         for offset, item in enumerate(items):
             object_id = f"{group_id}-{offset}-{item['kind']}"
             if item["kind"] in _MEDIA_KINDS and item.get("src"):
-                objects.append(_image(item["src"], gx, gy, gw, gh, object_id, group_id, angle=float(item.get("angle") or 0)))
+                src = str(item.get("src") or "")
+                illustration = item.get("kind") == "illustration"
+                if illustration:
+                    src = cutout_background(src) or src
+                objects.append(_image(src, gx, gy, gw, gh, object_id, group_id, angle=float(item.get("angle") or 0), fit="contain" if illustration else "cover"))
                 continue
             if item["kind"] in _TEXT_KINDS and not str(item.get("text") or "").strip():
                 continue
@@ -621,9 +605,9 @@ def slide_objects(meta: dict[str, Any], slide: dict[str, Any], index: int, total
             code_pad = 16.0 if code else 0.0
             text_w = max(24.0, inner_w - code_pad * 2)
             floor = _min_type("code" if code else str(item.get("kind") or "body"), fmt)
-            wanted = min(int(item["size"] or 28), 28 if code else int(item["size"] or 28))
-            if fmt == "presentation":
-                wanted = max(floor, int(item["size"] or floor))
+            wanted = max(floor, int(item["size"] or floor))
+            if code:
+                wanted = min(wanted, 32)
             size = _fit_size(item["text"], wanted, text_w, max(16.0, remain - code_pad * 2), floor)
             text_h = _text_height(item["text"], size, text_w)
             block_h = text_h + code_pad * 2
@@ -644,7 +628,8 @@ def slide_objects(meta: dict[str, Any], slide: dict[str, Any], index: int, total
             cursor += block_h + gap
     footer_id = f"s{index}-footer"
     if meta.get("showNumbers"):
-        objects.append(_text(f"{index + 1:02} / {total:02}", width - 176, 28, 128, 28, 20, palette["secondary"], fonts["body"], "page", f"{footer_id}-page", footer_id, align="right", weight="normal"))
+        page_size = 28 if fmt == "presentation" else 24
+        objects.append(_text(f"{index + 1:02} / {total:02}", width - 196, 28, 148, 36, page_size, palette["secondary"], fonts["body"], "page", f"{footer_id}-page", footer_id, align="right", weight="normal"))
     return objects
 
 
@@ -692,23 +677,88 @@ def separate_text(objects: list[dict[str, Any]], height: int) -> list[dict[str, 
     return objects
 
 
-@lru_cache(maxsize=64)
-def _load_image(src: str) -> Image.Image | None:
-    raw = b""
+def _read_image_bytes(src: str) -> bytes:
+    if src.startswith("data:image") and "," in src:
+        return base64.b64decode(src.split(",", 1)[1])
+    if src.startswith("http://") or src.startswith("https://"):
+        response = requests.get(src, timeout=8)
+        response.raise_for_status()
+        return response.content
+    return b""
+
+
+def _open_image(src: str) -> Image.Image | None:
     try:
-        if src.startswith("data:image") and "," in src:
-            raw = base64.b64decode(src.split(",", 1)[1])
-        elif src.startswith("http://") or src.startswith("https://"):
-            response = requests.get(src, timeout=8)
-            response.raise_for_status()
-            raw = response.content
-        else:
+        raw = _read_image_bytes(src)
+        if not raw:
             return None
         image = Image.open(io.BytesIO(raw))
         image.load()
-        return image.convert("RGB")
+        return image
     except Exception:
         return None
+
+
+@lru_cache(maxsize=64)
+def _load_image(src: str) -> Image.Image | None:
+    image = _open_image(src)
+    if image is None:
+        return None
+    if image.mode == "RGBA":
+        canvas = Image.new("RGB", image.size, (255, 255, 255))
+        canvas.paste(image, mask=image.split()[-1])
+        return canvas
+    return image.convert("RGB")
+
+
+@lru_cache(maxsize=64)
+def cutout_background(src: str) -> str:
+    """Remove a flat background from a small illustration and return a PNG data URL."""
+    image = _open_image(src)
+    if image is None:
+        return src
+    rgba = image.convert("RGBA")
+    arr = np.array(rgba)
+    if arr.size == 0:
+        return src
+    alpha = arr[:, :, 3]
+    if int(alpha.min()) < 250:
+        return src if src.startswith("data:image/png") else _png_data_url(rgba)
+
+    rgb = arr[:, :, :3].astype(np.int16)
+    height, width = rgb.shape[:2]
+    border = np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]], axis=0)
+    bg = np.median(border, axis=0)
+    dist = np.sqrt(((rgb - bg) ** 2).sum(axis=2))
+    similar = dist <= 38
+    marked = np.zeros((height, width), dtype=bool)
+    queue: deque[tuple[int, int]] = deque()
+    for x in range(width):
+        queue.append((0, x))
+        queue.append((height - 1, x))
+    for y in range(height):
+        queue.append((y, 0))
+        queue.append((y, width - 1))
+    while queue:
+        y, x = queue.popleft()
+        if y < 0 or y >= height or x < 0 or x >= width or marked[y, x] or not similar[y, x]:
+            continue
+        marked[y, x] = True
+        queue.extend(((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)))
+    removed = float(marked.mean())
+    if removed < 0.08 or removed > 0.92:
+        return src
+
+    next_alpha = alpha.copy()
+    next_alpha[marked] = 0
+    arr[:, :, 3] = next_alpha
+    return _png_data_url(Image.fromarray(arr, mode="RGBA"))
+
+
+def _png_data_url(image: Image.Image) -> str:
+    buffer = io.BytesIO()
+    image.save(buffer, format="PNG")
+    return "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode("ascii")
 
 
 def _cover_luma(image: Image.Image, image_box: dict[str, Any], text_box: dict[str, Any]) -> float | None:
@@ -891,11 +941,117 @@ def build_ad_fabric(meta: dict[str, Any], url: str) -> dict[str, Any]:
     return loose_fabric({**meta, "format": "ad"}, objects, width, height)
 
 
-def image_jobs(slides: list[dict[str, Any]]) -> list[tuple[int, int, int, dict[str, Any]]]:
-    jobs = []
-    for slide_index, slide in enumerate(slides):
-        for group_index, group in enumerate(slide.get("groups") or []):
-            for item_index, item in enumerate(group.get("items") or []):
-                if item.get("kind") in _MEDIA_KINDS and item.get("prompt") and not item.get("src"):
-                    jobs.append((slide_index, group_index, item_index, item))
-    return jobs
+def humanize_slides(slides: list[dict[str, Any]], fmt: str) -> list[dict[str, Any]]:
+    out = []
+    for index, slide in enumerate(slides):
+        current = normalize_slide(slide, index, fmt)
+        current["groups"] = [_humanize_group(group, index) for group in current.get("groups") or []]
+        out.append(current)
+    return out
+
+
+def _humanize_group(group: dict[str, Any], index: int) -> dict[str, Any]:
+    box = dict(group.get("box") or {})
+    media = all(item.get("kind") in {"image", "illustration"} for item in group.get("items") or []) and bool(group.get("items"))
+    items = []
+    for offset, item in enumerate(group.get("items") or []):
+        next_item = dict(item)
+        if next_item.get("kind") in {"image", "illustration"}:
+            angle = float(next_item.get("angle") or 0)
+            if abs(angle) < 0.2:
+                angle = ((index + offset) % 5) - 2
+            next_item["angle"] = max(-4.0, min(4.0, angle))
+        items.append(next_item)
+    if media and len(items) > 0 and float(box.get("w") or 1) < 0.98:
+        box["x"] = min(0.92, max(0.0, float(box.get("x") or 0) + (0.008 if index % 2 else -0.006)))
+        box["y"] = min(0.92, max(0.0, float(box.get("y") or 0) + (0.006 if index % 3 else -0.004)))
+    return {**group, "box": box, "items": items}
+
+
+def _hex(value: object, fallback: str) -> str:
+    return hex_color(value, fallback)
+
+
+def normalize_brand_kit(raw: dict[str, Any] | None) -> dict[str, Any] | None:
+    if not isinstance(raw, dict):
+        return None
+    name = str(raw.get("name") or "").strip()[:80]
+    colors_in = raw.get("colors") if isinstance(raw.get("colors"), dict) else {}
+    fonts_in = raw.get("fonts") if isinstance(raw.get("fonts"), dict) else {}
+    bg = _hex(colors_in.get("bg"), "#F4F6FB")
+    text = _hex(colors_in.get("text"), "#0B1220")
+    accent = _hex(colors_in.get("accent"), "#2F5BFF")
+    surface = "transparent"
+    display = font_name(fonts_in.get("display") or "Manrope", "Manrope")
+    body = font_name(fonts_in.get("body") or display, display)
+    return {
+        "name": name or "Brand",
+        "colors": {
+            "bg": bg,
+            "text": text,
+            "accent": accent,
+            "surface": surface,
+            "secondary": text,
+        },
+        "fonts": {"display": display, "body": body},
+    }
+
+
+def apply_brand_kit(content: dict[str, Any], brand_kit: dict[str, Any]) -> dict[str, Any]:
+    kit = normalize_brand_kit(brand_kit)
+    if kit is None:
+        return content
+    data = dict(content)
+    meta = dict(data.get("meta") or {})
+    colors = kit["colors"]
+    fonts = kit["fonts"]
+    meta["palette"] = {
+        "bg": colors["bg"],
+        "text": colors["text"],
+        "secondary": colors.get("secondary") or colors["text"],
+        "accent": colors["accent"],
+        "surface": colors["surface"],
+    }
+    meta["fonts"] = fonts
+    meta["fontUrls"] = {
+        "display": config.google_font_url(fonts["display"]),
+        "body": config.google_font_url(fonts["body"]),
+    }
+    meta.pop("brand", None)
+    meta.pop("showBrand", None)
+    meta["brandKit"] = {
+        "name": kit["name"],
+        "colors": {
+            "bg": colors["bg"],
+            "text": colors["text"],
+            "accent": colors["accent"],
+            "surface": colors["surface"],
+        },
+        "fonts": fonts,
+    }
+    data["meta"] = meta
+    return data
+
+
+def apply_and_build_fabric(
+    content: dict[str, Any], brand_kit: dict[str, Any]
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    updated = apply_brand_kit(content, brand_kit)
+    meta = updated.get("meta") if isinstance(updated.get("meta"), dict) else {}
+    fmt = str(meta.get("format") or "carousel")
+    if fmt == "text":
+        return updated, build_post_fabric(meta, updated)
+    if fmt == "ad":
+        url = ""
+        for slide in updated.get("slides") or []:
+            if isinstance(slide, dict) and str(slide.get("imageUrl") or "").strip():
+                url = str(slide.get("imageUrl")).strip()
+                break
+        return updated, build_ad_fabric(meta, url)
+    slides = [
+        normalize_slide(slide, index, fmt)
+        for index, slide in enumerate(updated.get("slides") or [])
+        if isinstance(slide, dict)
+    ]
+    fabric = build_fabric(meta, slides)
+    return updated, fabric

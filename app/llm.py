@@ -8,7 +8,6 @@ import requests
 from fastapi import HTTPException
 
 import config
-import models
 
 _FENCE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE)
 
@@ -49,11 +48,11 @@ def chat_json(
     title: str = "deckva",
     model: str | None = None,
 ) -> dict[str, Any]:
-    chosen = models.for_title(title, model)
+    chosen = config.for_title(title, model)
     try:
         return _chat(chosen, system=system, user=user, temperature=temperature, timeout=timeout, title=title)
     except HTTPException as exc:
-        fallback = models.for_task("fallback")
+        fallback = config.for_task("fallback")
         if not _region_blocked(str(exc.detail)) or fallback == chosen:
             raise
         return _chat(fallback, system=system, user=user, temperature=temperature, timeout=timeout, title=title)

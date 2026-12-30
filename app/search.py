@@ -69,13 +69,6 @@ def normalize_photo_kind(value: object) -> str:
     return kind if kind in PHOTO_KINDS else "aesthetic"
 
 
-def pick_photo_filter(value: object = None) -> dict[str, str]:
-    kind = normalize_photo_kind(value) if str(value or "").strip() else ""
-    if kind and str(value or "").strip():
-        return dict(_FILTER_BY_ID[kind])
-    return dict(random.choice(PHOTO_FILTERS))
-
-
 def filter_query(value: object = None) -> str:
     kind = normalize_photo_kind(value) if str(value or "").strip() else ""
     if not kind:
@@ -126,6 +119,8 @@ def build_arena_queries(
 
 
 @dataclass(frozen=True)
+
+
 class _Candidate:
     url: str
     score: float

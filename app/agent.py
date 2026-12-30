@@ -1,20 +1,677 @@
 """One brief in, layered Fabric slides out."""
 from __future__ import annotations
 
+import json
+import random
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
-import analyze as analyze_mod
-import brief as brief_mod
+import brief
 import compose
-import director
-import fonts as fonts_mod
-import humanize
-import illustrate
-import intake
+import config
 import llm
 import media
-import models
-import pins
+import orchestrate
+import search
+
+_CYRILLIC = (
+    "Inter",
+    "Manrope",
+    "Onest",
+    "Unbounded",
+    "Montserrat",
+    "Rubik",
+    "Nunito",
+    "PT Sans",
+    "PT Serif",
+    "Playfair Display",
+    "Cormorant Garamond",
+    "Literata",
+)
+_LATIN = _CYRILLIC + ("Fraunces", "DM Sans", "Outfit")
+_BY_LANG: dict[str, tuple[str, ...]] = {
+    "ru": _CYRILLIC,
+    "uk": _CYRILLIC,
+    "be": _CYRILLIC,
+    "en": _LATIN,
+    "es": _LATIN,
+    "pt": _LATIN,
+    "fr": _LATIN,
+    "de": _LATIN,
+    "it": _LATIN,
+    "pl": _LATIN,
+    "tr": _LATIN,
+    "ja": ("Noto Sans JP", "Noto Serif JP"),
+    "zh": ("Noto Sans SC", "Noto Serif SC"),
+    "ko": ("Noto Sans KR", "Noto Serif KR"),
+    "ar": ("Noto Sans Arabic", "Noto Naskh Arabic"),
+    "he": ("Noto Sans Hebrew", "Noto Serif Hebrew"),
+    "hi": ("Noto Sans Devanagari", "Noto Serif Devanagari"),
+    "th": ("Noto Sans Thai", "Noto Serif Thai"),
+    "el": ("Inter", "Manrope", "Noto Sans"),
+    "hy": ("Noto Sans Armenian", "Noto Serif Armenian"),
+    "ka": ("Noto Sans Georgian", "Noto Serif Georgian"),
+}
+_DEFAULT_PAIR: dict[str, dict[str, str]] = {
+    "cyrillic": {"display": "Playfair Display", "body": "Manrope"},
+    "latin": {"display": "Fraunces", "body": "DM Sans"},
+    "ja": {"display": "Noto Serif JP", "body": "Noto Sans JP"},
+    "zh": {"display": "Noto Serif SC", "body": "Noto Sans SC"},
+    "ko": {"display": "Noto Serif KR", "body": "Noto Sans KR"},
+    "ar": {"display": "Noto Naskh Arabic", "body": "Noto Sans Arabic"},
+    "he": {"display": "Noto Serif Hebrew", "body": "Noto Sans Hebrew"},
+    "hi": {"display": "Noto Serif Devanagari", "body": "Noto Sans Devanagari"},
+    "th": {"display": "Noto Serif Thai", "body": "Noto Sans Thai"},
+    "el": {"display": "Inter", "body": "Manrope"},
+    "hy": {"display": "Noto Serif Armenian", "body": "Noto Sans Armenian"},
+    "ka": {"display": "Noto Serif Georgian", "body": "Noto Sans Georgian"},
+}
+
+_FONT_SYSTEM = """You choose fonts for a Pinterest Style deck.
+Return JSON only: {"display":"","body":""}
+Rules:
+- Both fonts must come from the allowed list.
+- Display is for headings. Body is for paragraphs.
+- The pair must fit the request language and stay readable.
+- Prefer a Pinterest editorial pairing: expressive display, calm body.
+"""
+
+
+def allowed(language: str) -> tuple[str, ...]:
+    code = str(language or "en").strip().lower()[:8]
+    return _BY_LANG.get(code) or _LATIN
+
+
+def defaults(language: str) -> dict[str, str]:
+    code = str(language or "en").strip().lower()[:8]
+    if code in {"ru", "uk", "be"}:
+        return dict(_DEFAULT_PAIR["cyrillic"])
+    if code in _DEFAULT_PAIR:
+        return dict(_DEFAULT_PAIR[code])
+    return dict(_DEFAULT_PAIR["latin"])
+
+
+def supports(font: str, language: str) -> bool:
+    return str(font or "").strip() in allowed(language)
+
+
+def fit(language: str, raw: object) -> dict[str, str]:
+    pair = defaults(language)
+    data = raw if isinstance(raw, dict) else {}
+    display = str(data.get("display") or data.get("displayFont") or "").strip()
+    body = str(data.get("body") or data.get("bodyFont") or "").strip()
+    if supports(display, language):
+        pair["display"] = display
+    if supports(body, language):
+        pair["body"] = body
+    return pair
+
+
+def choose(
+    *,
+    language: str,
+    current: object = None,
+    direction: str = "",
+    topic: str = "",
+) -> dict[str, str]:
+    fallback = fit(language, current)
+    names = allowed(language)
+    try:
+        raw = llm.chat_json(
+            system=_FONT_SYSTEM + "\nAllowed fonts: " + ", ".join(names),
+            user=(
+                f"Language: {brief.language_name(language)} ({language})\n"
+                f"Direction: {direction or 'Pinterest Style'}\n"
+                f"Topic: {topic}\n"
+                f"Current fonts: {fallback}"
+            ),
+            temperature=0.3,
+            timeout=40,
+            title="font-language",
+            model=config.for_task("analyze"),
+        )
+    except Exception:
+        return fallback
+    return fit(language, raw if isinstance(raw, dict) else fallback)
+
+
+_QUERY_SYSTEM = """You write search queries for Pinterest Style design references, not stock photos.
+Return JSON only: {"queries":["","","",""]}
+Rules:
+- Each query looks for Pinterest Style slides, carousels, posters, or presentation layouts about this topic.
+- Always include Pinterest Style or Pinterest, plus the topic and format words: carousel, editorial layout, presentation slides, collage, scrapbook.
+- Search designed pins and layouts. Do not search for random photography, app screenshots, or memes.
+"""
+
+_DIRECTOR_SYSTEM = """You design in Pinterest Style. Choose one Pinterest Style reference and copy its visual system 1:1 onto this brief.
+Return JSON only:
+{
+  "reference_index": 0,
+  "title": "",
+  "direction": "",
+  "palette": {"bg":"#F4F1EA","text":"#171717","secondary":"#6B6560","accent":"#C4531A"},
+  "fonts": {"display":"Manrope","body":"Manrope"},
+  "motifs": [""],
+  "slides": [{
+    "groups": [{
+      "id": "media",
+      "box": {"x":0.0,"y":0.0,"w":1.0,"h":1.0},
+      "items": [{"kind":"image","prompt":"","angle":0}]
+    },{
+      "id": "heading",
+      "box": {"x":0.08,"y":0.10,"w":0.84,"h":0.28},
+      "items": [{"kind":"heading","text":"","size":112}]
+    }]
+  }]
+}
+Rules:
+- Stay in Pinterest Style: layered objects, tactile crops, collage or editorial pin layouts, human slide rhythm.
+- Look at the attached references. Pick the Pinterest Style reference that best fits THIS topic. Do not pick a generic template.
+- Copy that reference as a SYSTEM: palette, type scale, margins, crop, overlap, object types, and layering.
+- Do not paste the reference image as a slide. Recreate the layout with new objects.
+- Slide 1 reconstructs the chosen reference structure. Later slides keep the same theme, palette, fonts, and motifs.
+- Invent a distinct composition for every slide. Neighboring slides must not share the same structure.
+- Do not use named layout templates. Place every group yourself with exact boxes.
+- Separate every object: photo, cutout, ui card, frame, tape, shape, texture. One image item per media group.
+- Image prompts are English object searches, not full-slide scenes, and must not ask for letters.
+- Boxes are fractions of the canvas, from 0 to 1. Overlap photos if the reference overlaps. Keep text readable.
+- Use large type. Presentation headings should be 88 to 120. Carousel headings should be 64 to 84. Body should be at least 32 on presentations and 28 on carousels.
+- Give heading and body groups enough height for that type. Do not shrink copy to fit a tiny box.
+- Do not place cards, panels, plates, or rectangles behind text, captions, labels, or page numbers. Text sits directly on the slide background or photo.
+- Fonts only from the allowed list.
+- Palette comes from the chosen reference, not from a random catalog.
+- Do not write the final marketing copy. Leave short placeholders or empty text.
+- A carousel is a vertical social card. A presentation is 16:9. Keep one visual system across the whole deck.
+- Motifs are recurring objects or marks that stretch the theme across slides: a bar, a frame, a paperclip, a number, a crop style.
+- Return exactly the requested number of slides. Every slide must include groups with boxes.
+"""
+
+_COPY_SYSTEM = """You fill Pinterest Style slide groups with real copy. Return JSON only:
+{
+  "slides": [{
+    "heading": "",
+    "about": "",
+    "groups": [{"id":"heading","items":[{"kind":"heading","text":""}]}]
+  }]
+}
+Rules:
+- Write in the request language. Keep the same slides, groups, item kinds, and image prompts.
+- Do not change boxes or the visual system.
+- Each slide finishes one complete thought. Spread the brief across slides. Do not dump every fact on slide 1.
+- Slide 1 is a hook. Middle slides carry one idea each.
+- For a carousel the last slide is a CTA. For a presentation the last slide is thanks.
+- Use only facts from the brief. Do not invent prices, ratings, discounts, or statistics.
+- If the user pasted slide text, keep that wording.
+- Headings stay short. Body is one paragraph or a real short list of 2 to 4 items.
+- Write like a person. No em dashes, en dashes, quotation marks, or filler lists.
+"""
+
+
+def find_references(
+    *,
+    topic: str,
+    fmt: str,
+    style_hint: str | None,
+    references: list[str],
+) -> list[str]:
+    found = [item for item in references if item][:8]
+    token = config.optional_env("ARENA_TOKEN")
+    queries = _design_queries(topic, fmt, style_hint)
+    if token:
+        try:
+            searched = search.search_style_references(queries, 8, bearer_token=token)
+        except Exception:
+            searched = []
+        for url in searched:
+            if url not in found:
+                found.append(url)
+    random.shuffle(found)
+    return found[:8]
+
+
+def choose_design(
+    *,
+    topic: str,
+    answers: list[str],
+    language: str,
+    fmt: str,
+    slides_count: int,
+    style_name: str | None,
+    brand: str | None,
+    references: list[str],
+) -> dict[str, Any]:
+    shown = [item for item in references if item][:4]
+    brief_text = _brief(topic, answers, language, fmt, slides_count, style_name, brand, shown)
+    raw = _ask_director(brief_text, shown, language)
+    if not _complete(raw, slides_count):
+        raw = _ask_director(brief_text + "\nPrevious answer was incomplete. Return a full palette, fonts, and every slide with groups and boxes.", shown, language)
+    design = _normalize_choice(raw, fmt, slides_count, topic, language)
+    index = int(raw.get("reference_index") or 0) if isinstance(raw, dict) else 0
+    if shown:
+        design["reference"] = shown[index] if 0 <= index < len(shown) else shown[0]
+        design["references"] = shown
+    else:
+        design["reference"] = ""
+        design["references"] = []
+    return design
+
+
+def write_copy(
+    design: dict[str, Any],
+    *,
+    topic: str,
+    answers: list[str],
+    language: str,
+    fmt: str,
+    brand: str | None,
+) -> dict[str, Any]:
+    try:
+        raw = llm.chat_json(
+            system=_COPY_SYSTEM,
+            user=(
+                _brief(topic, answers, language, fmt, len(design.get("slides") or []), str(design.get("style") or "") or None, brand, design.get("references") or [])
+                + "\nDesign plan:\n"
+                + json.dumps({
+                    "title": design.get("title"),
+                    "direction": design.get("direction"),
+                    "palette": design.get("palette"),
+                    "fonts": design.get("fonts"),
+                    "motifs": design.get("motifs"),
+                    "slides": [
+                        {
+                            "groups": [
+                                {
+                                    "id": group.get("id"),
+                                    "items": [{"kind": item.get("kind"), "prompt": item.get("prompt"), "text": item.get("text")} for item in group.get("items") or []],
+                                }
+                                for group in slide.get("groups") or []
+                            ],
+                        }
+                        for slide in design.get("slides") or []
+                    ],
+                }, ensure_ascii=False)
+            ),
+            temperature=0.4,
+            timeout=90,
+            title="director-copy",
+            model=config.for_task("copy"),
+        )
+    except Exception:
+        raw = {}
+    written = raw.get("slides") if isinstance(raw.get("slides"), list) else []
+    slides = []
+    for index, planned in enumerate(design.get("slides") or []):
+        current = written[index] if index < len(written) and isinstance(written[index], dict) else {}
+        slides.append(_merge_copy(planned, current, fmt, index, topic))
+    title = str(raw.get("title") or design.get("title") or topic[:80]).strip()[:80]
+    return {**design, "title": title or topic[:80], "slides": slides}
+
+
+def _ask_director(brief_text: str, references: list[str], language: str) -> dict[str, Any]:
+    try:
+        raw = llm.chat_json(
+            system=_DIRECTOR_SYSTEM + "\nAllowed fonts: " + ", ".join(allowed(language)),
+            user=_with_images(brief_text, references),
+            temperature=0.7,
+            timeout=90,
+            title="director-design",
+            model=config.for_task("director"),
+        )
+    except Exception:
+        return {}
+    return raw if isinstance(raw, dict) else {}
+
+
+def _complete(raw: dict[str, Any], slides_count: int) -> bool:
+    palette = raw.get("palette") if isinstance(raw.get("palette"), dict) else {}
+    slides = raw.get("slides") if isinstance(raw.get("slides"), list) else []
+    if not palette.get("bg") or len(slides) < slides_count:
+        return False
+    for slide in slides[:slides_count]:
+        if not isinstance(slide, dict):
+            return False
+        groups = slide.get("groups") if isinstance(slide.get("groups"), list) else []
+        if not groups:
+            return False
+        if not any(isinstance(group, dict) and group.get("box") for group in groups):
+            return False
+    return True
+
+
+def _design_queries(topic: str, fmt: str, style_hint: str | None) -> list[str]:
+    fallback = search.build_design_queries(topic, fmt, style_hint)
+    try:
+        raw = llm.chat_json(
+            system=_QUERY_SYSTEM,
+            user=f"Topic: {topic}\nFormat: {fmt}\nStyle hint: {style_hint or '-'}",
+            temperature=0.4,
+            timeout=40,
+            title="design-reference-queries",
+            model=config.for_task("analyze"),
+        )
+    except Exception:
+        return fallback
+    queries = [str(item).strip() for item in (raw.get("queries") or []) if str(item).strip()]
+    return (queries[:4] or fallback)
+
+
+def _brief(
+    topic: str,
+    answers: list[str],
+    language: str,
+    fmt: str,
+    slides_count: int,
+    style_name: str | None,
+    brand: str | None,
+    references: list[str],
+) -> str:
+    return (
+        f"Format: {fmt}\nLanguage: {language}\nSlides: {slides_count}\n"
+        f"Brand: {brand or '-'}\nStyle: Pinterest Style\nStyle hint: {style_name or '-'}\n"
+        f"References attached: {len(references)}\n"
+        f"Brief:\n{topic}\n"
+        f"Answers:\n" + ("\n".join(answers) if answers else "- none")
+    )
+
+
+def _with_images(brief_text: str, references: list[str]) -> str | list[dict[str, Any]]:
+    if not references:
+        return brief_text + "\nNo reference images were found. Invent a Pinterest Style system from the topic. Place every object yourself."
+    return [
+        {"type": "text", "text": brief_text + "\nPick one attached Pinterest Style reference by index, starting at 0. Copy its system 1:1."},
+        *[{"type": "image_url", "image_url": {"url": url}} for url in references],
+    ]
+
+
+def _normalize_choice(raw: dict[str, Any], fmt: str, slides_count: int, topic: str, language: str = "ru") -> dict[str, Any]:
+    data = raw if isinstance(raw, dict) else {}
+    slides_in = data.get("slides") if isinstance(data.get("slides"), list) else []
+    slides = []
+    for index in range(slides_count):
+        source = slides_in[index] if index < len(slides_in) and isinstance(slides_in[index], dict) else {}
+        slide = compose.normalize_slide(source, index, fmt)
+        slides.append(slide)
+    palette = data.get("palette") if isinstance(data.get("palette"), dict) else {}
+    fonts = fit(language, data.get("fonts") if isinstance(data.get("fonts"), dict) else {})
+    motifs = [str(item).strip() for item in (data.get("motifs") or []) if str(item).strip()][:6]
+    return {
+        "title": str(data.get("title") or topic[:80]).strip()[:80],
+        "direction": str(data.get("direction") or "").strip()[:240],
+        "style": "pinterest",
+        "palette": compose.palette_of(palette),
+        "fonts": fonts,
+        "motifs": motifs,
+        "slides": slides,
+    }
+
+
+def _merge_copy(planned: dict[str, Any], written: dict[str, Any], fmt: str, index: int, topic: str) -> dict[str, Any]:
+    groups = []
+    written_groups = {str(group.get("id") or ""): group for group in written.get("groups") or [] if isinstance(group, dict)}
+    heading = str(written.get("heading") or planned.get("heading") or "").strip()
+    about = str(written.get("about") or planned.get("about") or "").strip()
+    for group in planned.get("groups") or []:
+        source = written_groups.get(str(group.get("id") or "")) or {}
+        source_items = [item for item in source.get("items") or [] if isinstance(item, dict)]
+        items = []
+        for offset, item in enumerate(group.get("items") or []):
+            next_item = dict(item)
+            update = source_items[offset] if offset < len(source_items) else {}
+            if next_item.get("kind") not in {"image", "illustration"} and str(update.get("text") or "").strip():
+                next_item["text"] = str(update.get("text") or "").strip()
+            items.append(next_item)
+        groups.append({**group, "items": items})
+    slide = compose.normalize_slide({**planned, "heading": heading, "about": about, "groups": groups}, index, fmt)
+    if heading:
+        slide["heading"] = heading
+    if about:
+        slide["about"] = about
+    if not slide.get("heading"):
+        slide["heading"] = topic[:80]
+    return slide
+
+_MAX_PER_SLIDE = 2
+_MAX_DECK = 6
+_KINDS = {"arrow", "doodle", "sticker", "illustration", "detail"}
+
+_FILLER_SYSTEM = """You plan Pinterest Style filler objects for slides that need more visual life.
+Return JSON only:
+{
+  "slides": [{
+    "index": 0,
+    "items": [{"kind":"arrow","prompt":"","box":{"x":0.72,"y":0.12,"w":0.18,"h":0.12},"angle":-8}]
+  }]
+}
+Rules:
+- Add fillers only where they help: empty corners, collage slides, cover, close.
+- kind is one of: arrow, doodle, sticker, illustration, detail.
+- prompt is English, describes one isolated object on a flat plain background, and must not ask for letters or captions.
+- Boxes are fractions of the canvas. Keep fillers small. Do not cover the heading or the main photo subject.
+- At most 2 fillers per slide. Do not fill every slide the same way.
+- Neighboring slides should not repeat the same filler kind.
+"""
+
+
+def plan_illustrations(
+    slides: list[dict[str, Any]],
+    *,
+    topic: str,
+    language: str,
+    fmt: str,
+    motifs: list[str] | None = None,
+) -> list[dict[str, Any]]:
+    planned = _from_model(slides, topic=topic, language=language, fmt=fmt, motifs=motifs or [])
+    return _apply(slides, planned or [], fmt)
+
+
+def _from_model(
+    slides: list[dict[str, Any]],
+    *,
+    topic: str,
+    language: str,
+    fmt: str,
+    motifs: list[str],
+) -> list[dict[str, Any]] | None:
+    try:
+        raw = llm.chat_json(
+            system=_FILLER_SYSTEM,
+            user=(
+                f"Format: {fmt}\nLanguage: {language}\nTopic: {topic}\n"
+                f"Motifs: {', '.join(motifs) or '-'}\n"
+                f"Slides: {json.dumps([{'heading': slide.get('heading'), 'groups': [{'id': group.get('id'), 'box': group.get('box')} for group in slide.get('groups') or []]} for slide in slides], ensure_ascii=False)}"
+            ),
+            temperature=0.5,
+            timeout=60,
+            title="illustration-plan",
+            model=config.for_task("copy"),
+        )
+    except Exception:
+        return None
+    items = raw.get("slides") if isinstance(raw.get("slides"), list) else None
+    return items if items is not None else None
+
+
+def _apply(slides: list[dict[str, Any]], planned: list[dict[str, Any]], fmt: str) -> list[dict[str, Any]]:
+    by_index: dict[int, dict[str, Any]] = {}
+    for offset, item in enumerate(planned):
+        if not isinstance(item, dict):
+            continue
+        try:
+            index = int(item.get("index")) if item.get("index") is not None else offset
+        except (TypeError, ValueError):
+            index = offset
+        by_index[index] = item
+    used = 0
+    out = []
+    for index, slide in enumerate(slides):
+        current = compose.normalize_slide(slide, index, fmt)
+        extra = by_index.get(index) or {}
+        groups = list(current.get("groups") or [])
+        for offset, raw in enumerate((extra.get("items") or [])[:_MAX_PER_SLIDE]):
+            if used >= _MAX_DECK or not isinstance(raw, dict):
+                break
+            kind = str(raw.get("kind") or "illustration").strip().lower()
+            if kind not in _KINDS:
+                kind = "illustration"
+            prompt = str(raw.get("prompt") or "").strip()
+            if not prompt:
+                continue
+            box = raw.get("box") if isinstance(raw.get("box"), dict) else {"x": 0.74, "y": 0.08, "w": 0.18, "h": 0.12}
+            groups.append({
+                "id": f"illustration-{offset + 1}",
+                "box": box,
+                "items": [{
+                    "kind": "illustration",
+                    "prompt": prompt[:800],
+                    "src": str(raw.get("src") or "").strip(),
+                    "angle": raw.get("angle") or 0,
+                    "role": kind,
+                }],
+            })
+            used += 1
+        current["groups"] = groups
+        out.append(compose.normalize_slide(current, index, fmt))
+    return out
+
+
+def fill_objects(
+    slides: list[dict[str, Any]],
+    *,
+    topic: str,
+    fmt: str,
+    assets: list[str] | None = None,
+) -> list[dict[str, Any]]:
+    pending_assets = [item for item in (assets or []) if item]
+    used: set[str] = set()
+    jobs: list[tuple[int, int, int]] = []
+    out = _clone(slides)
+    asset_cursor = 0
+    for slide_index, slide in enumerate(out):
+        for group_index, group in enumerate(slide.get("groups") or []):
+            for item_index, item in enumerate(group.get("items") or []):
+                if item.get("kind") not in {"image", "illustration"}:
+                    continue
+                src = str(item.get("src") or "").strip()
+                if src:
+                    used.add(src)
+                    continue
+                if item.get("kind") == "image" and asset_cursor < len(pending_assets):
+                    item["src"] = pending_assets[asset_cursor]
+                    used.add(pending_assets[asset_cursor])
+                    asset_cursor += 1
+                    continue
+                jobs.append((slide_index, group_index, item_index))
+    if not jobs:
+        return [_stamp(slide, index, fmt) for index, slide in enumerate(out)]
+
+    lock = threading.Lock()
+
+    def one(job: tuple[int, int, int]) -> tuple[int, int, int, str]:
+        slide_index, group_index, item_index = job
+        item = out[slide_index]["groups"][group_index]["items"][item_index]
+        heading = str(out[slide_index].get("heading") or "")
+        prompt = str(item.get("prompt") or heading or topic).strip() or topic
+        illustration = item.get("kind") == "illustration"
+        url = "" if illustration else _search_one(topic, heading, prompt, used, lock)
+        if not url:
+            url = _generate_one(prompt, fmt, topic, illustration=illustration)
+        if url and illustration:
+            url = compose.cutout_background(url) or url
+        if url:
+            with lock:
+                used.add(url)
+        return slide_index, group_index, item_index, url
+
+    workers = min(6, max(1, len(jobs)))
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        filled = list(pool.map(one, jobs))
+    for slide_index, group_index, item_index, url in filled:
+        if not url:
+            continue
+        out[slide_index]["groups"][group_index]["items"][item_index]["src"] = url
+    return [_stamp(slide, index, fmt) for index, slide in enumerate(out)]
+
+
+def _clone(slides: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [
+        {**slide, "groups": [{**group, "items": [dict(item) for item in group.get("items") or []]} for group in slide.get("groups") or []]}
+        for slide in slides
+    ]
+
+
+def _stamp(slide: dict[str, Any], index: int, fmt: str) -> dict[str, Any]:
+    normalized = compose.normalize_slide(slide, index, fmt)
+    for group in normalized.get("groups") or []:
+        for item in group.get("items") or []:
+            if item.get("kind") != "illustration" or not item.get("src"):
+                continue
+            item["src"] = compose.cutout_background(str(item["src"])) or item["src"]
+    media_items = [item for group in normalized.get("groups") or [] for item in group.get("items") or [] if item.get("kind") in {"image", "illustration"}]
+    photo = next((item for item in media_items if item.get("kind") == "image" and item.get("src")), None)
+    fallback = next((item for item in media_items if item.get("src")), None)
+    chosen = photo or fallback
+    image = (chosen or {}).get("src") or ""
+    prompt = next((item.get("prompt") for item in media_items if item.get("kind") == "image"), "") or next((item.get("prompt") for item in media_items), "")
+    normalized["imageUrl"] = image or ""
+    normalized["imagePrompt"] = prompt or ""
+    return normalized
+
+
+def _search_one(topic: str, heading: str, prompt: str, used: set[str], lock: threading.Lock) -> str:
+    token = config.optional_env("ARENA_TOKEN")
+    if not token:
+        return ""
+    with lock:
+        exclude = set(used)
+    try:
+        found = search.search_arena_for_images(
+            topic,
+            6,
+            bearer_token=token,
+            image_prompt=prompt,
+            heading=heading,
+            exclude_urls=exclude,
+        )
+    except Exception:
+        return ""
+    for url in found:
+        with lock:
+            if url in used:
+                continue
+            used.add(url)
+            return url
+    return ""
+
+
+def _generate_one(prompt: str, fmt: str, topic: str, *, illustration: bool = False) -> str:
+    if illustration:
+        scene = (
+            f"{prompt or topic}. Isolated Pinterest Style filler object: arrow, doodle, sticker, or small illustration. "
+            "One object only, flat solid plain background, no shadow plate, no text, no letters, no words, no captions, no logos, no watermarks."
+        )[:1800]
+        aspect = "1:1"
+    else:
+        scene = (
+            f"{prompt or topic}. Isolated object or photograph for a designed slide. "
+            "Show the real subject. No text, no letters, no words, no captions, no logos, no watermarks."
+        )[:1800]
+        aspect = compose.aspect_for(fmt)
+    try:
+        result = media.generate_image(
+            scene,
+            model=config.image_for(fmt),
+            aspect_ratio=aspect,
+            resolution="1K",
+        )
+    except Exception:
+        return ""
+    images = result.get("images") or []
+    first = images[0] if images and isinstance(images[0], dict) else {}
+    url = str(first.get("url") or "")
+    if not url and first.get("b64_json"):
+        url = "data:image/png;base64," + str(first.get("b64_json"))
+    return url
 
 _MAX_SLIDES = 12
 
@@ -31,12 +688,12 @@ def collect_style_references(
     hint = str(style_name or "").strip()
     found = [item for item in references if item][:8]
     if search_now:
-        found = director.find_references(topic=topic, fmt=fmt, style_hint=hint or None, references=found)
+        found = find_references(topic=topic, fmt=fmt, style_hint=hint or None, references=found)
     return hint, found, ""
 
 
 def analyze(payload: dict[str, Any]) -> dict[str, Any]:
-    prepared = intake.prepare(payload)
+    prepared = brief.prepare(payload)
     style, references, notes = collect_style_references(
         topic=prepared.topic,
         style_name=str(prepared.payload.get("style_name") or "").strip() or None,
@@ -44,7 +701,7 @@ def analyze(payload: dict[str, Any]) -> dict[str, Any]:
         fmt=prepared.fmt,
         references=prepared.references,
     )
-    result = analyze_mod.analyze(
+    result = brief.analyze(
         prepared.topic,
         language=prepared.language,
         answers=prepared.answers,
@@ -53,12 +710,12 @@ def analyze(payload: dict[str, Any]) -> dict[str, Any]:
         assets=prepared.assets,
         style_rules=notes or None,
     )
-    brief = dict(result.get("brief") or {})
+    locked_brief = dict(result.get("brief") or {})
     if style:
-        brief["style"] = style
+        locked_brief["style"] = style
     if references:
-        brief["references"] = references
-    result["brief"] = brief
+        locked_brief["references"] = references
+    result["brief"] = locked_brief
     result["language"] = prepared.language
     result["format"] = prepared.fmt
     result["extracted"] = prepared.payload.get("extracted")
@@ -68,7 +725,7 @@ def analyze(payload: dict[str, Any]) -> dict[str, Any]:
 
 
 def produce(payload: dict[str, Any]) -> dict[str, Any]:
-    prepared = intake.prepare(payload)
+    prepared = brief.prepare(payload)
     fmt = prepared.fmt
     if fmt == "text":
         result = _text(prepared)
@@ -98,13 +755,13 @@ def produce(payload: dict[str, Any]) -> dict[str, Any]:
     return result
 
 
-def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
+def _visual(prepared: brief.Prepared, fmt: str) -> dict[str, Any]:
     payload = prepared.payload
-    locked = brief_mod.lock(prepared.topic, slides_count=int(payload.get("slides_count") or 0) or None)
+    locked = brief.lock(prepared.topic, slides_count=int(payload.get("slides_count") or 0) or None)
     count = _slide_count(fmt, {**payload, "answers": prepared.answers}, locked)
     brand = str(payload.get("brand") or "").strip() or None
     style_name = str(payload.get("style_name") or "").strip() or None
-    show_numbers = analyze_mod.parse_numbering(prepared.answers) is True
+    show_numbers = brief.parse_numbering(prepared.answers) is True
     style, references, _style_notes = collect_style_references(
         topic=prepared.topic,
         style_name=style_name,
@@ -113,7 +770,7 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
         references=prepared.references,
         search_now=True,
     )
-    design = director.choose_design(
+    design = choose_design(
         topic=prepared.topic,
         answers=prepared.answers,
         language=prepared.language,
@@ -123,7 +780,7 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
         brand=brand,
         references=references,
     )
-    design = director.write_copy(
+    design = write_copy(
         design,
         topic=prepared.topic,
         answers=prepared.answers,
@@ -131,29 +788,35 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
         fmt=fmt,
         brand=brand,
     )
-    design["fonts"] = fonts_mod.choose(
+    design["fonts"] = choose(
         language=prepared.language,
         current=design.get("fonts"),
         direction=str(design.get("direction") or "Pinterest Style"),
         topic=prepared.topic,
     )
     design["slides"] = _pad_slides(design["slides"], count, fmt, prepared.topic)
-    design["slides"] = _finish_thoughts(design["slides"], fmt)
     design["slides"] = _lock_copy(design["slides"], locked, fmt)
-    design["slides"] = illustrate.plan(
+    design["slides"] = orchestrate.run(
+        design["slides"],
+        fmt=fmt,
+        language=prepared.language,
+        topic=prepared.topic,
+        locked=locked,
+    )
+    design["slides"] = plan_illustrations(
         design["slides"],
         topic=prepared.topic,
         language=prepared.language,
         fmt=fmt,
         motifs=design.get("motifs") if isinstance(design.get("motifs"), list) else [],
     )
-    design["slides"] = pins.fill_objects(
+    design["slides"] = fill_objects(
         design["slides"],
         topic=prepared.topic,
         fmt=fmt,
         assets=prepared.assets,
     )
-    design["slides"] = humanize.apply(design["slides"], fmt)
+    design["slides"] = compose.humanize_slides(design["slides"], fmt)
     design["slides"] = _lock_copy(design["slides"], locked, fmt)
     meta = {
         "title": design.get("title") or prepared.topic[:80],
@@ -200,7 +863,7 @@ def _visual(prepared: intake.Prepared, fmt: str) -> dict[str, Any]:
     }
 
 
-def _text(prepared: intake.Prepared) -> dict[str, Any]:
+def _text(prepared: brief.Prepared) -> dict[str, Any]:
     plan = llm.chat_json(
         system=(
             "Write a social post. Return JSON only: "
@@ -226,7 +889,6 @@ def _text(prepared: intake.Prepared) -> dict[str, Any]:
         content,
     )
     return {"format": "text", "language": prepared.language, "content": content, "fabric": fabric, "brief": {"answers": prepared.answers}}
-
 
 _AD_PLAN_SYSTEM = """You write one finished advertising creative for an image model.
 Return JSON only:
@@ -279,7 +941,7 @@ Finish:
 """
 
 
-def _ad(prepared: intake.Prepared) -> dict[str, Any]:
+def _ad(prepared: brief.Prepared) -> dict[str, Any]:
     brand = str(prepared.payload.get("brand") or "").strip() or None
     plan = llm.chat_json(
         system=_AD_PLAN_SYSTEM,
@@ -299,7 +961,7 @@ def _ad(prepared: intake.Prepared) -> dict[str, Any]:
     )
     media_result = media.generate_image(
         prompt,
-        model=models.image_for("ad"),
+        model=config.image_for("ad"),
         aspect_ratio="1:1",
         resolution="2K",
         references=_refs(prepared),
@@ -337,7 +999,7 @@ def _ad(prepared: intake.Prepared) -> dict[str, Any]:
     }
 
 
-def _image(prepared: intake.Prepared) -> dict[str, Any]:
+def _image(prepared: brief.Prepared) -> dict[str, Any]:
     plan = llm.chat_json(
         system=(
             "Write one image prompt for Nano Banana. Return JSON only: "
@@ -352,7 +1014,7 @@ def _image(prepared: intake.Prepared) -> dict[str, Any]:
     prompt = _photo_prompt(str(plan.get("prompt") or prepared.topic), prepared.topic)
     media_result = media.generate_image(
         prompt,
-        model=models.for_task("image"),
+        model=config.for_task("image"),
         aspect_ratio=str(prepared.payload.get("aspect_ratio") or "3:4"),
         resolution="2K",
         references=_refs(prepared),
@@ -370,7 +1032,7 @@ def _image(prepared: intake.Prepared) -> dict[str, Any]:
     }
 
 
-def _video(prepared: intake.Prepared) -> dict[str, Any]:
+def _video(prepared: brief.Prepared) -> dict[str, Any]:
     plan = llm.chat_json(
         system=(
             "Write one Seedance video prompt. Return JSON only: "
@@ -386,7 +1048,7 @@ def _video(prepared: intake.Prepared) -> dict[str, Any]:
     duration = int(prepared.payload.get("duration") or plan.get("duration") or 5)
     media_result = media.submit_video(
         prompt,
-        model=models.for_task("video"),
+        model=config.for_task("video"),
         duration=duration,
         aspect_ratio=str(prepared.payload.get("aspect_ratio") or "9:16"),
         resolution=str(prepared.payload.get("resolution") or "720p"),
@@ -413,31 +1075,11 @@ def _pad_slides(slides: list[dict[str, Any]], count: int, fmt: str, topic: str) 
     return out[:count]
 
 
-def _finish_thoughts(slides: list[dict[str, Any]], fmt: str) -> list[dict[str, Any]]:
-    out = []
-    for index, slide in enumerate(slides):
-        groups = [{**group, "items": [dict(item) for item in group.get("items") or []]} for group in slide.get("groups") or []]
-        has_thought = any(item.get("kind") in {"body", "list", "quote", "card"} and str(item.get("text") or item.get("about") or "").strip() for group in groups for item in group.get("items") or [])
-        about = str(slide.get("about") or "").strip()
-        heading = str(slide.get("heading") or "").strip()
-        if not has_thought and (about or heading):
-            text = about or heading
-            kind = "list" if compose._looks_like_list(text) else "body"
-            target = next((group for group in groups if group.get("id") in {"copy", "paragraph", "list"}), None)
-            item = {"kind": kind, "text": text, "size": 32 if fmt == "presentation" else 28, "align": "left", "weight": "normal", "font": "body", "prompt": "", "src": "", "about": "", "color": ""}
-            if target:
-                target["items"].append(item)
-            else:
-                groups.append({"id": "paragraph" if kind == "body" else "list", "box": {"x": 0.08, "y": 0.42, "w": 0.84, "h": 0.28}, "items": [item]})
-        out.append(compose.normalize_slide({**slide, "groups": groups, "about": about or heading}, index, fmt))
-    return out
-
-
 def _slide_count(fmt: str, payload: dict[str, Any], locked: dict[str, Any]) -> int:
     if fmt == "reel":
         return 4
     wanted = (
-        analyze_mod.parse_slides_count(payload.get("answers") if isinstance(payload.get("answers"), list) else None)
+        brief.parse_slides_count(payload.get("answers") if isinstance(payload.get("answers"), list) else None)
         or locked.get("slides_count")
         or payload.get("slides_count")
         or (8 if fmt == "presentation" else 6)
@@ -478,7 +1120,7 @@ def _replace_kind(slide: dict[str, Any], kind: str, text: str, fmt: str, index: 
     if not replaced:
         if not groups:
             groups = [{"id": "copy", "box": compose.default_box(), "items": []}]
-        groups[0]["items"] = [{"kind": kind, "text": text, "size": 56 if kind == "heading" else 28, "align": "left", "weight": "bold" if kind == "heading" else "normal", "font": "display" if kind == "heading" else "body", "prompt": "", "src": "", "about": "", "color": ""}, *groups[0].get("items", [])]
+        groups[0]["items"] = [{"kind": kind, "text": text, "size": 112 if kind == "heading" and fmt == "presentation" else 72 if kind == "heading" else 36 if fmt == "presentation" else 32, "align": "left", "weight": "bold" if kind == "heading" else "normal", "font": "display" if kind == "heading" else "body", "prompt": "", "src": "", "about": "", "color": ""}, *groups[0].get("items", [])]
     return compose.normalize_slide({**slide, "groups": groups}, index, fmt)
 
 
@@ -492,7 +1134,7 @@ def _photo_prompt(prompt: str, topic: str) -> str:
     )[:1800]
 
 
-def _refs(prepared: intake.Prepared) -> list[str]:
+def _refs(prepared: brief.Prepared) -> list[str]:
     refs: list[str] = []
     for item in [*(prepared.assets or []), *(prepared.references or [])]:
         if item and item not in refs:
