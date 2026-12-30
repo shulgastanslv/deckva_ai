@@ -150,7 +150,7 @@ Return JSON only:
   "reference_index": 0,
   "title": "",
   "direction": "",
-  "palette": {"bg":"#F4F1EA","text":"#171717","secondary":"#6B6560","accent":"#C4531A"},
+  "palette": {"bg":"","text":"","secondary":"","accent":""},
   "fonts": {"display":"Manrope","body":"Manrope"},
   "motifs": [""],
   "slides": [{
@@ -168,22 +168,27 @@ Return JSON only:
 Rules:
 - Stay in Pinterest Style: layered objects, tactile crops, collage or editorial pin layouts, human slide rhythm.
 - Look at the attached references. Pick the Pinterest Style reference that best fits THIS topic. Do not pick a generic template.
-- Copy that reference as a SYSTEM: palette, type scale, margins, crop, overlap, object types, and layering.
+- Copy that reference as a SYSTEM: type scale, margins, crop, overlap, object types, and layering.
 - Do not paste the reference image as a slide. Recreate the layout with new objects.
 - Slide 1 reconstructs the chosen reference structure. Later slides keep the same theme, palette, fonts, and motifs.
 - Invent a distinct composition for every slide. Neighboring slides must not share the same structure.
 - Do not use named layout templates. Place every group yourself with exact boxes.
 - Separate every object: photo, cutout, ui card, frame, tape, shape, texture. One image item per media group.
 - Image prompts are English object searches, not full-slide scenes, and must not ask for letters.
+- Use kind illustration for stickers, tape, stamps, doodles, clay, and other isolated objects. Use kind image for photographs.
+- Isolated objects must be prompted as one object on a flat plain background, with no letters.
 - Boxes are fractions of the canvas, from 0 to 1. Overlap photos if the reference overlaps. Keep text readable.
 - Use large type. Presentation headings should be 88 to 120. Carousel headings should be 64 to 84. Body should be at least 32 on presentations and 28 on carousels.
 - Give heading and body groups enough height for that type. Do not shrink copy to fit a tiny box.
 - Do not place cards, panels, plates, or rectangles behind text, captions, labels, or page numbers. Text sits directly on the slide background or photo.
+- Do not add slide numbers, page counters, or marks like 01, 02, 01 / 04. Numbering is added separately.
 - Fonts only from the allowed list.
-- Palette comes from the chosen reference, not from a random catalog.
+- Invent a distinct palette for this deck. Moods include minimal, vivid, pastel, dark, and editorial.
+- Do not default to cream paper, beige, or the same muted neutrals. Background, text, and accent must be clearly different.
+- Take only the mood of the reference palette, then make the colors specific to this topic.
 - Do not write the final marketing copy. Leave short placeholders or empty text.
 - A carousel is a vertical social card. A presentation is 16:9. Keep one visual system across the whole deck.
-- Motifs are recurring objects or marks that stretch the theme across slides: a bar, a frame, a paperclip, a number, a crop style.
+- Motifs are recurring objects or marks that stretch the theme across slides: a bar, a frame, a paperclip, a crop style.
 - Return exactly the requested number of slides. Every slide must include groups with boxes.
 """
 
@@ -246,7 +251,7 @@ def choose_design(
     raw = _ask_director(brief_text, shown, language)
     if not _complete(raw, slides_count):
         raw = _ask_director(brief_text + "\nPrevious answer was incomplete. Return a full palette, fonts, and every slide with groups and boxes.", shown, language)
-    design = _normalize_choice(raw, fmt, slides_count, topic, language)
+    design = _normalize_choice(raw, fmt, slides_count, topic, language, style_name)
     index = int(raw.get("reference_index") or 0) if isinstance(raw, dict) else 0
     if shown:
         design["reference"] = shown[index] if 0 <= index < len(shown) else shown[0]
@@ -384,7 +389,7 @@ def _with_images(brief_text: str, references: list[str]) -> str | list[dict[str,
     ]
 
 
-def _normalize_choice(raw: dict[str, Any], fmt: str, slides_count: int, topic: str, language: str = "ru") -> dict[str, Any]:
+def _normalize_choice(raw: dict[str, Any], fmt: str, slides_count: int, topic: str, language: str = "ru", style_name: str | None = None) -> dict[str, Any]:
     data = raw if isinstance(raw, dict) else {}
     slides_in = data.get("slides") if isinstance(data.get("slides"), list) else []
     slides = []
@@ -399,7 +404,7 @@ def _normalize_choice(raw: dict[str, Any], fmt: str, slides_count: int, topic: s
         "title": str(data.get("title") or topic[:80]).strip()[:80],
         "direction": str(data.get("direction") or "").strip()[:240],
         "style": "pinterest",
-        "palette": compose.palette_of(palette),
+        "palette": compose.unique_palette(palette, topic=topic, style=str(style_name or "")),
         "fonts": fonts,
         "motifs": motifs,
         "slides": slides,
@@ -447,6 +452,7 @@ Rules:
 - Add fillers only where they help: empty corners, collage slides, cover, close.
 - kind is one of: arrow, doodle, sticker, illustration, detail.
 - prompt is English, describes one isolated object on a flat plain background, and must not ask for letters or captions.
+- Do not add slide numbers or page counters.
 - Boxes are fractions of the canvas. Keep fillers small. Do not cover the heading or the main photo subject.
 - At most 2 fillers per slide. Do not fill every slide the same way.
 - Neighboring slides should not repeat the same filler kind.
@@ -576,7 +582,7 @@ def fill_objects(
         url = "" if illustration else _search_one(topic, heading, prompt, used, lock)
         if not url:
             url = _generate_one(prompt, fmt, topic, illustration=illustration)
-        if url and illustration:
+        if url:
             url = compose.cutout_background(url) or url
         if url:
             with lock:
@@ -604,7 +610,7 @@ def _stamp(slide: dict[str, Any], index: int, fmt: str) -> dict[str, Any]:
     normalized = compose.normalize_slide(slide, index, fmt)
     for group in normalized.get("groups") or []:
         for item in group.get("items") or []:
-            if item.get("kind") != "illustration" or not item.get("src"):
+            if item.get("kind") not in {"image", "illustration"} or not item.get("src"):
                 continue
             item["src"] = compose.cutout_background(str(item["src"])) or item["src"]
     media_items = [item for group in normalized.get("groups") or [] for item in group.get("items") or [] if item.get("kind") in {"image", "illustration"}]
