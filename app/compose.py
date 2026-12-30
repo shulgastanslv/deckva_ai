@@ -73,10 +73,10 @@ FONTS = (
 _MEDIA_KINDS = {"image", "illustration"}
 _HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
 _FALLBACK = {
-    "bg": "#F4F1EA",
-    "text": "#171717",
-    "secondary": "#6B6560",
-    "accent": "#C4531A",
+    "bg": "#F0EEE9",
+    "text": "#351E28",
+    "secondary": "#83807B",
+    "accent": "#32575D",
     "surface": "transparent",
 }
 _BLOCK = "transparent"
@@ -118,106 +118,56 @@ _MIN_TEXT_BOX = {
 }
 _LAST_PALETTE_BG = ""
 _PALETTES = (
-    {"mood": "minimal", "bg": "#D7EFFF", "text": "#102033", "secondary": "#3E5A73", "accent": "#111111"},
-    {"mood": "minimal", "bg": "#101010", "text": "#F5F5F7", "secondary": "#A0A0A4", "accent": "#F5F5F7"},
-    {"mood": "minimal", "bg": "#181818", "text": "#FAFAFA", "secondary": "#A8A8A8", "accent": "#FFD0D4"},
-    {"mood": "minimal", "bg": "#D5E6F2", "text": "#121820", "secondary": "#4A5E6C", "accent": "#0095F6"},
-    {"mood": "minimal", "bg": "#1A1A1A", "text": "#F4F7FA", "secondary": "#A7B0B8", "accent": "#D7EFFF"},
-    {"mood": "minimal", "bg": "#C9DDE8", "text": "#142028", "secondary": "#3F5562", "accent": "#FF5C34"},
-    {"mood": "minimal", "bg": "#0C1218", "text": "#EAF3F8", "secondary": "#93A4B0", "accent": "#D7EFFF"},
-    {"mood": "minimal", "bg": "#222226", "text": "#F2F4F6", "secondary": "#A4A8AE", "accent": "#E9F056"},
-    {"mood": "minimal", "bg": "#D4E6DC", "text": "#14241C", "secondary": "#4A6358", "accent": "#111111"},
-    {"mood": "minimal", "bg": "#11161C", "text": "#F3F6F8", "secondary": "#9AA6B0", "accent": "#AEB8A0"},
-    {"mood": "minimal", "bg": "#D2E4F0", "text": "#14202A", "secondary": "#456070", "accent": "#351E28"},
-    {"mood": "minimal", "bg": "#141414", "text": "#F7F7F5", "secondary": "#A3A39E", "accent": "#FF5C34"},
-    {"mood": "minimal", "bg": "#E3F0F6", "text": "#152028", "secondary": "#4A606C", "accent": "#E23D2A"},
-    {"mood": "minimal", "bg": "#1C2228", "text": "#F3F7FA", "secondary": "#9AABAF", "accent": "#7ED0FF"},
-    {"mood": "minimal", "bg": "#CFE3D8", "text": "#13241C", "secondary": "#456055", "accent": "#1A1A1A"},
-    {"mood": "minimal", "bg": "#0F1412", "text": "#F2F7F4", "secondary": "#9AABA2", "accent": "#E9F056"},
-    {"mood": "minimal", "bg": "#DCEAF3", "text": "#13202A", "secondary": "#4A6270", "accent": "#C43A22"},
-    {"mood": "minimal", "bg": "#202428", "text": "#F4F6F8", "secondary": "#A0A8B0", "accent": "#9ED4F5"},
-    {"mood": "minimal", "bg": "#C5D9E6", "text": "#12202A", "secondary": "#3E5564", "accent": "#111111"},
-    {"mood": "minimal", "bg": "#171717", "text": "#F6F6F4", "secondary": "#A8A8A4", "accent": "#AEB8A0"},
-    {"mood": "pastel", "bg": "#E4F4FF", "text": "#1A3350", "secondary": "#4A6A88", "accent": "#2F628F"},
-    {"mood": "pastel", "bg": "#D5E8D6", "text": "#243328", "secondary": "#4E6858", "accent": "#2F6A48"},
-    {"mood": "pastel", "bg": "#F3E4EA", "text": "#3A2430", "secondary": "#7A5868", "accent": "#8A3D58"},
-    {"mood": "pastel", "bg": "#F4F0C8", "text": "#2C3014", "secondary": "#6A7040", "accent": "#5A6418"},
-    {"mood": "pastel", "bg": "#F8E4DC", "text": "#3A241C", "secondary": "#7A584C", "accent": "#C44A32"},
-    {"mood": "pastel", "bg": "#CDE6F6", "text": "#173044", "secondary": "#456880", "accent": "#245F8A"},
-    {"mood": "pastel", "bg": "#D5E4D4", "text": "#223328", "secondary": "#567060", "accent": "#2F6844"},
-    {"mood": "pastel", "bg": "#F0DCE6", "text": "#342430", "secondary": "#705868", "accent": "#7A4060"},
-    {"mood": "pastel", "bg": "#EEF3C4", "text": "#2A3016", "secondary": "#646C38", "accent": "#4E6018"},
-    {"mood": "pastel", "bg": "#F6DDD4", "text": "#3A221C", "secondary": "#7A5448", "accent": "#B84430"},
-    {"mood": "pastel", "bg": "#DCEBFA", "text": "#1A3048", "secondary": "#4C6884", "accent": "#2A5E8C"},
-    {"mood": "pastel", "bg": "#D0E2CC", "text": "#203028", "secondary": "#4C6658", "accent": "#245C3E"},
-    {"mood": "pastel", "bg": "#F0E0EA", "text": "#342430", "secondary": "#745868", "accent": "#8A3A60"},
-    {"mood": "pastel", "bg": "#F1F4CC", "text": "#2C3218", "secondary": "#666C3C", "accent": "#A84820"},
-    {"mood": "pastel", "bg": "#F4E0D8", "text": "#3A241E", "secondary": "#7A564C", "accent": "#351E28"},
-    {"mood": "pastel", "bg": "#D0E8F8", "text": "#163044", "secondary": "#446684", "accent": "#1A5484"},
-    {"mood": "pastel", "bg": "#D8E6D2", "text": "#1E3226", "secondary": "#526858", "accent": "#245C3C"},
-    {"mood": "pastel", "bg": "#E8D8E2", "text": "#321E2A", "secondary": "#6C5060", "accent": "#6E3050"},
-    {"mood": "pastel", "bg": "#EAF0BE", "text": "#283014", "secondary": "#606838", "accent": "#3E5414"},
-    {"mood": "pastel", "bg": "#F3DCD2", "text": "#38221C", "secondary": "#765248", "accent": "#A83C28"},
-    {"mood": "vivid", "bg": "#FF5C34", "text": "#1A0906", "secondary": "#5C2218", "accent": "#FFF4C8"},
-    {"mood": "vivid", "bg": "#E9F056", "text": "#1C2208", "secondary": "#4A5418", "accent": "#351E28"},
-    {"mood": "vivid", "bg": "#C5E6FB", "text": "#102033", "secondary": "#3E5A73", "accent": "#C43A22"},
-    {"mood": "vivid", "bg": "#1F7A62", "text": "#F4FFF8", "secondary": "#C5E6D8", "accent": "#E9F056"},
-    {"mood": "vivid", "bg": "#3D2230", "text": "#F8EEF2", "secondary": "#D2B8C2", "accent": "#FF5C34"},
-    {"mood": "vivid", "bg": "#FF6A3A", "text": "#1C0C08", "secondary": "#5A281C", "accent": "#D7EFFF"},
-    {"mood": "vivid", "bg": "#D4F04A", "text": "#1A2208", "secondary": "#465418", "accent": "#1A1A1A"},
-    {"mood": "vivid", "bg": "#B9DDF8", "text": "#102438", "secondary": "#3A5C78", "accent": "#C43A22"},
-    {"mood": "vivid", "bg": "#0E6B58", "text": "#F2FFF8", "secondary": "#B7E0D0", "accent": "#F4FF7A"},
-    {"mood": "vivid", "bg": "#4A2434", "text": "#F8EEF2", "secondary": "#D0B4C0", "accent": "#E9F056"},
-    {"mood": "vivid", "bg": "#FF4E2A", "text": "#180806", "secondary": "#542018", "accent": "#FFF1A8"},
-    {"mood": "vivid", "bg": "#C8E83A", "text": "#182008", "secondary": "#445018", "accent": "#351E28"},
-    {"mood": "vivid", "bg": "#3D7EAE", "text": "#F4FBFF", "secondary": "#D5E8F4", "accent": "#FFF4C8"},
-    {"mood": "vivid", "bg": "#146B5C", "text": "#F3FFF9", "secondary": "#B4DDD0", "accent": "#E9F056"},
-    {"mood": "vivid", "bg": "#5A2438", "text": "#FBEFF3", "secondary": "#D4B6C2", "accent": "#FF7A4A"},
-    {"mood": "vivid", "bg": "#E85A32", "text": "#1A0A08", "secondary": "#58281C", "accent": "#E9F056"},
-    {"mood": "vivid", "bg": "#BFE03A", "text": "#162008", "secondary": "#425018", "accent": "#351E28"},
-    {"mood": "vivid", "bg": "#2F6F9C", "text": "#F4FBFF", "secondary": "#D0E4F2", "accent": "#FFE08A"},
-    {"mood": "vivid", "bg": "#0C5C4C", "text": "#F2FFF8", "secondary": "#A8D8C8", "accent": "#F4FF7A"},
-    {"mood": "vivid", "bg": "#6A2840", "text": "#FFF0F4", "secondary": "#E0B8C4", "accent": "#E9F056"},
-    {"mood": "dark", "bg": "#351E28", "text": "#F6E8EE", "secondary": "#C4A8B4", "accent": "#FF5C34"},
-    {"mood": "dark", "bg": "#121212", "text": "#F3F5F7", "secondary": "#9A9A9E", "accent": "#E9F056"},
-    {"mood": "dark", "bg": "#0E1C24", "text": "#E7F4FC", "secondary": "#8AABBE", "accent": "#D7EFFF"},
-    {"mood": "dark", "bg": "#1A1410", "text": "#F6EEE6", "secondary": "#C0B0A4", "accent": "#FF5C34"},
-    {"mood": "dark", "bg": "#12241E", "text": "#E8F6F0", "secondary": "#9BB8AC", "accent": "#C5D4B4"},
-    {"mood": "dark", "bg": "#2A1820", "text": "#F8ECF0", "secondary": "#C8A8B4", "accent": "#E9F056"},
-    {"mood": "dark", "bg": "#14181C", "text": "#F2F5F7", "secondary": "#A0A8B0", "accent": "#FF5C34"},
-    {"mood": "dark", "bg": "#102028", "text": "#E6F3FA", "secondary": "#8AA8B8", "accent": "#7ED0FF"},
-    {"mood": "dark", "bg": "#241810", "text": "#F7EEE4", "secondary": "#C4B09C", "accent": "#E9F056"},
-    {"mood": "dark", "bg": "#163028", "text": "#EAF6F0", "secondary": "#A0B8AC", "accent": "#FF8A5A"},
-    {"mood": "dark", "bg": "#3A2030", "text": "#F8EEF2", "secondary": "#CDB0BA", "accent": "#D7EFFF"},
-    {"mood": "dark", "bg": "#0C0C0E", "text": "#F4F4F6", "secondary": "#9C9CA0", "accent": "#FF8A92"},
-    {"mood": "dark", "bg": "#12202A", "text": "#EAF4FA", "secondary": "#90AABC", "accent": "#E9F056"},
-    {"mood": "dark", "bg": "#2C2018", "text": "#F6EEE6", "secondary": "#C2B0A0", "accent": "#FF7A48"},
-    {"mood": "dark", "bg": "#183028", "text": "#E8F5EF", "secondary": "#9CB8AC", "accent": "#D7EFFF"},
-    {"mood": "dark", "bg": "#2E1A24", "text": "#F7ECF0", "secondary": "#C4A6B2", "accent": "#FF7A52"},
-    {"mood": "dark", "bg": "#161616", "text": "#F5F5F3", "secondary": "#A4A4A0", "accent": "#B7D7F0"},
-    {"mood": "dark", "bg": "#0E2430", "text": "#E8F5FC", "secondary": "#8AADC0", "accent": "#FF7A52"},
-    {"mood": "dark", "bg": "#261C14", "text": "#F6EEE4", "secondary": "#C0AE9C", "accent": "#C5D4B4"},
-    {"mood": "dark", "bg": "#1A2C26", "text": "#EAF6F1", "secondary": "#A0B8AE", "accent": "#E9F056"},
-    {"mood": "editorial", "bg": "#3B2230", "text": "#F6EDE3", "secondary": "#C4B2A4", "accent": "#FF5C34"},
-    {"mood": "editorial", "bg": "#1F3A34", "text": "#F3EDE2", "secondary": "#B7C7BE", "accent": "#E9F056"},
-    {"mood": "editorial", "bg": "#D3ECFC", "text": "#1A2430", "secondary": "#4A6070", "accent": "#351E28"},
-    {"mood": "editorial", "bg": "#AEB8A0", "text": "#1C2418", "secondary": "#4A5640", "accent": "#351E28"},
-    {"mood": "editorial", "bg": "#F4E6D4", "text": "#2C1810", "secondary": "#7A5A48", "accent": "#C43A22"},
-    {"mood": "editorial", "bg": "#2A2230", "text": "#F4EEE6", "secondary": "#C0B4A8", "accent": "#E9F056"},
-    {"mood": "editorial", "bg": "#E7F2C8", "text": "#243018", "secondary": "#5A6840", "accent": "#351E28"},
-    {"mood": "editorial", "bg": "#C9DCC8", "text": "#1C2A22", "secondary": "#4E6458", "accent": "#C43A22"},
-    {"mood": "editorial", "bg": "#3C2420", "text": "#F7EEE6", "secondary": "#C8B4A6", "accent": "#D7EFFF"},
-    {"mood": "editorial", "bg": "#243044", "text": "#F2F0EA", "secondary": "#B4BCC8", "accent": "#FF7A52"},
-    {"mood": "editorial", "bg": "#F0D8CC", "text": "#351E28", "secondary": "#7A5460", "accent": "#1F3A34"},
-    {"mood": "editorial", "bg": "#E4E0C8", "text": "#2A2418", "secondary": "#6A6248", "accent": "#351E28"},
-    {"mood": "editorial", "bg": "#1C2830", "text": "#F3EEE6", "secondary": "#B0B8BE", "accent": "#E9F056"},
-    {"mood": "editorial", "bg": "#D8C8B4", "text": "#2A2018", "secondary": "#6A5848", "accent": "#351E28"},
-    {"mood": "editorial", "bg": "#2C3430", "text": "#F4F0E8", "secondary": "#B8C0B8", "accent": "#FF7A52"},
-    {"mood": "editorial", "bg": "#E8D0C4", "text": "#301C18", "secondary": "#745848", "accent": "#1A3A48"},
-    {"mood": "editorial", "bg": "#314038", "text": "#F4F0E6", "secondary": "#B8C2B8", "accent": "#FF8A5A"},
-    {"mood": "editorial", "bg": "#F2E4C8", "text": "#2C2214", "secondary": "#746448", "accent": "#351E28"},
-    {"mood": "editorial", "bg": "#243038", "text": "#F4F1EA", "secondary": "#B0B8BE", "accent": "#C5D4B4"},
-    {"mood": "editorial", "bg": "#4A3028", "text": "#F7EEE6", "secondary": "#C8B4A6", "accent": "#E9F056"},
+    {"mood": "minimal", "bg": "#F0EEE9", "text": "#351E28", "secondary": "#83807B", "accent": "#32575D"},
+    {"mood": "minimal", "bg": "#D7D6CE", "text": "#351E28", "secondary": "#646049", "accent": "#123955"},
+    {"mood": "minimal", "bg": "#F3ECE0", "text": "#40312F", "secondary": "#83807B", "accent": "#884332"},
+    {"mood": "minimal", "bg": "#DFD1BB", "text": "#351E28", "secondary": "#755139", "accent": "#123955"},
+    {"mood": "minimal", "bg": "#B2AC88", "text": "#40312F", "secondary": "#646049", "accent": "#9A2B2E"},
+    {"mood": "minimal", "bg": "#83807B", "text": "#F0EEE9", "secondary": "#DFD1BB", "accent": "#351E28"},
+    {"mood": "minimal", "bg": "#1A1A1A", "text": "#F0EEE9", "secondary": "#83807B", "accent": "#AEB8A0"},
+    {"mood": "minimal", "bg": "#123955", "text": "#F0EEE9", "secondary": "#ADBED3", "accent": "#FF5C34"},
+    {"mood": "minimal", "bg": "#302C4D", "text": "#F0EEE9", "secondary": "#C5AEB1", "accent": "#D7EFFF"},
+    {"mood": "minimal", "bg": "#35463D", "text": "#F0EEE9", "secondary": "#B2AC88", "accent": "#DACD65"},
+    {"mood": "pastel", "bg": "#D7EFFF", "text": "#351E28", "secondary": "#123955", "accent": "#FF5C34"},
+    {"mood": "pastel", "bg": "#AEB8A0", "text": "#351E28", "secondary": "#35463D", "accent": "#32575D"},
+    {"mood": "pastel", "bg": "#ADBED3", "text": "#351E28", "secondary": "#123955", "accent": "#9E2C6A"},
+    {"mood": "pastel", "bg": "#87D7BE", "text": "#351E28", "secondary": "#35463D", "accent": "#32575D"},
+    {"mood": "pastel", "bg": "#B98391", "text": "#351E28", "secondary": "#40312F", "accent": "#123955"},
+    {"mood": "pastel", "bg": "#C5AEB1", "text": "#351E28", "secondary": "#6F3C56", "accent": "#123955"},
+    {"mood": "pastel", "bg": "#BA797D", "text": "#351E28", "secondary": "#40312F", "accent": "#123955"},
+    {"mood": "pastel", "bg": "#7FBB9E", "text": "#351E28", "secondary": "#35463D", "accent": "#884332"},
+    {"mood": "pastel", "bg": "#BFA387", "text": "#351E28", "secondary": "#755139", "accent": "#123955"},
+    {"mood": "pastel", "bg": "#D29380", "text": "#351E28", "secondary": "#884332", "accent": "#123955"},
+    {"mood": "vivid", "bg": "#FF5C34", "text": "#351E28", "secondary": "#884332", "accent": "#F0EEE9"},
+    {"mood": "vivid", "bg": "#E9F056", "text": "#351E28", "secondary": "#646049", "accent": "#FF5C34"},
+    {"mood": "vivid", "bg": "#DACD65", "text": "#351E28", "secondary": "#646049", "accent": "#123955"},
+    {"mood": "vivid", "bg": "#EC935E", "text": "#351E28", "secondary": "#884332", "accent": "#123955"},
+    {"mood": "vivid", "bg": "#5C97CB", "text": "#351E28", "secondary": "#123955", "accent": "#E9F056"},
+    {"mood": "vivid", "bg": "#4F84C4", "text": "#F0EEE9", "secondary": "#D7EFFF", "accent": "#E9F056"},
+    {"mood": "vivid", "bg": "#DC7178", "text": "#351E28", "secondary": "#884332", "accent": "#F0EEE9"},
+    {"mood": "vivid", "bg": "#C0428A", "text": "#F0EEE9", "secondary": "#D7EFFF", "accent": "#E9F056"},
+    {"mood": "vivid", "bg": "#9E2C6A", "text": "#F0EEE9", "secondary": "#B98391", "accent": "#DACD65"},
+    {"mood": "vivid", "bg": "#CDB127", "text": "#351E28", "secondary": "#755139", "accent": "#32575D"},
+    {"mood": "dark", "bg": "#351E28", "text": "#F0EEE9", "secondary": "#AEB8A0", "accent": "#FF5C34"},
+    {"mood": "dark", "bg": "#32575D", "text": "#F0EEE9", "secondary": "#D7EFFF", "accent": "#E9F056"},
+    {"mood": "dark", "bg": "#00666C", "text": "#F0EEE9", "secondary": "#7FBB9E", "accent": "#DACD65"},
+    {"mood": "dark", "bg": "#60373D", "text": "#F3ECE0", "secondary": "#B98391", "accent": "#E9F056"},
+    {"mood": "dark", "bg": "#9A2B2E", "text": "#F0EEE9", "secondary": "#DC7178", "accent": "#E9F056"},
+    {"mood": "dark", "bg": "#596D69", "text": "#F0EEE9", "secondary": "#7FBB9E", "accent": "#E9F056"},
+    {"mood": "dark", "bg": "#6F3C56", "text": "#F0EEE9", "secondary": "#C5AEB1", "accent": "#E9F056"},
+    {"mood": "dark", "bg": "#40312F", "text": "#F3ECE0", "secondary": "#BFA387", "accent": "#FF5C34"},
+    {"mood": "dark", "bg": "#884332", "text": "#F0EEE9", "secondary": "#D29380", "accent": "#DACD65"},
+    {"mood": "dark", "bg": "#755139", "text": "#F0EEE9", "secondary": "#BFA387", "accent": "#D7EFFF"},
+    {"mood": "editorial", "bg": "#646049", "text": "#F0EEE9", "secondary": "#B2AC88", "accent": "#E9F056"},
+    {"mood": "editorial", "bg": "#A19436", "text": "#351E28", "secondary": "#646049", "accent": "#123955"},
+    {"mood": "editorial", "bg": "#C65D52", "text": "#F0EEE9", "secondary": "#EC935E", "accent": "#DACD65"},
+    {"mood": "editorial", "bg": "#B0C965", "text": "#351E28", "secondary": "#35463D", "accent": "#123955"},
+    {"mood": "editorial", "bg": "#739072", "text": "#F0EEE9", "secondary": "#DFD1BB", "accent": "#351E28"},
+    {"mood": "editorial", "bg": "#C37C54", "text": "#351E28", "secondary": "#40312F", "accent": "#F0EEE9"},
+    {"mood": "editorial", "bg": "#926AA6", "text": "#F0EEE9", "secondary": "#C5AEB1", "accent": "#E9F056"},
+    {"mood": "editorial", "bg": "#96BAE0", "text": "#351E28", "secondary": "#123955", "accent": "#9E2C6A"},
+    {"mood": "editorial", "bg": "#FAE199", "text": "#351E28", "secondary": "#755139", "accent": "#32575D"},
+    {"mood": "editorial", "bg": "#AFAF5E", "text": "#351E28", "secondary": "#646049", "accent": "#123955"},
 )
 _AI_MARK = re.compile(
     r"(?i)\b(?:generated by ai|made with ai|as an ai|chatgpt|сгенерировано(?:\s+ии|\s+нейросетью)?|создано нейросетью)\b"
@@ -316,7 +266,9 @@ def _color_dist(left: str, right: str) -> float:
 
 
 def is_generic_palette(palette: dict[str, str]) -> bool:
-    bg = str(palette.get("bg") or "")
+    bg = str(palette.get("bg") or "").upper()
+    if bg == "#F0EEE9":
+        return False
     if not _HEX.match(bg):
         return True
     if _color_dist(bg, "#FFFFFF") < 16:
@@ -786,6 +738,51 @@ def expand_text_boxes(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
     return {**slide, "groups": groups}
 
 
+def _group_text_height(group: dict[str, Any], fmt: str) -> float:
+    width, canvas_h = canvas_size(fmt)
+    box = box_of(group.get("box"), (0.08, 0.16, 0.84, 0.68))
+    inner_w = max(24.0, box["w"] * width - 48.0)
+    total = 0.0
+    for item in group.get("items") or []:
+        kind = str(item.get("kind") or "body")
+        text = str(item.get("text") or "")
+        if kind not in _TEXT_LAYOUT_KINDS or not text:
+            continue
+        size = _min_type(kind, fmt)
+        total += _text_height(text, size, inner_w, kind) + 12.0
+    return total / float(canvas_h) if canvas_h else box["h"]
+
+
+def _x_overlap_boxes(left: dict[str, float], right: dict[str, float]) -> bool:
+    return not (left["x"] + left["w"] <= right["x"] or right["x"] + right["w"] <= left["x"])
+
+
+def stack_copy_groups(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
+    groups = _clone_groups(slide)
+    text_groups = [
+        group
+        for group in groups
+        if not _is_media(group) and any(str(item.get("kind") or "") in _TEXT_LAYOUT_KINDS for item in group.get("items") or [])
+    ]
+    text_groups.sort(key=lambda group: (float(group["box"]["y"]), float(group["box"]["x"])))
+    placed: list[dict[str, float]] = []
+    for group in text_groups:
+        box = box_of(group.get("box"), (0.08, 0.16, 0.84, 0.68))
+        need_h = max(box["h"], _group_text_height(group, fmt), 0.12)
+        box["h"] = min(0.90, need_h)
+        for previous in placed:
+            if not _x_overlap_boxes(box, previous):
+                continue
+            if box["y"] >= previous["y"] + previous["h"] + 0.02:
+                continue
+            box["y"] = previous["y"] + previous["h"] + 0.02
+        if box["y"] + box["h"] > 0.96:
+            box["y"] = max(0.04, 0.96 - box["h"])
+        group["box"] = box_of(box, (box["x"], box["y"], box["w"], box["h"]))
+        placed.append(group["box"])
+    return {**slide, "groups": groups}
+
+
 def stabilize_slide(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
     current = without_page_marks(slide)
     current = salvage_micro_copy(current, fmt)
@@ -794,6 +791,7 @@ def stabilize_slide(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
     current = separate_copy_from_media(current, fmt)
     current = expand_text_boxes(current, fmt)
     current = separate_copy_from_media(current, fmt)
+    current = stack_copy_groups(current, fmt)
     current = clamp_media_boxes(current)
     return without_page_marks(current)
 
@@ -838,12 +836,18 @@ def _px(box: dict[str, float], width: int, height: int) -> tuple[float, float, f
     return x, y, w, h
 
 
-def _text_height(text: str, size: int, width: float) -> float:
-    chars = max(3, int(width / max(8.0, size * 0.58)))
+def _char_ratio(kind: str = "body") -> float:
+    if kind in {"heading", "metric", "quote", "cta"}:
+        return 0.74
+    return 0.64
+
+
+def _text_height(text: str, size: int, width: float, kind: str = "body") -> float:
+    chars = max(3, int(width / max(8.0, size * _char_ratio(kind))))
     lines = 0
     for part in str(text).split("\n"):
         lines += max(1, (len(part) + chars - 1) // chars) if part else 1
-    return lines * size * 1.16 + 8
+    return lines * size * 1.2 + 10
 
 
 def _min_type(kind: str, fmt: str) -> int:
@@ -854,9 +858,9 @@ def _min_type(kind: str, fmt: str) -> int:
     return 16
 
 
-def _fit_size(text: str, size: int, width: float, height: float, floor: int = 16) -> int:
+def _fit_size(text: str, size: int, width: float, height: float, floor: int = 16, kind: str = "body") -> int:
     current = max(floor, size)
-    while current > floor and _text_height(text, current, width) > height:
+    while current > floor and _text_height(text, current, width, kind) > height:
         current -= 2
     return max(floor, current)
 
@@ -924,14 +928,14 @@ def _text(
         "left": x,
         "top": y,
         "width": w,
-        "height": max(h, size),
+        "height": max(h, size * 1.2),
         "text": value,
         "fontSize": size,
         "fill": color,
         "fontFamily": font,
         "fontWeight": weight,
         "textAlign": align,
-        "lineHeight": 1,
+        "lineHeight": 1.16,
         "id": object_id,
         "name": role,
         "infinityLayerRole": role,
@@ -941,7 +945,7 @@ def _text(
 
 def _color_for(item: dict[str, Any], palette: dict[str, str]) -> str:
     if item["kind"] == "code":
-        return "#F4F1EA" if _luma(palette["bg"]) >= 140 else palette["text"]
+        return "#F0EEE9" if _luma(palette["bg"]) >= 140 else palette["text"]
     fallback = palette["accent"] if item["kind"] in {"kicker", "metric", "cta"} else palette["text"]
     raw = str(item.get("color") or "")
     if _HEX.match(raw) and abs(_luma(raw) - _luma(palette["bg"])) >= 70:
@@ -997,15 +1001,15 @@ def slide_objects(meta: dict[str, Any], slide: dict[str, Any], index: int, total
                 continue
             if item["kind"] == "card":
                 title_floor = _min_type("heading", fmt)
-                title_size = _fit_size(item["text"], max(title_floor, item["size"] - 2), inner_w, gh * 0.42, title_floor)
-                title_h = _text_height(item["text"], title_size, inner_w)
+                title_size = _fit_size(item["text"], max(title_floor, item["size"] - 2), inner_w, gh * 0.42, title_floor, "heading")
+                title_h = _text_height(item["text"], title_size, inner_w, "heading")
                 objects.append(_text(item["text"], inner_x, cursor, inner_w, title_h, title_size, palette["text"], fonts["display"], "heading", f"{object_id}-title", group_id, align=item["align"], weight="bold"))
                 cursor += title_h + gap
                 if item["about"]:
                     about_floor = _min_type("body", fmt)
                     about_size = min(36 if fmt == "presentation" else 32, max(about_floor, int(item.get("size") or 28) - 10))
-                    body_size = _fit_size(item["about"], about_size, inner_w, max(40.0, limit - cursor), about_floor)
-                    body_h = _text_height(item["about"], body_size, inner_w)
+                    body_size = _fit_size(item["about"], about_size, inner_w, max(40.0, limit - cursor), about_floor, "body")
+                    body_h = _text_height(item["about"], body_size, inner_w, "body")
                     objects.append(_text(item["about"], inner_x, cursor, inner_w, body_h, body_size, palette["text"], fonts["body"], "body", f"{object_id}-body", group_id, align=item["align"], weight="normal"))
                     cursor += body_h + gap
                 continue
@@ -1017,18 +1021,18 @@ def slide_objects(meta: dict[str, Any], slide: dict[str, Any], index: int, total
             wanted = max(floor, int(item["size"] or floor))
             if code:
                 wanted = min(wanted, 32)
-            size = _fit_size(item["text"], wanted, text_w, max(16.0, remain - code_pad * 2), floor)
-            text_h = _text_height(item["text"], size, text_w)
+            size = _fit_size(item["text"], wanted, text_w, max(16.0, remain - code_pad * 2), floor, str(item.get("kind") or "body"))
+            text_h = _text_height(item["text"], size, text_w, str(item.get("kind") or "body"))
             block_h = text_h + code_pad * 2
             if cursor + block_h > limit and size > floor:
-                size = _fit_size(item["text"], size, text_w, max(16.0, limit - cursor - code_pad * 2), floor)
-                text_h = _text_height(item["text"], size, text_w)
+                size = _fit_size(item["text"], size, text_w, max(16.0, limit - cursor - code_pad * 2), floor, str(item.get("kind") or "body"))
+                text_h = _text_height(item["text"], size, text_w, str(item.get("kind") or "body"))
                 block_h = text_h + code_pad * 2
             if code:
-                fill = "#141414" if _luma(palette["bg"]) >= 140 else "#F3EFE8"
+                fill = "#1A1A1A" if _luma(palette["bg"]) >= 140 else "#F0EEE9"
                 code_h = max(block_h, limit - cursor)
                 objects.append(_rect(inner_x, cursor, inner_w, code_h, fill, "code", f"{object_id}-block", group_id))
-                objects.append(_text(item["text"], inner_x + code_pad, cursor + code_pad, text_w, min(text_h, max(16.0, code_h - code_pad * 2)), size, "#F4F1EA" if fill == "#141414" else "#141414", "JetBrains Mono", "code", object_id, group_id, align="left", weight="normal"))
+                objects.append(_text(item["text"], inner_x + code_pad, cursor + code_pad, text_w, min(text_h, max(16.0, code_h - code_pad * 2)), size, "#F0EEE9" if fill == "#1A1A1A" else "#1A1A1A", "JetBrains Mono", "code", object_id, group_id, align="left", weight="normal"))
                 cursor += code_h + gap
                 continue
             font = fonts["display"] if item.get("font") == "display" or item.get("kind") in {"heading", "metric", "quote"} else fonts["body"]
@@ -1069,20 +1073,31 @@ def separate_text(objects: list[dict[str, Any]], height: int) -> list[dict[str, 
         obj for obj in objects
         if obj.get("type") == "textbox" and obj.get("infinityLayerRole") != "page"
     ]
-    texts.sort(key=lambda obj: (float(obj.get("top") or 0), float(obj.get("left") or 0)))
-    for index, current in enumerate(texts):
-        for previous in texts[:index]:
-            if not _text_overlap(previous, current):
-                continue
-            current["top"] = float(previous["top"]) + float(previous["height"]) + 12
     if not texts:
         return objects
+    for _ in range(4):
+        texts.sort(key=lambda obj: (float(obj.get("top") or 0), float(obj.get("left") or 0)))
+        moved = False
+        for index, current in enumerate(texts):
+            for previous in texts[:index]:
+                if not _text_overlap(previous, current):
+                    continue
+                current["top"] = float(previous["top"]) + float(previous["height"]) + 16
+                moved = True
+        if not moved:
+            break
     overflow = max(float(obj["top"]) + float(obj["height"]) for obj in texts) - (height - 16)
     if overflow > 0:
         top = min(float(obj["top"]) for obj in texts)
         shift = min(overflow, max(0.0, top - 16))
         for obj in texts:
             obj["top"] = float(obj["top"]) - shift
+        texts.sort(key=lambda obj: (float(obj.get("top") or 0), float(obj.get("left") or 0)))
+        for index, current in enumerate(texts):
+            for previous in texts[:index]:
+                if not _text_overlap(previous, current):
+                    continue
+                current["top"] = min(height - float(current["height"]) - 16, float(previous["top"]) + float(previous["height"]) + 16)
     return objects
 
 
@@ -1333,7 +1348,9 @@ def build_fabric(meta: dict[str, Any], slides: list[dict[str, Any]]) -> dict[str
     for index, slide in enumerate(slides):
         objects = [_clamp_object(obj, width, height) for obj in slide_objects(meta, slide, index, len(slides))]
         if fmt in _TIGHT_FORMATS:
-            objects = [_clamp_object(obj, width, height) for obj in separate_text(objects, height)]
+            objects = separate_text(objects, height)
+            objects = [_clamp_object(obj, width, height) for obj in objects]
+            objects = separate_text(objects, height)
             objects = contrast_text_on_photos(objects)
         objects = [obj for obj in objects if obj.get("type") != "textbox" or str(obj.get("text") or "").strip()]
         assert_inside(objects, width, height)
@@ -1411,7 +1428,7 @@ def build_post_fabric(meta: dict[str, Any], content: dict[str, Any]) -> dict[str
         72,
         72,
         width - 144,
-        max(size * 2, _text_height(text, size, width - 144)),
+        max(size * 2, _text_height(text, size, width - 144, "body")),
         size,
         "#171717",
         fonts["body"],

@@ -234,6 +234,31 @@ class ReadableLayoutTests(unittest.TestCase):
         self.assertGreaterEqual(float(picture["left"]), 20)
         self.assertLessEqual(float(picture["left"]) + float(picture["width"]), 1060)
 
+    def test_wrapped_heading_does_not_cover_body(self) -> None:
+        about = "Сила короткой итерации проявляется в умении доводить проект до финала."
+        fabric = compose.build_fabric(
+            {"format": "presentation", "palette": {"bg": "#351E28", "text": "#F6E8EE", "secondary": "#C4A8B4", "accent": "#FF5C34"}},
+            [{
+                "heading": "Спасибо за внимание",
+                "about": about,
+                "groups": [
+                    {"id": "heading", "box": {"x": 0.06, "y": 0.16, "w": 0.58, "h": 0.14}, "items": [{"kind": "heading", "text": "Спасибо за внимание", "size": 112}]},
+                    {"id": "paragraph", "box": {"x": 0.06, "y": 0.28, "w": 0.88, "h": 0.22}, "items": [{"kind": "body", "text": about}]},
+                ],
+            }],
+        )
+        heading = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("infinityLayerRole") == "heading")
+        body = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("infinityLayerRole") == "body")
+        overlap = not (
+            float(heading["left"]) + float(heading["width"]) <= float(body["left"])
+            or float(body["left"]) + float(body["width"]) <= float(heading["left"])
+            or float(heading["top"]) + float(heading["height"]) <= float(body["top"])
+            or float(body["top"]) + float(body["height"]) <= float(heading["top"])
+        )
+        self.assertFalse(overlap)
+        self.assertGreaterEqual(float(body["top"]), float(heading["top"]) + float(heading["height"]))
+        self.assertGreaterEqual(float(heading["height"]), float(heading["fontSize"]) * 2)
+
     def test_dark_photo_is_detected(self) -> None:
         dark = Image.new("RGB", (80, 80), (8, 8, 10))
         lit = Image.new("RGB", (80, 80), (180, 160, 140))
@@ -281,13 +306,15 @@ class PaletteTests(unittest.TestCase):
         }
         self.assertEqual(moods, {"minimal", "vivid", "pastel", "dark"})
 
-    def test_catalog_has_hundred_readable_palettes(self) -> None:
+    def test_catalog_keeps_real_2026_cases(self) -> None:
         palettes = compose._PALETTES
-        self.assertEqual(len(palettes), 100)
+        self.assertEqual(len(palettes), 50)
         backgrounds = [item["bg"] for item in palettes]
-        self.assertEqual(len(set(backgrounds)), 100)
+        self.assertEqual(len(set(backgrounds)), 50)
         moods = {item["mood"] for item in palettes}
         self.assertEqual(moods, {"minimal", "pastel", "vivid", "dark", "editorial"})
+        for mood in moods:
+            self.assertEqual(sum(1 for item in palettes if item["mood"] == mood), 10)
         for item in palettes:
             resolved = compose.palette_of(item)
             self.assertFalse(compose.is_generic_palette(resolved))
@@ -295,9 +322,13 @@ class PaletteTests(unittest.TestCase):
             self.assertEqual(resolved["text"], item["text"])
             self.assertEqual(resolved["secondary"], item["secondary"])
             self.assertEqual(resolved["accent"], item["accent"])
-        trend = {"#D7EFFF", "#AEB8A0", "#351E28", "#E9F056", "#FF5C34"}
-        used = {color for item in palettes for color in (item["bg"], item["accent"], item["text"])}
+        used = {color for item in palettes for color in (item["bg"], item["accent"], item["text"], item["secondary"])}
+        trend = {"#F0EEE9", "#D7EFFF", "#AEB8A0", "#351E28", "#E9F056", "#FF5C34", "#32575D"}
         self.assertTrue(trend <= used)
+        invented = {"#7ED0FF", "#9ED4F5", "#FF8A92", "#FFD0D4", "#0095F6", "#F4F1EA", "#C43A22"}
+        self.assertFalse(invented & used)
+        self.assertFalse(compose.is_generic_palette({"bg": "#F0EEE9"}))
+        self.assertTrue(compose.is_generic_palette({"bg": "#F4F1EA"}))
 
 
 if __name__ == "__main__":

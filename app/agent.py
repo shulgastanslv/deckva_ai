@@ -192,9 +192,10 @@ Rules:
 - Do not place small decorative illustrations on a text-only slide. Put a small object only next to a photo, and never repeat the same mascot on later slides.
 - The illustration must belong to the slide topic. Do not add a generic circle, blob, or unrelated mascot.
 - Fonts only from the allowed list.
-- Choose a palette mood for this deck: minimal, vivid, pastel, dark, or editorial. The system assigns the final colors.
+- Choose a palette mood for this deck: minimal, vivid, pastel, dark, or editorial. The system assigns the final colors from real 2026 cases: Pantone Cloud Dancer, the Pinterest Palette, Transformative Teal, and the NYFW and LFW season colors.
+- Keep the Threads and Pinterest style: paper or ink ground, one readable text color, and one accent. Do not invent neon cyan, candy pink, electric blue, or random AI gradients.
 - Do not reuse the same pale Cool Blue background on every deck. Vary the mood with the topic and the reference.
-- Do not default to cream paper, beige, or the same muted neutrals.
+- Do not default to generic cream. Cloud Dancer is the 2026 paper white.
 - Do not write the final marketing copy. Leave every text field empty. Never write slide instructions, placeholders, or lines that describe what the slide should do.
 - A carousel is a vertical social card. A presentation is 16:9. Keep one visual system across the whole deck.
 - Motifs are recurring objects or marks that stretch the theme across slides: a bar, a frame, a paperclip, a crop style.
