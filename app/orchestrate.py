@@ -52,8 +52,8 @@ Rules:
 - No em dashes, en dashes, or quotation marks.
 - No stupid lists: do not turn one thought into bullets, do not dump 5+ generic points.
 - Slide 1 is a hook. Middle slides each finish one thought. The last slide closes.
-- For a carousel the last slide is a CTA. For a presentation the last slide is thanks.
-- Thanks is only the heading. The last slide body must say something concrete about the topic.
+- The last slide closes the deck in the same visual system. Keep a real closing line if it is already there.
+- The last slide body must say something concrete about the topic.
 - Write only words the audience should read. Never leave slide instructions, placeholders, or lines like concluding slide.
 - If a heading promises N days, steps, or rules, the body must list those N readable points.
 - Do not invent prices, ratings, reviews, or numbers that are not in the brief.
@@ -92,11 +92,8 @@ def check(slides: list[dict[str, Any]], fmt: str) -> list[str]:
     last = _copy_of(slides[-1])
     if _GENERIC_OPEN.match(first["heading"]) or not first["heading"]:
         issues.append("hook")
-    if fmt == "presentation":
-        if not _THANKS.search(last["heading"] or last["about"]):
-            issues.append("thanks")
-    elif not (_CTA.search(last["heading"] + " " + last["about"]) or last["kind"] == "cta"):
-        issues.append("cta")
+    if not last["heading"] or _GENERIC_CLOSE.match(last["heading"]) or is_meta_copy(last["heading"]):
+        issues.append("thanks" if fmt == "presentation" else "cta")
     headings = []
     for index, slide in enumerate(slides):
         copy = _copy_of(slide)
@@ -232,16 +229,19 @@ def _arc(
     last_index = len(out) - 1
     if last_index not in locked_map:
         last = _copy_of(out[last_index])
+        heading = last["heading"]
+        about = last["about"]
         if fmt == "presentation":
-            heading = last["heading"] if _THANKS.search(last["heading"]) else _thanks(language)
-            about = last["about"]
+            if not heading or _GENERIC_CLOSE.match(heading) or is_meta_copy(heading):
+                heading = _thanks(language)
             if not about or _GENERIC_CLOSE.match(about) or is_meta_copy(about) or _THANKS.match(about):
                 about = _close(topic, language)
-            out[last_index] = _write_copy(out[last_index], heading, about, fmt, last_index)
         else:
-            heading = last["heading"] if last["heading"] and not _GENERIC_CLOSE.match(last["heading"]) else _cta_heading(language)
-            about = last["about"] if _CTA.search(last["about"] or "") else _cta(topic, language)
-            out[last_index] = _write_copy(out[last_index], heading, about, fmt, last_index, kind="cta")
+            if not heading or _GENERIC_CLOSE.match(heading) or is_meta_copy(heading):
+                heading = _cta_heading(language)
+            if not about or _GENERIC_CLOSE.match(about) or is_meta_copy(about):
+                about = _cta(topic, language)
+        out[last_index] = _write_copy(out[last_index], heading, about, fmt, last_index)
     return out
 
 

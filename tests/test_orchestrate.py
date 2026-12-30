@@ -55,8 +55,24 @@ class OrchestrateTests(unittest.TestCase):
             rewrite=False,
         )
         self.assertNotEqual(slides[0]["heading"].casefold(), "введение")
-        last = f"{slides[-1]['heading']} {slides[-1]['about']}"
-        self.assertTrue(orchestrate._CTA.search(last))
+        self.assertNotEqual(slides[-1]["heading"].casefold(), "итог")
+        self.assertTrue(slides[-1]["heading"])
+        self.assertEqual(slides[-1]["about"], "Ждём вас летом")
+
+    def test_keeps_ai_last_slide_copy(self) -> None:
+        slides = orchestrate.run(
+            [
+                _slide("Кофе у моря", "Летнее открытие на пирсе"),
+                _slide("Меню", "Эспрессо и фильтр"),
+                _slide("Приходите на пирс", "Возьмите кружку и останьтесь до заката"),
+            ],
+            fmt="carousel",
+            language="ru",
+            topic="открытие кофейни у моря",
+            rewrite=False,
+        )
+        self.assertEqual(slides[-1]["heading"], "Приходите на пирс")
+        self.assertEqual(slides[-1]["about"], "Возьмите кружку и останьтесь до заката")
 
     def test_presentation_ends_with_thanks(self) -> None:
         slides = orchestrate.run(

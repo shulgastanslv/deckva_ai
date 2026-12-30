@@ -12,7 +12,8 @@ class DesignReferenceTests(unittest.TestCase):
     def test_design_queries_look_for_designer_layouts(self) -> None:
         queries = " ".join(search.build_design_queries("керамика", "carousel")).casefold()
         self.assertIn("designer", queries)
-        self.assertIn("editorial layout", queries)
+        self.assertIn("layout", queries)
+        self.assertNotIn("editorial layout", queries)
         self.assertIn("graphic design", queries)
 
     def test_brief_form_detects_guide_sources_and_code(self) -> None:

@@ -257,7 +257,6 @@ class ReadableLayoutTests(unittest.TestCase):
                 {"id": "paragraph", "box": {"x": 0.54, "y": 0.48, "w": 0.38, "h": 0.16}, "items": [{"kind": "body", "text": "Вода стоит спокойно"}]},
             ],
         }
-        self.assertFalse(compose.copy_overlaps_media(slide))
         fabric = compose.build_fabric(
             {"format": "carousel", "palette": {"bg": "#F0EEE9", "text": "#351E28", "secondary": "#83807B", "accent": "#32575D"}},
             [slide],
@@ -266,21 +265,21 @@ class ReadableLayoutTests(unittest.TestCase):
         self.assertAlmostEqual(float(heading["left"]) / 1080, 0.54, places=2)
         self.assertFalse(compose.text_hits_photos(fabric["slides"][0]["objects"]))
 
-    def test_inset_photo_is_rounded_and_large_crop_stays_square(self) -> None:
+    def test_photo_rounding_follows_director_flag(self) -> None:
         image = Image.new("RGB", (240, 240), (80, 70, 60))
         src = _png_url(image)
-        inset = compose.build_fabric(
+        rounded = compose.build_fabric(
             {"format": "carousel", "palette": {"bg": "#F0EEE9", "text": "#351E28", "secondary": "#83807B", "accent": "#32575D"}},
             [{
                 "heading": "Кроп",
                 "about": "Маленькое фото",
                 "groups": [
-                    {"id": "media", "box": {"x": 0.10, "y": 0.18, "w": 0.42, "h": 0.40}, "items": [{"kind": "image", "src": src, "prompt": "crop"}]},
+                    {"id": "media", "box": {"x": 0.10, "y": 0.18, "w": 0.42, "h": 0.40}, "items": [{"kind": "image", "src": src, "prompt": "crop", "rounded": True}]},
                     {"id": "heading", "box": {"x": 0.56, "y": 0.22, "w": 0.36, "h": 0.24}, "items": [{"kind": "heading", "text": "Кроп"}]},
                 ],
             }],
         )
-        wide = compose.build_fabric(
+        square = compose.build_fabric(
             {"format": "presentation", "palette": {"bg": "#F0EEE9", "text": "#351E28", "secondary": "#83807B", "accent": "#32575D"}},
             [{
                 "heading": "Кадр",
@@ -291,10 +290,10 @@ class ReadableLayoutTests(unittest.TestCase):
                 ],
             }],
         )
-        inset_photo = next(obj for obj in inset["slides"][0]["objects"] if obj.get("type") == "image")
-        wide_photo = next(obj for obj in wide["slides"][0]["objects"] if obj.get("type") == "image")
-        self.assertTrue(inset_photo.get("clipPath"))
-        self.assertFalse(wide_photo.get("clipPath"))
+        rounded_photo = next(obj for obj in rounded["slides"][0]["objects"] if obj.get("type") == "image")
+        square_photo = next(obj for obj in square["slides"][0]["objects"] if obj.get("type") == "image")
+        self.assertTrue(rounded_photo.get("clipPath"))
+        self.assertFalse(square_photo.get("clipPath"))
 
     def test_code_block_is_its_own_view(self) -> None:
         fabric = compose.build_fabric(
@@ -371,68 +370,17 @@ class ReadableLayoutTests(unittest.TestCase):
 
 
 class PaletteTests(unittest.TestCase):
-    def test_generic_cream_becomes_distinct(self) -> None:
-        palette = compose.unique_palette(
-            {"bg": "#F4F1EA", "text": "#171717", "secondary": "#6B6560", "accent": "#C4531A"},
-            topic="керамическая мастерская",
-        )
-        self.assertNotEqual(palette["bg"], "#F4F1EA")
-        self.assertFalse(compose.is_generic_palette(palette))
-
-    def test_director_pastel_keeps_pastel_mood(self) -> None:
+    def test_director_palette_is_kept(self) -> None:
         raw = {"bg": "#F8E8F0", "text": "#4A2438", "secondary": "#8A5A70", "accent": "#E27BA5"}
-        palette = compose.unique_palette(raw, topic="цветы")
-        catalog = {item["bg"]: item["mood"] for item in compose._PALETTES}
-        self.assertEqual(catalog.get(palette["bg"]), "pastel")
-        self.assertFalse(compose.is_generic_palette(palette))
+        palette = compose.structure_palette(raw)
+        self.assertEqual(palette["bg"], "#F8E8F0")
+        self.assertEqual(palette["text"], "#4A2438")
+        self.assertEqual(palette["accent"], "#E27BA5")
 
-    def test_same_director_blue_does_not_repeat(self) -> None:
-        raw = {"bg": "#D7EFFF", "text": "#102033", "secondary": "#3E5A73", "accent": "#111111"}
-        backgrounds = {compose.unique_palette(raw, topic="Learn Rust in one week")["bg"] for _ in range(16)}
-        self.assertGreaterEqual(len(backgrounds), 3)
-        self.assertTrue(all(bg != "#F4F1EA" for bg in backgrounds))
-
-    def test_next_palette_avoids_previous_background(self) -> None:
-        first = compose.pick_palette("кофе", "пастель")
-        second = compose.pick_palette("кофе", "пастель")
-        self.assertNotEqual(first["bg"], second["bg"])
-
-    def test_style_moods_are_different(self) -> None:
-        minimal = compose.pick_palette("кофе", "минимализм")
-        vivid = compose.pick_palette("кофе", "яркий")
-        pastel = compose.pick_palette("кофе", "пастель")
-        dark = compose.pick_palette("кофе", "тёмный")
-        backgrounds = {minimal["bg"], vivid["bg"], pastel["bg"], dark["bg"]}
-        self.assertEqual(len(backgrounds), 4)
-        moods = {
-            next(item["mood"] for item in compose._PALETTES if item["bg"] == palette["bg"])
-            for palette in (minimal, vivid, pastel, dark)
-        }
-        self.assertEqual(moods, {"minimal", "vivid", "pastel", "dark"})
-
-    def test_catalog_keeps_real_2026_cases(self) -> None:
-        palettes = compose._PALETTES
-        self.assertEqual(len(palettes), 50)
-        backgrounds = [item["bg"] for item in palettes]
-        self.assertEqual(len(set(backgrounds)), 50)
-        moods = {item["mood"] for item in palettes}
-        self.assertEqual(moods, {"minimal", "pastel", "vivid", "dark", "editorial"})
-        for mood in moods:
-            self.assertEqual(sum(1 for item in palettes if item["mood"] == mood), 10)
-        for item in palettes:
-            resolved = compose.palette_of(item)
-            self.assertFalse(compose.is_generic_palette(resolved))
-            self.assertEqual(resolved["bg"], item["bg"])
-            self.assertEqual(resolved["text"], item["text"])
-            self.assertEqual(resolved["secondary"], item["secondary"])
-            self.assertEqual(resolved["accent"], item["accent"])
-        used = {color for item in palettes for color in (item["bg"], item["accent"], item["text"], item["secondary"])}
-        trend = {"#F0EEE9", "#D7EFFF", "#AEB8A0", "#351E28", "#E9F056", "#FF5C34", "#32575D"}
-        self.assertTrue(trend <= used)
-        invented = {"#7ED0FF", "#9ED4F5", "#FF8A92", "#FFD0D4", "#0095F6", "#F4F1EA", "#C43A22"}
-        self.assertFalse(invented & used)
-        self.assertFalse(compose.is_generic_palette({"bg": "#F0EEE9"}))
-        self.assertTrue(compose.is_generic_palette({"bg": "#F4F1EA"}))
+    def test_missing_palette_uses_fallback(self) -> None:
+        palette = compose.structure_palette({})
+        self.assertEqual(palette["bg"], "#F0EEE9")
+        self.assertEqual(palette["text"], "#351E28")
 
 
 if __name__ == "__main__":

@@ -310,13 +310,12 @@ def build_design_queries(topic: str, fmt: str, style_hint: str | None = None) ->
     hint = str(style_hint or "").strip()
     kind = "presentation slides" if fmt == "presentation" else "instagram carousel"
     queries = [
-        f"designer {kind} {subject} editorial layout",
+        f"designer {kind} {subject} layout",
         f"graphic design {subject} magazine spread",
         f"studio {subject} poster layout",
         f"are.na {subject} layout design",
         f"pinterest style {kind} {subject}",
-        f"pinterest {subject} editorial layout",
-        f"typographic {subject} carousel design",
+        f"typographic {subject} {kind}",
         f"pinterest style {subject} collage",
     ]
     if hint:

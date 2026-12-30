@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import base64
 import io
-import random
 import re
 from functools import lru_cache
 from typing import Any
@@ -132,64 +131,10 @@ _META_COPY = re.compile(
     r"идеи\s+(?:включа|предлаг|описыва|раскрыва|показыва)"
     r")"
 )
-_TEXT_LAYOUT_KINDS = {"heading", "body", "list", "quote", "cta", "card", "caption", "label", "kicker", "code", "mark"}
 _GRID = {
     "presentation": {"margin": 0.06, "step": 0.01, "gap": 0.016, "px": 8},
     "carousel": {"margin": 0.08, "step": 0.01, "gap": 0.014, "px": 8},
 }
-_LAST_PALETTE_BG = ""
-_PALETTES = (
-    {"mood": "minimal", "bg": "#F0EEE9", "text": "#351E28", "secondary": "#83807B", "accent": "#32575D"},
-    {"mood": "minimal", "bg": "#D7D6CE", "text": "#351E28", "secondary": "#646049", "accent": "#123955"},
-    {"mood": "minimal", "bg": "#F3ECE0", "text": "#40312F", "secondary": "#83807B", "accent": "#884332"},
-    {"mood": "minimal", "bg": "#DFD1BB", "text": "#351E28", "secondary": "#755139", "accent": "#123955"},
-    {"mood": "minimal", "bg": "#B2AC88", "text": "#40312F", "secondary": "#646049", "accent": "#9A2B2E"},
-    {"mood": "minimal", "bg": "#83807B", "text": "#F0EEE9", "secondary": "#DFD1BB", "accent": "#351E28"},
-    {"mood": "minimal", "bg": "#1A1A1A", "text": "#F0EEE9", "secondary": "#83807B", "accent": "#AEB8A0"},
-    {"mood": "minimal", "bg": "#123955", "text": "#F0EEE9", "secondary": "#ADBED3", "accent": "#FF5C34"},
-    {"mood": "minimal", "bg": "#302C4D", "text": "#F0EEE9", "secondary": "#C5AEB1", "accent": "#D7EFFF"},
-    {"mood": "minimal", "bg": "#35463D", "text": "#F0EEE9", "secondary": "#B2AC88", "accent": "#DACD65"},
-    {"mood": "pastel", "bg": "#D7EFFF", "text": "#351E28", "secondary": "#123955", "accent": "#FF5C34"},
-    {"mood": "pastel", "bg": "#AEB8A0", "text": "#351E28", "secondary": "#35463D", "accent": "#32575D"},
-    {"mood": "pastel", "bg": "#ADBED3", "text": "#351E28", "secondary": "#123955", "accent": "#9E2C6A"},
-    {"mood": "pastel", "bg": "#87D7BE", "text": "#351E28", "secondary": "#35463D", "accent": "#32575D"},
-    {"mood": "pastel", "bg": "#B98391", "text": "#351E28", "secondary": "#40312F", "accent": "#123955"},
-    {"mood": "pastel", "bg": "#C5AEB1", "text": "#351E28", "secondary": "#6F3C56", "accent": "#123955"},
-    {"mood": "pastel", "bg": "#BA797D", "text": "#351E28", "secondary": "#40312F", "accent": "#123955"},
-    {"mood": "pastel", "bg": "#7FBB9E", "text": "#351E28", "secondary": "#35463D", "accent": "#884332"},
-    {"mood": "pastel", "bg": "#BFA387", "text": "#351E28", "secondary": "#755139", "accent": "#123955"},
-    {"mood": "pastel", "bg": "#D29380", "text": "#351E28", "secondary": "#884332", "accent": "#123955"},
-    {"mood": "vivid", "bg": "#FF5C34", "text": "#351E28", "secondary": "#884332", "accent": "#F0EEE9"},
-    {"mood": "vivid", "bg": "#E9F056", "text": "#351E28", "secondary": "#646049", "accent": "#FF5C34"},
-    {"mood": "vivid", "bg": "#DACD65", "text": "#351E28", "secondary": "#646049", "accent": "#123955"},
-    {"mood": "vivid", "bg": "#EC935E", "text": "#351E28", "secondary": "#884332", "accent": "#123955"},
-    {"mood": "vivid", "bg": "#5C97CB", "text": "#351E28", "secondary": "#123955", "accent": "#E9F056"},
-    {"mood": "vivid", "bg": "#4F84C4", "text": "#F0EEE9", "secondary": "#D7EFFF", "accent": "#E9F056"},
-    {"mood": "vivid", "bg": "#DC7178", "text": "#351E28", "secondary": "#884332", "accent": "#F0EEE9"},
-    {"mood": "vivid", "bg": "#C0428A", "text": "#F0EEE9", "secondary": "#D7EFFF", "accent": "#E9F056"},
-    {"mood": "vivid", "bg": "#9E2C6A", "text": "#F0EEE9", "secondary": "#B98391", "accent": "#DACD65"},
-    {"mood": "vivid", "bg": "#CDB127", "text": "#351E28", "secondary": "#755139", "accent": "#32575D"},
-    {"mood": "dark", "bg": "#351E28", "text": "#F0EEE9", "secondary": "#AEB8A0", "accent": "#FF5C34"},
-    {"mood": "dark", "bg": "#32575D", "text": "#F0EEE9", "secondary": "#D7EFFF", "accent": "#E9F056"},
-    {"mood": "dark", "bg": "#00666C", "text": "#F0EEE9", "secondary": "#7FBB9E", "accent": "#DACD65"},
-    {"mood": "dark", "bg": "#60373D", "text": "#F3ECE0", "secondary": "#B98391", "accent": "#E9F056"},
-    {"mood": "dark", "bg": "#9A2B2E", "text": "#F0EEE9", "secondary": "#DC7178", "accent": "#E9F056"},
-    {"mood": "dark", "bg": "#596D69", "text": "#F0EEE9", "secondary": "#7FBB9E", "accent": "#E9F056"},
-    {"mood": "dark", "bg": "#6F3C56", "text": "#F0EEE9", "secondary": "#C5AEB1", "accent": "#E9F056"},
-    {"mood": "dark", "bg": "#40312F", "text": "#F3ECE0", "secondary": "#BFA387", "accent": "#FF5C34"},
-    {"mood": "dark", "bg": "#884332", "text": "#F0EEE9", "secondary": "#D29380", "accent": "#DACD65"},
-    {"mood": "dark", "bg": "#755139", "text": "#F0EEE9", "secondary": "#BFA387", "accent": "#D7EFFF"},
-    {"mood": "editorial", "bg": "#646049", "text": "#F0EEE9", "secondary": "#B2AC88", "accent": "#E9F056"},
-    {"mood": "editorial", "bg": "#A19436", "text": "#351E28", "secondary": "#646049", "accent": "#123955"},
-    {"mood": "editorial", "bg": "#C65D52", "text": "#F0EEE9", "secondary": "#EC935E", "accent": "#DACD65"},
-    {"mood": "editorial", "bg": "#B0C965", "text": "#351E28", "secondary": "#35463D", "accent": "#123955"},
-    {"mood": "editorial", "bg": "#739072", "text": "#F0EEE9", "secondary": "#DFD1BB", "accent": "#351E28"},
-    {"mood": "editorial", "bg": "#C37C54", "text": "#351E28", "secondary": "#40312F", "accent": "#F0EEE9"},
-    {"mood": "editorial", "bg": "#926AA6", "text": "#F0EEE9", "secondary": "#C5AEB1", "accent": "#E9F056"},
-    {"mood": "editorial", "bg": "#96BAE0", "text": "#351E28", "secondary": "#123955", "accent": "#9E2C6A"},
-    {"mood": "editorial", "bg": "#FAE199", "text": "#351E28", "secondary": "#755139", "accent": "#32575D"},
-    {"mood": "editorial", "bg": "#AFAF5E", "text": "#351E28", "secondary": "#646049", "accent": "#123955"},
-)
 _AI_MARK = re.compile(
     r"(?i)\b(?:generated by ai|made with ai|as an ai|chatgpt|сгенерировано(?:\s+ии|\s+нейросетью)?|создано нейросетью)\b"
 )
@@ -268,86 +213,6 @@ def palette_of(raw: object) -> dict[str, str]:
         palette["accent"] = palette["text"]
     palette["surface"] = _BLOCK
     return palette
-
-
-def _rgb(color: str) -> tuple[int, int, int]:
-    raw = color.lstrip("#")
-    return int(raw[0:2], 16), int(raw[2:4], 16), int(raw[4:6], 16)
-
-
-def _chroma(color: str) -> int:
-    red, green, blue = _rgb(color)
-    return max(red, green, blue) - min(red, green, blue)
-
-
-def _color_dist(left: str, right: str) -> float:
-    a = _rgb(left)
-    b = _rgb(right)
-    return ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2) ** 0.5
-
-
-def is_generic_palette(palette: dict[str, str]) -> bool:
-    bg = str(palette.get("bg") or "").upper()
-    if bg == "#F0EEE9":
-        return False
-    if not _HEX.match(bg):
-        return True
-    if _color_dist(bg, "#FFFFFF") < 16:
-        return True
-    if _luma(bg) >= 220 and _chroma(bg) <= 14:
-        return True
-    return _color_dist(bg, "#F4F1EA") < 18 and _chroma(bg) <= 14
-
-
-def _mood_of(style: str) -> str:
-    blob = str(style or "").casefold()
-    if any(word in blob for word in ("пастел", "pastel")):
-        return "pastel"
-    if any(word in blob for word in ("ярк", "vivid", "bright", "neon", "неон")):
-        return "vivid"
-    if any(word in blob for word in ("минимал", "minimal")):
-        return "minimal"
-    if any(word in blob for word in ("тёмн", "темн", "dark", "night", "ночн")):
-        return "dark"
-    if any(word in blob for word in ("editorial", "журнал", "редакц")):
-        return "editorial"
-    return ""
-
-
-def _mood_from_palette(palette: dict[str, str]) -> str:
-    bg = str(palette.get("bg") or "")
-    if not _HEX.match(bg):
-        return ""
-    luma = _luma(bg)
-    chroma = _chroma(bg)
-    if luma < 70:
-        return "dark"
-    if chroma >= 80 and luma >= 90:
-        return "vivid"
-    if luma >= 180 and chroma >= 12:
-        return "pastel"
-    if luma >= 150:
-        return "minimal"
-    return "editorial"
-
-
-def pick_palette(topic: str = "", style: str = "", *, mood: str = "") -> dict[str, str]:
-    global _LAST_PALETTE_BG
-    chosen_mood = mood or _mood_of(style)
-    pool = [item for item in _PALETTES if item["mood"] == chosen_mood] if chosen_mood else [item for item in _PALETTES if not is_generic_palette(item)]
-    if not pool:
-        pool = list(_PALETTES)
-    choices = [item for item in pool if item["bg"] != _LAST_PALETTE_BG] or pool
-    chosen = random.choice(choices)
-    _LAST_PALETTE_BG = str(chosen["bg"])
-    del topic
-    return palette_of(chosen)
-
-
-def unique_palette(raw: object, *, topic: str = "", style: str = "") -> dict[str, str]:
-    palette = palette_of(raw)
-    mood = _mood_of(style) or _mood_from_palette(palette)
-    return pick_palette(topic, style, mood=mood)
 
 
 def structure_palette(raw: object) -> dict[str, str]:
@@ -501,11 +366,6 @@ def normalize_slide(raw: object, index: int, fmt: str) -> dict[str, Any]:
     return packed
 
 
-def _is_media(group: dict[str, Any]) -> bool:
-    items = group.get("items") or []
-    return bool(items) and all(item.get("kind") in _MEDIA_KINDS for item in items)
-
-
 def _clone_groups(slide: dict[str, Any]) -> list[dict[str, Any]]:
     return [{**group, "box": dict(group["box"]), "items": [dict(item) for item in group.get("items") or []]} for group in slide.get("groups") or []]
 
@@ -631,15 +491,6 @@ def without_extra_copy(slide: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _overlap_ratio(left: dict[str, float], right: dict[str, float]) -> float:
-    width = min(left["x"] + left["w"], right["x"] + right["w"]) - max(left["x"], right["x"])
-    height = min(left["y"] + left["h"], right["y"] + right["h"]) - max(left["y"], right["y"])
-    if width <= 0 or height <= 0:
-        return 0.0
-    area = max(0.0001, left["w"] * left["h"])
-    return (width * height) / area
-
-
 def _grid_of(fmt: str) -> dict[str, float]:
     return _GRID.get(fmt) or _GRID["carousel"]
 
@@ -648,51 +499,13 @@ def _snap_px(value: float, step: float) -> float:
     return round(value / step) * step
 
 
-def photo_boxes(slide: dict[str, Any]) -> list[dict[str, float]]:
-    boxes = []
-    for group in slide.get("groups") or []:
-        items = group.get("items") or []
-        if items and all(item.get("kind") == "image" for item in items):
-            boxes.append(box_of(group.get("box"), (0.08, 0.16, 0.84, 0.68)))
-    return boxes
-
-
-def copy_overlaps_media(slide: dict[str, Any]) -> bool:
-    photos = photo_boxes(slide)
-    if not photos:
-        return False
-    for group in slide.get("groups") or []:
-        if _is_media(group):
-            continue
-        if not any(str(item.get("kind") or "") in _TEXT_LAYOUT_KINDS for item in group.get("items") or []):
-            continue
-        box = box_of(group.get("box"), (0.08, 0.16, 0.84, 0.68))
-        if any(_overlap_ratio(box, photo) >= 0.02 for photo in photos):
-            return True
-    return False
-
-
-def photo_should_round(box: dict[str, float], photo_count: int) -> bool:
-    area = float(box.get("w") or 0) * float(box.get("h") or 0)
-    if photo_count >= 2 or area <= 0.42:
-        return True
-    if float(box.get("w") or 0) >= 0.78 and float(box.get("h") or 0) >= 0.55:
-        return False
-    return float(box.get("x") or 0) > 0.05 or float(box.get("y") or 0) > 0.06
-
-
 def apply_photo_corners(slide: dict[str, Any]) -> dict[str, Any]:
     groups = _clone_groups(slide)
-    photo_count = sum(1 for group in groups if any(item.get("kind") == "image" for item in group.get("items") or []))
     for group in groups:
-        box = box_of(group.get("box"), (0.08, 0.16, 0.84, 0.68))
         for item in group.get("items") or []:
             if item.get("kind") != "image":
                 continue
-            if "rounded" in item:
-                item["rounded"] = bool(item.get("rounded"))
-                continue
-            item["rounded"] = photo_should_round(box, photo_count)
+            item["rounded"] = bool(item.get("rounded"))
     return {**slide, "groups": groups}
 
 

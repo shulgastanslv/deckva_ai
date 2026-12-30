@@ -102,9 +102,10 @@ def fit(language: str, raw: object) -> dict[str, str]:
 _QUERY_SYSTEM = """You search for designer references that can donate a real layout system.
 Return JSON only: {"queries":["","","","",""]}
 Rules:
-- Write 5 English queries for designed work: editorial spreads, studio posters, magazine pages, carousel systems, presentation boards.
-- Each query names the format, a layout idea, and the topic. Prefer designer, graphic design, editorial layout, typography.
+- Write 5 English queries for designed work that fits this topic and format: posters, spreads, carousel systems, presentation boards, typographic layouts.
+- Each query names the format, a layout idea, and the topic. Prefer designer, graphic design, typography.
 - Search layouts, not stock photos, selfies, product shots, app screenshots, or memes.
+- Do not lock every query to one house style.
 """
 
 _SELECT_SYSTEM = """You select designer layout references from attached images.
@@ -135,9 +136,10 @@ Return JSON only:
 }
 Rules:
 - Pick the attached reference that best fits this topic. reference_index starts at 0.
+- You decide the style and the structure from the references and the topic. Do not fall back to one default look.
 - Rebuild that reference as a deck system: same zones, crop rhythm, type placement, margins, and layering.
 - Adapt the structure to this topic and format. Do not paste the reference image. Do not copy its words.
-- Keep one visual system across the deck. Slides may repeat the system with different content. Do not invent a new collage on every slide.
+- Keep one visual system across the whole deck, including the last CTA or thanks slide. Slides may repeat the system with different content. Do not invent a new collage on every slide.
 - Extract the palette from the chosen reference. Use those actual colors. Keep text readable against the background.
 - Fonts only from the allowed list. Match the reference mood: expressive display, calm body.
 - Every group needs an exact box in canvas fractions from 0 to 1.
@@ -380,7 +382,7 @@ def _brief(
 ) -> str:
     return (
         f"Format: {fmt}\nLanguage: {language}\nSlides: {slides_count}\n"
-        f"Brand: {brand or '-'}\nStyle: designer editorial\nStyle hint: {style_name or '-'}\n"
+        f"Brand: {brand or '-'}\nStyle hint: {style_name or '-'}\n"
         f"Brief form: {brief_form(topic)}\n"
         f"References attached: {len(references)}\n"
         f"Brief:\n{topic}\n"
@@ -390,7 +392,7 @@ def _brief(
 
 def _with_images(brief_text: str, references: list[str]) -> str | list[dict[str, Any]]:
     if not references:
-        return brief_text + "\nNo reference images were found. Invent one designer editorial system from the topic and keep that structure across the deck."
+        return brief_text + "\nNo reference images were found. Invent one visual system that fits the topic and keep that structure across the deck, including the last slide."
     return [
         {"type": "text", "text": brief_text + "\nImages are attached in order, starting at index 0."},
         *[{"type": "image_url", "image_url": {"url": url}} for url in references],
@@ -422,20 +424,17 @@ def _normalize_choice(raw: dict[str, Any], fmt: str, slides_count: int, topic: s
 
 
 def _fallback_structure(index: int, slides_count: int, fmt: str) -> dict[str, Any]:
+    del index, slides_count
     if fmt == "presentation":
         groups = [
             {"id": "heading", "box": {"x": 0.06, "y": 0.10, "w": 0.42, "h": 0.32}, "items": [{"kind": "heading", "text": ""}]},
             {"id": "body", "box": {"x": 0.06, "y": 0.46, "w": 0.40, "h": 0.28}, "items": [{"kind": "body", "text": ""}]},
-            {"id": "image", "box": {"x": 0.52, "y": 0.08, "w": 0.42, "h": 0.84}, "items": [{"kind": "image", "prompt": "editorial photograph"}]},
+            {"id": "image", "box": {"x": 0.52, "y": 0.08, "w": 0.42, "h": 0.84}, "items": [{"kind": "image", "prompt": "photograph of the topic"}]},
         ]
-        if index == slides_count - 1:
-            groups = [
-                {"id": "heading", "box": {"x": 0.08, "y": 0.34, "w": 0.84, "h": 0.28}, "items": [{"kind": "heading", "text": ""}]},
-            ]
     else:
         groups = [
             {"id": "heading", "box": {"x": 0.08, "y": 0.08, "w": 0.84, "h": 0.22}, "items": [{"kind": "heading", "text": ""}]},
-            {"id": "image", "box": {"x": 0.08, "y": 0.34, "w": 0.84, "h": 0.42}, "items": [{"kind": "image", "prompt": "editorial photograph"}]},
+            {"id": "image", "box": {"x": 0.08, "y": 0.34, "w": 0.84, "h": 0.42}, "items": [{"kind": "image", "prompt": "photograph of the topic"}]},
             {"id": "body", "box": {"x": 0.08, "y": 0.80, "w": 0.84, "h": 0.14}, "items": [{"kind": "body", "text": ""}]},
         ]
     return {"groups": groups}
