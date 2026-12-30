@@ -338,12 +338,13 @@ def search_style_references(
     if not phrases or count <= 0:
         return []
     start = max(1, int(page or random.randint(1, 3)))
+    pool_size = max(count * 3, count)
     urls, _failed = _collect(
         phrases[:6],
         bearer_token=bearer_token,
-        count=count,
+        count=pool_size,
         per_page=24,
-        max_pages=1,
+        max_pages=2,
         max_workers=6,
         exclude_urls=None,
         loose=True,
@@ -351,19 +352,20 @@ def search_style_references(
         allow_design=True,
         page=start,
     )
-    if urls or start == 1:
-        return urls[:count]
-    urls, _failed = _collect(
-        phrases[:6],
-        bearer_token=bearer_token,
-        count=count,
-        per_page=24,
-        max_pages=1,
-        max_workers=6,
-        exclude_urls=None,
-        loose=True,
-        allow_ui=False,
-        allow_design=True,
-        page=1,
-    )
-    return urls[:count]
+    if not urls and start != 1:
+        urls, _failed = _collect(
+            phrases[:6],
+            bearer_token=bearer_token,
+            count=pool_size,
+            per_page=24,
+            max_pages=1,
+            max_workers=6,
+            exclude_urls=None,
+            loose=True,
+            allow_ui=False,
+            allow_design=True,
+            page=1,
+        )
+    pool = list(urls[:pool_size])
+    random.shuffle(pool)
+    return pool[:count]

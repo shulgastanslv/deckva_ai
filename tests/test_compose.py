@@ -312,6 +312,33 @@ class ComposeTests(unittest.TestCase):
         palette = compose.palette_of({"bg": "#D7EFFF", "text": "#102033", "secondary": "#3D5A73", "accent": "#FF5C34", "surface": "#E8DFF2"})
         self.assertEqual(palette["surface"], "transparent")
 
+    def test_slide_copy_drops_emoji_hashtags_and_ai_marks(self) -> None:
+        slide = compose.normalize_slide(
+            {
+                "layout": "stack",
+                "groups": [
+                    {"id": "heading", "box": {"x": 0.08, "y": 0.16, "w": 0.84, "h": 0.28}, "items": [{"kind": "heading", "text": "Кофе дома ✨ #утро", "size": 72}]},
+                    {"id": "paragraph", "box": {"x": 0.08, "y": 0.48, "w": 0.84, "h": 0.28}, "items": [{"kind": "body", "text": "Сгенерировано нейросетью. Зерно лежит в закрытой пачке.", "size": 28}]},
+                ],
+            },
+            0,
+            "carousel",
+        )
+        fabric = compose.build_fabric(
+            {
+                "format": "carousel",
+                "palette": {"bg": "#F4F1EA", "text": "#171717", "secondary": "#6B6560", "accent": "#C4531A"},
+                "fonts": {"display": "Manrope", "body": "Manrope"},
+            },
+            [slide],
+        )
+        texts = " ".join(str(obj.get("text") or "") for obj in fabric["slides"][0]["objects"] if obj["type"] == "textbox")
+        self.assertIn("Кофе дома", texts)
+        self.assertIn("Зерно лежит", texts)
+        self.assertNotIn("✨", texts)
+        self.assertNotIn("#утро", texts)
+        self.assertNotIn("нейросетью", texts)
+
     def test_presentation_keeps_model_card_boxes(self) -> None:
         slides = [
             compose.normalize_slide(

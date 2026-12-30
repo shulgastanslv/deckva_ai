@@ -13,6 +13,8 @@ _CYRILLIC = (
     "Montserrat",
     "Rubik",
     "Nunito",
+    "PT Sans",
+    "PT Serif",
     "Playfair Display",
     "Cormorant Garamond",
     "Literata",

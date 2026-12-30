@@ -49,6 +49,8 @@ SAFE_FONTS = (
     "Montserrat",
     "Rubik",
     "Nunito",
+    "PT Sans",
+    "PT Serif",
     "Playfair Display",
     "Cormorant Garamond",
     "Literata",
@@ -85,6 +87,8 @@ def google_font_url(family: str) -> str:
     name = family.replace(" ", "+")
     if family in {"Cormorant Garamond", "Playfair Display", "Literata", "Fraunces"}:
         q = f"family={name}:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700"
+    elif family == "PT Serif":
+        q = f"family={name}:ital,wght@0,400;0,700;1,400;1,700"
     elif family == "Unbounded":
         q = f"family={name}:wght@500;600;700;800"
     else:
@@ -92,6 +96,7 @@ def google_font_url(family: str) -> str:
     subset = "latin,latin-ext"
     if family in {
         "Inter", "Manrope", "Onest", "Unbounded", "Montserrat", "Rubik", "Nunito",
+        "PT Sans", "PT Serif",
         "Playfair Display", "Cormorant Garamond", "Literata",
     }:
         subset = "cyrillic,cyrillic-ext,latin,latin-ext"
