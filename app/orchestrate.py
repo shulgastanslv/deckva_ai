@@ -33,6 +33,27 @@ _CTA = re.compile(
     r"(?i)(сохрани|напиш|попробу|запиш|приход|заказ|смотр|листа|"
     r"\bsave\b|\bwrite\b|\btry\b|\bbook\b|\bcome\b|\border\b|\bfollow\b|\bshare\b)"
 )
+_META_COPY = re.compile(
+    r"(?i)("
+    r"concluding slide|wrapping up the presentation|encouraging thank|"
+    r"this slide|the slide (shows|is|should|will)|placeholder|lorem ipsum|"
+    r"opening slide|closing slide|final slide|hook slide|cta slide|"
+    r"call to action slide|slide purpose|leave (this|the) text|"
+    r"write (the )?(heading|copy|title|body)|insert (heading|text|copy)|"
+    r"short placeholder|empty text|director note|"
+    r"заключительн\w+ слайд|этот слайд|плейсхолдер|заглушк|"
+    r"текст слайда|здесь будет|напишите заголовок|оставь короткий"
+    r")"
+)
+_COUNT_WORDS = {
+    "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
+    "два": 2, "две": 2, "три": 3, "четыре": 4, "пять": 5, "шесть": 6, "семь": 7, "восемь": 8,
+}
+_COUNT_PROMISE = re.compile(
+    r"(?i)\b(\d+|two|three|four|five|six|seven|eight|два|две|три|четыре|пять|шесть|семь|восемь)\b"
+    r".{0,24}\b(days?|steps?|rules?|tips?|points?|дн(?:я|ей|и)|день|шаг(?:а|ов|и)?|правил(?:а|о)?|совет(?:а|ов)?)\b"
+)
+_LABELED_LINE = re.compile(r"(?i)^(?:[-*•]\s*)?(?:day|день|step|шаг|rule|правил)\s*\d+")
 
 _REWRITE_SYSTEM = """You are a human editor for slide decks.
 Return JSON only:
@@ -44,6 +65,9 @@ Rules:
 - No stupid lists: do not turn one thought into bullets, do not dump 5+ generic points.
 - Slide 1 is a hook. Middle slides each finish one thought. The last slide closes.
 - For a carousel the last slide is a CTA. For a presentation the last slide is thanks.
+- Thanks is only the heading. The last slide body must say something concrete about the topic.
+- Write only words the audience should read. Never leave slide instructions, placeholders, or lines like concluding slide.
+- If a heading promises N days, steps, or rules, the body must list those N readable points.
 - Do not invent prices, ratings, reviews, or numbers that are not in the brief.
 - If a slide has locked copy, keep that wording.
 """
@@ -99,10 +123,19 @@ def check(slides: list[dict[str, Any]], fmt: str) -> list[str]:
             issues.append(f"long:{index}")
         if copy["heading"] and copy["heading"].casefold() == copy["about"].casefold():
             issues.append(f"repeat:{index}")
+        if is_meta_copy(blob):
+            issues.append(f"meta:{index}")
+        promised = _promised_count(copy["heading"])
+        if promised >= 3 and _plan_items(copy["about"]) < promised:
+            issues.append(f"plan:{index}")
         if copy["heading"]:
             headings.append(copy["heading"].casefold())
         if index and not copy["about"] and not copy["heading"]:
             issues.append(f"empty:{index}")
+    if fmt == "presentation" and slides:
+        last = _copy_of(slides[-1])
+        if not last["about"] or _THANKS.match(last["about"]) or is_meta_copy(last["about"]):
+            issues.append("close")
     if len(headings) != len(set(headings)):
         issues.append("duplicate")
     return issues
@@ -124,6 +157,10 @@ def _humanize_slide(
             if next_item.get("kind") not in {"image", "illustration"}:
                 next_item["text"] = compose.clean_copy(str(next_item.get("text") or ""))
                 next_item["about"] = compose.clean_copy(str(next_item.get("about") or ""))
+                if is_meta_copy(next_item["text"]):
+                    next_item["text"] = ""
+                if is_meta_copy(next_item["about"]):
+                    next_item["about"] = ""
                 if next_item.get("kind") == "list":
                     next_item["text"] = _tame_list(next_item["text"], heading)
                     if not compose.looks_like_list(next_item["text"]):
@@ -134,6 +171,10 @@ def _humanize_slide(
     if locked:
         heading = compose.clean_copy(locked.get("heading") or heading)
         about = compose.clean_copy(locked.get("about") or about)
+    if is_meta_copy(heading):
+        heading = ""
+    if is_meta_copy(about):
+        about = ""
     about = _tame_list(about, heading)
     heading, about = _split_heading(heading, about)
     return {**slide, "heading": heading, "about": about, "groups": groups}
@@ -151,6 +192,11 @@ def _spread(
         copy = _copy_of(slide)
         parts = _sentences(copy["about"])
         if index in locked_map or len(parts) < 2:
+            continue
+        if compose.looks_like_list(copy["about"]) or _labeled_plan(copy["about"]) or _promised_count(copy["heading"]) >= 3:
+            continue
+        later_empty = any(not _copy_of(item)["about"] for item in out[index + 1 :])
+        if not later_empty and len(copy["about"]) < 280:
             continue
         unused.extend(parts[1:])
         out[index] = {**slide, "about": parts[0]}
@@ -187,7 +233,8 @@ def _arc(
         first = _copy_of(out[0])
         heading = first["heading"]
         about = first["about"]
-        if not heading or _GENERIC_OPEN.match(heading) or heading.casefold() == topic.strip().casefold():
+        same_topic = heading.casefold() == topic.strip().casefold()
+        if not heading or _GENERIC_OPEN.match(heading) or (same_topic and len(_WORD.findall(heading)) > 8):
             heading = _hook(about or topic, language)
         if not about:
             about = _short(topic, 140)
@@ -197,8 +244,10 @@ def _arc(
         last = _copy_of(out[last_index])
         if fmt == "presentation":
             heading = last["heading"] if _THANKS.search(last["heading"]) else _thanks(language)
-            about = last["about"] if last["about"] and not _GENERIC_CLOSE.match(last["about"]) else _close(topic, language)
-            out[last_index] = _write_copy(out[last_index], heading, about, fmt, last_index, kind="heading")
+            about = last["about"]
+            if not about or _GENERIC_CLOSE.match(about) or is_meta_copy(about) or _THANKS.match(about):
+                about = _close(topic, language)
+            out[last_index] = _write_copy(out[last_index], heading, about, fmt, last_index)
         else:
             heading = last["heading"] if last["heading"] and not _GENERIC_CLOSE.match(last["heading"]) else _cta_heading(language)
             about = last["about"] if _CTA.search(last["about"] or "") else _cta(topic, language)
@@ -245,6 +294,10 @@ def _rewrite(
             continue
         heading = str(fresh.get("heading") or slide.get("heading") or "").strip()
         about = str(fresh.get("about") or slide.get("about") or "").strip()
+        if is_meta_copy(heading):
+            heading = str(slide.get("heading") or "").strip()
+        if is_meta_copy(about):
+            about = str(slide.get("about") or "").strip()
         out.append({**slide, "heading": heading, "about": about})
     return out
 
@@ -327,7 +380,7 @@ def _tame_list(text: str, heading: str) -> str:
     if _stupid_list(raw, heading):
         joined = ". ".join(item.rstrip(".") for item in items if item)
         return compose.clean_copy(joined)
-    kept = items[:4]
+    kept = items[:7]
     return "\n".join(f"• {item}" for item in kept if item)
 
 
@@ -338,7 +391,7 @@ def _stupid_list(text: str, heading: str) -> bool:
     items = [_BULLET.sub("", line).strip() for line in lines]
     if len(items) < 2:
         return True
-    if len(items) > 5:
+    if len(items) > 7:
         return True
     folded_heading = heading.casefold()
     if folded_heading and all(item.casefold() in folded_heading or folded_heading in item.casefold() for item in items):
@@ -412,3 +465,34 @@ def _cta(topic: str, language: str) -> str:
     if str(language).startswith("ru"):
         return f"Сохраните, если тема близка: {short}" if short else "Сохраните, чтобы не потерять."
     return f"Save this if it helps: {short}" if short else "Save this for later."
+
+
+def is_meta_copy(text: object) -> bool:
+    return bool(_META_COPY.search(str(text or "")))
+
+
+def _promised_count(heading: str) -> int:
+    match = _COUNT_PROMISE.search(str(heading or ""))
+    if not match:
+        return 0
+    raw = match.group(1).casefold()
+    if raw.isdigit():
+        return int(raw)
+    return int(_COUNT_WORDS.get(raw) or 0)
+
+
+def _plan_items(about: str) -> int:
+    lines = [line.strip() for line in str(about or "").splitlines() if line.strip()]
+    if len(lines) >= 2:
+        return len(lines)
+    labeled = _LABELED_LINE.findall(str(about or ""))
+    if labeled:
+        return len(labeled)
+    return len(_sentences(about)) if about else 0
+
+
+def _labeled_plan(about: str) -> bool:
+    lines = [line.strip() for line in str(about or "").splitlines() if line.strip()]
+    if len(lines) >= 3:
+        return True
+    return len(_LABELED_LINE.findall(str(about or ""))) >= 3

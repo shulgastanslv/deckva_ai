@@ -98,6 +98,49 @@ class DesignVarietyTests(unittest.TestCase):
         second = design["slides"][1]["groups"][0]["box"]
         self.assertNotEqual(first, second)
 
+    def test_readable_varied_deck_passes(self) -> None:
+        self.assertTrue(agent.layout_is_readable(_varied_deck()["slides"]))
+
+    def test_scattered_micro_labels_are_not_readable(self) -> None:
+        slide = {
+            "groups": [
+                _group("heading", {"x": 0.08, "y": 0.10, "w": 0.80, "h": 0.20}, "Your seven day roadmap"),
+                *[
+                    _group("body", {"x": 0.08 + (index % 3) * 0.28, "y": 0.58, "w": 0.18, "h": 0.06}, f"Day {index}")
+                    for index in range(1, 8)
+                ],
+            ]
+        }
+        self.assertFalse(agent.layout_is_readable([slide, slide, slide, slide]))
+
+    def test_director_retries_when_copy_boxes_are_tiny(self) -> None:
+        calls: list[str] = []
+
+        def fake_chat(**kwargs: object) -> dict:
+            user = kwargs.get("user")
+            text = user if isinstance(user, str) else str(user)
+            calls.append(text)
+            if len(calls) == 1:
+                broken = _varied_deck()
+                broken["slides"][1]["groups"][2]["box"] = {"x": 0.56, "y": 0.50, "w": 0.18, "h": 0.06}
+                return broken
+            return _varied_deck()
+
+        with patch.object(agent.llm, "chat_json", side_effect=fake_chat):
+            design = agent.choose_design(
+                topic="каяки на озере",
+                answers=[],
+                language="ru",
+                fmt="carousel",
+                slides_count=4,
+                style_name=None,
+                brand=None,
+                references=[],
+            )
+        self.assertEqual(len(calls), 2)
+        self.assertIn("readable", calls[1].casefold())
+        self.assertTrue(agent.layout_is_readable(design["slides"]))
+
 
 if __name__ == "__main__":
     unittest.main()

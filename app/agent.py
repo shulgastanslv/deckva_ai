@@ -179,15 +179,17 @@ Rules:
 - Isolated objects must be prompted as one object on a flat plain background, with no letters.
 - Boxes are fractions of the canvas, from 0 to 1. Overlap photos if the reference overlaps. Keep text readable.
 - Use large type. Presentation headings should be 88 to 120. Carousel headings should be 64 to 84. Body should be at least 32 on presentations and 28 on carousels.
-- Give heading and body groups enough height for that type. Do not shrink copy to fit a tiny box.
+- Give heading and body groups enough height for that type. Heading boxes need at least 0.18 height. Body and list boxes need at least 0.16 height. Do not shrink copy to fit a tiny box.
+- If a heading promises N days, steps, or rules, reserve one readable list or paragraph for those N points. Do not scatter tiny unlabeled labels.
+- Body text must use the palette text color, not a pale tint of the background.
 - Do not place cards, panels, plates, or rectangles behind text, captions, labels, or page numbers. Text sits directly on the slide background or photo.
-- Do not add slide numbers, page counters, or marks like 01, 02, 01 / 04. Numbering is added separately.
+- Do not add slide numbers, page counters, isolated numbers, or marks like 01, 02, 01 / 04. Numbering is added separately.
+- Do not place small decorative illustrations on a text-only slide. Put a small object only next to a photo, and never repeat the same mascot on later slides.
 - Fonts only from the allowed list.
-- Invent a distinct palette for this deck. Moods include minimal, vivid, pastel, dark, and editorial.
-- Prefer 2026 trend colors: Cool Blue, Jade, Plum Noir, Wasabi, Persimmon, plus Threads ink black, off-white, and one sharp accent.
-- Do not default to cream paper, beige, or the same muted neutrals. Background, text, and accent must be clearly different.
-- Take only the mood of the reference palette, then make the colors specific to this topic.
-- Do not write the final marketing copy. Leave short placeholders or empty text.
+- Choose a palette mood for this deck: minimal, vivid, pastel, dark, or editorial. The system assigns the final colors.
+- Do not reuse the same pale Cool Blue background on every deck. Vary the mood with the topic and the reference.
+- Do not default to cream paper, beige, or the same muted neutrals.
+- Do not write the final marketing copy. Leave every text field empty. Never write slide instructions, placeholders, or lines that describe what the slide should do.
 - A carousel is a vertical social card. A presentation is 16:9. Keep one visual system across the whole deck.
 - Motifs are recurring objects or marks that stretch the theme across slides: a bar, a frame, a paperclip, a crop style.
 - Return exactly the requested number of slides. Every slide must include groups with boxes.
@@ -207,9 +209,12 @@ Rules:
 - Each slide finishes one complete thought. Spread the brief across slides. Do not dump every fact on slide 1.
 - Slide 1 is a hook. Middle slides carry one idea each.
 - For a carousel the last slide is a CTA. For a presentation the last slide is thanks.
+- Thanks is only the heading. The last body must say something concrete about the topic.
+- Write only words the audience should read. Ignore placeholder or instructional text from the design plan. Never describe the slide role.
+- If a heading promises N days, steps, or rules, write those N readable labeled points.
 - Use only facts from the brief. Do not invent prices, ratings, discounts, or statistics.
 - If the user pasted slide text, keep that wording.
-- Headings stay short. Body is one paragraph or a real short list of 2 to 4 items.
+- Headings stay short. Body is one paragraph or a real short list of 2 to 7 items.
 - Write like a person. No em dashes, en dashes, quotation marks, or filler lists.
 """
 
@@ -350,12 +355,19 @@ def _complete(raw: dict[str, Any], slides_count: int) -> bool:
 
 
 def _ready(raw: dict[str, Any], slides_count: int) -> bool:
-    return _complete(raw, slides_count) and design_is_varied((raw.get("slides") or [])[:slides_count])
+    slides = (raw.get("slides") or [])[:slides_count]
+    return _complete(raw, slides_count) and design_is_varied(slides) and layout_is_readable(slides)
 
 
 def _director_retry_note(raw: dict[str, Any], slides_count: int) -> str:
     if not _complete(raw, slides_count):
         return "Previous answer was incomplete. Return a full palette, fonts, and every slide with groups and boxes."
+    slides = (raw.get("slides") or [])[:slides_count]
+    if not layout_is_readable(slides):
+        return (
+            "Previous copy boxes were too small to stay readable. Give heading and body groups enough height. "
+            "Do not scatter tiny unlabeled labels. If a heading promises several days or steps, keep those points in one readable list."
+        )
     return (
         "Previous slide structures were too similar. Invent a new composition for every slide. "
         "Do not repeat a full-bleed photo with a heading on top. Neighboring slides must look different."
@@ -369,7 +381,42 @@ def _better_design(candidate: dict[str, Any], current: dict[str, Any], slides_co
         return False
     if not _complete(current, slides_count):
         return True
-    return _unique_structures(candidate.get("slides") or [], slides_count) > _unique_structures(current.get("slides") or [], slides_count)
+    candidate_slides = (candidate.get("slides") or [])[:slides_count]
+    current_slides = (current.get("slides") or [])[:slides_count]
+    if layout_is_readable(candidate_slides) and not layout_is_readable(current_slides):
+        return True
+    return _unique_structures(candidate_slides, slides_count) > _unique_structures(current_slides, slides_count)
+
+
+def layout_is_readable(slides: list[dict[str, Any]]) -> bool:
+    if not slides:
+        return False
+    for slide in slides:
+        if not isinstance(slide, dict):
+            return False
+        groups = [group for group in (slide.get("groups") or []) if isinstance(group, dict)]
+        micro = 0
+        for group in groups:
+            box = group.get("box") if isinstance(group.get("box"), dict) else {}
+            try:
+                height = float(box.get("h") or 0)
+                width = float(box.get("w") or 0)
+            except (TypeError, ValueError):
+                return False
+            kinds = [
+                str(item.get("kind") or "")
+                for item in (group.get("items") or [])
+                if isinstance(item, dict)
+            ]
+            if "heading" in kinds and height and height < 0.12:
+                return False
+            if any(kind in {"body", "list", "quote"} for kind in kinds) and height and height < 0.10:
+                return False
+            if any(kind in {"caption", "label"} for kind in kinds) and height and height < 0.10:
+                micro += 1
+        if micro >= 3:
+            return False
+    return True
 
 
 def design_is_varied(slides: list[dict[str, Any]]) -> bool:
@@ -474,7 +521,7 @@ def _normalize_choice(raw: dict[str, Any], fmt: str, slides_count: int, topic: s
     slides = []
     for index in range(slides_count):
         source = slides_in[index] if index < len(slides_in) and isinstance(slides_in[index], dict) else {}
-        slide = compose.normalize_slide(source, index, fmt)
+        slide = compose.stabilize_slide(compose.normalize_slide(source, index, fmt), fmt)
         slides.append(slide)
     palette = data.get("palette") if isinstance(data.get("palette"), dict) else {}
     fonts = fit(language, data.get("fonts") if isinstance(data.get("fonts"), dict) else {})
@@ -483,7 +530,11 @@ def _normalize_choice(raw: dict[str, Any], fmt: str, slides_count: int, topic: s
         "title": str(data.get("title") or topic[:80]).strip()[:80],
         "direction": str(data.get("direction") or "").strip()[:240],
         "style": "pinterest",
-        "palette": compose.unique_palette(palette, topic=topic, style=str(style_name or "")),
+        "palette": compose.unique_palette(
+            palette,
+            topic=topic,
+            style=" ".join(part for part in (str(style_name or ""), str(data.get("direction") or "")) if part),
+        ),
         "fonts": fonts,
         "motifs": motifs,
         "slides": slides,
@@ -502,10 +553,17 @@ def _merge_copy(planned: dict[str, Any], written: dict[str, Any], fmt: str, inde
         for offset, item in enumerate(group.get("items") or []):
             next_item = dict(item)
             update = source_items[offset] if offset < len(source_items) else {}
-            if next_item.get("kind") not in {"image", "illustration"} and str(update.get("text") or "").strip():
-                next_item["text"] = str(update.get("text") or "").strip()
+            written_text = str(update.get("text") or "").strip()
+            if next_item.get("kind") not in {"image", "illustration"} and written_text and not orchestrate.is_meta_copy(written_text):
+                next_item["text"] = written_text
+            elif next_item.get("kind") not in {"image", "illustration"} and orchestrate.is_meta_copy(next_item.get("text")):
+                next_item["text"] = ""
             items.append(next_item)
         groups.append({**group, "items": items})
+    if orchestrate.is_meta_copy(heading):
+        heading = ""
+    if orchestrate.is_meta_copy(about):
+        about = ""
     slide = compose.normalize_slide({**planned, "heading": heading, "about": about, "groups": groups}, index, fmt)
     if heading:
         slide["heading"] = heading
@@ -540,6 +598,7 @@ Return JSON only:
 }
 Rules:
 - Write an item only for a slot listed in the request. If the object would be random decoration, return an empty items list for that slide.
+- The object must support the photo on that slide. Do not add a mascot to a text-only slide, and do not repeat a prompt already used on another slide.
 - kind must be one of the allowed kinds for that slot.
 - prompt is English, one isolated object on a flat plain background, tied to the topic or motif, and must not ask for letters or captions.
 - Do not invent boxes. The layout system places the object.
@@ -556,11 +615,12 @@ def plan_illustrations(
     motifs: list[str] | None = None,
 ) -> list[dict[str, Any]]:
     cleaned = [strip_unfit_illustrations(slide, index=index, fmt=fmt) for index, slide in enumerate(slides)]
+    cleaned = drop_repeat_illustrations(cleaned, fmt=fmt)
     slots = filler_slots(cleaned, fmt=fmt)
     if not slots:
         return cleaned
     planned = _from_model(cleaned, slots=slots, topic=topic, language=language, fmt=fmt, motifs=motifs or [])
-    return _apply(cleaned, planned or [], slots, fmt)
+    return drop_repeat_illustrations(_apply(cleaned, planned or [], slots, fmt), fmt=fmt)
 
 
 def filler_slots(slides: list[dict[str, Any]], *, fmt: str) -> list[dict[str, Any]]:
@@ -586,6 +646,8 @@ def filler_slots(slides: list[dict[str, Any]], *, fmt: str) -> list[dict[str, An
 def filler_slot(slide: dict[str, Any], *, index: int, total: int, fmt: str) -> dict[str, Any] | None:
     current = compose.normalize_slide(slide, index, fmt)
     if _illustration_groups(current):
+        return None
+    if not _photo_boxes(current):
         return None
     occupied = _occupied_ratio(current)
     free = 1.0 - occupied
@@ -618,15 +680,43 @@ def filler_fits(slide: dict[str, Any], box: dict[str, Any], *, ignore_id: str = 
 
 def strip_unfit_illustrations(slide: dict[str, Any], *, index: int, fmt: str) -> dict[str, Any]:
     current = compose.normalize_slide(slide, index, fmt)
+    photos = _photo_boxes(current)
     kept = []
     for group in current.get("groups") or []:
         if not _is_illustration_group(group):
             kept.append(group)
             continue
+        if not photos:
+            continue
         if filler_fits(current, group.get("box") or {}, ignore_id=str(group.get("id") or "")):
             kept.append(group)
     current["groups"] = kept
     return compose.normalize_slide(current, index, fmt)
+
+
+def drop_repeat_illustrations(slides: list[dict[str, Any]], *, fmt: str) -> list[dict[str, Any]]:
+    seen: set[str] = set()
+    out: list[dict[str, Any]] = []
+    for index, slide in enumerate(slides):
+        current = compose.normalize_slide(slide, index, fmt)
+        kept = []
+        for group in current.get("groups") or []:
+            if not _is_illustration_group(group):
+                kept.append(group)
+                continue
+            prompt = ""
+            for item in group.get("items") or []:
+                prompt = str(item.get("prompt") or "").strip().casefold()
+                if prompt:
+                    break
+            if prompt and prompt in seen:
+                continue
+            if prompt:
+                seen.add(prompt)
+            kept.append(group)
+        current["groups"] = kept
+        out.append(compose.normalize_slide(current, index, fmt))
+    return out
 
 
 def _from_model(
@@ -1116,6 +1206,7 @@ def _visual(prepared: brief.Prepared, fmt: str) -> dict[str, Any]:
         topic=prepared.topic,
         locked=locked,
     )
+    design["slides"] = [compose.stabilize_slide(slide, fmt) for slide in design["slides"]]
     design["slides"] = plan_illustrations(
         design["slides"],
         topic=prepared.topic,

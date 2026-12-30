@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import base64
 import io
+import random
 import re
 from functools import lru_cache
 from typing import Any
@@ -109,6 +110,13 @@ _HASHTAG = re.compile(r"(^|\s)#[\wа-яёА-ЯЁ]+", re.U)
 _PAGE_FRAC = re.compile(r"^\d{1,2}\s*/\s*\d{1,2}$")
 _PAGE_PAD = re.compile(r"^0\d$")
 _PAGE_NUM = re.compile(r"^\d{1,2}$")
+_PAGE_SEQ = re.compile(r"^(?:0?\d{1,2})(?:\s+0?\d{1,2}){1,}$")
+_TEXT_LAYOUT_KINDS = {"heading", "body", "list", "quote", "cta", "card", "caption", "label", "kicker"}
+_MIN_TEXT_BOX = {
+    "presentation": {"heading": (0.42, 0.26), "body": (0.36, 0.16), "list": (0.46, 0.28), "quote": (0.40, 0.18), "cta": (0.36, 0.14), "card": (0.36, 0.20)},
+    "carousel": {"heading": (0.70, 0.16), "body": (0.70, 0.14), "list": (0.72, 0.22), "quote": (0.70, 0.16), "cta": (0.70, 0.12), "card": (0.70, 0.18)},
+}
+_LAST_PALETTE_BG = ""
 _PALETTES = (
     {"mood": "minimal", "bg": "#D7EFFF", "text": "#102033", "secondary": "#3E5A73", "accent": "#111111"},
     {"mood": "minimal", "bg": "#101010", "text": "#F5F5F7", "secondary": "#A0A0A4", "accent": "#F5F5F7"},
@@ -333,21 +341,40 @@ def _mood_of(style: str) -> str:
     return ""
 
 
-def pick_palette(topic: str = "", style: str = "") -> dict[str, str]:
-    mood = _mood_of(style)
-    pool = [item for item in _PALETTES if item["mood"] == mood] if mood else [item for item in _PALETTES if not is_generic_palette(item)]
+def _mood_from_palette(palette: dict[str, str]) -> str:
+    bg = str(palette.get("bg") or "")
+    if not _HEX.match(bg):
+        return ""
+    luma = _luma(bg)
+    chroma = _chroma(bg)
+    if luma < 70:
+        return "dark"
+    if chroma >= 80 and luma >= 90:
+        return "vivid"
+    if luma >= 180 and chroma >= 12:
+        return "pastel"
+    if luma >= 150:
+        return "minimal"
+    return "editorial"
+
+
+def pick_palette(topic: str = "", style: str = "", *, mood: str = "") -> dict[str, str]:
+    global _LAST_PALETTE_BG
+    chosen_mood = mood or _mood_of(style)
+    pool = [item for item in _PALETTES if item["mood"] == chosen_mood] if chosen_mood else [item for item in _PALETTES if not is_generic_palette(item)]
     if not pool:
         pool = list(_PALETTES)
-    index = sum(ord(ch) for ch in f"{topic}|{style}|{mood}") % len(pool)
-    chosen = pool[index]
+    choices = [item for item in pool if item["bg"] != _LAST_PALETTE_BG] or pool
+    chosen = random.choice(choices)
+    _LAST_PALETTE_BG = str(chosen["bg"])
+    del topic
     return palette_of(chosen)
 
 
 def unique_palette(raw: object, *, topic: str = "", style: str = "") -> dict[str, str]:
     palette = palette_of(raw)
-    if is_generic_palette(palette):
-        return pick_palette(topic, style)
-    return palette
+    mood = _mood_of(style) or _mood_from_palette(palette)
+    return pick_palette(topic, style, mood=mood)
 
 
 def fonts_of(raw: object) -> dict[str, str]:
@@ -550,22 +577,27 @@ def drop_noise_slide(slide: dict[str, Any]) -> dict[str, Any]:
     return without_page_marks(cleaned)
 
 
-def is_page_mark(text: object, box: dict[str, Any] | None = None) -> bool:
+def is_page_mark(text: object, box: dict[str, Any] | None = None, kind: str = "") -> bool:
     value = str(text or "").strip()
     if not value:
         return False
-    if _PAGE_FRAC.match(value) or _PAGE_PAD.match(value):
+    if str(kind or "") == "metric":
+        return bool(_PAGE_FRAC.match(value))
+    if _PAGE_FRAC.match(value) or _PAGE_PAD.match(value) or _PAGE_SEQ.match(value) or _PAGE_NUM.match(value):
         return True
-    if not _PAGE_NUM.match(value) or not isinstance(box, dict):
-        return False
-    return float(box.get("w") or 1) <= 0.22 and float(box.get("h") or 1) <= 0.14
+    del box
+    return False
 
 
 def without_page_marks(slide: dict[str, Any]) -> dict[str, Any]:
     groups = []
     for group in slide.get("groups") or []:
         box = group.get("box") if isinstance(group.get("box"), dict) else {}
-        items = [item for item in group.get("items") or [] if not is_page_mark(item.get("text"), box)]
+        items = [
+            item
+            for item in group.get("items") or []
+            if not is_page_mark(item.get("text"), box, str(item.get("kind") or ""))
+        ]
         if items:
             groups.append({**group, "items": items})
     heading = str(slide.get("heading") or "").strip()
@@ -576,6 +608,80 @@ def without_page_marks(slide: dict[str, Any]) -> dict[str, Any]:
     if is_page_mark(about):
         packed["about"] = next((item["text"] for group in groups for item in group.get("items") or [] if item.get("kind") in {"body", "quote", "list"}), "")
     return packed
+
+
+def _micro_text_group(group: dict[str, Any]) -> bool:
+    items = [item for item in group.get("items") or [] if isinstance(item, dict)]
+    if not items or any(item.get("kind") in _MEDIA_KINDS or item.get("kind") == "shape" for item in items):
+        return False
+    box = group.get("box") if isinstance(group.get("box"), dict) else {}
+    if float(box.get("h") or 1) > 0.12:
+        return False
+    texts = [str(item.get("text") or "").strip() for item in items if str(item.get("text") or "").strip()]
+    if not texts:
+        return False
+    if any(item.get("kind") == "heading" and len(str(item.get("text") or "")) > 28 for item in items):
+        return False
+    return all(str(item.get("kind") or "") in _TEXT_LAYOUT_KINDS for item in items)
+
+
+def salvage_micro_copy(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
+    groups = _clone_groups(slide)
+    micros = [group for group in groups if _micro_text_group(group)]
+    if len(micros) < 3:
+        return slide
+    texts: list[str] = []
+    for group in micros:
+        box = group.get("box") if isinstance(group.get("box"), dict) else {}
+        for item in group.get("items") or []:
+            text = str(item.get("text") or "").strip()
+            if not text or is_page_mark(text, box, str(item.get("kind") or "")):
+                continue
+            texts.append(text)
+    if len(texts) < 3:
+        return slide
+    micro_ids = {id(group) for group in micros}
+    kept = [group for group in groups if id(group) not in micro_ids]
+    about = "\n".join(text if _LIST_LINE.match(text) else f"• {text}" for text in texts[:7])
+    item = _item({"kind": "list", "text": about, "size": 36 if fmt == "presentation" else 32}, fmt)
+    if not item:
+        return slide
+    box = {"x": 0.08, "y": 0.36, "w": 0.84, "h": 0.52} if fmt == "presentation" else {"x": 0.08, "y": 0.42, "w": 0.84, "h": 0.46}
+    kept.append({"id": "list", "box": box, "items": [item]})
+    return {**slide, "about": item["text"], "groups": kept}
+
+
+def expand_text_boxes(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
+    mins = _MIN_TEXT_BOX.get(fmt) or _MIN_TEXT_BOX["carousel"]
+    groups = _clone_groups(slide)
+    for group in groups:
+        kinds = [str(item.get("kind") or "") for item in group.get("items") or []]
+        kind = next((name for name in ("heading", "list", "body", "quote", "cta", "card") if name in kinds), "")
+        if not kind:
+            continue
+        min_w, min_h = mins.get(kind, (0.34, 0.14))
+        box = dict(group.get("box") or {})
+        width = float(box.get("w") or 0)
+        height = float(box.get("h") or 0)
+        x = float(box.get("x") or 0)
+        y = float(box.get("y") or 0)
+        if width < min_w:
+            width = min_w
+            if x + width > 0.98:
+                x = max(0.02, 0.98 - width)
+        if height < min_h:
+            height = min_h
+            if y + height > 0.96:
+                y = max(0.04, 0.96 - height)
+        group["box"] = box_of({"x": x, "y": y, "w": width, "h": height}, (x, y, width, height))
+    return {**slide, "groups": groups}
+
+
+def stabilize_slide(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
+    current = without_page_marks(slide)
+    current = salvage_micro_copy(current, fmt)
+    current = expand_text_boxes(current, fmt)
+    return without_page_marks(current)
 
 
 def _text_box(fmt: str) -> dict[str, float]:
@@ -720,16 +826,13 @@ def _text(
 
 
 def _color_for(item: dict[str, Any], palette: dict[str, str]) -> str:
-    raw = str(item.get("color") or "")
-    if _HEX.match(raw):
-        return raw.upper()
-    if item["kind"] in {"kicker", "metric", "cta"}:
-        return palette["accent"]
     if item["kind"] == "code":
         return "#F4F1EA" if _luma(palette["bg"]) >= 140 else palette["text"]
-    if item["kind"] in {"body", "list", "caption", "label"}:
-        return palette["text"]
-    return palette["text"]
+    fallback = palette["accent"] if item["kind"] in {"kicker", "metric", "cta"} else palette["text"]
+    raw = str(item.get("color") or "")
+    if _HEX.match(raw) and abs(_luma(raw) - _luma(palette["bg"])) >= 70:
+        return raw.upper()
+    return fallback
 
 
 def compose_shape_fill(item: dict[str, Any], palette: dict[str, str]) -> str:
@@ -1090,8 +1193,10 @@ def build_fabric(meta: dict[str, Any], slides: list[dict[str, Any]]) -> dict[str
     width, height = canvas_size(fmt)
     slides = [without_page_marks(normalize_slide(slide, index, fmt)) for index, slide in enumerate(slides)]
     if fmt in _TIGHT_FORMATS:
+        slides = [stabilize_slide(slide, fmt) for slide in slides]
         slides = [drop_noise_slide(slide) for slide in slides]
         slides = [ensure_slide_copy(slide, fmt) for slide in slides]
+        slides = [stabilize_slide(slide, fmt) for slide in slides]
         slides = [without_page_marks(slide) for slide in slides]
     fabric_slides = []
     for index, slide in enumerate(slides):

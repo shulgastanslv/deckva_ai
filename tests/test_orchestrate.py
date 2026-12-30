@@ -92,6 +92,96 @@ class OrchestrateTests(unittest.TestCase):
         self.assertLessEqual(len(slides[0]["heading"]), 56)
         self.assertTrue(slides[0]["about"])
 
+    def test_replaces_leaked_director_copy(self) -> None:
+        leaked = "Concluding slide wrapping up the presentation with an encouraging thank you."
+        slides = orchestrate.run(
+            [
+                _slide("Learn Rust in one week", "A short path into the language"),
+                _slide("Master the core rules first", "Ownership comes before clever syntax"),
+                _slide("Thanks", leaked),
+            ],
+            fmt="presentation",
+            language="en",
+            topic="Learn Rust in one week",
+            rewrite=False,
+        )
+        blob = " ".join(f"{slide['heading']} {slide['about']}" for slide in slides).casefold()
+        self.assertNotIn("concluding slide", blob)
+        self.assertNotIn("wrapping up the presentation", blob)
+        self.assertNotIn("encouraging thank you", blob)
+        self.assertEqual(slides[-1]["heading"], "Thanks")
+        self.assertTrue(slides[-1]["about"])
+        self.assertNotEqual(slides[-1]["about"].casefold(), "thanks")
+        self.assertIn("rust", slides[-1]["about"].casefold())
+
+    def test_check_flags_meta_copy(self) -> None:
+        issues = orchestrate.check(
+            [
+                _slide("Learn Rust in one week", "A short path into the language"),
+                _slide("Thanks", "Concluding slide wrapping up the presentation with an encouraging thank you."),
+            ],
+            "presentation",
+        )
+        self.assertTrue(any(issue.startswith("meta") for issue in issues))
+
+    def test_keeps_a_real_seven_day_plan(self) -> None:
+        about = "\n".join(
+            [
+                "• Day 1 install the toolchain",
+                "• Day 2 learn types",
+                "• Day 3 practice ownership",
+                "• Day 4 borrow values",
+                "• Day 5 build structs",
+                "• Day 6 use enums",
+                "• Day 7 write a small program",
+            ]
+        )
+        slides = orchestrate.run(
+            [
+                _slide("Learn Rust in one week", "A short path into the language"),
+                _slide("Your seven day roadmap", about),
+                _slide("Thanks", "Start with ownership, then write a small program"),
+            ],
+            fmt="presentation",
+            language="en",
+            topic="Learn Rust in one week",
+            rewrite=False,
+        )
+        self.assertIn("Day 1", slides[1]["about"])
+        self.assertIn("Day 7", slides[1]["about"])
+        self.assertIn("•", slides[1]["about"])
+        self.assertNotIn("Day 7", slides[0]["about"])
+        self.assertNotIn("Day 7", slides[2]["about"])
+
+    def test_keeps_topic_heading_when_it_is_already_a_hook(self) -> None:
+        slides = orchestrate.run(
+            [
+                _slide("Learn Rust in one week", "A short path into the language"),
+                _slide("Master the core rules first", "Ownership comes before clever syntax"),
+                _slide("Thanks", "Start with ownership, then write a small program"),
+            ],
+            fmt="presentation",
+            language="en",
+            topic="Learn Rust in one week",
+            rewrite=False,
+        )
+        self.assertEqual(slides[0]["heading"], "Learn Rust in one week")
+        self.assertEqual(slides[-1]["heading"], "Thanks")
+        about_items = [
+            item.get("text")
+            for group in slides[-1]["groups"]
+            for item in group.get("items") or []
+            if item.get("kind") in {"body", "list"}
+        ]
+        heading_items = [
+            item.get("text")
+            for group in slides[-1]["groups"]
+            for item in group.get("items") or []
+            if item.get("kind") == "heading"
+        ]
+        self.assertEqual(heading_items, ["Thanks"])
+        self.assertEqual(about_items, ["Start with ownership, then write a small program"])
+
 
 if __name__ == "__main__":
     unittest.main()

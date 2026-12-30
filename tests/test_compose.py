@@ -117,6 +117,79 @@ class NumberingTests(unittest.TestCase):
         self.assertNotIn("01", texts)
         self.assertEqual(sum(1 for text in texts if text in {"01", "01 / 04", "1"}), 1)
 
+    def test_strips_large_bare_step_numbers(self) -> None:
+        fabric = compose.build_fabric(
+            {"format": "presentation", "palette": {"bg": "#D7EFFF", "text": "#102033", "secondary": "#3E5A73", "accent": "#FF5C34"}},
+            [_slide("Master the core rules first", "Ownership comes before clever syntax", [
+                {"id": "n1", "box": {"x": 0.10, "y": 0.62, "w": 0.18, "h": 0.16}, "items": [{"kind": "heading", "text": "01"}]},
+                {"id": "n2", "box": {"x": 0.40, "y": 0.62, "w": 0.18, "h": 0.16}, "items": [{"kind": "heading", "text": "02"}]},
+                {"id": "n3", "box": {"x": 0.70, "y": 0.62, "w": 0.18, "h": 0.16}, "items": [{"kind": "heading", "text": "03"}]},
+            ])],
+        )
+        texts = [str(obj.get("text") or "") for obj in fabric["slides"][0]["objects"] if obj.get("type") == "textbox"]
+        self.assertNotIn("01", texts)
+        self.assertNotIn("02", texts)
+        self.assertNotIn("03", texts)
+        self.assertIn("Master the core rules first", texts)
+
+
+class ReadableLayoutTests(unittest.TestCase):
+    def test_pale_body_color_is_replaced(self) -> None:
+        fabric = compose.build_fabric(
+            {"format": "presentation", "palette": {"bg": "#D7EFFF", "text": "#102033", "secondary": "#3E5A73", "accent": "#FF5C34"}},
+            [{
+                "heading": "Learn Rust in one week",
+                "about": "Start with ownership, then write a small program",
+                "groups": [
+                    {"id": "heading", "box": {"x": 0.08, "y": 0.18, "w": 0.70, "h": 0.24}, "items": [{"kind": "heading", "text": "Learn Rust in one week"}]},
+                    {"id": "paragraph", "box": {"x": 0.08, "y": 0.48, "w": 0.70, "h": 0.20}, "items": [{"kind": "body", "text": "Start with ownership, then write a small program", "color": "#C5DFF0"}]},
+                ],
+            }],
+        )
+        body = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("infinityLayerRole") == "body")
+        self.assertEqual(body.get("fill"), "#102033")
+        self.assertGreaterEqual(int(body.get("fontSize") or 0), 32)
+
+    def test_tiny_body_box_keeps_readable_type(self) -> None:
+        fabric = compose.build_fabric(
+            {"format": "presentation", "palette": {"bg": "#D7EFFF", "text": "#102033", "secondary": "#3E5A73", "accent": "#FF5C34"}},
+            [{
+                "heading": "Learn Rust in one week",
+                "about": "Start with ownership, then write a small program",
+                "groups": [
+                    {"id": "heading", "box": {"x": 0.08, "y": 0.18, "w": 0.70, "h": 0.24}, "items": [{"kind": "heading", "text": "Learn Rust in one week"}]},
+                    {"id": "paragraph", "box": {"x": 0.08, "y": 0.50, "w": 0.42, "h": 0.06}, "items": [{"kind": "body", "text": "Start with ownership, then write a small program"}]},
+                ],
+            }],
+        )
+        body = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("infinityLayerRole") == "body")
+        self.assertGreaterEqual(int(body.get("fontSize") or 0), 32)
+        self.assertGreaterEqual(float(body.get("height") or 0), 32)
+
+    def test_scattered_day_labels_become_one_readable_list(self) -> None:
+        labels = [
+            {"id": f"day-{index}", "box": {"x": 0.08 + (index % 3) * 0.28, "y": 0.58 + (index // 3) * 0.12, "w": 0.22, "h": 0.08}, "items": [{"kind": "body", "text": f"Day {index} practice ownership"}]}
+            for index in range(1, 8)
+        ]
+        fabric = compose.build_fabric(
+            {"format": "presentation", "palette": {"bg": "#D7EFFF", "text": "#102033", "secondary": "#3E5A73", "accent": "#FF5C34"}},
+            [{
+                "heading": "Your seven day roadmap",
+                "about": "",
+                "groups": [
+                    {"id": "heading", "box": {"x": 0.08, "y": 0.10, "w": 0.80, "h": 0.20}, "items": [{"kind": "heading", "text": "Your seven day roadmap"}]},
+                    *labels,
+                ],
+            }],
+        )
+        texts = [obj for obj in fabric["slides"][0]["objects"] if obj.get("type") == "textbox"]
+        blob = " ".join(str(obj.get("text") or "") for obj in texts)
+        self.assertIn("Day 1", blob)
+        self.assertIn("Day 7", blob)
+        day_boxes = [obj for obj in texts if "Day " in str(obj.get("text") or "")]
+        self.assertEqual(len(day_boxes), 1)
+        self.assertGreaterEqual(int(day_boxes[0].get("fontSize") or 0), 32)
+
 
 class PaletteTests(unittest.TestCase):
     def test_generic_cream_becomes_distinct(self) -> None:
@@ -127,10 +200,23 @@ class PaletteTests(unittest.TestCase):
         self.assertNotEqual(palette["bg"], "#F4F1EA")
         self.assertFalse(compose.is_generic_palette(palette))
 
-    def test_keeps_director_pastel(self) -> None:
+    def test_director_pastel_keeps_pastel_mood(self) -> None:
         raw = {"bg": "#F8E8F0", "text": "#4A2438", "secondary": "#8A5A70", "accent": "#E27BA5"}
         palette = compose.unique_palette(raw, topic="цветы")
-        self.assertEqual(palette["bg"], "#F8E8F0")
+        catalog = {item["bg"]: item["mood"] for item in compose._PALETTES}
+        self.assertEqual(catalog.get(palette["bg"]), "pastel")
+        self.assertFalse(compose.is_generic_palette(palette))
+
+    def test_same_director_blue_does_not_repeat(self) -> None:
+        raw = {"bg": "#D7EFFF", "text": "#102033", "secondary": "#3E5A73", "accent": "#111111"}
+        backgrounds = {compose.unique_palette(raw, topic="Learn Rust in one week")["bg"] for _ in range(16)}
+        self.assertGreaterEqual(len(backgrounds), 3)
+        self.assertTrue(all(bg != "#F4F1EA" for bg in backgrounds))
+
+    def test_next_palette_avoids_previous_background(self) -> None:
+        first = compose.pick_palette("кофе", "пастель")
+        second = compose.pick_palette("кофе", "пастель")
+        self.assertNotEqual(first["bg"], second["bg"])
 
     def test_style_moods_are_different(self) -> None:
         minimal = compose.pick_palette("кофе", "минимализм")
@@ -139,6 +225,11 @@ class PaletteTests(unittest.TestCase):
         dark = compose.pick_palette("кофе", "тёмный")
         backgrounds = {minimal["bg"], vivid["bg"], pastel["bg"], dark["bg"]}
         self.assertEqual(len(backgrounds), 4)
+        moods = {
+            next(item["mood"] for item in compose._PALETTES if item["bg"] == palette["bg"])
+            for palette in (minimal, vivid, pastel, dark)
+        }
+        self.assertEqual(moods, {"minimal", "vivid", "pastel", "dark"})
 
     def test_catalog_has_hundred_readable_palettes(self) -> None:
         palettes = compose._PALETTES
