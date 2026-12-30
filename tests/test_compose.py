@@ -315,6 +315,30 @@ class ReadableLayoutTests(unittest.TestCase):
         self.assertEqual(int(code.get("fontSize") or 0), body_size)
         self.assertEqual(code.get("fontFamily"), "JetBrains Mono")
         self.assertEqual(code.get("text"), "fn main() {}")
+        self.assertEqual(code.get("lineHeight"), 0.9)
+
+    def test_text_line_height_is_tight(self) -> None:
+        fabric = compose.build_fabric(
+            {
+                "format": "carousel",
+                "palette": {"bg": "#F0EEE9", "text": "#351E28", "secondary": "#83807B", "accent": "#32575D"},
+                "fonts": {"display": "Prata", "body": "IBM Plex Sans"},
+            },
+            [{
+                "heading": "Тихий свет",
+                "about": "Короткий абзац про мастерскую.",
+                "groups": [
+                    {"id": "heading", "box": {"x": 0.08, "y": 0.12, "w": 0.8, "h": 0.24}, "items": [{"kind": "heading", "text": "Тихий свет"}]},
+                    {"id": "paragraph", "box": {"x": 0.08, "y": 0.42, "w": 0.8, "h": 0.28}, "items": [{"kind": "body", "text": "Короткий абзац про мастерскую."}]},
+                ],
+            }],
+        )
+        heading = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("infinityLayerRole") == "heading")
+        body = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("infinityLayerRole") == "body")
+        self.assertEqual(heading.get("lineHeight"), 0.9)
+        self.assertEqual(body.get("lineHeight"), 0.9)
+        self.assertEqual(heading.get("fontFamily"), "Prata")
+        self.assertEqual(body.get("fontFamily"), "IBM Plex Sans")
 
     def test_slide_keeps_one_heading_and_one_thought(self) -> None:
         fabric = compose.build_fabric(

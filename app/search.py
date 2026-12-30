@@ -1,17 +1,27 @@
 """Are.na: простой поиск картинок и возврат публичных URL."""
 from __future__ import annotations
 
+import json
 import logging
 import random
 import re
+import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 import requests
 from fastapi import HTTPException
 
 ARENA_SEARCH_URL = "https://api.are.na/v3/search"
+PINTEREST_SEARCH_URL = "https://www.pinterest.com/resource/BaseSearchResource/get/"
+_PINTEREST_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Accept": "application/json, text/javascript, */*, q=0.01",
+    "X-Requested-With": "XMLHttpRequest",
+    "x-pinterest-pws-handler": "www/index.js",
+    "Referer": "https://www.pinterest.com/",
+}
 PHOTO_FILTERS: tuple[dict[str, str], ...] = (
     {"id": "black_white", "query": "black and white photography"},
     {"id": "style", "query": "style photography"},
@@ -310,17 +320,17 @@ def build_design_queries(topic: str, fmt: str, style_hint: str | None = None) ->
     hint = str(style_hint or "").strip()
     kind = "presentation slides" if fmt == "presentation" else "instagram carousel"
     queries = [
-        f"designer {kind} {subject} layout",
-        f"graphic design {subject} magazine spread",
-        f"studio {subject} poster layout",
-        f"are.na {subject} layout design",
-        f"pinterest style {kind} {subject}",
-        f"typographic {subject} {kind}",
-        f"pinterest style {subject} collage",
+        f"pinterest designer {kind} {subject} layout",
+        f"pinterest graphic design {subject} magazine spread",
+        f"pinterest {subject} poster layout",
+        f"pinterest typographic {subject} {kind}",
+        f"pinterest {kind} split layout {subject}",
+        f"pinterest {kind} stylistic design {subject}",
+        f"pinterest {kind} minimalism layout {subject}",
     ]
     if hint:
-        queries.insert(0, f"designer {hint} {kind} {subject}")
-        queries.insert(1, f"graphic design {hint} {fmt} layout")
+        queries.insert(0, f"pinterest {hint} {kind} {subject}")
+        queries.insert(1, f"pinterest graphic design {hint} {fmt} layout")
     return list(dict.fromkeys(query.strip()[:96] for query in queries if query.strip()))[:8]
 
 
@@ -365,6 +375,67 @@ def search_arena_for_illustrations(
         allow_design=True,
     )
     return urls[:count]
+
+
+def _pinterest_image(pin: dict) -> str:
+    images = pin.get("images") if isinstance(pin.get("images"), dict) else {}
+    for key in ("orig", "736x", "564x", "474x"):
+        item = images.get(key)
+        url = _url(item.get("url") if isinstance(item, dict) else item)
+        if url:
+            return url
+    return ""
+
+
+def _fetch_pinterest_query(query: str) -> list[str]:
+    phrase = query.strip()
+    if not phrase:
+        return []
+    try:
+        response = requests.get(
+            PINTEREST_SEARCH_URL,
+            headers=_PINTEREST_HEADERS,
+            params={
+                "source_url": f"/search/pins/?q={quote(phrase)}",
+                "data": json.dumps(
+                    {"options": {"query": phrase, "scope": "pins", "page_size": 25}, "context": {}},
+                    separators=(",", ":"),
+                ),
+                "_": int(time.time() * 1000),
+            },
+            timeout=(4, 12),
+        )
+        response.raise_for_status()
+        payload = response.json()
+    except (requests.RequestException, TypeError, ValueError):
+        return []
+    data = ((payload.get("resource_response") or {}) if isinstance(payload, dict) else {}).get("data")
+    results = data.get("results") if isinstance(data, dict) else data
+    if not isinstance(results, list):
+        return []
+    urls: list[str] = []
+    for pin in results:
+        if not isinstance(pin, dict) or str(pin.get("type") or "pin") not in {"pin", ""}:
+            continue
+        url = _pinterest_image(pin)
+        if url and url not in urls:
+            urls.append(url)
+    return urls
+
+
+def search_pinterest_references(queries: list[str], count: int) -> list[str]:
+    phrases = [query.strip() for query in queries if isinstance(query, str) and query.strip()]
+    if not phrases or count <= 0:
+        return []
+    pool: list[str] = []
+    with ThreadPoolExecutor(max_workers=min(4, len(phrases[:6]))) as workers:
+        pages = list(workers.map(_fetch_pinterest_query, phrases[:6]))
+    for urls in pages:
+        for url in urls:
+            if url not in pool:
+                pool.append(url)
+    random.shuffle(pool)
+    return pool[:count]
 
 
 def search_style_references(

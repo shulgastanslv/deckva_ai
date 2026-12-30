@@ -63,22 +63,41 @@ def openrouter_headers(*, title: str = "deckva") -> dict[str, str]:
     }
 
 
+_SINGLE_WEIGHT = {
+    "Yeseva One", "Oranienbaum", "Prata", "Forum", "Kelly Slab", "Russo One", "Poiret One",
+}
+_ITALIC_SERIF = {
+    "Cormorant Garamond", "Playfair Display", "Literata", "Fraunces",
+    "Alegreya", "IBM Plex Serif", "Spectral", "Lora", "Merriweather", "Old Standard TT",
+}
+_CYRILLIC_FONTS = {
+    "Inter", "Manrope", "Onest", "Unbounded", "Montserrat", "Rubik", "Nunito",
+    "PT Sans", "PT Serif", "Playfair Display", "Cormorant Garamond", "Literata",
+    "Yeseva One", "Oranienbaum", "Prata", "Forum", "Philosopher", "Old Standard TT",
+    "Alegreya", "Alegreya Sans", "IBM Plex Sans", "IBM Plex Serif", "Spectral",
+    "Lora", "Merriweather", "Oswald", "Russo One", "Tektur", "Kelly Slab", "Poiret One",
+    "Golos Text", "Commissioner", "Geologica", "Jost", "Fira Sans", "Source Sans 3",
+    "Wix Madefor Text", "Wix Madefor Display", "Sofia Sans", "Raleway",
+    "JetBrains Mono", "Noto Sans", "Noto Serif",
+}
+
+
 def google_font_url(family: str) -> str:
     name = family.replace(" ", "+")
-    if family in {"Cormorant Garamond", "Playfair Display", "Literata", "Fraunces"}:
-        q = f"family={name}:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700"
+    if family in _SINGLE_WEIGHT:
+        q = f"family={name}"
+    elif family in _ITALIC_SERIF:
+        q = f"family={name}:ital,wght@0,400;0,700;1,400;1,700"
     elif family == "PT Serif":
         q = f"family={name}:ital,wght@0,400;0,700;1,400;1,700"
     elif family == "Unbounded":
-        q = f"family={name}:wght@500;600;700;800"
+        q = f"family={name}:wght@500;700;800"
+    elif family == "Philosopher":
+        q = f"family={name}:ital,wght@0,400;0,700;1,400;1,700"
     else:
-        q = f"family={name}:wght@400;500;600;700;800"
+        q = f"family={name}:wght@400;700"
     subset = "latin,latin-ext"
-    if family in {
-        "Inter", "Manrope", "Onest", "Unbounded", "Montserrat", "Rubik", "Nunito",
-        "PT Sans", "PT Serif",
-        "Playfair Display", "Cormorant Garamond", "Literata",
-    }:
+    if family in _CYRILLIC_FONTS:
         subset = "cyrillic,cyrillic-ext,latin,latin-ext"
     script_subsets = {
         "Noto Sans": "greek,latin,latin-ext",
@@ -131,6 +150,7 @@ ROUTES = {
 _TITLE_TASK = {
     "design-analyze": "analyze",
     "carousel-analyze": "analyze",
+    "design-style-propose": "director",
     "design-reference-queries": "director",
     "design-reference-select": "director",
     "director-design": "director",
@@ -170,7 +190,7 @@ def catalog() -> dict:
         "why": {
             "analyze": "Fast structured decisions: format and clarifying questions.",
             "copy": "Cheap model that fills slide copy after the design system is chosen.",
-            "director": "Strong model that searches designer references, selects them, and builds the deck structure.",
+            "director": "Strong model that proposes the deck style, gathers Pinterest mood, and builds the slide structure.",
             "vision": "Reads attached photos when a dedicated vision pass is required.",
             "fallback": "Used when the primary chat model is blocked in the region.",
             "image": "FLUX 3 Klein generates about half of the photographs, plus isolated objects search cannot supply.",

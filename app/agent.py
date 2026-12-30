@@ -29,8 +29,37 @@ _CYRILLIC = (
     "Playfair Display",
     "Cormorant Garamond",
     "Literata",
+    "Yeseva One",
+    "Oranienbaum",
+    "Prata",
+    "Forum",
+    "Philosopher",
+    "Old Standard TT",
+    "Alegreya",
+    "Alegreya Sans",
+    "IBM Plex Sans",
+    "IBM Plex Serif",
+    "Spectral",
+    "Lora",
+    "Merriweather",
+    "Oswald",
+    "Russo One",
+    "Tektur",
+    "Kelly Slab",
+    "Poiret One",
+    "Golos Text",
+    "Commissioner",
+    "Geologica",
+    "Jost",
+    "Fira Sans",
+    "Source Sans 3",
+    "Wix Madefor Text",
+    "Wix Madefor Display",
+    "Sofia Sans",
+    "Raleway",
 )
 _LATIN = _CYRILLIC + ("Fraunces", "DM Sans", "Outfit")
+_CAROUSEL_VARIATIONS = ("split", "stylistic", "minimalism")
 _BY_LANG: dict[str, tuple[str, ...]] = {
     "ru": _CYRILLIC,
     "uk": _CYRILLIC,
@@ -99,32 +128,53 @@ def fit(language: str, raw: object) -> dict[str, str]:
     return pair
 
 
-_QUERY_SYSTEM = """You search for designer references that can donate a real layout system.
-Return JSON only: {"queries":["","","","",""]}
+_STYLE_SYSTEM = """You propose one visual style for this deck. Do not copy a found pin.
+Return JSON only:
+{
+  "name": "",
+  "direction": "",
+  "variation": "",
+  "palette": {"bg":"","text":"","secondary":"","accent":""},
+  "fonts": {"display":"","body":""},
+  "motifs": [""],
+  "queries": ["","","","",""]
+}
 Rules:
-- Write 5 English queries for designed work that fits this topic and format: posters, spreads, carousel systems, presentation boards, typographic layouts.
-- Each query names the format, a layout idea, and the topic. Prefer designer, graphic design, typography.
-- Search layouts, not stock photos, selfies, product shots, app screenshots, or memes.
-- Do not lock every query to one house style.
+- Invent the style from the topic, format, and any style hint. The look should feel like strong Pinterest design: clear zones, confident type, a distinct palette, and a pin-ready crop.
+- For a carousel, choose one variation: split, stylistic, or minimalism. split puts type and photo in opposite zones. stylistic uses expressive type and a stronger visual motif. minimalism uses large empty space and few elements.
+- Fonts only from the allowed list. Pair an expressive display face with a calm body face. Do not reuse one default pair.
+- Palette colors are hex. Keep text readable on the background.
+- Write 5 English Pinterest queries that can find mood images for this proposed style and topic. The queries support the style. They do not choose it.
+- Name the style in a few words. Direction is one sentence about layout, type, and color.
 """
 
-_SELECT_SYSTEM = """You select designer layout references from attached images.
+_QUERY_SYSTEM = """You search Pinterest for mood images that support an already proposed style.
+Return JSON only: {"queries":["","","","",""]}
+Rules:
+- Write 5 English Pinterest search queries for designed work that fits this topic, format, and proposed style.
+- Each query names Pinterest, the format, the proposed style, and the topic.
+- Search layouts and mood, not stock photos, selfies, product shots, app screenshots, or memes.
+- Do not replace the proposed style with a different house look.
+"""
+
+_SELECT_SYSTEM = """You select Pinterest mood images for an already proposed style.
 Return JSON only: {"keep":[0,2,3]}
 Rules:
 - keep is a list of image indexes, starting at 0, best first.
-- Keep only designed layouts: posters, magazine spreads, carousels, presentation boards, editorial typography, collage systems.
+- Keep designed layouts that match the proposed style mood: posters, magazine spreads, carousels, presentation boards, typography.
 - Drop photographs, selfies, product shots, interiors with no type, memes, and app screenshots.
-- Keep 3 to 6 references when that many designed layouts exist.
+- These images do not choose the style. Keep 3 to 6 mood references when that many designed layouts exist.
 """
 
-_DIRECTOR_SYSTEM = """You are the art director. Look at the attached designer references, pick one system, and build the structure of every slide.
+_DIRECTOR_SYSTEM = """You are the art director. Follow the proposed style and build the structure of every slide.
 Return JSON only:
 {
   "reference_index": 0,
   "title": "",
   "direction": "",
   "palette": {"bg":"","text":"","secondary":"","accent":""},
-  "fonts": {"display":"Manrope","body":"Manrope"},
+  "fonts": {"display":"","body":""},
+  "variation": "",
   "motifs": [""],
   "slides": [{
     "groups": [{
@@ -135,13 +185,13 @@ Return JSON only:
   }]
 }
 Rules:
-- Pick the attached reference that best fits this topic. reference_index starts at 0.
-- You decide the style and the structure from the references and the topic. Do not fall back to one default look.
-- Rebuild that reference as a deck system: same zones, crop rhythm, type placement, margins, and layering.
-- Adapt the structure to this topic and format. Do not paste the reference image. Do not copy its words.
+- The style is already proposed. Keep that name, variation, palette, fonts, and motifs unless a value is missing.
+- Attached Pinterest images are mood only. Do not copy a pin, rebuild its layout, or extract a new system from one image.
+- Invent the deck structure from the proposed style and the topic. The result should still feel like Pinterest design: clear zones, confident type, and a pin-ready crop.
 - Keep one visual system across the whole deck, including the last CTA or thanks slide. Slides may repeat the system with different content. Do not invent a new collage on every slide.
-- Extract the palette from the chosen reference. Use those actual colors. Keep text readable against the background.
-- Fonts only from the allowed list. Match the reference mood: expressive display, calm body.
+- Use the proposed palette. Keep text readable against the background.
+- Fonts only from the allowed list. Keep the proposed pair unless it is missing.
+- For a carousel, keep the proposed variation: split, stylistic, or minimalism. Rebuild every slide in that one variation.
 - Every group needs an exact box in canvas fractions from 0 to 1.
 - Leave text fields empty. Later copy will fill them. Still reserve one heading and one body or list slot with enough height. Place the body close under the heading, with only a small gap.
 - One idea per slide. Do not add kicker, caption, label, mark, metric, slide numbers, idea numbers, or a second heading or body block.
@@ -183,17 +233,46 @@ Rules:
 """
 
 
+def propose_style(
+    *,
+    topic: str,
+    fmt: str,
+    language: str,
+    style_hint: str | None,
+) -> dict[str, Any]:
+    try:
+        raw = llm.chat_json(
+            system=_STYLE_SYSTEM + "\nAllowed fonts: " + ", ".join(allowed(language)),
+            user=f"Topic: {topic}\nFormat: {fmt}\nLanguage: {language}\nStyle hint: {style_hint or '-'}\nBrief form: {brief_form(topic)}",
+            temperature=0.5,
+            timeout=60,
+            title="design-style-propose",
+            model=config.for_task("director"),
+        )
+    except Exception:
+        raw = {}
+    return _normalize_style(raw, fmt, topic, language, style_hint)
+
+
 def find_references(
     *,
     topic: str,
     fmt: str,
     style_hint: str | None,
     references: list[str],
+    queries: list[str] | None = None,
 ) -> list[str]:
     found = [item for item in references if item][:12]
+    queries = [item for item in (queries or []) if item] or _design_queries(topic, fmt, style_hint)
+    try:
+        pinned = search.search_pinterest_references(queries, 12)
+    except Exception:
+        pinned = []
+    for url in pinned:
+        if url not in found:
+            found.append(url)
     token = config.optional_env("ARENA_TOKEN")
-    queries = _design_queries(topic, fmt, style_hint)
-    if token:
+    if token and len(found) < 12:
         try:
             searched = search.search_style_references(queries, 12, bearer_token=token)
         except Exception:
@@ -214,9 +293,10 @@ def choose_design(
     style_name: str | None,
     brand: str | None,
     references: list[str],
+    proposal: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     shown = [item for item in references if item][:6]
-    brief_text = _brief(topic, answers, language, fmt, slides_count, style_name, brand, shown)
+    brief_text = _brief(topic, answers, language, fmt, slides_count, style_name, brand, shown, proposal)
     raw = _ask_director(brief_text, shown, language)
     if not _complete(raw, slides_count):
         retry = _ask_director(
@@ -226,7 +306,7 @@ def choose_design(
         )
         if _complete(retry, slides_count):
             raw = retry
-    design = _normalize_choice(raw, fmt, slides_count, topic, language, style_name)
+    design = _normalize_choice(raw, fmt, slides_count, topic, language, style_name, proposal)
     index = int(raw.get("reference_index") or 0) if isinstance(raw, dict) else 0
     if shown:
         design["reference"] = shown[index] if 0 <= index < len(shown) else shown[0]
@@ -257,6 +337,7 @@ def write_copy(
                     "direction": design.get("direction"),
                     "palette": design.get("palette"),
                     "fonts": design.get("fonts"),
+                    "variation": design.get("variation"),
                     "motifs": design.get("motifs"),
                     "slides": [
                         {
@@ -321,12 +402,34 @@ def _complete(raw: dict[str, Any], slides_count: int) -> bool:
     return True
 
 
+def _normalize_style(raw: object, fmt: str, topic: str, language: str, style_hint: str | None) -> dict[str, Any]:
+    data = raw if isinstance(raw, dict) else {}
+    variation = _carousel_variation(data.get("variation"), fmt, topic, style_hint or str(data.get("name") or ""))
+    queries = [str(item).strip() for item in (data.get("queries") or []) if str(item).strip()]
+    name = str(data.get("name") or style_hint or "").strip()[:80]
+    direction = str(data.get("direction") or "").strip()[:240]
+    palette = data.get("palette") if isinstance(data.get("palette"), dict) else {}
+    fonts = fit(language, data.get("fonts") if isinstance(data.get("fonts"), dict) else {})
+    motifs = [str(item).strip() for item in (data.get("motifs") or []) if str(item).strip()][:6]
+    if not queries:
+        queries = search.build_design_queries(topic, fmt, name or style_hint)
+    return {
+        "name": name or (variation or "pinterest style"),
+        "direction": direction,
+        "variation": variation,
+        "palette": compose.structure_palette(palette) if palette.get("bg") else {},
+        "fonts": fonts,
+        "motifs": motifs,
+        "queries": queries[:8],
+    }
+
+
 def _design_queries(topic: str, fmt: str, style_hint: str | None) -> list[str]:
     fallback = search.build_design_queries(topic, fmt, style_hint)
     try:
         raw = llm.chat_json(
             system=_QUERY_SYSTEM,
-            user=f"Topic: {topic}\nFormat: {fmt}\nStyle hint: {style_hint or '-'}",
+            user=f"Topic: {topic}\nFormat: {fmt}\nProposed style: {style_hint or '-'}",
             temperature=0.4,
             timeout=40,
             title="design-reference-queries",
@@ -379,12 +482,25 @@ def _brief(
     style_name: str | None,
     brand: str | None,
     references: list[str],
+    proposal: dict[str, Any] | None = None,
 ) -> str:
+    proposed = proposal if isinstance(proposal, dict) else {}
+    style_block = ""
+    if proposed:
+        style_block = "Proposed style:\n" + json.dumps({
+            "name": proposed.get("name"),
+            "direction": proposed.get("direction"),
+            "variation": proposed.get("variation"),
+            "palette": proposed.get("palette"),
+            "fonts": proposed.get("fonts"),
+            "motifs": proposed.get("motifs"),
+        }, ensure_ascii=False) + "\n"
     return (
         f"Format: {fmt}\nLanguage: {language}\nSlides: {slides_count}\n"
         f"Brand: {brand or '-'}\nStyle hint: {style_name or '-'}\n"
+        f"{style_block}"
         f"Brief form: {brief_form(topic)}\n"
-        f"References attached: {len(references)}\n"
+        f"Pinterest mood images attached: {len(references)}\n"
         f"Brief:\n{topic}\n"
         f"Answers:\n" + ("\n".join(answers) if answers else "- none")
     )
@@ -392,30 +508,51 @@ def _brief(
 
 def _with_images(brief_text: str, references: list[str]) -> str | list[dict[str, Any]]:
     if not references:
-        return brief_text + "\nNo reference images were found. Invent one visual system that fits the topic and keep that structure across the deck, including the last slide."
+        return brief_text + "\nNo Pinterest mood images were found. Build the deck from the proposed style and keep that structure across every slide, including the last slide."
     return [
-        {"type": "text", "text": brief_text + "\nImages are attached in order, starting at index 0."},
+        {"type": "text", "text": brief_text + "\nPinterest mood images are attached in order, starting at index 0. Use them as mood, not as a layout to copy."},
         *[{"type": "image_url", "image_url": {"url": url}} for url in references],
     ]
 
 
-def _normalize_choice(raw: dict[str, Any], fmt: str, slides_count: int, topic: str, language: str = "ru", style_name: str | None = None) -> dict[str, Any]:
+def _normalize_choice(
+    raw: dict[str, Any],
+    fmt: str,
+    slides_count: int,
+    topic: str,
+    language: str = "ru",
+    style_name: str | None = None,
+    proposal: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     data = raw if isinstance(raw, dict) else {}
+    proposed = proposal if isinstance(proposal, dict) else {}
+    variation = _carousel_variation(
+        data.get("variation") or proposed.get("variation"),
+        fmt,
+        topic,
+        style_name or str(proposed.get("name") or ""),
+    )
     slides_in = data.get("slides") if isinstance(data.get("slides"), list) else []
     slides = []
     for index in range(slides_count):
         source = slides_in[index] if index < len(slides_in) and isinstance(slides_in[index], dict) else {}
         slide = compose.without_extra_copy(compose.normalize_slide(source, index, fmt))
         if not slide.get("groups"):
-            slide = compose.without_extra_copy(compose.normalize_slide(_fallback_structure(index, slides_count, fmt), index, fmt))
+            slide = compose.without_extra_copy(compose.normalize_slide(_fallback_structure(index, slides_count, fmt, variation), index, fmt))
         slides.append(slide)
     palette = data.get("palette") if isinstance(data.get("palette"), dict) else {}
-    fonts = fit(language, data.get("fonts") if isinstance(data.get("fonts"), dict) else {})
-    motifs = [str(item).strip() for item in (data.get("motifs") or []) if str(item).strip()][:6]
+    if not palette.get("bg") and isinstance(proposed.get("palette"), dict):
+        palette = proposed.get("palette") or {}
+    fonts_in = data.get("fonts") if isinstance(data.get("fonts"), dict) else {}
+    if not fonts_in and isinstance(proposed.get("fonts"), dict):
+        fonts_in = proposed.get("fonts") or {}
+    fonts = fit(language, fonts_in)
+    motifs = [str(item).strip() for item in (data.get("motifs") or proposed.get("motifs") or []) if str(item).strip()][:6]
     return {
         "title": str(data.get("title") or topic[:80]).strip()[:80],
-        "direction": str(data.get("direction") or "").strip()[:240],
-        "style": "reference",
+        "direction": str(data.get("direction") or proposed.get("direction") or "").strip()[:240],
+        "style": str(proposed.get("name") or style_name or "proposed").strip()[:80],
+        "variation": variation,
         "palette": compose.structure_palette(palette),
         "fonts": fonts,
         "motifs": motifs,
@@ -423,7 +560,37 @@ def _normalize_choice(raw: dict[str, Any], fmt: str, slides_count: int, topic: s
     }
 
 
-def _fallback_structure(index: int, slides_count: int, fmt: str) -> dict[str, Any]:
+def _carousel_variation(raw: object, fmt: str, topic: str, style_name: str | None) -> str:
+    if fmt != "carousel":
+        return ""
+    for value in (raw, style_name):
+        name = str(value or "").strip().casefold()
+        aliases = {
+            "split": "split",
+            "сплит": "split",
+            "stylistic": "stylistic",
+            "стильный": "stylistic",
+            "стилистика": "stylistic",
+            "minimalism": "minimalism",
+            "minimal": "minimalism",
+            "минимализм": "minimalism",
+        }
+        if name in aliases:
+            return aliases[name]
+        for key, mapped in aliases.items():
+            if key in name:
+                return mapped
+    blob = f"{topic} {style_name or ''}".casefold()
+    if any(word in blob for word in ("минимал", "minimal", "saas", "финанс", "юрист", "банк", "отчет", "отчёт")):
+        return "minimalism"
+    if any(word in blob for word in ("мод", "fashion", "красот", "бренд", "постер", "арт", "дизайн", "style")):
+        return "stylistic"
+    if any(word in blob for word in ("путеше", "travel", "еда", "food", "товар", "product", "интерьер")):
+        return "split"
+    return _CAROUSEL_VARIATIONS[sum(ord(char) for char in topic) % 3]
+
+
+def _fallback_structure(index: int, slides_count: int, fmt: str, variation: str = "") -> dict[str, Any]:
     del index, slides_count
     if fmt == "presentation":
         groups = [
@@ -431,11 +598,24 @@ def _fallback_structure(index: int, slides_count: int, fmt: str) -> dict[str, An
             {"id": "body", "box": {"x": 0.06, "y": 0.46, "w": 0.40, "h": 0.28}, "items": [{"kind": "body", "text": ""}]},
             {"id": "image", "box": {"x": 0.52, "y": 0.08, "w": 0.42, "h": 0.84}, "items": [{"kind": "image", "prompt": "photograph of the topic"}]},
         ]
+        return {"groups": groups}
+    if variation == "minimalism":
+        groups = [
+            {"id": "heading", "box": {"x": 0.10, "y": 0.16, "w": 0.80, "h": 0.24}, "items": [{"kind": "heading", "text": ""}]},
+            {"id": "body", "box": {"x": 0.10, "y": 0.44, "w": 0.62, "h": 0.18}, "items": [{"kind": "body", "text": ""}]},
+            {"id": "image", "box": {"x": 0.10, "y": 0.70, "w": 0.36, "h": 0.20}, "items": [{"kind": "image", "prompt": "photograph of the topic"}]},
+        ]
+    elif variation == "stylistic":
+        groups = [
+            {"id": "heading", "box": {"x": 0.06, "y": 0.06, "w": 0.88, "h": 0.26}, "items": [{"kind": "heading", "text": ""}]},
+            {"id": "image", "box": {"x": 0.18, "y": 0.34, "w": 0.74, "h": 0.42}, "items": [{"kind": "image", "prompt": "photograph of the topic"}]},
+            {"id": "body", "box": {"x": 0.06, "y": 0.80, "w": 0.70, "h": 0.14}, "items": [{"kind": "body", "text": ""}]},
+        ]
     else:
         groups = [
-            {"id": "heading", "box": {"x": 0.08, "y": 0.08, "w": 0.84, "h": 0.22}, "items": [{"kind": "heading", "text": ""}]},
-            {"id": "image", "box": {"x": 0.08, "y": 0.34, "w": 0.84, "h": 0.42}, "items": [{"kind": "image", "prompt": "photograph of the topic"}]},
-            {"id": "body", "box": {"x": 0.08, "y": 0.80, "w": 0.84, "h": 0.14}, "items": [{"kind": "body", "text": ""}]},
+            {"id": "heading", "box": {"x": 0.06, "y": 0.12, "w": 0.42, "h": 0.30}, "items": [{"kind": "heading", "text": ""}]},
+            {"id": "body", "box": {"x": 0.06, "y": 0.46, "w": 0.40, "h": 0.28}, "items": [{"kind": "body", "text": ""}]},
+            {"id": "image", "box": {"x": 0.52, "y": 0.08, "w": 0.42, "h": 0.84}, "items": [{"kind": "image", "prompt": "photograph of the topic"}]},
         ]
     return {"groups": groups}
 
@@ -676,27 +856,18 @@ _MAX_SLIDES = 12
 
 def collect_style_references(
     *,
-    topic: str,
     style_name: str | None,
-    answers: list[str],
-    fmt: str,
     references: list[str],
-    search_now: bool = False,
 ) -> tuple[str, list[str], str]:
     hint = str(style_name or "").strip()
     found = [item for item in references if item][:12]
-    if search_now:
-        found = find_references(topic=topic, fmt=fmt, style_hint=hint or None, references=found)
     return hint, found, ""
 
 
 def analyze(payload: dict[str, Any]) -> dict[str, Any]:
     prepared = brief.prepare(payload)
     style, references, notes = collect_style_references(
-        topic=prepared.topic,
         style_name=str(prepared.payload.get("style_name") or "").strip() or None,
-        answers=prepared.answers,
-        fmt=prepared.fmt,
         references=prepared.references,
     )
     result = brief.analyze(
@@ -760,13 +931,18 @@ def _visual(prepared: brief.Prepared, fmt: str) -> dict[str, Any]:
     brand = str(payload.get("brand") or "").strip() or None
     style_name = str(payload.get("style_name") or "").strip() or None
     show_numbers = brief.parse_numbering(prepared.answers) is True
-    style, references, _style_notes = collect_style_references(
+    proposal = propose_style(
         topic=prepared.topic,
-        style_name=style_name,
-        answers=prepared.answers,
         fmt=fmt,
+        language=prepared.language,
+        style_hint=style_name,
+    )
+    references = find_references(
+        topic=prepared.topic,
+        fmt=fmt,
+        style_hint=str(proposal.get("name") or style_name or "") or None,
         references=prepared.references,
-        search_now=True,
+        queries=proposal.get("queries") if isinstance(proposal.get("queries"), list) else None,
     )
     design = choose_design(
         topic=prepared.topic,
@@ -774,9 +950,10 @@ def _visual(prepared: brief.Prepared, fmt: str) -> dict[str, Any]:
         language=prepared.language,
         fmt=fmt,
         slides_count=count,
-        style_name=style or style_name,
+        style_name=str(proposal.get("name") or style_name or "") or None,
         brand=brand,
         references=references,
+        proposal=proposal,
     )
     design = write_copy(
         design,
@@ -812,9 +989,10 @@ def _visual(prepared: brief.Prepared, fmt: str) -> dict[str, Any]:
         "fonts": design["fonts"],
         "layer_direction": design.get("layer_direction") or "",
         "format": fmt,
-        "style": "reference",
+        "style": design.get("style") or "proposed",
+        "variation": design.get("variation") or "",
         "direction": design.get("direction") or "",
-        "from_reference": True,
+        "from_reference": bool(design.get("references")),
         "reference": design.get("reference") or "",
         "motifs": design.get("motifs") or [],
         "photo_filter": "",

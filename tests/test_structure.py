@@ -119,7 +119,8 @@ class StructurePipelineTests(unittest.TestCase):
         ]
         with (
             patch.object(agent.llm, "chat_json", side_effect=fake_chat),
-            patch.object(agent.search, "search_style_references", return_value=found),
+            patch.object(agent.search, "search_pinterest_references", return_value=found),
+            patch.object(agent.search, "search_style_references", return_value=[]),
             patch.object(agent.config, "optional_env", return_value="token"),
         ):
             refs = agent.find_references(
@@ -134,6 +135,38 @@ class StructurePipelineTests(unittest.TestCase):
         self.assertEqual(config.for_title("design-reference-queries"), config.for_task("director"))
         self.assertEqual(config.for_title("design-reference-select"), config.for_task("director"))
         self.assertEqual(config.for_title("director-design"), config.for_task("director"))
+
+    def test_empty_director_keeps_proposed_style(self) -> None:
+        proposal = {
+            "name": "quiet workshop",
+            "direction": "Large type and a clay palette.",
+            "variation": "minimalism",
+            "palette": {"bg": "#F4F1EA", "text": "#1A1A1A", "secondary": "#6B675F", "accent": "#C45A2A"},
+            "fonts": {"display": "Yeseva One", "body": "Golos Text"},
+            "motifs": ["thin rule"],
+        }
+        with patch.object(agent.llm, "chat_json", return_value={}):
+            design = agent.choose_design(
+                topic="ceramic workshop",
+                answers=[],
+                language="ru",
+                fmt="carousel",
+                slides_count=4,
+                style_name=proposal["name"],
+                brand=None,
+                references=[],
+                proposal=proposal,
+            )
+        self.assertEqual(design["style"], "quiet workshop")
+        self.assertEqual(design["variation"], "minimalism")
+        self.assertEqual(design["palette"]["bg"], "#F4F1EA")
+        self.assertEqual(design["fonts"]["display"], "Yeseva One")
+        photo = next(
+            group
+            for group in design["slides"][0]["groups"]
+            if any(item.get("kind") == "image" for item in group["items"])
+        )
+        self.assertEqual(photo["box"]["w"], 0.36)
 
     def test_empty_director_answer_still_keeps_copy_slots(self) -> None:
         with patch.object(agent.llm, "chat_json", return_value={}):
@@ -154,6 +187,49 @@ class StructurePipelineTests(unittest.TestCase):
         ]
         self.assertIn("heading", kinds)
         self.assertIn("image", kinds)
+
+    def test_carousel_keeps_director_variation_and_fonts(self) -> None:
+        deck = {
+            "reference_index": 0,
+            "title": "Керамика",
+            "direction": "quiet type",
+            "variation": "minimalism",
+            "palette": {"bg": "#F4F1EA", "text": "#1A1A1A", "secondary": "#6B675F", "accent": "#C45A2A"},
+            "fonts": {"display": "Yeseva One", "body": "Golos Text"},
+            "slides": [
+                {
+                    "groups": [
+                        _slot("heading", {"x": 0.10, "y": 0.16, "w": 0.80, "h": 0.24}),
+                        _slot("body", {"x": 0.10, "y": 0.44, "w": 0.62, "h": 0.18}),
+                    ]
+                }
+            ] * 4,
+        }
+        with patch.object(agent.llm, "chat_json", return_value=deck):
+            design = agent.choose_design(
+                topic="мастерская керамики",
+                answers=[],
+                language="ru",
+                fmt="carousel",
+                slides_count=4,
+                style_name=None,
+                brand=None,
+                references=["https://i.pinimg.com/originals/aa.jpg"],
+            )
+        self.assertEqual(design["variation"], "minimalism")
+        self.assertEqual(design["fonts"]["display"], "Yeseva One")
+        self.assertEqual(design["fonts"]["body"], "Golos Text")
+
+    def test_carousel_fallback_structures_differ_by_variation(self) -> None:
+        split = agent._fallback_structure(0, 4, "carousel", "split")
+        stylistic = agent._fallback_structure(0, 4, "carousel", "stylistic")
+        minimal = agent._fallback_structure(0, 4, "carousel", "minimalism")
+        split_photo = next(group for group in split["groups"] if group["id"] == "image")
+        style_photo = next(group for group in stylistic["groups"] if group["id"] == "image")
+        min_photo = next(group for group in minimal["groups"] if group["id"] == "image")
+        self.assertEqual(split_photo["box"]["x"], 0.52)
+        self.assertEqual(style_photo["box"]["x"], 0.18)
+        self.assertEqual(min_photo["box"]["w"], 0.36)
 
     def test_director_noise_slots_are_removed_before_copy(self) -> None:
         deck = _structure_deck()

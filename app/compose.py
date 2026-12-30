@@ -46,6 +46,34 @@ FONTS = (
     "Playfair Display",
     "Cormorant Garamond",
     "Literata",
+    "Yeseva One",
+    "Oranienbaum",
+    "Prata",
+    "Forum",
+    "Philosopher",
+    "Old Standard TT",
+    "Alegreya",
+    "Alegreya Sans",
+    "IBM Plex Sans",
+    "IBM Plex Serif",
+    "Spectral",
+    "Lora",
+    "Merriweather",
+    "Oswald",
+    "Russo One",
+    "Tektur",
+    "Kelly Slab",
+    "Poiret One",
+    "Golos Text",
+    "Commissioner",
+    "Geologica",
+    "Jost",
+    "Fira Sans",
+    "Source Sans 3",
+    "Wix Madefor Text",
+    "Wix Madefor Display",
+    "Sofia Sans",
+    "Raleway",
     "Fraunces",
     "DM Sans",
     "Outfit",
@@ -528,8 +556,7 @@ def _text_height(text: str, size: int, width: float, kind: str = "body") -> floa
     lines = 0
     for part in str(text).split("\n"):
         lines += max(1, (len(part) + chars - 1) // chars) if part else 1
-    factor = 1.08 if kind in {"heading", "metric", "quote", "cta"} else 1.16
-    return lines * size * factor + 8
+    return lines * size * 0.9 + 8
 
 
 def _min_type(kind: str, fmt: str) -> int:
@@ -620,7 +647,7 @@ def _text(
     weight: str,
     kind: str = "body",
 ) -> dict[str, Any]:
-    leading = 1.06 if kind in {"heading", "metric", "quote", "cta"} else 1.14
+    leading = 0.9
     return {
         "type": "textbox",
         "version": "6.0.0",
