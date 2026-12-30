@@ -18,11 +18,23 @@ DEFAULT_VIDEO_MODEL = config.for_task("video")
 FALLBACK_IMAGE_MODEL = config.for_task("image_fast")
 
 KNOWN_IMAGE_MODELS = (
-    "google/gemini-nano-banana-3",
-    "google/gemini-nano-banana-2.1",
-    "google/gemini-3.1-flash-image",
-    "google/gemini-3.1-flash-lite-image",
+    "black-forest-labs/flux-3-image-klein",
+    "black-forest-labs/flux.2-klein-4b",
+    "black-forest-labs/flux-3-image",
+    "qwen/qwen-image-2.1-turbo",
 )
+_NO_RESOLUTION = frozenset({
+    "black-forest-labs/flux.2-klein-4b",
+    "black-forest-labs/flux.2-pro",
+    "black-forest-labs/flux.2-flex",
+    "black-forest-labs/flux.2-max",
+    "openai/gpt-image-2",
+})
+_PNG_MODELS = frozenset({
+    "black-forest-labs/flux-3-image-klein",
+    "black-forest-labs/flux-3-image",
+    "black-forest-labs/flux.2-klein-4b",
+})
 
 KNOWN_VIDEO_MODELS = (
     "bytedance/seedance-2.6",
@@ -124,10 +136,12 @@ def generate_image(
         "n": max(1, min(n, 4)),
         "response_format": response_format,
     }
-    if resolution:
+    if resolution and model not in _NO_RESOLUTION:
         body["resolution"] = resolution
     if quality:
         body["quality"] = quality
+    if model in _PNG_MODELS:
+        body["output_format"] = "png"
     refs = [
         {"type": "image_url", "image_url": {"url": item}}
         for item in (references or [])
@@ -145,7 +159,14 @@ def generate_image(
         retry = dict(body)
         retry["model"] = fallback
         retry.pop("quality", None)
-        retry.setdefault("resolution", "2K")
+        if fallback in _NO_RESOLUTION:
+            retry.pop("resolution", None)
+        elif resolution:
+            retry["resolution"] = resolution
+        if fallback in _PNG_MODELS:
+            retry["output_format"] = "png"
+        else:
+            retry.pop("output_format", None)
         payload = _post_image(retry)
         model = fallback
 
@@ -316,7 +337,7 @@ def cheap_catalog() -> dict[str, Any]:
         "image_models": list(KNOWN_IMAGE_MODELS),
         "video_models": list(KNOWN_VIDEO_MODELS),
         "notes": {
-            "image": "POST /media → kind=image → Nano Banana via OpenRouter POST /images",
+            "image": "POST /media → kind=image → FLUX Klein via OpenRouter POST /images",
             "video": "POST /media → kind=video → Seedance; poll GET /media/video/{job_id}",
         },
     }

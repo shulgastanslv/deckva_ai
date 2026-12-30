@@ -436,26 +436,35 @@ def _merge_copy(planned: dict[str, Any], written: dict[str, Any], fmt: str, inde
         slide["heading"] = topic[:80]
     return slide
 
-_MAX_PER_SLIDE = 2
-_MAX_DECK = 6
+_MAX_DECK = 3
 _KINDS = {"arrow", "doodle", "sticker", "illustration", "detail"}
+_GRID = 24
+_MIN_FREE = 0.86
+_MAX_OCCUPIED = 0.78
+_TEXT_KINDS = {"kicker", "heading", "body", "list", "caption", "metric", "label", "cta", "quote", "code", "card"}
+_POCKETS = (
+    {"x": 0.04, "y": 0.04, "w": 0.16, "h": 0.13},
+    {"x": 0.80, "y": 0.04, "w": 0.16, "h": 0.13},
+    {"x": 0.04, "y": 0.42, "w": 0.14, "h": 0.12},
+    {"x": 0.82, "y": 0.42, "w": 0.14, "h": 0.12},
+    {"x": 0.04, "y": 0.82, "w": 0.16, "h": 0.12},
+    {"x": 0.80, "y": 0.82, "w": 0.16, "h": 0.12},
+)
 
-_FILLER_SYSTEM = """You plan Pinterest Style filler objects for slides that need more visual life.
+_FILLER_SYSTEM = """You write prompts for small Pinterest Style objects that the layout system already approved.
 Return JSON only:
 {
   "slides": [{
     "index": 0,
-    "items": [{"kind":"arrow","prompt":"","box":{"x":0.72,"y":0.12,"w":0.18,"h":0.12},"angle":-8}]
+    "items": [{"kind":"sticker","prompt":""}]
   }]
 }
 Rules:
-- Add fillers only where they help: empty corners, collage slides, cover, close.
-- kind is one of: arrow, doodle, sticker, illustration, detail.
-- prompt is English, describes one isolated object on a flat plain background, and must not ask for letters or captions.
+- Write an item only for a slot listed in the request. If the object would be random decoration, return an empty items list for that slide.
+- kind must be one of the allowed kinds for that slot.
+- prompt is English, one isolated object on a flat plain background, tied to the topic or motif, and must not ask for letters or captions.
+- Do not invent boxes. The layout system places the object.
 - Do not add slide numbers or page counters.
-- Boxes are fractions of the canvas. Keep fillers small. Do not cover the heading or the main photo subject.
-- At most 2 fillers per slide. Do not fill every slide the same way.
-- Neighboring slides should not repeat the same filler kind.
 """
 
 
@@ -467,27 +476,112 @@ def plan_illustrations(
     fmt: str,
     motifs: list[str] | None = None,
 ) -> list[dict[str, Any]]:
-    planned = _from_model(slides, topic=topic, language=language, fmt=fmt, motifs=motifs or [])
-    return _apply(slides, planned or [], fmt)
+    cleaned = [strip_unfit_illustrations(slide, index=index, fmt=fmt) for index, slide in enumerate(slides)]
+    slots = filler_slots(cleaned, fmt=fmt)
+    if not slots:
+        return cleaned
+    planned = _from_model(cleaned, slots=slots, topic=topic, language=language, fmt=fmt, motifs=motifs or [])
+    return _apply(cleaned, planned or [], slots, fmt)
+
+
+def filler_slots(slides: list[dict[str, Any]], *, fmt: str) -> list[dict[str, Any]]:
+    slots: list[dict[str, Any]] = []
+    last = -2
+    total = len(slides)
+    for index, slide in enumerate(slides):
+        current = compose.normalize_slide(slide, index, fmt)
+        if _illustration_groups(current):
+            continue
+        slot = filler_slot(current, index=index, total=total, fmt=fmt)
+        if not slot:
+            continue
+        if index == last + 1 and float(slot.get("free") or 0) < 0.35:
+            continue
+        slots.append(slot)
+        last = index
+        if len(slots) >= _MAX_DECK:
+            break
+    return slots
+
+
+def filler_slot(slide: dict[str, Any], *, index: int, total: int, fmt: str) -> dict[str, Any] | None:
+    current = compose.normalize_slide(slide, index, fmt)
+    if _illustration_groups(current):
+        return None
+    occupied = _occupied_ratio(current)
+    free = 1.0 - occupied
+    if occupied >= _MAX_OCCUPIED or free < 0.22:
+        return None
+    pocket = _best_pocket(current)
+    if not pocket:
+        return None
+    photos = _photo_boxes(current)
+    kinds = ["sticker", "doodle", "detail"]
+    if len(photos) >= 2 and _near_photo(pocket, photos):
+        kinds = ["arrow", "sticker", "detail"]
+    return {
+        "index": index,
+        "box": pocket,
+        "kinds": kinds,
+        "free": round(free, 3),
+        "heading": str(current.get("heading") or ""),
+        "photos": len(photos),
+        "role": "cover" if index == 0 else "close" if index == total - 1 else "middle",
+    }
+
+
+def filler_fits(slide: dict[str, Any], box: dict[str, Any], *, ignore_id: str = "") -> bool:
+    target = compose.box_of(box, (0.74, 0.08, 0.18, 0.12))
+    if _text_overlap(slide, target, ignore_id=ignore_id):
+        return False
+    return _free_ratio(slide, target, ignore_id=ignore_id) >= _MIN_FREE
+
+
+def strip_unfit_illustrations(slide: dict[str, Any], *, index: int, fmt: str) -> dict[str, Any]:
+    current = compose.normalize_slide(slide, index, fmt)
+    kept = []
+    for group in current.get("groups") or []:
+        if not _is_illustration_group(group):
+            kept.append(group)
+            continue
+        if filler_fits(current, group.get("box") or {}, ignore_id=str(group.get("id") or "")):
+            kept.append(group)
+    current["groups"] = kept
+    return compose.normalize_slide(current, index, fmt)
 
 
 def _from_model(
     slides: list[dict[str, Any]],
     *,
+    slots: list[dict[str, Any]],
     topic: str,
     language: str,
     fmt: str,
     motifs: list[str],
 ) -> list[dict[str, Any]] | None:
+    payload = []
+    by_index = {int(slot["index"]): slot for slot in slots}
+    for index, slide in enumerate(slides):
+        slot = by_index.get(index)
+        if not slot:
+            continue
+        payload.append({
+            "index": index,
+            "heading": slide.get("heading"),
+            "about": slide.get("about"),
+            "role": slot.get("role"),
+            "allowed_kinds": slot.get("kinds"),
+            "pocket": slot.get("box"),
+        })
     try:
         raw = llm.chat_json(
             system=_FILLER_SYSTEM,
             user=(
                 f"Format: {fmt}\nLanguage: {language}\nTopic: {topic}\n"
                 f"Motifs: {', '.join(motifs) or '-'}\n"
-                f"Slides: {json.dumps([{'heading': slide.get('heading'), 'groups': [{'id': group.get('id'), 'box': group.get('box')} for group in slide.get('groups') or []]} for slide in slides], ensure_ascii=False)}"
+                f"Approved slots: {json.dumps(payload, ensure_ascii=False)}"
             ),
-            temperature=0.5,
+            temperature=0.35,
             timeout=60,
             title="illustration-plan",
             model=config.for_task("copy"),
@@ -498,8 +592,13 @@ def _from_model(
     return items if items is not None else None
 
 
-def _apply(slides: list[dict[str, Any]], planned: list[dict[str, Any]], fmt: str) -> list[dict[str, Any]]:
-    by_index: dict[int, dict[str, Any]] = {}
+def _apply(
+    slides: list[dict[str, Any]],
+    planned: list[dict[str, Any]],
+    slots: list[dict[str, Any]],
+    fmt: str,
+) -> list[dict[str, Any]]:
+    by_plan: dict[int, dict[str, Any]] = {}
     for offset, item in enumerate(planned):
         if not isinstance(item, dict):
             continue
@@ -507,38 +606,145 @@ def _apply(slides: list[dict[str, Any]], planned: list[dict[str, Any]], fmt: str
             index = int(item.get("index")) if item.get("index") is not None else offset
         except (TypeError, ValueError):
             index = offset
-        by_index[index] = item
-    used = 0
+        by_plan[index] = item
+    by_slot = {int(slot["index"]): slot for slot in slots}
     out = []
     for index, slide in enumerate(slides):
         current = compose.normalize_slide(slide, index, fmt)
-        extra = by_index.get(index) or {}
-        groups = list(current.get("groups") or [])
-        for offset, raw in enumerate((extra.get("items") or [])[:_MAX_PER_SLIDE]):
-            if used >= _MAX_DECK or not isinstance(raw, dict):
-                break
+        slot = by_slot.get(index)
+        extra = by_plan.get(index) or {}
+        raw_items = extra.get("items") if isinstance(extra.get("items"), list) else []
+        raw = raw_items[0] if slot and raw_items and isinstance(raw_items[0], dict) else None
+        if slot and raw:
+            allowed = {str(kind) for kind in slot.get("kinds") or []}
             kind = str(raw.get("kind") or "illustration").strip().lower()
-            if kind not in _KINDS:
-                kind = "illustration"
             prompt = str(raw.get("prompt") or "").strip()
-            if not prompt:
-                continue
-            box = raw.get("box") if isinstance(raw.get("box"), dict) else {"x": 0.74, "y": 0.08, "w": 0.18, "h": 0.12}
-            groups.append({
-                "id": f"illustration-{offset + 1}",
-                "box": box,
-                "items": [{
-                    "kind": "illustration",
-                    "prompt": prompt[:800],
-                    "src": str(raw.get("src") or "").strip(),
-                    "angle": raw.get("angle") or 0,
-                    "role": kind,
-                }],
-            })
-            used += 1
-        current["groups"] = groups
+            box = slot.get("box") if isinstance(slot.get("box"), dict) else None
+            if prompt and box and filler_fits(current, box):
+                if kind not in allowed:
+                    kind = next(iter(allowed), "illustration")
+                groups = list(current.get("groups") or [])
+                groups.append({
+                    "id": "illustration-1",
+                    "box": box,
+                    "items": [{
+                        "kind": "illustration",
+                        "prompt": prompt[:800],
+                        "src": str(raw.get("src") or "").strip(),
+                        "angle": raw.get("angle") or 0,
+                        "role": kind if kind in _KINDS else "illustration",
+                    }],
+                })
+                current["groups"] = groups
         out.append(compose.normalize_slide(current, index, fmt))
     return out
+
+
+def _illustration_groups(slide: dict[str, Any]) -> list[dict[str, Any]]:
+    return [group for group in slide.get("groups") or [] if _is_illustration_group(group)]
+
+
+def _is_illustration_group(group: dict[str, Any]) -> bool:
+    items = [item for item in group.get("items") or [] if isinstance(item, dict)]
+    return bool(items) and all(item.get("kind") == "illustration" for item in items)
+
+
+def _photo_boxes(slide: dict[str, Any]) -> list[dict[str, float]]:
+    boxes = []
+    for group in slide.get("groups") or []:
+        if any(item.get("kind") == "image" for item in group.get("items") or []):
+            boxes.append(compose.box_of(group.get("box"), (0.08, 0.16, 0.84, 0.68)))
+    return boxes
+
+
+def _best_pocket(slide: dict[str, Any]) -> dict[str, float] | None:
+    best: dict[str, float] | None = None
+    best_free = 0.0
+    for pocket in _POCKETS:
+        if not filler_fits(slide, pocket):
+            continue
+        free = _free_ratio(slide, pocket)
+        if free > best_free:
+            best = dict(pocket)
+            best_free = free
+    return best
+
+
+def _near_photo(pocket: dict[str, float], photos: list[dict[str, float]]) -> bool:
+    px = pocket["x"] + pocket["w"] / 2
+    py = pocket["y"] + pocket["h"] / 2
+    for photo in photos:
+        if photo["x"] - 0.08 <= px <= photo["x"] + photo["w"] + 0.08 and photo["y"] - 0.08 <= py <= photo["y"] + photo["h"] + 0.08:
+            return True
+    return False
+
+
+def _occupied_ratio(slide: dict[str, Any]) -> float:
+    grid = _grid(slide)
+    marked = sum(1 for row in grid for cell in row if cell)
+    return marked / float(_GRID * _GRID)
+
+
+def _free_ratio(slide: dict[str, Any], box: dict[str, Any], *, ignore_id: str = "") -> float:
+    grid = _grid(slide, ignore_id=ignore_id)
+    cells = _box_cells(box)
+    if not cells:
+        return 0.0
+    free = sum(1 for x, y in cells if not grid[y][x])
+    return free / float(len(cells))
+
+
+def _text_overlap(slide: dict[str, Any], box: dict[str, Any], *, ignore_id: str = "") -> bool:
+    target = set(_box_cells(box))
+    for group in slide.get("groups") or []:
+        if ignore_id and str(group.get("id") or "") == ignore_id:
+            continue
+        if not any(item.get("kind") in _TEXT_KINDS for item in group.get("items") or []):
+            continue
+        if target.intersection(_box_cells(compose.box_of(group.get("box"), (0.08, 0.16, 0.84, 0.68)))):
+            return True
+    return False
+
+
+def _grid(slide: dict[str, Any], *, ignore_id: str = "") -> list[list[bool]]:
+    grid = [[False] * _GRID for _ in range(_GRID)]
+    for group in slide.get("groups") or []:
+        if ignore_id and str(group.get("id") or "") == ignore_id:
+            continue
+        items = group.get("items") or []
+        occupy = any(
+            item.get("kind") in _TEXT_KINDS
+            or item.get("kind") in {"image", "illustration"}
+            or (item.get("kind") == "shape" and _box_area(group.get("box")) >= 0.03)
+            for item in items
+        )
+        if not occupy:
+            continue
+        pad = 0.012 if any(item.get("kind") in _TEXT_KINDS for item in items) else 0.006
+        box = compose.box_of(group.get("box"), (0.08, 0.16, 0.84, 0.68))
+        padded = {
+            "x": max(0.0, box["x"] - pad),
+            "y": max(0.0, box["y"] - pad),
+            "w": min(1.0, box["w"] + pad * 2),
+            "h": min(1.0, box["h"] + pad * 2),
+        }
+        for x, y in _box_cells(padded):
+            grid[y][x] = True
+    return grid
+
+
+def _box_cells(box: dict[str, Any]) -> list[tuple[int, int]]:
+    data = compose.box_of(box, (0.0, 0.0, 0.16, 0.12))
+    x0 = max(0, min(_GRID - 1, int(data["x"] * _GRID)))
+    y0 = max(0, min(_GRID - 1, int(data["y"] * _GRID)))
+    x1 = max(x0 + 1, min(_GRID, int((data["x"] + data["w"]) * _GRID + 0.999)))
+    y1 = max(y0 + 1, min(_GRID, int((data["y"] + data["h"]) * _GRID + 0.999)))
+    return [(x, y) for y in range(y0, y1) for x in range(x0, x1)]
+
+
+def _box_area(box: object) -> float:
+    data = compose.box_of(box, (0.0, 0.0, 0.1, 0.1))
+    return float(data["w"]) * float(data["h"])
 
 
 def fill_objects(
@@ -572,6 +778,7 @@ def fill_objects(
         return [_stamp(slide, index, fmt) for index, slide in enumerate(out)]
 
     lock = threading.Lock()
+    search_jobs = _photo_search_jobs(out, jobs)
 
     def one(job: tuple[int, int, int]) -> tuple[int, int, int, str]:
         slide_index, group_index, item_index = job
@@ -579,9 +786,12 @@ def fill_objects(
         heading = str(out[slide_index].get("heading") or "")
         prompt = str(item.get("prompt") or heading or topic).strip() or topic
         illustration = item.get("kind") == "illustration"
-        url = "" if illustration else _search_one(topic, heading, prompt, used, lock)
+        prefer_search = (not illustration) and job in search_jobs
+        url = _search_one(topic, heading, prompt, used, lock) if prefer_search else ""
         if not url:
             url = _generate_one(prompt, fmt, topic, illustration=illustration)
+        if not url and not illustration and not prefer_search:
+            url = _search_one(topic, heading, prompt, used, lock)
         if url:
             url = compose.cutout_background(url) or url
         if url:
@@ -622,6 +832,24 @@ def _stamp(slide: dict[str, Any], index: int, fmt: str) -> dict[str, Any]:
     normalized["imageUrl"] = image or ""
     normalized["imagePrompt"] = prompt or ""
     return normalized
+
+
+def _photo_search_jobs(
+    slides: list[dict[str, Any]],
+    jobs: list[tuple[int, int, int]],
+) -> set[tuple[int, int, int]]:
+    photo_jobs: list[tuple[int, int, int]] = []
+    for job in jobs:
+        slide_index, group_index, item_index = job
+        item = slides[slide_index]["groups"][group_index]["items"][item_index]
+        if item.get("kind") == "image":
+            photo_jobs.append(job)
+    if not photo_jobs:
+        return set()
+    order = list(photo_jobs)
+    random.shuffle(order)
+    take = (len(order) + 1) // 2
+    return set(order[:take])
 
 
 def _search_one(topic: str, heading: str, prompt: str, used: set[str], lock: threading.Lock) -> str:
@@ -969,7 +1197,7 @@ def _ad(prepared: brief.Prepared) -> dict[str, Any]:
         prompt,
         model=config.image_for("ad"),
         aspect_ratio="1:1",
-        resolution="2K",
+        resolution="1K",
         references=_refs(prepared),
     )
     images = media_result.get("images") or []
@@ -1008,7 +1236,7 @@ def _ad(prepared: brief.Prepared) -> dict[str, Any]:
 def _image(prepared: brief.Prepared) -> dict[str, Any]:
     plan = llm.chat_json(
         system=(
-            "Write one image prompt for Nano Banana. Return JSON only: "
+            "Write one image prompt. Return JSON only: "
             '{"prompt":"","caption":""}. The prompt is English and must not ask for letters or captions. '
             "The caption is in the request language."
         ),
@@ -1022,7 +1250,7 @@ def _image(prepared: brief.Prepared) -> dict[str, Any]:
         prompt,
         model=config.for_task("image"),
         aspect_ratio=str(prepared.payload.get("aspect_ratio") or "3:4"),
-        resolution="2K",
+        resolution="1K",
         references=_refs(prepared),
     )
     return {
