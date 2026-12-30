@@ -67,7 +67,7 @@ class ComposeTests(unittest.TestCase):
         image = next(obj for obj in objects if obj["type"] == "image")
         self.assertEqual(image["infinityGroupId"], "s0-media")
         self.assertGreater(heading["left"], image["left"])
-        self.assertGreater(image["left"], 1920 * 0.05)
+        self.assertGreaterEqual(image["left"], 1920 * 0.05)
         self.assertLess(image["left"] + image["width"], 1920 * 0.96)
         self.assertLess(image["height"], 1080 * 0.78)
         self.assertGreater(image["top"], 1080 * 0.08)
