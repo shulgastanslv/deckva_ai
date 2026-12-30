@@ -257,7 +257,7 @@ class ReadableLayoutTests(unittest.TestCase):
         )
         self.assertFalse(overlap)
         self.assertGreaterEqual(float(body["top"]), float(heading["top"]) + float(heading["height"]))
-        self.assertGreaterEqual(float(heading["height"]), float(heading["fontSize"]) * 2)
+        self.assertEqual(float(heading["left"]), float(body["left"]))
 
     def test_text_is_lifted_off_photo(self) -> None:
         image = Image.new("RGB", (240, 240), (40, 90, 70))
@@ -346,6 +346,26 @@ class ReadableLayoutTests(unittest.TestCase):
         blob = " ".join(str(text) for text in marks)
         self.assertTrue(any(token in blob for token in ("→", "(", "[", "//")))
         self.assertEqual(compose.add_carousel_marks([_slide("Кадр", "Текст")], "presentation")[0]["groups"][-1]["items"][0]["kind"], "body")
+
+    def test_copy_aligns_to_one_column_with_tight_gap(self) -> None:
+        fabric = compose.build_fabric(
+            {"format": "presentation", "palette": {"bg": "#3E5348", "text": "#F0EEE9", "secondary": "#C5D0C8", "accent": "#F0EEE9"}},
+            [{
+                "heading": "Assemble Worlds and Logic",
+                "about": "Designing environments and adding interactive systems.",
+                "groups": [
+                    {"id": "heading", "box": {"x": 0.07, "y": 0.10, "w": 0.40, "h": 0.28}, "items": [{"kind": "heading", "text": "Assemble Worlds and Logic", "size": 84}]},
+                    {"id": "paragraph", "box": {"x": 0.11, "y": 0.58, "w": 0.34, "h": 0.18}, "items": [{"kind": "body", "text": "Designing environments and adding interactive systems."}]},
+                ],
+            }],
+        )
+        heading = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("infinityLayerRole") == "heading")
+        body = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("infinityLayerRole") == "body")
+        self.assertEqual(float(heading["left"]), float(body["left"]))
+        self.assertEqual(float(heading["width"]), float(body["width"]))
+        gap = float(body["top"]) - (float(heading["top"]) + float(heading["height"]))
+        self.assertGreaterEqual(gap, 8)
+        self.assertLessEqual(gap, 52)
 
     def test_dark_photo_is_detected(self) -> None:
         dark = Image.new("RGB", (80, 80), (8, 8, 10))

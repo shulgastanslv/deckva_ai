@@ -116,6 +116,10 @@ _MIN_TEXT_BOX = {
     "presentation": {"heading": (0.42, 0.26), "body": (0.36, 0.16), "list": (0.46, 0.28), "quote": (0.40, 0.18), "cta": (0.36, 0.14), "card": (0.36, 0.20)},
     "carousel": {"heading": (0.70, 0.16), "body": (0.70, 0.14), "list": (0.72, 0.22), "quote": (0.70, 0.16), "cta": (0.70, 0.12), "card": (0.70, 0.18)},
 }
+_GRID = {
+    "presentation": {"margin": 0.06, "step": 0.01, "gap": 0.016, "px": 8},
+    "carousel": {"margin": 0.08, "step": 0.01, "gap": 0.014, "px": 8},
+}
 _LAST_PALETTE_BG = ""
 _PALETTES = (
     {"mood": "minimal", "bg": "#F0EEE9", "text": "#351E28", "secondary": "#83807B", "accent": "#32575D"},
@@ -742,18 +746,31 @@ def expand_text_boxes(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
     return {**slide, "groups": groups}
 
 
+def _grid_of(fmt: str) -> dict[str, float]:
+    return _GRID.get(fmt) or _GRID["carousel"]
+
+
+def _snap_frac(value: float, step: float) -> float:
+    return round(value / step) * step
+
+
+def _snap_px(value: float, step: float) -> float:
+    return round(value / step) * step
+
+
 def _group_text_height(group: dict[str, Any], fmt: str) -> float:
     width, canvas_h = canvas_size(fmt)
     box = box_of(group.get("box"), (0.08, 0.16, 0.84, 0.68))
-    inner_w = max(24.0, box["w"] * width - 48.0)
+    inner_w = max(24.0, box["w"] * width)
+    sizes = _SIZE.get(fmt) or _SIZE["carousel"]
     total = 0.0
     for item in group.get("items") or []:
         kind = str(item.get("kind") or "body")
         text = str(item.get("text") or "")
         if kind not in _TEXT_LAYOUT_KINDS or not text:
             continue
-        size = _min_type(kind, fmt)
-        total += _text_height(text, size, inner_w, kind) + 12.0
+        size = max(_min_type(kind, fmt), int(item.get("size") or sizes.get(kind, sizes["body"])))
+        total += _text_height(text, size, inner_w, kind) + 8.0
     return total / float(canvas_h) if canvas_h else box["h"]
 
 
@@ -763,6 +780,7 @@ def _x_overlap_boxes(left: dict[str, float], right: dict[str, float]) -> bool:
 
 def stack_copy_groups(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
     groups = _clone_groups(slide)
+    gap = float(_grid_of(fmt)["gap"])
     text_groups = [
         group
         for group in groups
@@ -772,18 +790,58 @@ def stack_copy_groups(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
     placed: list[dict[str, float]] = []
     for group in text_groups:
         box = box_of(group.get("box"), (0.08, 0.16, 0.84, 0.68))
-        need_h = max(box["h"], _group_text_height(group, fmt), 0.12)
+        kinds = [str(item.get("kind") or "") for item in group.get("items") or []]
+        floor = 0.12 if "heading" in kinds else 0.10 if any(kind in {"body", "list", "quote", "code"} for kind in kinds) else 0.08
+        need_h = max(_group_text_height(group, fmt), floor)
         box["h"] = min(0.90, need_h)
         for previous in placed:
             if not _x_overlap_boxes(box, previous):
                 continue
-            if box["y"] >= previous["y"] + previous["h"] + 0.02:
-                continue
-            box["y"] = previous["y"] + previous["h"] + 0.02
+            box["y"] = previous["y"] + previous["h"] + gap
         if box["y"] + box["h"] > 0.96:
             box["y"] = max(0.04, 0.96 - box["h"])
         group["box"] = box_of(box, (box["x"], box["y"], box["w"], box["h"]))
         placed.append(group["box"])
+    return {**slide, "groups": groups}
+
+
+def align_copy_grid(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
+    grid = _grid_of(fmt)
+    margin = float(grid["margin"])
+    step = float(grid["step"])
+    groups = _clone_groups(slide)
+    photos = photo_boxes(slide)
+    text_groups = [
+        group
+        for group in groups
+        if not _is_media(group) and any(str(item.get("kind") or "") in _TEXT_LAYOUT_KINDS for item in group.get("items") or [])
+    ]
+    columns: list[list[dict[str, Any]]] = []
+    for group in sorted(text_groups, key=lambda item: float(item["box"]["x"])):
+        placed = False
+        for column in columns:
+            if abs(float(group["box"]["x"]) - float(column[0]["box"]["x"])) <= 0.12:
+                column.append(group)
+                placed = True
+                break
+        if not placed:
+            columns.append([group])
+    for column in columns:
+        left = min(float(group["box"]["x"]) for group in column)
+        left = max(margin, _snap_frac(left, step))
+        right = max(float(group["box"]["x"]) + float(group["box"]["w"]) for group in column)
+        for photo in photos:
+            if photo["x"] >= left + 0.08:
+                right = min(right, photo["x"] - 0.02)
+        width = max(0.28, min(1.0 - margin - left, right - left))
+        for group in column:
+            box = dict(group["box"])
+            box["x"] = left
+            box["w"] = width
+            box["y"] = max(margin * 0.6, _snap_frac(float(box["y"]), step))
+            if box["x"] + box["w"] > 1.0 - margin:
+                box["w"] = max(0.28, 1.0 - margin - box["x"])
+            group["box"] = box_of(box, (box["x"], box["y"], box["w"], box["h"]))
     return {**slide, "groups": groups}
 
 
@@ -845,6 +903,9 @@ def stabilize_slide(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
     current = separate_copy_from_media(current, fmt)
     current = stack_copy_groups(current, fmt)
     current = separate_copy_from_media(current, fmt)
+    current = align_copy_grid(current, fmt)
+    current = stack_copy_groups(current, fmt)
+    current = separate_copy_from_media(current, fmt)
     current = clamp_media_boxes(current)
     current = apply_photo_corners(current)
     return without_page_marks(current)
@@ -901,7 +962,8 @@ def _text_height(text: str, size: int, width: float, kind: str = "body") -> floa
     lines = 0
     for part in str(text).split("\n"):
         lines += max(1, (len(part) + chars - 1) // chars) if part else 1
-    return lines * size * 1.2 + 10
+    factor = 1.08 if kind in {"heading", "metric", "quote", "cta"} else 1.16
+    return lines * size * factor + 8
 
 
 def _min_type(kind: str, fmt: str) -> int:
@@ -990,7 +1052,9 @@ def _text(
     *,
     align: str,
     weight: str,
+    kind: str = "body",
 ) -> dict[str, Any]:
+    leading = 1.06 if kind in {"heading", "metric", "quote", "cta"} else 1.14
     return {
         "type": "textbox",
         "version": "6.0.0",
@@ -999,14 +1063,14 @@ def _text(
         "left": x,
         "top": y,
         "width": w,
-        "height": max(h, size * 1.2),
+        "height": max(h, size * leading),
         "text": value,
         "fontSize": size,
         "fill": color,
         "fontFamily": font,
         "fontWeight": weight,
         "textAlign": align,
-        "lineHeight": 1.16,
+        "lineHeight": leading,
         "id": object_id,
         "name": role,
         "infinityLayerRole": role,
@@ -1039,8 +1103,9 @@ def slide_objects(meta: dict[str, Any], slide: dict[str, Any], index: int, total
     objects: list[dict[str, Any]] = [
         _rect(0, 0, width, height, palette["bg"], "bg", "bg", "bg", selectable=False)
     ]
-    pad = 24 if fmt == "presentation" else 22
-    gap = 22 if fmt == "presentation" else 14
+    pad = 0
+    gap = 12 if fmt == "presentation" else 10
+    grid_px = float(_grid_of(fmt)["px"])
     for group in slide.get("groups") or []:
         group_id = f"s{index}-{group['id']}"
         gx, gy, gw, gh = _px(group["box"], width, height)
@@ -1079,14 +1144,14 @@ def slide_objects(meta: dict[str, Any], slide: dict[str, Any], index: int, total
                 title_floor = _min_type("heading", fmt)
                 title_size = _fit_size(item["text"], max(title_floor, item["size"] - 2), inner_w, gh * 0.42, title_floor, "heading")
                 title_h = _text_height(item["text"], title_size, inner_w, "heading")
-                objects.append(_text(item["text"], inner_x, cursor, inner_w, title_h, title_size, palette["text"], fonts["display"], "heading", f"{object_id}-title", group_id, align=item["align"], weight="bold"))
+                objects.append(_text(item["text"], _snap_px(inner_x, grid_px), _snap_px(cursor, grid_px), inner_w, title_h, title_size, palette["text"], fonts["display"], "heading", f"{object_id}-title", group_id, align=item["align"], weight="bold", kind="heading"))
                 cursor += title_h + gap
                 if item["about"]:
                     about_floor = _min_type("body", fmt)
                     about_size = min(36 if fmt == "presentation" else 32, max(about_floor, int(item.get("size") or 28) - 10))
                     body_size = _fit_size(item["about"], about_size, inner_w, max(40.0, limit - cursor), about_floor, "body")
                     body_h = _text_height(item["about"], body_size, inner_w, "body")
-                    objects.append(_text(item["about"], inner_x, cursor, inner_w, body_h, body_size, palette["text"], fonts["body"], "body", f"{object_id}-body", group_id, align=item["align"], weight="normal"))
+                    objects.append(_text(item["about"], _snap_px(inner_x, grid_px), _snap_px(cursor, grid_px), inner_w, body_h, body_size, palette["text"], fonts["body"], "body", f"{object_id}-body", group_id, align=item["align"], weight="normal", kind="body"))
                     cursor += body_h + gap
                 continue
             remain = max(16.0, limit - cursor)
@@ -1108,7 +1173,7 @@ def slide_objects(meta: dict[str, Any], slide: dict[str, Any], index: int, total
                 fill = "#1A1A1A" if _luma(palette["bg"]) >= 140 else "#F0EEE9"
                 code_h = max(block_h, limit - cursor)
                 objects.append(_rect(inner_x, cursor, inner_w, code_h, fill, "code", f"{object_id}-block", group_id, radius=18))
-                objects.append(_text(item["text"], inner_x + code_pad, cursor + code_pad, text_w, min(text_h, max(16.0, code_h - code_pad * 2)), size, "#F0EEE9" if fill == "#1A1A1A" else "#1A1A1A", "JetBrains Mono", "code", object_id, group_id, align="left", weight="normal"))
+                objects.append(_text(item["text"], inner_x + code_pad, cursor + code_pad, text_w, min(text_h, max(16.0, code_h - code_pad * 2)), size, "#F0EEE9" if fill == "#1A1A1A" else "#1A1A1A", "JetBrains Mono", "code", object_id, group_id, align="left", weight="normal", kind="code"))
                 cursor += code_h + gap
                 continue
             font = fonts["display"] if item.get("font") == "display" or item.get("kind") in {"heading", "metric", "quote"} else fonts["body"]
@@ -1116,7 +1181,7 @@ def slide_objects(meta: dict[str, Any], slide: dict[str, Any], index: int, total
             if item.get("kind") == "mark":
                 font = fonts["body"]
                 weight = "normal"
-            objects.append(_text(item["text"], inner_x, cursor, inner_w, text_h, size, _color_for(item, palette), font, item["kind"], object_id, group_id, align=item["align"], weight=weight))
+            objects.append(_text(item["text"], _snap_px(inner_x, grid_px), _snap_px(cursor, grid_px), inner_w, text_h, size, _color_for(item, palette), font, item["kind"], object_id, group_id, align=item["align"], weight=weight, kind=str(item.get("kind") or "body")))
             cursor += block_h + gap
     footer_id = f"s{index}-footer"
     if meta.get("showNumbers"):
@@ -1180,6 +1245,72 @@ def lift_text_off_photos(objects: list[dict[str, Any]], width: int, height: int)
                     obj["left"] = image_right + 16
                 elif image_left - 16 - text_w >= 16:
                     obj["left"] = image_left - 16 - text_w
+    return objects
+
+
+def align_text_columns(objects: list[dict[str, Any]], width: int, fmt: str) -> list[dict[str, Any]]:
+    grid = _grid_of(fmt)
+    step = float(grid["px"])
+    margin = float(grid["margin"]) * width
+    texts = [
+        obj for obj in objects
+        if obj.get("type") == "textbox" and obj.get("infinityLayerRole") not in {"page", "code"}
+    ]
+    columns: list[list[dict[str, Any]]] = []
+    for obj in sorted(texts, key=lambda item: float(item.get("left") or 0)):
+        placed = False
+        for column in columns:
+            if abs(float(obj.get("left") or 0) - float(column[0].get("left") or 0)) <= width * 0.12:
+                column.append(obj)
+                placed = True
+                break
+        if not placed:
+            columns.append([obj])
+    images = [obj for obj in objects if obj.get("type") == "image"]
+    for column in columns:
+        left = _snap_px(max(margin, min(float(obj.get("left") or 0) for obj in column)), step)
+        right = max(float(obj.get("left") or 0) + float(obj.get("width") or 0) for obj in column)
+        for image in images:
+            image_left = float(image.get("left") or 0)
+            if image_left >= left + 24:
+                right = min(right, image_left - 16)
+        box_w = max(120.0, min(width - margin - left, right - left))
+        for obj in column:
+            obj["left"] = left
+            obj["width"] = box_w
+            obj["top"] = _snap_px(float(obj.get("top") or 0), step)
+    return objects
+
+
+def tighten_text_stack(objects: list[dict[str, Any]], height: int, fmt: str) -> list[dict[str, Any]]:
+    gap = 16.0 if fmt == "presentation" else 12.0
+    texts = [
+        obj for obj in objects
+        if obj.get("type") == "textbox" and obj.get("infinityLayerRole") not in {"page", "mark"}
+    ]
+    images = [obj for obj in objects if obj.get("type") == "image"]
+    texts.sort(key=lambda obj: (float(obj.get("top") or 0), float(obj.get("left") or 0)))
+    for index, current in enumerate(texts):
+        previous = None
+        for candidate in reversed(texts[:index]):
+            if _text_overlap(
+                {"left": candidate["left"], "top": 0, "width": candidate["width"], "height": 1},
+                {"left": current["left"], "top": 0, "width": current["width"], "height": 1},
+            ):
+                previous = candidate
+                break
+        if previous is None:
+            continue
+        target = float(previous["top"]) + float(previous["height"]) + gap
+        if float(current["top"]) <= target + 4:
+            continue
+        moved = dict(current)
+        moved["top"] = target
+        if any(_text_overlap(moved, image) for image in images):
+            continue
+        if target + float(current["height"]) > height - 16:
+            continue
+        current["top"] = target
     return objects
 
 
@@ -1468,6 +1599,10 @@ def build_fabric(meta: dict[str, Any], slides: list[dict[str, Any]]) -> dict[str
             objects = [_clamp_object(obj, width, height) for obj in objects]
             objects = separate_text(objects, height)
             objects = lift_text_off_photos(objects, width, height)
+            objects = align_text_columns(objects, width, fmt)
+            objects = tighten_text_stack(objects, height, fmt)
+            objects = lift_text_off_photos(objects, width, height)
+            objects = align_text_columns(objects, width, fmt)
             objects = [_clamp_object(obj, width, height) for obj in objects]
             objects = contrast_text_on_photos(objects)
         objects = [obj for obj in objects if obj.get("type") != "textbox" or str(obj.get("text") or "").strip()]
