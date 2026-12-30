@@ -326,6 +326,8 @@ def _write_copy(
                 item["kind"] = "card" if item.get("kind") == "card" else body_kind
                 item["text"] = about
                 about_done = True
+            elif about_done and item.get("kind") in {"body", "list", "quote", "cta"} and str(item.get("text") or "").strip().casefold() == about.casefold():
+                item["text"] = ""
     if heading and not heading_done:
         groups.append({
             "id": "heading",

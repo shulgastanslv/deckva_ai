@@ -190,6 +190,56 @@ class ReadableLayoutTests(unittest.TestCase):
         self.assertEqual(len(day_boxes), 1)
         self.assertGreaterEqual(int(day_boxes[0].get("fontSize") or 0), 32)
 
+    def test_duplicate_body_copy_is_kept_once(self) -> None:
+        about = "Save this prep plan and practice explaining your code out loud."
+        fabric = compose.build_fabric(
+            {"format": "carousel", "palette": {"bg": "#351E28", "text": "#F6E8EE", "secondary": "#C4A8B4", "accent": "#FF5C34"}},
+            [{
+                "heading": "Start Mock Interviews",
+                "about": about,
+                "groups": [
+                    {"id": "heading", "box": {"x": 0.08, "y": 0.08, "w": 0.84, "h": 0.18}, "items": [{"kind": "heading", "text": "Start Mock Interviews"}]},
+                    {"id": "kicker-copy", "box": {"x": 0.08, "y": 0.28, "w": 0.84, "h": 0.12}, "items": [{"kind": "body", "text": about}]},
+                    {"id": "paragraph", "box": {"x": 0.08, "y": 0.44, "w": 0.84, "h": 0.18}, "items": [{"kind": "body", "text": about}]},
+                ],
+            }],
+        )
+        texts = [str(obj.get("text") or "") for obj in fabric["slides"][0]["objects"] if obj.get("type") == "textbox"]
+        self.assertEqual(sum(1 for text in texts if text == about), 1)
+
+    def test_heading_moves_off_photo(self) -> None:
+        image = Image.new("RGB", (240, 240), (40, 40, 40))
+        src = _png_url(image)
+        fabric = compose.build_fabric(
+            {"format": "carousel", "palette": {"bg": "#351E28", "text": "#F6E8EE", "secondary": "#C4A8B4", "accent": "#FF5C34"}},
+            [{
+                "heading": "Master Runtime Mechanics",
+                "about": "Practice event loop priority and closures.",
+                "groups": [
+                    {"id": "media", "box": {"x": 0.00, "y": 0.00, "w": 1.00, "h": 0.42}, "items": [{"kind": "image", "src": src, "prompt": "javascript runtime notes"}]},
+                    {"id": "heading", "box": {"x": 0.10, "y": 0.12, "w": 0.46, "h": 0.18}, "items": [{"kind": "heading", "text": "Master Runtime Mechanics"}]},
+                    {"id": "paragraph", "box": {"x": 0.10, "y": 0.52, "w": 0.80, "h": 0.18}, "items": [{"kind": "body", "text": "Practice event loop priority and closures."}]},
+                ],
+            }],
+        )
+        picture = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("type") == "image")
+        heading = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("infinityLayerRole") == "heading")
+        overlap = not (
+            float(heading["left"]) + float(heading["width"]) <= float(picture["left"])
+            or float(picture["left"]) + float(picture["width"]) <= float(heading["left"])
+            or float(heading["top"]) + float(heading["height"]) <= float(picture["top"])
+            or float(picture["top"]) + float(picture["height"]) <= float(heading["top"])
+        )
+        self.assertFalse(overlap)
+        self.assertGreaterEqual(float(picture["left"]), 20)
+        self.assertLessEqual(float(picture["left"]) + float(picture["width"]), 1060)
+
+    def test_dark_photo_is_detected(self) -> None:
+        dark = Image.new("RGB", (80, 80), (8, 8, 10))
+        lit = Image.new("RGB", (80, 80), (180, 160, 140))
+        self.assertTrue(compose.image_too_dark(_png_url(dark)))
+        self.assertFalse(compose.image_too_dark(_png_url(lit)))
+
 
 class PaletteTests(unittest.TestCase):
     def test_generic_cream_becomes_distinct(self) -> None:

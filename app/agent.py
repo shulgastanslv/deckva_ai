@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import random
+import re
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any
@@ -175,9 +176,13 @@ Rules:
 - Every group must have its own box. Do not omit boxes.
 - Separate every object: photo, cutout, ui card, frame, tape, shape, texture. One image item per media group.
 - Image prompts are English object searches, not full-slide scenes, and must not ask for letters.
+- Each photo must show the subject of that slide heading, stay well lit, and keep the object readable.
+- Keep photos inside the slide with a clear margin. Do not crop the subject at the canvas edge.
 - Use kind illustration for stickers, tape, stamps, doodles, clay, and other isolated objects. Use kind image for photographs.
 - Isolated objects must be prompted as one object on a flat plain background, with no letters.
-- Boxes are fractions of the canvas, from 0 to 1. Overlap photos if the reference overlaps. Keep text readable.
+- An illustration must name a concrete object from the slide heading or topic. Circles, blobs, squiggles, and abstract marks are not allowed.
+- Boxes are fractions of the canvas, from 0 to 1. Keep text on the background, not on top of a photo. Keep text readable.
+- Put each heading and each body once. Do not repeat the same sentence in two groups.
 - Use large type. Presentation headings should be 88 to 120. Carousel headings should be 64 to 84. Body should be at least 32 on presentations and 28 on carousels.
 - Give heading and body groups enough height for that type. Heading boxes need at least 0.18 height. Body and list boxes need at least 0.16 height. Do not shrink copy to fit a tiny box.
 - If a heading promises N days, steps, or rules, reserve one readable list or paragraph for those N points. Do not scatter tiny unlabeled labels.
@@ -185,6 +190,7 @@ Rules:
 - Do not place cards, panels, plates, or rectangles behind text, captions, labels, or page numbers. Text sits directly on the slide background or photo.
 - Do not add slide numbers, page counters, isolated numbers, or marks like 01, 02, 01 / 04. Numbering is added separately.
 - Do not place small decorative illustrations on a text-only slide. Put a small object only next to a photo, and never repeat the same mascot on later slides.
+- The illustration must belong to the slide topic. Do not add a generic circle, blob, or unrelated mascot.
 - Fonts only from the allowed list.
 - Choose a palette mood for this deck: minimal, vivid, pastel, dark, or editorial. The system assigns the final colors.
 - Do not reuse the same pale Cool Blue background on every deck. Vary the mood with the topic and the reference.
@@ -216,6 +222,8 @@ Rules:
 - If the user pasted slide text, keep that wording.
 - Headings stay short. Body is one paragraph or a real short list of 2 to 7 items.
 - Write like a person. No em dashes, en dashes, quotation marks, or filler lists.
+- Every sentence must be complete and grammatical. Do not smash two thoughts into one broken line.
+- Write each heading and each body once. Do not repeat the same sentence in another group.
 """
 
 
@@ -588,6 +596,13 @@ _POCKETS = (
     {"x": 0.80, "y": 0.82, "w": 0.16, "h": 0.12},
 )
 
+_GENERIC_ILLUSTRATION = {
+    "circle", "blob", "squiggle", "scribble", "doodle", "abstract", "geometric", "shape",
+    "dot", "spot", "decoration", "ornament", "sparkle", "mark", "sticker", "filler",
+    "random", "small", "yellow", "orange", "red", "blue", "green", "black", "white",
+}
+_PROMPT_WORD = re.compile(r"[A-Za-zА-Яа-яЁё]{3,}")
+
 _FILLER_SYSTEM = """You write prompts for small Pinterest Style objects that the layout system already approved.
 Return JSON only:
 {
@@ -598,9 +613,10 @@ Return JSON only:
 }
 Rules:
 - Write an item only for a slot listed in the request. If the object would be random decoration, return an empty items list for that slide.
+- The object must name a concrete subject from that slide heading or the topic. Circles, blobs, squiggles, and abstract marks are not allowed.
 - The object must support the photo on that slide. Do not add a mascot to a text-only slide, and do not repeat a prompt already used on another slide.
 - kind must be one of the allowed kinds for that slot.
-- prompt is English, one isolated object on a flat plain background, tied to the topic or motif, and must not ask for letters or captions.
+- prompt is English, one isolated object on a flat plain background, and must not ask for letters or captions.
 - Do not invent boxes. The layout system places the object.
 - Do not add slide numbers or page counters.
 """
@@ -614,13 +630,13 @@ def plan_illustrations(
     fmt: str,
     motifs: list[str] | None = None,
 ) -> list[dict[str, Any]]:
-    cleaned = [strip_unfit_illustrations(slide, index=index, fmt=fmt) for index, slide in enumerate(slides)]
+    cleaned = [strip_unfit_illustrations(slide, index=index, fmt=fmt, topic=topic) for index, slide in enumerate(slides)]
     cleaned = drop_repeat_illustrations(cleaned, fmt=fmt)
     slots = filler_slots(cleaned, fmt=fmt)
     if not slots:
         return cleaned
     planned = _from_model(cleaned, slots=slots, topic=topic, language=language, fmt=fmt, motifs=motifs or [])
-    return drop_repeat_illustrations(_apply(cleaned, planned or [], slots, fmt), fmt=fmt)
+    return drop_repeat_illustrations(_apply(cleaned, planned or [], slots, fmt, topic=topic), fmt=fmt)
 
 
 def filler_slots(slides: list[dict[str, Any]], *, fmt: str) -> list[dict[str, Any]]:
@@ -678,15 +694,36 @@ def filler_fits(slide: dict[str, Any], box: dict[str, Any], *, ignore_id: str = 
     return _free_ratio(slide, target, ignore_id=ignore_id) >= _MIN_FREE
 
 
-def strip_unfit_illustrations(slide: dict[str, Any], *, index: int, fmt: str) -> dict[str, Any]:
+def illustration_prompt_ok(prompt: str, *, topic: str = "", heading: str = "", about: str = "") -> bool:
+    words = [item.casefold() for item in _PROMPT_WORD.findall(str(prompt or ""))]
+    concrete = [item for item in words if item not in _GENERIC_ILLUSTRATION]
+    if not concrete:
+        return False
+    subject = [
+        item.casefold()
+        for item in _PROMPT_WORD.findall(f"{topic} {heading} {about}")
+        if item.isascii() and item.casefold() not in _GENERIC_ILLUSTRATION
+    ]
+    if not subject:
+        return True
+    blob = " ".join(concrete)
+    return any(item in blob or blob in item for item in subject if len(item) >= 3)
+
+
+def strip_unfit_illustrations(slide: dict[str, Any], *, index: int, fmt: str, topic: str = "") -> dict[str, Any]:
     current = compose.normalize_slide(slide, index, fmt)
     photos = _photo_boxes(current)
+    heading = str(current.get("heading") or "")
+    about = str(current.get("about") or "")
     kept = []
     for group in current.get("groups") or []:
         if not _is_illustration_group(group):
             kept.append(group)
             continue
         if not photos:
+            continue
+        prompt = next((str(item.get("prompt") or "") for item in group.get("items") or [] if item.get("prompt")), "")
+        if not illustration_prompt_ok(prompt, topic=topic, heading=heading, about=about):
             continue
         if filler_fits(current, group.get("box") or {}, ignore_id=str(group.get("id") or "")):
             kept.append(group)
@@ -766,6 +803,8 @@ def _apply(
     planned: list[dict[str, Any]],
     slots: list[dict[str, Any]],
     fmt: str,
+    *,
+    topic: str = "",
 ) -> list[dict[str, Any]]:
     by_plan: dict[int, dict[str, Any]] = {}
     for offset, item in enumerate(planned):
@@ -789,7 +828,12 @@ def _apply(
             kind = str(raw.get("kind") or "illustration").strip().lower()
             prompt = str(raw.get("prompt") or "").strip()
             box = slot.get("box") if isinstance(slot.get("box"), dict) else None
-            if prompt and box and filler_fits(current, box):
+            if prompt and box and filler_fits(current, box) and illustration_prompt_ok(
+                prompt,
+                topic=topic,
+                heading=str(current.get("heading") or ""),
+                about=str(current.get("about") or ""),
+            ):
                 if kind not in allowed:
                     kind = next(iter(allowed), "illustration")
                 groups = list(current.get("groups") or [])
@@ -963,6 +1007,15 @@ def fill_objects(
             url = _search_one(topic, heading, prompt, used, lock)
         if url and illustration:
             url = compose.cutout_background(url) or url
+        if url and not illustration and compose.image_too_dark(url):
+            retry = _generate_one(
+                f"{prompt}. Well lit, clearly visible {heading or topic}",
+                fmt,
+                topic,
+                illustration=False,
+            )
+            if retry and not compose.image_too_dark(retry):
+                url = retry
         if url:
             with lock:
                 used.add(url)
@@ -1057,7 +1110,7 @@ def _generate_one(prompt: str, fmt: str, topic: str, *, illustration: bool = Fal
     else:
         scene = (
             f"{prompt or topic}. Isolated object or photograph for a designed slide. "
-            "Show the real subject. No text, no letters, no words, no captions, no logos, no watermarks."
+            "Show the real subject, well lit and fully visible. No text, no letters, no words, no captions, no logos, no watermarks."
         )[:1800]
         aspect = compose.aspect_for(fmt)
     try:
@@ -1212,7 +1265,7 @@ def _visual(prepared: brief.Prepared, fmt: str) -> dict[str, Any]:
         topic=prepared.topic,
         language=prepared.language,
         fmt=fmt,
-        motifs=design.get("motifs") if isinstance(design.get("motifs"), list) else [],
+        motifs=[],
     )
     design["slides"] = fill_objects(
         design["slides"],

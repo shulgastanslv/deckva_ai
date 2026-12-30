@@ -651,15 +651,120 @@ def salvage_micro_copy(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
     return {**slide, "about": item["text"], "groups": kept}
 
 
+def _fold_copy(text: object) -> str:
+    return re.sub(r"\s+", " ", str(text or "")).strip().casefold()
+
+
+def dedupe_slide_copy(slide: dict[str, Any]) -> dict[str, Any]:
+    seen: set[str] = set()
+    heading_kept = False
+    groups = []
+    for group in _clone_groups(slide):
+        items = []
+        for item in group.get("items") or []:
+            kind = str(item.get("kind") or "")
+            text = _fold_copy(item.get("text"))
+            if kind == "heading":
+                if heading_kept:
+                    continue
+                heading_kept = True
+            elif kind in {"body", "list", "quote", "cta", "card"} and text:
+                if text in seen:
+                    continue
+                seen.add(text)
+            items.append(item)
+        if items or _is_media(group):
+            groups.append({**group, "items": items})
+    return {**slide, "groups": groups}
+
+
+def _media_boxes(slide: dict[str, Any]) -> list[dict[str, float]]:
+    boxes = []
+    for group in slide.get("groups") or []:
+        if _is_media(group):
+            boxes.append(box_of(group.get("box"), (0.08, 0.16, 0.84, 0.68)))
+    return boxes
+
+
+def _overlap_ratio(left: dict[str, float], right: dict[str, float]) -> float:
+    width = min(left["x"] + left["w"], right["x"] + right["w"]) - max(left["x"], right["x"])
+    height = min(left["y"] + left["h"], right["y"] + right["h"]) - max(left["y"], right["y"])
+    if width <= 0 or height <= 0:
+        return 0.0
+    area = max(0.0001, left["w"] * left["h"])
+    return (width * height) / area
+
+
+def clamp_media_boxes(slide: dict[str, Any]) -> dict[str, Any]:
+    margin = 0.04
+    groups = _clone_groups(slide)
+    for group in groups:
+        if not _is_media(group):
+            continue
+        box = box_of(group.get("box"), (0.08, 0.16, 0.84, 0.68))
+        width = min(box["w"], 1.0 - margin * 2)
+        height = min(box["h"], 1.0 - margin * 2)
+        x = min(max(margin, box["x"]), 1.0 - margin - width)
+        y = min(max(margin, box["y"]), 1.0 - margin - height)
+        group["box"] = {"x": x, "y": y, "w": width, "h": height}
+    return {**slide, "groups": groups}
+
+
+def _clear_text_box(text: dict[str, float], media: dict[str, float], fmt: str) -> dict[str, float]:
+    gap = 0.02
+    bands = [
+        {"x": 0.06, "y": 0.04, "w": 0.88, "h": max(0.0, media["y"] - 0.04 - gap)},
+        {"x": 0.06, "y": media["y"] + media["h"] + gap, "w": 0.88, "h": max(0.0, 0.96 - (media["y"] + media["h"] + gap))},
+        {"x": 0.04, "y": 0.08, "w": max(0.0, media["x"] - 0.04 - gap), "h": 0.84},
+        {"x": media["x"] + media["w"] + gap, "y": 0.08, "w": max(0.0, 0.96 - (media["x"] + media["w"] + gap)), "h": 0.84},
+    ]
+    ranked = sorted(bands, key=lambda band: band["w"] * band["h"], reverse=True)
+    if fmt == "carousel":
+        vertical = [band for band in bands[:2] if band["h"] >= 0.14 and band["w"] >= 0.40]
+        if vertical:
+            ranked = sorted(vertical, key=lambda band: band["h"], reverse=True) + ranked
+    for band in ranked:
+        if band["w"] < 0.32 or band["h"] < 0.12:
+            continue
+        width = min(max(text["w"], 0.36), band["w"])
+        height = min(max(text["h"], 0.14), band["h"])
+        x = min(max(band["x"], text["x"]), band["x"] + band["w"] - width)
+        y = band["y"] if fmt == "carousel" else min(max(band["y"], text["y"]), band["y"] + band["h"] - height)
+        return box_of({"x": x, "y": y, "w": width, "h": height}, (x, y, width, height))
+    return text
+
+
+def separate_copy_from_media(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
+    groups = _clone_groups(slide)
+    media = _media_boxes({"groups": groups})
+    if not media:
+        return slide
+    for group in groups:
+        if _is_media(group):
+            continue
+        if not any(str(item.get("kind") or "") in _TEXT_LAYOUT_KINDS for item in group.get("items") or []):
+            continue
+        box = box_of(group.get("box"), (0.08, 0.16, 0.84, 0.68))
+        for photo in media:
+            if _overlap_ratio(box, photo) < 0.08:
+                continue
+            box = _clear_text_box(box, photo, fmt)
+        group["box"] = box
+    return {**slide, "groups": groups}
+
+
 def expand_text_boxes(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
     mins = _MIN_TEXT_BOX.get(fmt) or _MIN_TEXT_BOX["carousel"]
     groups = _clone_groups(slide)
+    media = _media_boxes(slide)
     for group in groups:
         kinds = [str(item.get("kind") or "") for item in group.get("items") or []]
         kind = next((name for name in ("heading", "list", "body", "quote", "cta", "card") if name in kinds), "")
         if not kind:
             continue
         min_w, min_h = mins.get(kind, (0.34, 0.14))
+        if media and fmt == "carousel":
+            min_w = min(min_w, 0.40)
         box = dict(group.get("box") or {})
         width = float(box.get("w") or 0)
         height = float(box.get("h") or 0)
@@ -673,14 +778,23 @@ def expand_text_boxes(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
             height = min_h
             if y + height > 0.96:
                 y = max(0.04, 0.96 - height)
-        group["box"] = box_of({"x": x, "y": y, "w": width, "h": height}, (x, y, width, height))
+        grown = box_of({"x": x, "y": y, "w": width, "h": height}, (x, y, width, height))
+        if any(_overlap_ratio(grown, photo) >= 0.08 for photo in media):
+            group["box"] = box_of(box, (x, y, max(width, 0.32), max(height, 0.12)))
+            continue
+        group["box"] = grown
     return {**slide, "groups": groups}
 
 
 def stabilize_slide(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
     current = without_page_marks(slide)
     current = salvage_micro_copy(current, fmt)
+    current = dedupe_slide_copy(current)
+    current = clamp_media_boxes(current)
+    current = separate_copy_from_media(current, fmt)
     current = expand_text_boxes(current, fmt)
+    current = separate_copy_from_media(current, fmt)
+    current = clamp_media_boxes(current)
     return without_page_marks(current)
 
 
@@ -1153,6 +1267,23 @@ def _cover_luma(image: Image.Image, image_box: dict[str, Any], text_box: dict[st
         total += 0.2126 * raw[index] + 0.7152 * raw[index + 1] + 0.0722 * raw[index + 2]
         count += 1
     return total / count
+
+
+def image_too_dark(src: str, limit: float = 38.0) -> bool:
+    image = _load_image(src)
+    if image is None:
+        return False
+    sample = image.resize((32, 32))
+    raw = sample.tobytes()
+    if len(raw) < 3:
+        return False
+    total = 0.0
+    count = 0
+    step = 3 if sample.mode == "RGB" else 4
+    for index in range(0, len(raw), step):
+        total += 0.2126 * raw[index] + 0.7152 * raw[index + 1] + 0.0722 * raw[index + 2]
+        count += 1
+    return bool(count) and (total / count) < limit
 
 
 def contrast_text_on_photos(objects: list[dict[str, Any]]) -> list[dict[str, Any]]:

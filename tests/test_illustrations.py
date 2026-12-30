@@ -140,6 +140,57 @@ class IllustrationFitTests(unittest.TestCase):
         self.assertEqual(_illustration_count(cleaned[0]), 1)
         self.assertEqual(_illustration_count(cleaned[1]), 0)
 
+    def test_generic_decoration_is_removed(self) -> None:
+        slide = _photo_with_pocket()
+        slide["groups"].append(
+            _group("illustration-1", {"x": 0.80, "y": 0.04, "w": 0.16, "h": 0.13}, "illustration", prompt="yellow circle")
+        )
+        cleaned = agent.strip_unfit_illustrations(slide, index=0, fmt="carousel", topic="javascript interviews")
+        self.assertEqual(_illustration_count(cleaned), 0)
+
+    def test_off_topic_object_is_removed(self) -> None:
+        slide = {
+            "heading": "Master Runtime Mechanics",
+            "about": "Practice event loop priority and closures.",
+            "groups": [
+                _group("media", {"x": 0.04, "y": 0.22, "w": 0.50, "h": 0.68}, "image", prompt="javascript notes"),
+                _group("heading", {"x": 0.58, "y": 0.62, "w": 0.36, "h": 0.26}, "heading", text="Master Runtime Mechanics"),
+                _group("illustration-1", {"x": 0.80, "y": 0.04, "w": 0.16, "h": 0.13}, "illustration", prompt="orange crab sticker"),
+            ],
+        }
+        cleaned = agent.strip_unfit_illustrations(slide, index=1, fmt="carousel", topic="Learn JS for interviews")
+        self.assertEqual(_illustration_count(cleaned), 0)
+
+    def test_on_topic_object_can_stay(self) -> None:
+        slide = {
+            "heading": "Master Runtime Mechanics",
+            "about": "Practice event loop priority and closures.",
+            "groups": [
+                _group("media", {"x": 0.04, "y": 0.22, "w": 0.50, "h": 0.68}, "image", prompt="javascript notes"),
+                _group("heading", {"x": 0.58, "y": 0.62, "w": 0.36, "h": 0.26}, "heading", text="Master Runtime Mechanics"),
+                _group("illustration-1", {"x": 0.80, "y": 0.04, "w": 0.16, "h": 0.13}, "illustration", prompt="javascript runtime notebook"),
+            ],
+        }
+        cleaned = agent.strip_unfit_illustrations(slide, index=1, fmt="carousel", topic="Learn JS for interviews")
+        self.assertEqual(_illustration_count(cleaned), 1)
+
+    def test_model_cannot_add_off_topic_filler(self) -> None:
+        slides = [_photo_with_pocket()]
+
+        def fake_chat(**kwargs: object) -> dict:
+            del kwargs
+            return {"slides": [{"index": 0, "items": [{"kind": "sticker", "prompt": "yellow circle sticker"}]}]}
+
+        with patch.object(agent.llm, "chat_json", side_effect=fake_chat):
+            planned = agent.plan_illustrations(
+                slides,
+                topic="Learn JS for interviews",
+                language="en",
+                fmt="carousel",
+                motifs=["yellow circle"],
+            )
+        self.assertEqual(_illustration_count(planned[0]), 0)
+
 
 if __name__ == "__main__":
     unittest.main()
