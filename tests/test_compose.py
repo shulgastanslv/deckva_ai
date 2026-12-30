@@ -59,7 +59,27 @@ class CutoutTests(unittest.TestCase):
         src = _png_url(image)
         self.assertEqual(compose.cutout_background(src), src)
 
-    def test_slide_image_with_white_background_is_cut(self) -> None:
+    def test_slide_photo_keeps_background(self) -> None:
+        image = Image.new("RGB", (240, 240), (255, 255, 255))
+        ImageDraw.Draw(image).ellipse((70, 70, 170, 170), fill=(40, 40, 180))
+        src = _png_url(image)
+        fabric = compose.build_fabric(
+            {"format": "presentation", "palette": {"bg": "#243BFF", "text": "#FFFFFF", "secondary": "#D5DBFF", "accent": "#FFE14D"}},
+            [{
+                "heading": "Сфера",
+                "about": "Синий объект",
+                "groups": [
+                    {"id": "media", "box": {"x": 0.55, "y": 0.2, "w": 0.35, "h": 0.55}, "items": [{"kind": "image", "src": src, "prompt": "blue sphere"}]},
+                    {"id": "heading", "box": {"x": 0.06, "y": 0.18, "w": 0.44, "h": 0.28}, "items": [{"kind": "heading", "text": "Сфера"}]},
+                    {"id": "paragraph", "box": {"x": 0.06, "y": 0.5, "w": 0.44, "h": 0.24}, "items": [{"kind": "body", "text": "Синий объект"}]},
+                ],
+            }],
+        )
+        picture = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("type") == "image")
+        self.assertEqual(picture.get("src"), src)
+        self.assertEqual(picture.get("infinityFitMode"), "cover")
+
+    def test_small_illustration_loses_white_background(self) -> None:
         image = Image.new("RGB", (240, 240), (255, 255, 255))
         ImageDraw.Draw(image).ellipse((70, 70, 170, 170), fill=(40, 40, 180))
         fabric = compose.build_fabric(
@@ -68,7 +88,7 @@ class CutoutTests(unittest.TestCase):
                 "heading": "Сфера",
                 "about": "Синий объект",
                 "groups": [
-                    {"id": "media", "box": {"x": 0.55, "y": 0.2, "w": 0.35, "h": 0.55}, "items": [{"kind": "image", "src": _png_url(image), "prompt": "blue sphere"}]},
+                    {"id": "illustration-1", "box": {"x": 0.72, "y": 0.08, "w": 0.18, "h": 0.16}, "items": [{"kind": "illustration", "src": _png_url(image), "prompt": "blue sphere sticker"}]},
                     {"id": "heading", "box": {"x": 0.06, "y": 0.18, "w": 0.44, "h": 0.28}, "items": [{"kind": "heading", "text": "Сфера"}]},
                     {"id": "paragraph", "box": {"x": 0.06, "y": 0.5, "w": 0.44, "h": 0.24}, "items": [{"kind": "body", "text": "Синий объект"}]},
                 ],

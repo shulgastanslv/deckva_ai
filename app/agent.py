@@ -792,7 +792,7 @@ def fill_objects(
             url = _generate_one(prompt, fmt, topic, illustration=illustration)
         if not url and not illustration and not prefer_search:
             url = _search_one(topic, heading, prompt, used, lock)
-        if url:
+        if url and illustration:
             url = compose.cutout_background(url) or url
         if url:
             with lock:
@@ -820,7 +820,7 @@ def _stamp(slide: dict[str, Any], index: int, fmt: str) -> dict[str, Any]:
     normalized = compose.normalize_slide(slide, index, fmt)
     for group in normalized.get("groups") or []:
         for item in group.get("items") or []:
-            if item.get("kind") not in {"image", "illustration"} or not item.get("src"):
+            if item.get("kind") != "illustration" or not item.get("src"):
                 continue
             item["src"] = compose.cutout_background(str(item["src"])) or item["src"]
     media_items = [item for group in normalized.get("groups") or [] for item in group.get("items") or [] if item.get("kind") in {"image", "illustration"}]

@@ -679,10 +679,9 @@ def slide_objects(meta: dict[str, Any], slide: dict[str, Any], index: int, total
             if item["kind"] in _MEDIA_KINDS and item.get("src"):
                 src = str(item.get("src") or "")
                 illustration = item.get("kind") == "illustration"
-                cut = cutout_background(src) or src
-                punched = cut != src
-                src = cut
-                objects.append(_image(src, gx, gy, gw, gh, object_id, group_id, angle=float(item.get("angle") or 0), fit="contain" if illustration or punched else "cover"))
+                if illustration:
+                    src = cutout_background(src) or src
+                objects.append(_image(src, gx, gy, gw, gh, object_id, group_id, angle=float(item.get("angle") or 0), fit="contain" if illustration else "cover"))
                 continue
             if item["kind"] in _TEXT_KINDS and not str(item.get("text") or "").strip():
                 continue
