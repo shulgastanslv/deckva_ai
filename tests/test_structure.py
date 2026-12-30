@@ -155,6 +155,80 @@ class StructurePipelineTests(unittest.TestCase):
         self.assertIn("heading", kinds)
         self.assertIn("image", kinds)
 
+    def test_director_noise_slots_are_removed_before_copy(self) -> None:
+        deck = _structure_deck()
+        deck["slides"][0]["groups"] = [
+            _slot("kicker", {"x": 0.06, "y": 0.06, "w": 0.30, "h": 0.06}, text="Идея 02"),
+            _slot("heading", {"x": 0.06, "y": 0.10, "w": 0.40, "h": 0.34}),
+            _slot("body", {"x": 0.06, "y": 0.48, "w": 0.38, "h": 0.22}),
+            _slot("heading", {"x": 0.06, "y": 0.72, "w": 0.38, "h": 0.12}),
+            _slot("image", {"x": 0.50, "y": 0.08, "w": 0.44, "h": 0.84}, prompt="family walking with luggage"),
+        ]
+        with patch.object(agent.llm, "chat_json", return_value=deck):
+            design = agent.choose_design(
+                topic="family trip ideas",
+                answers=[],
+                language="en",
+                fmt="presentation",
+                slides_count=4,
+                style_name=None,
+                brand=None,
+                references=["https://img.example/a.jpg"],
+            )
+        kinds = [item.get("kind") for group in design["slides"][0]["groups"] for item in group.get("items") or []]
+        self.assertEqual(kinds.count("heading"), 1)
+        self.assertEqual(kinds.count("body"), 1)
+        self.assertNotIn("kicker", kinds)
+        self.assertIn("image", kinds)
+        heading = next(group for group in design["slides"][0]["groups"] if any(item.get("kind") == "heading" for item in group["items"]))
+        self.assertEqual(heading["box"]["x"], 0.06)
+
+    def test_write_copy_keeps_one_thought_per_slide(self) -> None:
+        design = {
+            "title": "Семейная поездка",
+            "slides": [
+                compose.normalize_slide({
+                    "groups": [
+                        {**_slot("kicker", {"x": 0.06, "y": 0.04, "w": 0.30, "h": 0.06}), "id": "kicker"},
+                        {**_slot("heading", {"x": 0.06, "y": 0.10, "w": 0.40, "h": 0.34}), "id": "heading"},
+                        {**_slot("body", {"x": 0.06, "y": 0.48, "w": 0.38, "h": 0.22}), "id": "body"},
+                        {**_slot("heading", {"x": 0.06, "y": 0.72, "w": 0.20, "h": 0.08}), "id": "idea"},
+                        {**_slot("body", {"x": 0.06, "y": 0.82, "w": 0.38, "h": 0.12}), "id": "second"},
+                    ]
+                }, 0, "presentation"),
+            ],
+        }
+        written = {
+            "title": "Семейная поездка",
+            "slides": [{
+                "heading": "Природа рядом",
+                "about": "Короткий маршрут у воды собирает всех без спешки.",
+                "groups": [
+                    {"id": "heading", "items": [{"kind": "heading", "text": "Природа рядом"}]},
+                    {"id": "body", "items": [{"kind": "body", "text": "Короткий маршрут у воды собирает всех без спешки."}]},
+                    {"id": "kicker", "items": [{"kind": "kicker", "text": "Вводная часть презентации о поездке"}]},
+                    {"id": "idea", "items": [{"kind": "heading", "text": "Идея 02"}]},
+                    {"id": "second", "items": [{"kind": "body", "text": "Поезд к морю"}]},
+                ],
+            }],
+        }
+        with patch.object(agent.llm, "chat_json", return_value=written):
+            filled = agent.write_copy(
+                design,
+                topic="пять идей для семейного путешествия",
+                answers=[],
+                language="ru",
+                fmt="presentation",
+                brand=None,
+            )
+        texts = [str(item.get("text") or "") for group in filled["slides"][0]["groups"] for item in group.get("items") or []]
+        blob = " ".join(texts + [filled["slides"][0]["heading"], filled["slides"][0]["about"]])
+        self.assertIn("Природа рядом", blob)
+        self.assertIn("Короткий маршрут у воды собирает всех без спешки.", blob)
+        self.assertNotIn("Вводная часть", blob)
+        self.assertNotIn("Идея 02", blob)
+        self.assertNotIn("Поезд к морю", blob)
+
     def test_fabric_keeps_structure_positions(self) -> None:
         fabric = compose.build_fabric(
             {

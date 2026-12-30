@@ -141,13 +141,14 @@ Rules:
 - Extract the palette from the chosen reference. Use those actual colors. Keep text readable against the background.
 - Fonts only from the allowed list. Match the reference mood: expressive display, calm body.
 - Every group needs an exact box in canvas fractions from 0 to 1.
-- Leave text fields empty. Later copy will fill them. Still reserve heading and body or list slots with enough height.
+- Leave text fields empty. Later copy will fill them. Still reserve one heading and one body or list slot with enough height.
+- One idea per slide. Do not add kicker, caption, label, mark, metric, slide numbers, idea numbers, or a second heading or body block.
 - Image prompts are English searches for the photograph or object that belongs in that crop. No letters in the prompt.
 - Use kind image for photographs. Use kind illustration only if the reference uses a small isolated object, and only when it belongs to the topic.
 - Set rounded true or false on photos to match the reference crop.
 - Full-bleed photos are allowed when the reference uses them. Keep text off the photo unless the reference places type on a quiet area of the image.
 - If the brief is a guide, each middle slide is one step. If it asks for sources, one slide is a source list. If it is about code, code is its own kind code group.
-- Do not add slide numbers, page counters, or decorative filler the reference does not have.
+- Do not add slide numbers, page counters, idea counters such as Idea 02, or decorative filler.
 - A carousel is a vertical social card. A presentation is 16:9.
 - Return exactly the requested number of slides.
 """
@@ -165,18 +166,18 @@ Rules:
 - Do not change boxes or the visual system.
 - Each slide finishes one complete thought. Spread the brief across slides. Do not dump every fact on slide 1.
 - Slide 1 is a hook. Middle slides carry one idea each.
+- Fill only the first heading and the first body, list, quote, cta, or code. Leave kickers, captions, labels, marks, and any extra heading or body empty.
 - For a carousel the last slide is a CTA. For a presentation the last slide is thanks.
 - Thanks is only the heading. The last body must say something concrete about the topic.
-- Write only words the audience should read. Ignore placeholder or instructional text from the design plan. Never describe the slide role.
+- Write only words the audience should read. Ignore placeholder or instructional text from the design plan. Never describe the slide role, never write intros such as вводная часть презентации or первые две идеи, and never write labels such as Идея 02.
 - If a heading promises N days, steps, or rules, write those N readable labeled points.
 - Use only facts from the brief. Do not invent prices, ratings, discounts, or statistics.
 - If the user pasted slide text, keep that wording.
 - Headings stay short. Body is one paragraph or a real short list of 2 to 7 items.
 - Write like a person. No em dashes, en dashes, quotation marks, or filler lists.
 - Keep code in kind code. Keep a guide as steps. Keep sources as a readable list of names from the brief.
-- Carousel marks may use →, (), [], or //. Do not put those marks inside the heading.
 - Every sentence must be complete and grammatical. Do not smash two thoughts into one broken line.
-- Write each heading and each body once. Do not repeat the same sentence in another group.
+- Write one heading and one body. Do not repeat the same sentence in another group.
 """
 
 
@@ -402,9 +403,9 @@ def _normalize_choice(raw: dict[str, Any], fmt: str, slides_count: int, topic: s
     slides = []
     for index in range(slides_count):
         source = slides_in[index] if index < len(slides_in) and isinstance(slides_in[index], dict) else {}
-        slide = compose.normalize_slide(source, index, fmt)
+        slide = compose.without_extra_copy(compose.normalize_slide(source, index, fmt))
         if not slide.get("groups"):
-            slide = compose.normalize_slide(_fallback_structure(index, slides_count, fmt), index, fmt)
+            slide = compose.without_extra_copy(compose.normalize_slide(_fallback_structure(index, slides_count, fmt), index, fmt))
         slides.append(slide)
     palette = data.get("palette") if isinstance(data.get("palette"), dict) else {}
     fonts = fit(language, data.get("fonts") if isinstance(data.get("fonts"), dict) else {})
@@ -463,14 +464,10 @@ def _merge_copy(planned: dict[str, Any], written: dict[str, Any], fmt: str, inde
         heading = ""
     if orchestrate.is_meta_copy(about):
         about = ""
-    slide = compose.normalize_slide({**planned, "heading": heading, "about": about, "groups": groups}, index, fmt)
-    if heading:
-        slide["heading"] = heading
-    if about:
-        slide["about"] = about
+    slide = compose.without_extra_copy(compose.normalize_slide({**planned, "heading": heading, "about": about, "groups": groups}, index, fmt))
     if not slide.get("heading"):
         slide["heading"] = topic[:80]
-    return slide
+    return compose.without_extra_copy(slide)
 
 _BRIEF_GUIDE = re.compile(r"(?i)\b(гайд|guide|how to|как сделать|tutorial|инструкц|шаг(?:и|ов)?|roadmap)\b")
 _BRIEF_SOURCE = re.compile(r"(?i)\b(источник|источники|sources?|ссылк|литератур|references?)\b")

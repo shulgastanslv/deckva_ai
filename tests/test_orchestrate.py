@@ -192,6 +192,37 @@ class OrchestrateTests(unittest.TestCase):
         kinds = [item.get("kind") for group in slides[0]["groups"] for item in group.get("items") or []]
         self.assertIn("list", kinds)
 
+    def test_drops_intro_labels_and_second_idea(self) -> None:
+        slides = orchestrate.run(
+            [{
+                "heading": "Природа рядом",
+                "about": "Короткий маршрут у воды собирает всех без спешки.",
+                "groups": [
+                    {"id": "kicker", "box": {"x": 0.08, "y": 0.08, "w": 0.40, "h": 0.06}, "items": [{"kind": "kicker", "text": "Вводная часть презентации о поездке"}]},
+                    {"id": "heading", "box": {"x": 0.08, "y": 0.16, "w": 0.50, "h": 0.18}, "items": [{"kind": "heading", "text": "Природа рядом"}]},
+                    {"id": "body", "box": {"x": 0.08, "y": 0.36, "w": 0.50, "h": 0.16}, "items": [{"kind": "body", "text": "Короткий маршрут у воды собирает всех без спешки."}]},
+                    {"id": "idea", "box": {"x": 0.08, "y": 0.54, "w": 0.20, "h": 0.06}, "items": [{"kind": "label", "text": "Идея 02"}]},
+                    {"id": "second", "box": {"x": 0.08, "y": 0.62, "w": 0.50, "h": 0.12}, "items": [{"kind": "heading", "text": "Поезд к морю"}]},
+                    {"id": "second-body", "box": {"x": 0.08, "y": 0.76, "w": 0.50, "h": 0.12}, "items": [{"kind": "body", "text": "Окно в вагоне держит ритм поездки."}]},
+                ],
+            }, _slide("Меню", "Эспрессо и фильтр"), _slide("Дальше", "Напишите нам")],
+            fmt="carousel",
+            language="ru",
+            topic="пять идей для семейного путешествия",
+            rewrite=False,
+        )
+        texts = [str(item.get("text") or "") for group in slides[0]["groups"] for item in group.get("items") or []]
+        blob = " ".join(texts + [slides[0]["heading"], slides[0]["about"]])
+        self.assertIn("Природа рядом", blob)
+        self.assertIn("Короткий маршрут у воды собирает всех без спешки.", blob)
+        self.assertNotIn("Вводная часть", blob)
+        self.assertNotIn("Идея 02", blob)
+        self.assertNotIn("Поезд к морю", blob)
+        self.assertNotIn("Окно в вагоне", blob)
+        self.assertTrue(orchestrate.is_meta_copy("Вводная часть презентации о пяти идеях"))
+        self.assertTrue(orchestrate.is_meta_copy("Первые две идеи включают природу и поезд"))
+        self.assertTrue(orchestrate.is_meta_copy("Третья и четвертая идеи предлагают лагерь"))
+
     def test_code_brief_keeps_code_kind(self) -> None:
         slides = orchestrate.shape_for_brief(
             [{

@@ -86,12 +86,12 @@ _LIST_LINE = re.compile(r"^(?:[-*•–—]|\d+[.)])\s+")
 _CODE_LINE = re.compile(r"^(?:\$ |>>> |cargo |rustc |rustup |npm |pnpm |pip |python |git |curl )", re.I)
 _FENCE = re.compile(r"```(?:\w+)?\n?(.*?)```", re.S)
 _SIZE = {
-    "presentation": {"heading": 112, "body": 36, "list": 36, "kicker": 28, "metric": 96, "quote": 56, "code": 28, "mark": 24},
-    "carousel": {"heading": 72, "body": 32, "list": 32, "kicker": 24, "metric": 80, "quote": 44, "code": 24, "mark": 24},
-    "reel": {"heading": 76, "body": 32, "list": 32, "kicker": 24, "metric": 80, "quote": 48, "code": 24, "mark": 24},
+    "presentation": {"heading": 112, "body": 36, "list": 36, "kicker": 28, "metric": 96, "quote": 56, "code": 36, "mark": 24},
+    "carousel": {"heading": 72, "body": 32, "list": 32, "kicker": 24, "metric": 80, "quote": 44, "code": 32, "mark": 24},
+    "reel": {"heading": 76, "body": 32, "list": 32, "kicker": 24, "metric": 80, "quote": 48, "code": 32, "mark": 24},
 }
-_PRESENTATION_MIN = {"heading": 84, "quote": 44, "metric": 64, "card": 32, "body": 32, "list": 32, "code": 24, "cta": 36, "mark": 22}
-_CAROUSEL_MIN = {"heading": 56, "quote": 36, "metric": 52, "body": 28, "list": 28, "card": 28, "cta": 28, "code": 22, "mark": 22}
+_PRESENTATION_MIN = {"heading": 84, "quote": 44, "metric": 64, "card": 32, "body": 32, "list": 32, "code": 32, "cta": 36, "mark": 22}
+_CAROUSEL_MIN = {"heading": 56, "quote": 36, "metric": 52, "body": 28, "list": 28, "card": 28, "cta": 28, "code": 28, "mark": 22}
 _DEFAULT_BOX = (0.08, 0.16, 0.84, 0.68)
 _EMOJI = re.compile(
     "["
@@ -108,6 +108,30 @@ _PAGE_FRAC = re.compile(r"^\d{1,2}\s*/\s*\d{1,2}$")
 _PAGE_PAD = re.compile(r"^0\d$")
 _PAGE_NUM = re.compile(r"^\d{1,2}$")
 _PAGE_SEQ = re.compile(r"^(?:0?\d{1,2})(?:\s+0?\d{1,2}){1,}$")
+_IDEA_LABEL = re.compile(r"(?i)^(?:идея|idea|шаг|step|пункт|point|слайд|slide)\s*[#:]?\s*0*\d{1,2}\.?$")
+_NOISE_KINDS = {"kicker", "caption", "label", "mark", "metric"}
+_BODY_KINDS = {"body", "list", "quote", "cta", "card"}
+_META_COPY = re.compile(
+    r"(?i)("
+    r"concluding slide|wrapping up the presentation|encouraging thank|"
+    r"this slide|the slide (shows|is|should|will)|placeholder|lorem ipsum|"
+    r"opening slide|closing slide|final slide|hook slide|cta slide|"
+    r"call to action slide|slide purpose|leave (this|the) text|"
+    r"write (the )?(heading|copy|title|body)|insert (heading|text|copy)|"
+    r"short placeholder|empty text|director note|"
+    r"this presentation|the presentation (opens|covers|starts|introduces)|"
+    r"opening part|introduction to the presentation|"
+    r"(?:first|next|last)\s+(?:two|three|\d+)\s+ideas|"
+    r"ideas?\s+(?:include|propose|cover|show)|"
+    r"заключительн\w+ слайд|этот слайд|плейсхолдер|заглушк|"
+    r"текст слайда|здесь будет|напишите заголовок|оставь короткий|"
+    r"вводн\w+\s+част|вводн\w+\s+слайд|част[ьи]\s+презентац|"
+    r"роль слайда|описывает слайд|"
+    r"перв\w+\s+(?:две|три|четыре|\d+)\s+иде|"
+    r"втор\w+\s+и\s+трет|треть\w+\s+и\s+четверт|четверт\w+\s+и\s+пят|"
+    r"идеи\s+(?:включа|предлаг|описыва|раскрыва|показыва)"
+    r")"
+)
 _TEXT_LAYOUT_KINDS = {"heading", "body", "list", "quote", "cta", "card", "caption", "label", "kicker", "code", "mark"}
 _GRID = {
     "presentation": {"margin": 0.06, "step": 0.01, "gap": 0.016, "px": 8},
@@ -519,6 +543,94 @@ def without_page_marks(slide: dict[str, Any]) -> dict[str, Any]:
     return packed
 
 
+def is_meta_copy(text: object) -> bool:
+    return bool(_META_COPY.search(str(text or "")))
+
+
+def is_idea_label(text: object) -> bool:
+    return bool(_IDEA_LABEL.match(str(text or "").strip()))
+
+
+def _noise_text(text: object, box: dict[str, Any] | None, kind: str) -> bool:
+    value = str(text or "").strip()
+    if not value:
+        return False
+    return is_page_mark(value, box, kind) or is_idea_label(value) or is_meta_copy(value)
+
+
+def _kept_copy(text: object, box: dict[str, Any] | None = None, kind: str = "") -> str:
+    value = str(text or "").strip()
+    if not value or _noise_text(value, box, kind):
+        return ""
+    return value
+
+
+def without_extra_copy(slide: dict[str, Any]) -> dict[str, Any]:
+    groups_in = slide.get("groups") if isinstance(slide.get("groups"), list) else []
+    has_heading = any(
+        str(item.get("kind") or "") == "heading"
+        for group in groups_in
+        for item in group.get("items") or []
+        if not _noise_text(item.get("text"), group.get("box") if isinstance(group.get("box"), dict) else {}, str(item.get("kind") or ""))
+    )
+    has_body = any(
+        str(item.get("kind") or "") in _BODY_KINDS
+        for group in groups_in
+        for item in group.get("items") or []
+        if not _noise_text(item.get("text"), group.get("box") if isinstance(group.get("box"), dict) else {}, str(item.get("kind") or ""))
+    )
+    heading_kept = False
+    body_kept = False
+    code_kept = False
+    groups: list[dict[str, Any]] = []
+    for group in groups_in:
+        box = group.get("box") if isinstance(group.get("box"), dict) else {}
+        items = []
+        for item in group.get("items") or []:
+            next_item = dict(item)
+            kind = str(next_item.get("kind") or "")
+            text = str(next_item.get("text") or "").strip()
+            about = str(next_item.get("about") or "").strip()
+            if kind in _MEDIA_KINDS or kind == "shape":
+                items.append(next_item)
+                continue
+            if _noise_text(text, box, kind) or _noise_text(about, box, kind):
+                continue
+            if kind == "kicker" and not has_heading and not heading_kept:
+                next_item["kind"] = "heading"
+                kind = "heading"
+            elif kind in {"caption", "label"} and not has_body and not body_kept:
+                next_item["kind"] = "body"
+                kind = "body"
+            elif kind in _NOISE_KINDS:
+                continue
+            if kind == "heading":
+                if heading_kept:
+                    continue
+                heading_kept = True
+            elif kind == "code":
+                if code_kept:
+                    continue
+                code_kept = True
+            elif kind in _BODY_KINDS:
+                if body_kept:
+                    continue
+                body_kept = True
+            else:
+                continue
+            items.append(next_item)
+        if items:
+            groups.append({**group, "items": items})
+    heading = next((str(item.get("text") or "").strip() for group in groups for item in group.get("items") or [] if item.get("kind") == "heading"), "")
+    about = next((str(item.get("text") or item.get("about") or "").strip() for group in groups for item in group.get("items") or [] if item.get("kind") in _BODY_KINDS), "")
+    return {
+        **slide,
+        "groups": groups,
+        "heading": heading or _kept_copy(slide.get("heading")),
+        "about": about or _kept_copy(slide.get("about")),
+    }
+
+
 def _overlap_ratio(left: dict[str, float], right: dict[str, float]) -> float:
     width = min(left["x"] + left["w"], right["x"] + right["w"]) - max(left["x"], right["x"])
     height = min(left["y"] + left["h"], right["y"] + right["h"]) - max(left["y"], right["y"])
@@ -719,9 +831,23 @@ def _text(
     }
 
 
+def _near_black(color: str) -> bool:
+    return _luma(color) < 32
+
+
+def _code_plate(palette: dict[str, str]) -> tuple[str, str]:
+    fill = palette["text"]
+    ink = palette["bg"]
+    if _near_black(fill):
+        fill = palette["accent"] if not _near_black(palette["accent"]) else "#351E28"
+    if abs(_luma(fill) - _luma(ink)) < 70:
+        ink = "#F0EEE9" if _luma(fill) < 140 else "#351E28"
+    return fill, ink
+
+
 def _color_for(item: dict[str, Any], palette: dict[str, str]) -> str:
     if item["kind"] == "code":
-        return "#F0EEE9" if _luma(palette["bg"]) >= 140 else palette["text"]
+        return _code_plate(palette)[1]
     fallback = palette["accent"] if item["kind"] in {"kicker", "metric", "cta", "mark"} else palette["text"]
     raw = str(item.get("color") or "")
     if _HEX.match(raw) and abs(_luma(raw) - _luma(palette["bg"])) >= 70:
@@ -799,11 +925,9 @@ def slide_objects(meta: dict[str, Any], slide: dict[str, Any], index: int, total
             code = item["kind"] == "code"
             code_pad = 16.0 if code else 0.0
             text_w = max(24.0, inner_w - code_pad * 2)
-            floor = _min_type("code" if code else str(item.get("kind") or "body"), fmt)
-            wanted = max(floor, int(item["size"] or floor))
-            if code:
-                wanted = min(wanted, 32)
-            size = _fit_size(item["text"], wanted, text_w, max(16.0, remain - code_pad * 2), floor, str(item.get("kind") or "body"))
+            floor = _min_type("body" if code else str(item.get("kind") or "body"), fmt)
+            wanted = max(floor, int(item["size"] or floor), (_SIZE.get(fmt) or _SIZE["carousel"])["body"] if code else floor)
+            size = _fit_size(item["text"], wanted, text_w, max(16.0, remain - code_pad * 2), floor, "body" if code else str(item.get("kind") or "body"))
             text_h = _text_height(item["text"], size, text_w, str(item.get("kind") or "body"))
             block_h = text_h + code_pad * 2
             if cursor + block_h > limit and size > floor:
@@ -811,11 +935,10 @@ def slide_objects(meta: dict[str, Any], slide: dict[str, Any], index: int, total
                 text_h = _text_height(item["text"], size, text_w, str(item.get("kind") or "body"))
                 block_h = text_h + code_pad * 2
             if code:
-                fill = "#1A1A1A" if _luma(palette["bg"]) >= 140 else "#F0EEE9"
-                code_h = max(block_h, limit - cursor)
-                objects.append(_rect(inner_x, cursor, inner_w, code_h, fill, "code", f"{object_id}-block", group_id, radius=18))
-                objects.append(_text(item["text"], inner_x + code_pad, cursor + code_pad, text_w, min(text_h, max(16.0, code_h - code_pad * 2)), size, "#F0EEE9" if fill == "#1A1A1A" else "#1A1A1A", "JetBrains Mono", "code", object_id, group_id, align="left", weight="normal", kind="code"))
-                cursor += code_h + gap
+                fill, ink = _code_plate(palette)
+                objects.append(_rect(inner_x, cursor, inner_w, block_h, fill, "code", f"{object_id}-block", group_id))
+                objects.append(_text(item["text"], inner_x + code_pad, cursor + code_pad, text_w, text_h, size, ink, "JetBrains Mono", "code", object_id, group_id, align="left", weight="normal", kind="code"))
+                cursor += block_h + gap
                 continue
             font = fonts["display"] if item.get("font") == "display" or item.get("kind") in {"heading", "metric", "quote"} else fonts["body"]
             weight = "bold" if item.get("kind") in {"heading", "metric", "cta", "quote"} else "normal"
@@ -1128,7 +1251,7 @@ def assert_inside(objects: list[dict[str, Any]], width: int, height: int) -> Non
 def build_fabric(meta: dict[str, Any], slides: list[dict[str, Any]]) -> dict[str, Any]:
     fmt = str(meta.get("format") or "carousel")
     width, height = canvas_size(fmt)
-    slides = [without_page_marks(normalize_slide(slide, index, fmt)) for index, slide in enumerate(slides)]
+    slides = [without_extra_copy(without_page_marks(normalize_slide(slide, index, fmt))) for index, slide in enumerate(slides)]
     slides = [apply_photo_corners(slide) for slide in slides]
     fabric_slides = []
     for index, slide in enumerate(slides):

@@ -33,18 +33,6 @@ _CTA = re.compile(
     r"(?i)(сохрани|напиш|попробу|запиш|приход|заказ|смотр|листа|"
     r"\bsave\b|\bwrite\b|\btry\b|\bbook\b|\bcome\b|\border\b|\bfollow\b|\bshare\b)"
 )
-_META_COPY = re.compile(
-    r"(?i)("
-    r"concluding slide|wrapping up the presentation|encouraging thank|"
-    r"this slide|the slide (shows|is|should|will)|placeholder|lorem ipsum|"
-    r"opening slide|closing slide|final slide|hook slide|cta slide|"
-    r"call to action slide|slide purpose|leave (this|the) text|"
-    r"write (the )?(heading|copy|title|body)|insert (heading|text|copy)|"
-    r"short placeholder|empty text|director note|"
-    r"заключительн\w+ слайд|этот слайд|плейсхолдер|заглушк|"
-    r"текст слайда|здесь будет|напишите заголовок|оставь короткий"
-    r")"
-)
 _COUNT_WORDS = {
     "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
     "два": 2, "две": 2, "три": 3, "четыре": 4, "пять": 5, "шесть": 6, "семь": 7, "восемь": 8,
@@ -93,7 +81,7 @@ def run(
             current = [_humanize_slide(slide, index, fmt, locked_map) for index, slide in enumerate(rewritten)]
             current = _spread(current, fmt, topic, locked_map)
             current = _arc(current, fmt, language, topic, locked_map)
-    return [compose.normalize_slide(slide, index, fmt) for index, slide in enumerate(current)]
+    return [compose.without_extra_copy(compose.normalize_slide(slide, index, fmt)) for index, slide in enumerate(current)]
 
 
 def check(slides: list[dict[str, Any]], fmt: str) -> list[str]:
@@ -344,7 +332,7 @@ def _write_copy(
             "box": {"x": 0.08, "y": 0.46, "w": 0.84, "h": 0.28},
             "items": [{"kind": body_kind, "text": about}],
         })
-    return compose.normalize_slide({**slide, "heading": heading, "about": about, "groups": groups}, index, fmt)
+    return compose.without_extra_copy(compose.normalize_slide({**slide, "heading": heading, "about": about, "groups": groups}, index, fmt))
 
 
 def _copy_of(slide: dict[str, Any]) -> dict[str, str]:
@@ -445,7 +433,7 @@ def shape_for_brief(slides: list[dict[str, Any]], topic: str, fmt: str) -> list[
         if _GUIDE_TOPIC.search(blob) and compose.looks_like_list(about):
             current["about"] = about
         current["groups"] = groups
-        out.append(compose.normalize_slide(current, index, fmt))
+        out.append(compose.without_extra_copy(compose.normalize_slide(current, index, fmt)))
     return out
 
 
@@ -516,7 +504,7 @@ def _cta(topic: str, language: str) -> str:
 
 
 def is_meta_copy(text: object) -> bool:
-    return bool(_META_COPY.search(str(text or "")))
+    return compose.is_meta_copy(text)
 
 
 def _promised_count(heading: str) -> int:

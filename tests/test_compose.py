@@ -309,9 +309,42 @@ class ReadableLayoutTests(unittest.TestCase):
         )
         block = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("infinityLayerRole") == "code" and obj.get("type") == "rect")
         code = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("type") == "textbox" and obj.get("infinityLayerRole") == "code")
-        self.assertGreaterEqual(float(block.get("rx") or 0), 12)
+        body_size = compose._SIZE["presentation"]["body"]
+        self.assertFalse(block.get("rx"))
+        self.assertFalse(block.get("ry"))
+        self.assertNotEqual(str(block.get("fill") or "").upper(), "#000000")
+        self.assertNotEqual(str(block.get("fill") or "").upper(), "#000")
+        self.assertNotEqual(str(code.get("fill") or "").upper(), "#000000")
+        self.assertEqual(int(code.get("fontSize") or 0), body_size)
+        self.assertLessEqual(float(block.get("height") or 0), float(code.get("height") or 0) + 40)
         self.assertEqual(code.get("fontFamily"), "JetBrains Mono")
         self.assertEqual(code.get("text"), "fn main() {}")
+
+    def test_slide_keeps_one_heading_and_one_thought(self) -> None:
+        fabric = compose.build_fabric(
+            {"format": "presentation", "palette": {"bg": "#F0EEE9", "text": "#351E28", "secondary": "#83807B", "accent": "#32575D"}},
+            [{
+                "heading": "Природа рядом",
+                "about": "Вводная часть презентации о пяти идеях для семейного путешествия.",
+                "groups": [
+                    {"id": "kicker", "box": {"x": 0.08, "y": 0.08, "w": 0.40, "h": 0.06}, "items": [{"kind": "kicker", "text": "Вводная часть презентации о поездке"}]},
+                    {"id": "heading", "box": {"x": 0.08, "y": 0.16, "w": 0.50, "h": 0.18}, "items": [{"kind": "heading", "text": "Природа рядом"}]},
+                    {"id": "body", "box": {"x": 0.08, "y": 0.36, "w": 0.50, "h": 0.16}, "items": [{"kind": "body", "text": "Короткий маршрут у воды собирает всех без спешки."}]},
+                    {"id": "idea", "box": {"x": 0.08, "y": 0.54, "w": 0.20, "h": 0.06}, "items": [{"kind": "heading", "text": "Идея 02"}]},
+                    {"id": "second", "box": {"x": 0.08, "y": 0.62, "w": 0.50, "h": 0.16}, "items": [{"kind": "heading", "text": "Поезд к морю"}]},
+                    {"id": "second-body", "box": {"x": 0.08, "y": 0.80, "w": 0.50, "h": 0.12}, "items": [{"kind": "body", "text": "Первые две идеи включают природу и поезд."}]},
+                ],
+            }],
+        )
+        texts = [str(obj.get("text") or "") for obj in fabric["slides"][0]["objects"] if obj.get("type") == "textbox"]
+        blob = " ".join(texts)
+        self.assertIn("Природа рядом", texts)
+        self.assertIn("Короткий маршрут у воды собирает всех без спешки.", texts)
+        self.assertNotIn("Идея 02", blob)
+        self.assertNotIn("Поезд к морю", blob)
+        self.assertNotIn("Вводная часть", blob)
+        self.assertNotIn("Первые две идеи", blob)
+        self.assertEqual(sum(1 for obj in fabric["slides"][0]["objects"] if obj.get("infinityLayerRole") == "heading"), 1)
 
     def test_copy_keeps_director_column_positions(self) -> None:
         fabric = compose.build_fabric(
