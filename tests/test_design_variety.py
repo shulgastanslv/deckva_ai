@@ -6,6 +6,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
 
 import agent
+import search
 
 
 def _group(kind: str, box: dict, text: str = "") -> dict:
@@ -60,6 +61,17 @@ def _varied_deck() -> dict:
 
 
 class DesignVarietyTests(unittest.TestCase):
+    def test_design_queries_look_for_designer_layouts(self) -> None:
+        queries = " ".join(search.build_design_queries("керамика", "carousel")).casefold()
+        self.assertIn("designer", queries)
+        self.assertIn("editorial layout", queries)
+        self.assertIn("graphic design", queries)
+
+    def test_brief_form_detects_guide_sources_and_code(self) -> None:
+        self.assertEqual(agent.brief_form("гайд по керамике"), "guide")
+        self.assertEqual(agent.brief_form("источники по цвету"), "sources")
+        self.assertEqual(agent.brief_form("пример кода на python"), "code")
+
     def test_repeated_stack_is_not_varied(self) -> None:
         slides = [_same_stack(), _same_stack(), _same_stack(), _same_stack()]
         self.assertFalse(agent.design_is_varied(slides))

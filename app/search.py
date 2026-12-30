@@ -310,16 +310,62 @@ def build_design_queries(topic: str, fmt: str, style_hint: str | None = None) ->
     hint = str(style_hint or "").strip()
     kind = "presentation slides" if fmt == "presentation" else "instagram carousel"
     queries = [
+        f"designer {kind} {subject} editorial layout",
+        f"graphic design {subject} magazine spread",
+        f"studio {subject} poster layout",
+        f"are.na {subject} layout design",
         f"pinterest style {kind} {subject}",
         f"pinterest {subject} editorial layout",
+        f"typographic {subject} carousel design",
         f"pinterest style {subject} collage",
-        f"pinterest {kind} {subject}",
-        f"pinterest style {subject} scrapbook pin",
     ]
     if hint:
-        queries.insert(0, f"pinterest style {hint} {kind} {subject}")
-        queries.insert(1, f"pinterest {hint} {fmt} design")
-    return list(dict.fromkeys(query.strip()[:96] for query in queries if query.strip()))[:6]
+        queries.insert(0, f"designer {hint} {kind} {subject}")
+        queries.insert(1, f"graphic design {hint} {fmt} layout")
+    return list(dict.fromkeys(query.strip()[:96] for query in queries if query.strip()))[:8]
+
+
+def build_illustration_queries(topic: str, *, heading: str | None = None, prompt: str | None = None) -> list[str]:
+    subject = _terms(prompt or "") or _terms(heading or "") or _terms(topic)
+    if not subject:
+        return []
+    core = " ".join(subject[:3])
+    queries = [
+        f"{core} illustration",
+        f"{core} drawing",
+        f"{core} sticker",
+        f"{subject[0]} object illustration",
+    ]
+    return list(dict.fromkeys(query.strip()[:96] for query in queries if query.strip()))[:4]
+
+
+def search_arena_for_illustrations(
+    topic: str,
+    count: int = 1,
+    *,
+    bearer_token: str,
+    heading: str | None = None,
+    prompt: str | None = None,
+    exclude_urls: set[str] | None = None,
+) -> list[str]:
+    if count <= 0:
+        return []
+    phrases = build_illustration_queries(topic, heading=heading, prompt=prompt)
+    if not phrases:
+        return []
+    urls, _failed = _collect(
+        phrases,
+        bearer_token=bearer_token,
+        count=count,
+        per_page=24,
+        max_pages=2,
+        max_workers=4,
+        exclude_urls=exclude_urls,
+        loose=True,
+        allow_ui=False,
+        allow_design=True,
+    )
+    return urls[:count]
 
 
 def search_style_references(
@@ -335,7 +381,7 @@ def search_style_references(
     start = max(1, int(page or random.randint(1, 3)))
     pool_size = max(count * 3, count)
     urls, _failed = _collect(
-        phrases[:6],
+        phrases[:8],
         bearer_token=bearer_token,
         count=pool_size,
         per_page=24,
@@ -349,7 +395,7 @@ def search_style_references(
     )
     if not urls and start != 1:
         urls, _failed = _collect(
-            phrases[:6],
+            phrases[:8],
             bearer_token=bearer_token,
             count=pool_size,
             per_page=24,

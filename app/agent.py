@@ -137,12 +137,13 @@ def choose(
     return fit(language, raw if isinstance(raw, dict) else fallback)
 
 
-_QUERY_SYSTEM = """You write search queries for Pinterest Style design references, not stock photos.
-Return JSON only: {"queries":["","","",""]}
+_QUERY_SYSTEM = """You write search queries for designer and style references, not stock photos.
+Return JSON only: {"queries":["","","","",""]}
 Rules:
-- Each query looks for Pinterest Style slides, carousels, posters, or presentation layouts about this topic.
-- Always include Pinterest Style or Pinterest, plus the topic and format words: carousel, editorial layout, presentation slides, collage, scrapbook.
-- Search designed pins and layouts. Do not search for random photography, app screenshots, or memes.
+- Each query looks for designed layouts: editorial spreads, studio posters, magazine pages, carousel systems, or presentation boards.
+- Prefer designer, graphic design, editorial layout, typography, and Are.na layout language, plus the topic and format.
+- You may include Pinterest Style when the brief asks for that look.
+- Search designed work. Do not search for random photography, app screenshots, or memes.
 """
 
 _DIRECTOR_SYSTEM = """You design in Pinterest Style. Choose one Pinterest Style reference for mood, then invent the slide structures yourself.
@@ -163,11 +164,11 @@ Return JSON only:
   }]
 }
 Rules:
-- Stay in Pinterest Style: layered objects, tactile crops, collage or editorial pin layouts, human slide rhythm.
-- Look at the attached references. Pick the Pinterest Style reference that best fits THIS topic. Do not pick a generic template.
-- Take from the reference only the visual system: type scale, palette mood, crop feel, object types, and layering.
-- Do not clone the reference frame, and do not paste the reference image as a slide.
-- You decide how every slide looks. Invent the composition from the brief, not from a stock carousel recipe.
+- Stay in a designed editorial style: layered objects, tactile crops, collage or magazine layouts, human slide rhythm.
+- Look at the attached designer references. Pick the reference that best fits THIS topic. Do not pick a generic template.
+- Rebuild the same structure as the chosen reference: the same zones, crop rhythm, type placement, and layering.
+- Adapt that structure to this topic. Do not paste the reference image as a slide, and do not copy its words.
+- You decide how every slide looks, but the deck must keep the reference structure instead of a stock carousel recipe.
 - Do not default to a full-bleed photo with a heading on top. Use that only if this topic truly needs it, and never on most slides.
 - Mix structures across the deck: type-led slides, split photo and copy, offset crops, stacked photos, asymmetric margins, overlapping objects, quiet text slides.
 - Invent a distinct composition for every slide. Neighboring slides must not share the same structure.
@@ -182,6 +183,10 @@ Rules:
 - Isolated objects must be prompted as one object on a flat plain background, with no letters.
 - An illustration must name a concrete object from the slide heading or topic. Circles, blobs, squiggles, and abstract marks are not allowed.
 - Boxes are fractions of the canvas, from 0 to 1. Keep text on the background, not on top of a photo. Keep text readable.
+- For each photo set rounded true or false. Round inset crops and collage pieces. Keep large editorial crops square.
+- If the brief is a guide, give each middle slide one step: heading plus a short readable list or paragraph.
+- If the brief asks for sources, reserve a slide with a readable source list. Keep real source names from the brief.
+- If the brief is about code, put the code in its own kind code group. Do not mix code into a body paragraph.
 - Put each heading and each body once. Do not repeat the same sentence in two groups.
 - Use large type. Presentation headings should be 88 to 120. Carousel headings should be 64 to 84. Body should be at least 32 on presentations and 28 on carousels.
 - Give heading and body groups enough height for that type. Heading boxes need at least 0.18 height. Body and list boxes need at least 0.16 height. Do not shrink copy to fit a tiny box.
@@ -198,6 +203,7 @@ Rules:
 - Do not default to generic cream. Cloud Dancer is the 2026 paper white.
 - Do not write the final marketing copy. Leave every text field empty. Never write slide instructions, placeholders, or lines that describe what the slide should do.
 - A carousel is a vertical social card. A presentation is 16:9. Keep one visual system across the whole deck.
+- On a carousel, leave a free pocket for a short Pinterest mark: an arrow, a word in (), a word in [], or a // note. The system may add that mark.
 - Motifs are recurring objects or marks that stretch the theme across slides: a bar, a frame, a paperclip, a crop style.
 - Return exactly the requested number of slides. Every slide must include groups with boxes.
 """
@@ -223,6 +229,8 @@ Rules:
 - If the user pasted slide text, keep that wording.
 - Headings stay short. Body is one paragraph or a real short list of 2 to 7 items.
 - Write like a person. No em dashes, en dashes, quotation marks, or filler lists.
+- Keep code in kind code. Keep a guide as steps. Keep sources as a readable list of names from the brief.
+- Carousel marks may use →, (), [], or //. Do not put those marks inside the heading.
 - Every sentence must be complete and grammatical. Do not smash two thoughts into one broken line.
 - Write each heading and each body once. Do not repeat the same sentence in another group.
 """
@@ -235,19 +243,19 @@ def find_references(
     style_hint: str | None,
     references: list[str],
 ) -> list[str]:
-    found = [item for item in references if item][:8]
+    found = [item for item in references if item][:12]
     token = config.optional_env("ARENA_TOKEN")
     queries = _design_queries(topic, fmt, style_hint)
     if token:
         try:
-            searched = search.search_style_references(queries, 8, bearer_token=token)
+            searched = search.search_style_references(queries, 12, bearer_token=token)
         except Exception:
             searched = []
         for url in searched:
             if url not in found:
                 found.append(url)
     random.shuffle(found)
-    return found[:8]
+    return found[:12]
 
 
 def choose_design(
@@ -261,7 +269,7 @@ def choose_design(
     brand: str | None,
     references: list[str],
 ) -> dict[str, Any]:
-    shown = [item for item in references if item][:4]
+    shown = [item for item in references if item][:6]
     brief_text = _brief(topic, answers, language, fmt, slides_count, style_name, brand, shown)
     raw = _ask_director(brief_text, shown, language)
     if not _ready(raw, slides_count):
@@ -493,7 +501,8 @@ def _design_queries(topic: str, fmt: str, style_hint: str | None) -> list[str]:
     except Exception:
         return fallback
     queries = [str(item).strip() for item in (raw.get("queries") or []) if str(item).strip()]
-    return (queries[:4] or fallback)
+    merged = list(dict.fromkeys([*queries, *fallback]))
+    return merged[:8] or fallback
 
 
 def _brief(
@@ -508,7 +517,8 @@ def _brief(
 ) -> str:
     return (
         f"Format: {fmt}\nLanguage: {language}\nSlides: {slides_count}\n"
-        f"Brand: {brand or '-'}\nStyle: Pinterest Style\nStyle hint: {style_name or '-'}\n"
+        f"Brand: {brand or '-'}\nStyle: designer editorial\nStyle hint: {style_name or '-'}\n"
+        f"Brief form: {brief_form(topic)}\n"
         f"References attached: {len(references)}\n"
         f"Brief:\n{topic}\n"
         f"Answers:\n" + ("\n".join(answers) if answers else "- none")
@@ -517,9 +527,9 @@ def _brief(
 
 def _with_images(brief_text: str, references: list[str]) -> str | list[dict[str, Any]]:
     if not references:
-        return brief_text + "\nNo reference images were found. Invent a Pinterest Style system from the topic. Place every object yourself."
+        return brief_text + "\nNo reference images were found. Invent a designer editorial system from the topic. Place every object yourself."
     return [
-        {"type": "text", "text": brief_text + "\nPick one attached Pinterest Style reference by index, starting at 0. Take its type scale, palette mood, and object language. Invent every slide structure yourself."},
+        {"type": "text", "text": brief_text + "\nPick one attached designer reference by index, starting at 0. Rebuild the same structure: zones, crop rhythm, type placement, and layering. Adapt it to this topic."},
         *[{"type": "image_url", "image_url": {"url": url}} for url in references],
     ]
 
@@ -582,12 +592,26 @@ def _merge_copy(planned: dict[str, Any], written: dict[str, Any], fmt: str, inde
         slide["heading"] = topic[:80]
     return slide
 
+_BRIEF_GUIDE = re.compile(r"(?i)\b(гайд|guide|how to|как сделать|tutorial|инструкц|шаг(?:и|ов)?|roadmap)\b")
+_BRIEF_SOURCE = re.compile(r"(?i)\b(источник|источники|sources?|ссылк|литератур|references?)\b")
+_BRIEF_CODE = re.compile(r"(?i)\b(код|code|python|javascript|typescript|rust|sql|api|функци|function)\b")
 _MAX_DECK = 3
+
+
+def brief_form(topic: str) -> str:
+    blob = str(topic or "")
+    if _BRIEF_CODE.search(blob):
+        return "code"
+    if _BRIEF_SOURCE.search(blob):
+        return "sources"
+    if _BRIEF_GUIDE.search(blob):
+        return "guide"
+    return "story"
 _KINDS = {"arrow", "doodle", "sticker", "illustration", "detail"}
 _GRID = 24
 _MIN_FREE = 0.86
 _MAX_OCCUPIED = 0.78
-_TEXT_KINDS = {"kicker", "heading", "body", "list", "caption", "metric", "label", "cta", "quote", "code", "card"}
+_TEXT_KINDS = {"kicker", "heading", "body", "list", "caption", "metric", "label", "cta", "quote", "code", "card", "mark"}
 _POCKETS = (
     {"x": 0.04, "y": 0.04, "w": 0.16, "h": 0.13},
     {"x": 0.80, "y": 0.04, "w": 0.16, "h": 0.13},
@@ -1000,8 +1024,8 @@ def fill_objects(
         heading = str(out[slide_index].get("heading") or "")
         prompt = str(item.get("prompt") or heading or topic).strip() or topic
         illustration = item.get("kind") == "illustration"
-        prefer_search = (not illustration) and job in search_jobs
-        url = _search_one(topic, heading, prompt, used, lock) if prefer_search else ""
+        prefer_search = illustration or job in search_jobs
+        url = _search_one(topic, heading, prompt, used, lock, illustration=illustration) if prefer_search else ""
         if not url:
             url = _generate_one(prompt, fmt, topic, illustration=illustration)
         if not url and not illustration and not prefer_search:
@@ -1075,21 +1099,39 @@ def _photo_search_jobs(
     return set(order[:take])
 
 
-def _search_one(topic: str, heading: str, prompt: str, used: set[str], lock: threading.Lock) -> str:
+def _search_one(
+    topic: str,
+    heading: str,
+    prompt: str,
+    used: set[str],
+    lock: threading.Lock,
+    *,
+    illustration: bool = False,
+) -> str:
     token = config.optional_env("ARENA_TOKEN")
     if not token:
         return ""
     with lock:
         exclude = set(used)
     try:
-        found = search.search_arena_for_images(
-            topic,
-            6,
-            bearer_token=token,
-            image_prompt=prompt,
-            heading=heading,
-            exclude_urls=exclude,
-        )
+        if illustration:
+            found = search.search_arena_for_illustrations(
+                topic,
+                6,
+                bearer_token=token,
+                heading=heading,
+                prompt=prompt,
+                exclude_urls=exclude,
+            )
+        else:
+            found = search.search_arena_for_images(
+                topic,
+                6,
+                bearer_token=token,
+                image_prompt=prompt,
+                heading=heading,
+                exclude_urls=exclude,
+            )
     except Exception:
         return ""
     for url in found:
@@ -1143,7 +1185,7 @@ def collect_style_references(
     search_now: bool = False,
 ) -> tuple[str, list[str], str]:
     hint = str(style_name or "").strip()
-    found = [item for item in references if item][:8]
+    found = [item for item in references if item][:12]
     if search_now:
         found = find_references(topic=topic, fmt=fmt, style_hint=hint or None, references=found)
     return hint, found, ""
@@ -1261,6 +1303,7 @@ def _visual(prepared: brief.Prepared, fmt: str) -> dict[str, Any]:
         locked=locked,
     )
     design["slides"] = [compose.stabilize_slide(slide, fmt) for slide in design["slides"]]
+    design["slides"] = orchestrate.shape_for_brief(design["slides"], prepared.topic, fmt)
     design["slides"] = plan_illustrations(
         design["slides"],
         topic=prepared.topic,
@@ -1268,6 +1311,7 @@ def _visual(prepared: brief.Prepared, fmt: str) -> dict[str, Any]:
         fmt=fmt,
         motifs=[],
     )
+    design["slides"] = compose.add_carousel_marks(design["slides"], fmt)
     design["slides"] = fill_objects(
         design["slides"],
         topic=prepared.topic,

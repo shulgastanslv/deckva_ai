@@ -182,6 +182,32 @@ class OrchestrateTests(unittest.TestCase):
         self.assertEqual(heading_items, ["Thanks"])
         self.assertEqual(about_items, ["Start with ownership, then write a small program"])
 
+    def test_sources_become_a_readable_list(self) -> None:
+        slides = orchestrate.shape_for_brief(
+            [_slide("Источники", "Are.na; Pantone; Pinterest")],
+            "источники по цвету",
+            "carousel",
+        )
+        self.assertIn("•", slides[0]["about"])
+        kinds = [item.get("kind") for group in slides[0]["groups"] for item in group.get("items") or []]
+        self.assertIn("list", kinds)
+
+    def test_code_brief_keeps_code_kind(self) -> None:
+        slides = orchestrate.shape_for_brief(
+            [{
+                "heading": "Пример",
+                "about": "def start():\n    return 1",
+                "groups": [
+                    {"id": "heading", "box": {"x": 0.08, "y": 0.12, "w": 0.8, "h": 0.24}, "items": [{"kind": "heading", "text": "Пример"}]},
+                    {"id": "paragraph", "box": {"x": 0.08, "y": 0.42, "w": 0.8, "h": 0.28}, "items": [{"kind": "body", "text": "def start():\n    return 1"}]},
+                ],
+            }],
+            "пример кода на python",
+            "presentation",
+        )
+        kinds = [item.get("kind") for group in slides[0]["groups"] for item in group.get("items") or []]
+        self.assertIn("code", kinds)
+
 
 if __name__ == "__main__":
     unittest.main()

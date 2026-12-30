@@ -43,8 +43,8 @@ class FillObjectsTests(unittest.TestCase):
         self._gen_n = 0
         self._lock = threading.Lock()
 
-    def _search(self, topic: str, heading: str, prompt: str, used: set[str], lock: threading.Lock) -> str:
-        del topic, heading, prompt, used, lock
+    def _search(self, topic: str, heading: str, prompt: str, used: set[str], lock: threading.Lock, *, illustration: bool = False) -> str:
+        del topic, heading, prompt, used, lock, illustration
         with self._lock:
             self._search_n += 1
             return f"https://arena.example/{self._search_n}.jpg"
@@ -82,7 +82,7 @@ class FillObjectsTests(unittest.TestCase):
         self.assertEqual(sum(1 for src in srcs if "arena.example" in src), 3)
         self.assertEqual(sum(1 for src in srcs if "gen.example" in src), 2)
 
-    def test_illustrations_are_generated(self) -> None:
+    def test_illustrations_search_arena_first(self) -> None:
         slides = [
             _photo_slide(0, [{
                 "id": "illustration-1",
@@ -98,10 +98,39 @@ class FillObjectsTests(unittest.TestCase):
             for item in group["items"]
             if item.get("kind") == "illustration"
         )
-        self.assertIn("gen.example", str(illustration.get("src") or ""))
+        self.assertIn("arena.example", str(illustration.get("src") or ""))
         photos = [src for src in _srcs(filled) if src != illustration.get("src")]
         self.assertEqual(sum(1 for src in photos if "arena.example" in src), 1)
         self.assertEqual(sum(1 for src in photos if "gen.example" in src), 1)
+
+    def test_missing_illustration_is_generated(self) -> None:
+        slides = [
+            _photo_slide(0, [{
+                "id": "illustration-1",
+                "box": {"x": 0.74, "y": 0.08, "w": 0.18, "h": 0.12},
+                "items": [{"kind": "illustration", "prompt": "red tape"}],
+            }]),
+        ]
+
+        def empty_search(topic: str, heading: str, prompt: str, used: set[str], lock: threading.Lock, *, illustration: bool = False) -> str:
+            del topic, heading, prompt, used, lock, illustration
+            with self._lock:
+                self._search_n += 1
+            return ""
+
+        with (
+            patch.object(agent, "_search_one", side_effect=empty_search),
+            patch.object(agent, "_generate_one", side_effect=self._generate),
+            patch.object(agent.compose, "cutout_background", side_effect=lambda src: src),
+        ):
+            filled = agent.fill_objects(slides, topic="кофе", fmt="carousel")
+        illustration = next(
+            item
+            for group in filled[0]["groups"]
+            for item in group["items"]
+            if item.get("kind") == "illustration"
+        )
+        self.assertIn("gen.example", str(illustration.get("src") or ""))
 
     def test_user_assets_are_kept_and_rest_still_split(self) -> None:
         slides = [_photo_slide(index) for index in range(3)]
@@ -115,8 +144,8 @@ class FillObjectsTests(unittest.TestCase):
     def test_search_failure_falls_back_to_generation(self) -> None:
         slides = [_photo_slide(index) for index in range(2)]
 
-        def empty_search(topic: str, heading: str, prompt: str, used: set[str], lock: threading.Lock) -> str:
-            del topic, heading, prompt, used, lock
+        def empty_search(topic: str, heading: str, prompt: str, used: set[str], lock: threading.Lock, *, illustration: bool = False) -> str:
+            del topic, heading, prompt, used, lock, illustration
             with self._lock:
                 self._search_n += 1
             return ""

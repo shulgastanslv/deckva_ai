@@ -154,7 +154,9 @@ def _humanize_slide(
         items = []
         for item in group.get("items") or []:
             next_item = dict(item)
-            if next_item.get("kind") not in {"image", "illustration"}:
+            if next_item.get("kind") == "code":
+                next_item["text"] = str(next_item.get("text") or "").strip()[:480]
+            elif next_item.get("kind") not in {"image", "illustration"}:
                 next_item["text"] = compose.clean_copy(str(next_item.get("text") or ""))
                 next_item["about"] = compose.clean_copy(str(next_item.get("about") or ""))
                 if is_meta_copy(next_item["text"]):
@@ -322,6 +324,8 @@ def _write_copy(
             if not heading_done and item.get("kind") == "heading":
                 item["text"] = heading
                 heading_done = True
+            elif item.get("kind") in {"code", "mark"}:
+                continue
             elif not about_done and item.get("kind") in {"body", "list", "quote", "cta", "card"}:
                 item["kind"] = "card" if item.get("kind") == "card" else body_kind
                 item["text"] = about
@@ -399,8 +403,50 @@ def _stupid_list(text: str, heading: str) -> bool:
     if folded_heading and all(item.casefold() in folded_heading or folded_heading in item.casefold() for item in items):
         return True
     if all(len(_WORD.findall(item)) <= 2 for item in items) and len(items) >= 3:
-        return True
+        return _SOURCE_HEADING.search(heading) is None
     return False
+
+
+_SOURCE_HEADING = re.compile(r"(?i)\b(источник|источники|sources?|ссылк|references?)\b")
+_CODE_TOPIC = re.compile(r"(?i)\b(код|code|python|javascript|typescript|rust|sql|api)\b")
+_GUIDE_TOPIC = re.compile(r"(?i)\b(гайд|guide|how to|tutorial|инструкц|roadmap)\b")
+
+
+def shape_for_brief(slides: list[dict[str, Any]], topic: str, fmt: str) -> list[dict[str, Any]]:
+    blob = str(topic or "")
+    out = []
+    for index, slide in enumerate(slides):
+        current = compose.normalize_slide(slide, index, fmt)
+        groups = []
+        for group in current.get("groups") or []:
+            items = []
+            for item in group.get("items") or []:
+                next_item = dict(item)
+                text = str(next_item.get("text") or "")
+                if _CODE_TOPIC.search(blob) and next_item.get("kind") in {"body", "quote"} and (
+                    compose._FENCE.search(text) or compose._CODE_LINE.search(text) or "\n" in text and any(token in text for token in ("{", "}", "=>", "def ", "fn "))
+                ):
+                    next_item["kind"] = "code"
+                    next_item["font"] = "code"
+                items.append(next_item)
+            groups.append({**group, "items": items})
+        about = str(current.get("about") or "")
+        heading = str(current.get("heading") or "")
+        if _SOURCE_HEADING.search(f"{blob} {heading}") and about and not compose.looks_like_list(about):
+            parts = [part.strip(" .;") for part in re.split(r"[\n;]", about) if part.strip(" .;")]
+            if len(parts) >= 2:
+                about = "\n".join(f"• {part}" for part in parts[:7])
+                current["about"] = about
+                for group in groups:
+                    for item in group.get("items") or []:
+                        if item.get("kind") in {"body", "list", "quote"}:
+                            item["kind"] = "list"
+                            item["text"] = about
+        if _GUIDE_TOPIC.search(blob) and compose.looks_like_list(about):
+            current["about"] = about
+        current["groups"] = groups
+        out.append(compose.normalize_slide(current, index, fmt))
+    return out
 
 
 def _split_heading(heading: str, about: str) -> tuple[str, str]:

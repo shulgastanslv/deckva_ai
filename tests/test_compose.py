@@ -259,6 +259,94 @@ class ReadableLayoutTests(unittest.TestCase):
         self.assertGreaterEqual(float(body["top"]), float(heading["top"]) + float(heading["height"]))
         self.assertGreaterEqual(float(heading["height"]), float(heading["fontSize"]) * 2)
 
+    def test_text_is_lifted_off_photo(self) -> None:
+        image = Image.new("RGB", (240, 240), (40, 90, 70))
+        src = _png_url(image)
+        slide = {
+            "heading": "Тихий берег",
+            "about": "Вода стоит спокойно",
+            "groups": [
+                {"id": "media", "box": {"x": 0.08, "y": 0.20, "w": 0.84, "h": 0.50}, "items": [{"kind": "image", "src": src, "prompt": "quiet lake"}]},
+                {"id": "heading", "box": {"x": 0.10, "y": 0.28, "w": 0.70, "h": 0.22}, "items": [{"kind": "heading", "text": "Тихий берег"}]},
+                {"id": "paragraph", "box": {"x": 0.10, "y": 0.48, "w": 0.70, "h": 0.16}, "items": [{"kind": "body", "text": "Вода стоит спокойно"}]},
+            ],
+        }
+        self.assertTrue(compose.copy_overlaps_media(slide))
+        fabric = compose.build_fabric(
+            {"format": "carousel", "palette": {"bg": "#F0EEE9", "text": "#351E28", "secondary": "#83807B", "accent": "#32575D"}},
+            [slide],
+        )
+        self.assertFalse(compose.text_hits_photos(fabric["slides"][0]["objects"]))
+
+    def test_inset_photo_is_rounded_and_large_crop_stays_square(self) -> None:
+        image = Image.new("RGB", (240, 240), (80, 70, 60))
+        src = _png_url(image)
+        inset = compose.build_fabric(
+            {"format": "carousel", "palette": {"bg": "#F0EEE9", "text": "#351E28", "secondary": "#83807B", "accent": "#32575D"}},
+            [{
+                "heading": "Кроп",
+                "about": "Маленькое фото",
+                "groups": [
+                    {"id": "media", "box": {"x": 0.10, "y": 0.18, "w": 0.42, "h": 0.40}, "items": [{"kind": "image", "src": src, "prompt": "crop"}]},
+                    {"id": "heading", "box": {"x": 0.56, "y": 0.22, "w": 0.36, "h": 0.24}, "items": [{"kind": "heading", "text": "Кроп"}]},
+                ],
+            }],
+        )
+        wide = compose.build_fabric(
+            {"format": "presentation", "palette": {"bg": "#F0EEE9", "text": "#351E28", "secondary": "#83807B", "accent": "#32575D"}},
+            [{
+                "heading": "Кадр",
+                "about": "Широкое фото",
+                "groups": [
+                    {"id": "media", "box": {"x": 0.08, "y": 0.28, "w": 0.84, "h": 0.58}, "items": [{"kind": "image", "src": src, "prompt": "wide"}]},
+                    {"id": "heading", "box": {"x": 0.08, "y": 0.06, "w": 0.70, "h": 0.18}, "items": [{"kind": "heading", "text": "Кадр"}]},
+                ],
+            }],
+        )
+        inset_photo = next(obj for obj in inset["slides"][0]["objects"] if obj.get("type") == "image")
+        wide_photo = next(obj for obj in wide["slides"][0]["objects"] if obj.get("type") == "image")
+        self.assertTrue(inset_photo.get("clipPath"))
+        self.assertFalse(wide_photo.get("clipPath"))
+
+    def test_code_block_is_its_own_view(self) -> None:
+        fabric = compose.build_fabric(
+            {"format": "presentation", "palette": {"bg": "#F0EEE9", "text": "#351E28", "secondary": "#83807B", "accent": "#32575D"}},
+            [{
+                "heading": "Пример",
+                "about": "Короткий фрагмент",
+                "groups": [
+                    {"id": "heading", "box": {"x": 0.08, "y": 0.10, "w": 0.70, "h": 0.20}, "items": [{"kind": "heading", "text": "Пример"}]},
+                    {"id": "code", "box": {"x": 0.08, "y": 0.36, "w": 0.70, "h": 0.28}, "items": [{"kind": "code", "text": "fn main() {}"}]},
+                ],
+            }],
+        )
+        block = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("infinityLayerRole") == "code" and obj.get("type") == "rect")
+        code = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("type") == "textbox" and obj.get("infinityLayerRole") == "code")
+        self.assertGreaterEqual(float(block.get("rx") or 0), 12)
+        self.assertEqual(code.get("fontFamily"), "JetBrains Mono")
+        self.assertEqual(code.get("text"), "fn main() {}")
+
+    def test_carousel_gets_pinterest_marks(self) -> None:
+        slides = compose.add_carousel_marks(
+            [
+                _slide("Тихий берег", "Вода стоит спокойно"),
+                _slide("Свет утра", "Камни ещё холодные"),
+                _slide("Дальше", "Сохрани этот кадр"),
+            ],
+            "carousel",
+        )
+        marks = [
+            item.get("text")
+            for slide in slides
+            for group in slide.get("groups") or []
+            for item in group.get("items") or []
+            if item.get("kind") == "mark"
+        ]
+        self.assertGreaterEqual(len(marks), 2)
+        blob = " ".join(str(text) for text in marks)
+        self.assertTrue(any(token in blob for token in ("→", "(", "[", "//")))
+        self.assertEqual(compose.add_carousel_marks([_slide("Кадр", "Текст")], "presentation")[0]["groups"][-1]["items"][0]["kind"], "body")
+
     def test_dark_photo_is_detected(self) -> None:
         dark = Image.new("RGB", (80, 80), (8, 8, 10))
         lit = Image.new("RGB", (80, 80), (180, 160, 140))
