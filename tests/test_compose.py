@@ -166,11 +166,7 @@ class ReadableLayoutTests(unittest.TestCase):
         self.assertGreaterEqual(int(body.get("fontSize") or 0), 32)
         self.assertGreaterEqual(float(body.get("height") or 0), 32)
 
-    def test_scattered_day_labels_become_one_readable_list(self) -> None:
-        labels = [
-            {"id": f"day-{index}", "box": {"x": 0.08 + (index % 3) * 0.28, "y": 0.58 + (index // 3) * 0.12, "w": 0.22, "h": 0.08}, "items": [{"kind": "body", "text": f"Day {index} practice ownership"}]}
-            for index in range(1, 8)
-        ]
+    def test_structure_keeps_each_copy_group(self) -> None:
         fabric = compose.build_fabric(
             {"format": "presentation", "palette": {"bg": "#D7EFFF", "text": "#102033", "secondary": "#3E5A73", "accent": "#FF5C34"}},
             [{
@@ -178,7 +174,7 @@ class ReadableLayoutTests(unittest.TestCase):
                 "about": "",
                 "groups": [
                     {"id": "heading", "box": {"x": 0.08, "y": 0.10, "w": 0.80, "h": 0.20}, "items": [{"kind": "heading", "text": "Your seven day roadmap"}]},
-                    *labels,
+                    {"id": "list", "box": {"x": 0.08, "y": 0.36, "w": 0.80, "h": 0.50}, "items": [{"kind": "list", "text": "• Day 1 practice ownership\n• Day 7 practice ownership"}]},
                 ],
             }],
         )
@@ -186,11 +182,8 @@ class ReadableLayoutTests(unittest.TestCase):
         blob = " ".join(str(obj.get("text") or "") for obj in texts)
         self.assertIn("Day 1", blob)
         self.assertIn("Day 7", blob)
-        day_boxes = [obj for obj in texts if "Day " in str(obj.get("text") or "")]
-        self.assertEqual(len(day_boxes), 1)
-        self.assertGreaterEqual(int(day_boxes[0].get("fontSize") or 0), 32)
 
-    def test_duplicate_body_copy_is_kept_once(self) -> None:
+    def test_duplicate_body_copy_stays_in_its_boxes(self) -> None:
         about = "Save this prep plan and practice explaining your code out loud."
         fabric = compose.build_fabric(
             {"format": "carousel", "palette": {"bg": "#351E28", "text": "#F6E8EE", "secondary": "#C4A8B4", "accent": "#FF5C34"}},
@@ -199,7 +192,6 @@ class ReadableLayoutTests(unittest.TestCase):
                 "about": about,
                 "groups": [
                     {"id": "heading", "box": {"x": 0.08, "y": 0.08, "w": 0.84, "h": 0.18}, "items": [{"kind": "heading", "text": "Start Mock Interviews"}]},
-                    {"id": "kicker-copy", "box": {"x": 0.08, "y": 0.28, "w": 0.84, "h": 0.12}, "items": [{"kind": "body", "text": about}]},
                     {"id": "paragraph", "box": {"x": 0.08, "y": 0.44, "w": 0.84, "h": 0.18}, "items": [{"kind": "body", "text": about}]},
                 ],
             }],
@@ -207,7 +199,7 @@ class ReadableLayoutTests(unittest.TestCase):
         texts = [str(obj.get("text") or "") for obj in fabric["slides"][0]["objects"] if obj.get("type") == "textbox"]
         self.assertEqual(sum(1 for text in texts if text == about), 1)
 
-    def test_heading_moves_off_photo(self) -> None:
+    def test_full_bleed_photo_keeps_structure_box(self) -> None:
         image = Image.new("RGB", (240, 240), (40, 40, 40))
         src = _png_url(image)
         fabric = compose.build_fabric(
@@ -217,22 +209,16 @@ class ReadableLayoutTests(unittest.TestCase):
                 "about": "Practice event loop priority and closures.",
                 "groups": [
                     {"id": "media", "box": {"x": 0.00, "y": 0.00, "w": 1.00, "h": 0.42}, "items": [{"kind": "image", "src": src, "prompt": "javascript runtime notes"}]},
-                    {"id": "heading", "box": {"x": 0.10, "y": 0.12, "w": 0.46, "h": 0.18}, "items": [{"kind": "heading", "text": "Master Runtime Mechanics"}]},
-                    {"id": "paragraph", "box": {"x": 0.10, "y": 0.52, "w": 0.80, "h": 0.18}, "items": [{"kind": "body", "text": "Practice event loop priority and closures."}]},
+                    {"id": "heading", "box": {"x": 0.10, "y": 0.52, "w": 0.80, "h": 0.18}, "items": [{"kind": "heading", "text": "Master Runtime Mechanics"}]},
+                    {"id": "paragraph", "box": {"x": 0.10, "y": 0.74, "w": 0.80, "h": 0.18}, "items": [{"kind": "body", "text": "Practice event loop priority and closures."}]},
                 ],
             }],
         )
         picture = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("type") == "image")
         heading = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("infinityLayerRole") == "heading")
-        overlap = not (
-            float(heading["left"]) + float(heading["width"]) <= float(picture["left"])
-            or float(picture["left"]) + float(picture["width"]) <= float(heading["left"])
-            or float(heading["top"]) + float(heading["height"]) <= float(picture["top"])
-            or float(picture["top"]) + float(picture["height"]) <= float(heading["top"])
-        )
-        self.assertFalse(overlap)
-        self.assertGreaterEqual(float(picture["left"]), 20)
-        self.assertLessEqual(float(picture["left"]) + float(picture["width"]), 1060)
+        self.assertAlmostEqual(float(picture["left"]), 0.0, places=1)
+        self.assertAlmostEqual(float(picture["width"]), 1080.0, places=1)
+        self.assertGreaterEqual(float(heading["top"]), float(picture["top"]) + float(picture["height"]) - 1)
 
     def test_wrapped_heading_does_not_cover_body(self) -> None:
         about = "Сила короткой итерации проявляется в умении доводить проект до финала."
@@ -257,25 +243,26 @@ class ReadableLayoutTests(unittest.TestCase):
         )
         self.assertFalse(overlap)
         self.assertGreaterEqual(float(body["top"]), float(heading["top"]) + float(heading["height"]))
-        self.assertEqual(float(heading["left"]), float(body["left"]))
 
-    def test_text_is_lifted_off_photo(self) -> None:
+    def test_copy_stays_in_director_boxes_beside_photo(self) -> None:
         image = Image.new("RGB", (240, 240), (40, 90, 70))
         src = _png_url(image)
         slide = {
             "heading": "Тихий берег",
             "about": "Вода стоит спокойно",
             "groups": [
-                {"id": "media", "box": {"x": 0.08, "y": 0.20, "w": 0.84, "h": 0.50}, "items": [{"kind": "image", "src": src, "prompt": "quiet lake"}]},
-                {"id": "heading", "box": {"x": 0.10, "y": 0.28, "w": 0.70, "h": 0.22}, "items": [{"kind": "heading", "text": "Тихий берег"}]},
-                {"id": "paragraph", "box": {"x": 0.10, "y": 0.48, "w": 0.70, "h": 0.16}, "items": [{"kind": "body", "text": "Вода стоит спокойно"}]},
+                {"id": "media", "box": {"x": 0.08, "y": 0.20, "w": 0.40, "h": 0.50}, "items": [{"kind": "image", "src": src, "prompt": "quiet lake"}]},
+                {"id": "heading", "box": {"x": 0.54, "y": 0.22, "w": 0.38, "h": 0.22}, "items": [{"kind": "heading", "text": "Тихий берег"}]},
+                {"id": "paragraph", "box": {"x": 0.54, "y": 0.48, "w": 0.38, "h": 0.16}, "items": [{"kind": "body", "text": "Вода стоит спокойно"}]},
             ],
         }
-        self.assertTrue(compose.copy_overlaps_media(slide))
+        self.assertFalse(compose.copy_overlaps_media(slide))
         fabric = compose.build_fabric(
             {"format": "carousel", "palette": {"bg": "#F0EEE9", "text": "#351E28", "secondary": "#83807B", "accent": "#32575D"}},
             [slide],
         )
+        heading = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("infinityLayerRole") == "heading")
+        self.assertAlmostEqual(float(heading["left"]) / 1080, 0.54, places=2)
         self.assertFalse(compose.text_hits_photos(fabric["slides"][0]["objects"]))
 
     def test_inset_photo_is_rounded_and_large_crop_stays_square(self) -> None:
@@ -326,28 +313,7 @@ class ReadableLayoutTests(unittest.TestCase):
         self.assertEqual(code.get("fontFamily"), "JetBrains Mono")
         self.assertEqual(code.get("text"), "fn main() {}")
 
-    def test_carousel_gets_pinterest_marks(self) -> None:
-        slides = compose.add_carousel_marks(
-            [
-                _slide("Тихий берег", "Вода стоит спокойно"),
-                _slide("Свет утра", "Камни ещё холодные"),
-                _slide("Дальше", "Сохрани этот кадр"),
-            ],
-            "carousel",
-        )
-        marks = [
-            item.get("text")
-            for slide in slides
-            for group in slide.get("groups") or []
-            for item in group.get("items") or []
-            if item.get("kind") == "mark"
-        ]
-        self.assertGreaterEqual(len(marks), 2)
-        blob = " ".join(str(text) for text in marks)
-        self.assertTrue(any(token in blob for token in ("→", "(", "[", "//")))
-        self.assertEqual(compose.add_carousel_marks([_slide("Кадр", "Текст")], "presentation")[0]["groups"][-1]["items"][0]["kind"], "body")
-
-    def test_copy_aligns_to_one_column_with_tight_gap(self) -> None:
+    def test_copy_keeps_director_column_positions(self) -> None:
         fabric = compose.build_fabric(
             {"format": "presentation", "palette": {"bg": "#3E5348", "text": "#F0EEE9", "secondary": "#C5D0C8", "accent": "#F0EEE9"}},
             [{
@@ -361,11 +327,9 @@ class ReadableLayoutTests(unittest.TestCase):
         )
         heading = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("infinityLayerRole") == "heading")
         body = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("infinityLayerRole") == "body")
-        self.assertEqual(float(heading["left"]), float(body["left"]))
-        self.assertEqual(float(heading["width"]), float(body["width"]))
-        gap = float(body["top"]) - (float(heading["top"]) + float(heading["height"]))
-        self.assertGreaterEqual(gap, 8)
-        self.assertLessEqual(gap, 52)
+        self.assertAlmostEqual(float(heading["left"]) / 1920, 0.07, places=2)
+        self.assertAlmostEqual(float(body["left"]) / 1920, 0.11, places=2)
+        self.assertAlmostEqual(float(body["top"]) / 1080, 0.58, places=2)
 
     def test_dark_photo_is_detected(self) -> None:
         dark = Image.new("RGB", (80, 80), (8, 8, 10))

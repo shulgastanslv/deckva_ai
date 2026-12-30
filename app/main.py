@@ -64,7 +64,7 @@ class GenerateRequest(BaseModel):
     topic: str = Field(..., min_length=1, description="Тема карусели")
     style_name: str | None = Field(
         None,
-        description="Свободная подсказка стиля. Дизайн выбирает сильная модель по референсу.",
+        description="Свободная подсказка стиля. Сильная модель ищет референсы и строит структуру.",
     )
     slides_count: int = Field(6, ge=1, le=20, description="Количество слайдов")
     show_arrow: bool = Field(True, description="Показывать стрелку на слайдах")
@@ -88,7 +88,7 @@ class GenerateRequest(BaseModel):
     )
     references: list[str] = Field(
         default_factory=list,
-        description="Референсы дизайна. Сильная модель выбирает один и копирует его систему.",
+        description="Референсы дизайна. Сильная модель отбирает их и строит по ним структуру.",
         max_length=8,
     )
     selection: str | None = Field(

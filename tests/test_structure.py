@@ -1,0 +1,184 @@
+import sys
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
+
+import agent
+import compose
+import config
+
+
+def _slot(kind: str, box: dict, **item: object) -> dict:
+    payload = {"kind": kind, **item}
+    if kind not in {"image", "illustration"} and "text" not in payload:
+        payload["text"] = ""
+    return {"id": kind, "box": box, "items": [payload]}
+
+
+def _structure_deck() -> dict:
+    return {
+        "reference_index": 1,
+        "title": "Семейная поездка",
+        "direction": "split editorial",
+        "palette": {"bg": "#3E5348", "text": "#F0EEE9", "secondary": "#C5D0C8", "accent": "#E7C56A"},
+        "fonts": {"display": "Playfair Display", "body": "Manrope"},
+        "motifs": ["window crop"],
+        "slides": [
+            {
+                "groups": [
+                    _slot("heading", {"x": 0.06, "y": 0.10, "w": 0.40, "h": 0.34}),
+                    _slot("body", {"x": 0.06, "y": 0.48, "w": 0.38, "h": 0.22}),
+                    _slot("image", {"x": 0.50, "y": 0.08, "w": 0.44, "h": 0.84}, prompt="family walking with luggage"),
+                ]
+            },
+            {
+                "groups": [
+                    _slot("image", {"x": 0.00, "y": 0.00, "w": 0.58, "h": 1.00}, prompt="child looking out train window"),
+                    _slot("heading", {"x": 0.62, "y": 0.22, "w": 0.32, "h": 0.28}),
+                    _slot("body", {"x": 0.62, "y": 0.54, "w": 0.32, "h": 0.24}),
+                ]
+            },
+            {
+                "groups": [
+                    _slot("heading", {"x": 0.08, "y": 0.08, "w": 0.84, "h": 0.20}),
+                    _slot("image", {"x": 0.08, "y": 0.32, "w": 0.40, "h": 0.56}, prompt="campsite tent"),
+                    _slot("image", {"x": 0.52, "y": 0.32, "w": 0.40, "h": 0.56}, prompt="farm morning"),
+                ]
+            },
+            {
+                "groups": [
+                    _slot("heading", {"x": 0.10, "y": 0.36, "w": 0.80, "h": 0.28}),
+                ]
+            },
+        ],
+    }
+
+
+class StructurePipelineTests(unittest.TestCase):
+    def test_empty_copy_slots_survive_normalize(self) -> None:
+        slide = compose.normalize_slide(_structure_deck()["slides"][0], 0, "presentation")
+        kinds = [item.get("kind") for group in slide["groups"] for item in group.get("items") or []]
+        self.assertIn("heading", kinds)
+        self.assertIn("body", kinds)
+        self.assertIn("image", kinds)
+        heading = next(group for group in slide["groups"] if any(item.get("kind") == "heading" for item in group["items"]))
+        self.assertEqual(heading["box"]["x"], 0.06)
+        self.assertEqual(heading["box"]["w"], 0.40)
+
+    def test_director_palette_is_kept(self) -> None:
+        raw = {"bg": "#3E5348", "text": "#F0EEE9", "secondary": "#C5D0C8", "accent": "#E7C56A"}
+        palette = compose.structure_palette(raw)
+        self.assertEqual(palette["bg"], "#3E5348")
+        self.assertEqual(palette["text"], "#F0EEE9")
+        self.assertEqual(palette["accent"], "#E7C56A")
+
+    def test_choose_design_keeps_reference_boxes_and_palette(self) -> None:
+        with patch.object(agent.llm, "chat_json", return_value=_structure_deck()):
+            design = agent.choose_design(
+                topic="family trip ideas",
+                answers=[],
+                language="en",
+                fmt="presentation",
+                slides_count=4,
+                style_name=None,
+                brand=None,
+                references=["https://img.example/a.jpg", "https://img.example/b.jpg"],
+            )
+        self.assertEqual(design["palette"]["bg"], "#3E5348")
+        self.assertEqual(design["reference"], "https://img.example/b.jpg")
+        first = design["slides"][0]["groups"]
+        heading = next(group for group in first if any(item.get("kind") == "heading" for item in group["items"]))
+        photo = next(group for group in first if any(item.get("kind") == "image" for item in group["items"]))
+        self.assertEqual(heading["box"]["x"], 0.06)
+        self.assertEqual(photo["box"]["x"], 0.50)
+        second_photo = next(
+            group
+            for group in design["slides"][1]["groups"]
+            if any(item.get("kind") == "image" for item in group["items"])
+        )
+        self.assertEqual(second_photo["box"]["w"], 0.58)
+
+    def test_strong_model_writes_queries_and_selects_references(self) -> None:
+        titles: list[str] = []
+
+        def fake_chat(**kwargs: object) -> dict:
+            titles.append(str(kwargs.get("title") or ""))
+            if kwargs.get("title") == "design-reference-queries":
+                return {"queries": ["designer family travel editorial layout", "magazine spread train journey"]}
+            if kwargs.get("title") == "design-reference-select":
+                return {"keep": [1, 0]}
+            return {}
+
+        found = [
+            "https://img.example/photo.jpg",
+            "https://img.example/spread.jpg",
+            "https://img.example/poster.jpg",
+            "https://img.example/board.jpg",
+        ]
+        with (
+            patch.object(agent.llm, "chat_json", side_effect=fake_chat),
+            patch.object(agent.search, "search_style_references", return_value=found),
+            patch.object(agent.config, "optional_env", return_value="token"),
+        ):
+            refs = agent.find_references(
+                topic="family trip",
+                fmt="presentation",
+                style_hint=None,
+                references=[],
+            )
+        self.assertEqual(refs[:2], ["https://img.example/spread.jpg", "https://img.example/photo.jpg"])
+        self.assertIn("design-reference-queries", titles)
+        self.assertIn("design-reference-select", titles)
+        self.assertEqual(config.for_title("design-reference-queries"), config.for_task("director"))
+        self.assertEqual(config.for_title("design-reference-select"), config.for_task("director"))
+        self.assertEqual(config.for_title("director-design"), config.for_task("director"))
+
+    def test_empty_director_answer_still_keeps_copy_slots(self) -> None:
+        with patch.object(agent.llm, "chat_json", return_value={}):
+            design = agent.choose_design(
+                topic="family trip ideas",
+                answers=[],
+                language="en",
+                fmt="presentation",
+                slides_count=4,
+                style_name=None,
+                brand=None,
+                references=[],
+            )
+        kinds = [
+            item.get("kind")
+            for group in design["slides"][0]["groups"]
+            for item in group.get("items") or []
+        ]
+        self.assertIn("heading", kinds)
+        self.assertIn("image", kinds)
+
+    def test_fabric_keeps_structure_positions(self) -> None:
+        fabric = compose.build_fabric(
+            {
+                "format": "presentation",
+                "palette": {"bg": "#3E5348", "text": "#F0EEE9", "secondary": "#C5D0C8", "accent": "#E7C56A"},
+            },
+            [{
+                "heading": "The Scenic Railway",
+                "about": "A window seat keeps the ride quiet.",
+                "groups": [
+                    {"id": "image", "box": {"x": 0.00, "y": 0.00, "w": 0.58, "h": 1.00}, "items": [{"kind": "image", "src": "https://img.example/train.jpg", "prompt": "train window"}]},
+                    {"id": "heading", "box": {"x": 0.62, "y": 0.22, "w": 0.32, "h": 0.28}, "items": [{"kind": "heading", "text": "The Scenic Railway"}]},
+                    {"id": "body", "box": {"x": 0.62, "y": 0.54, "w": 0.32, "h": 0.24}, "items": [{"kind": "body", "text": "A window seat keeps the ride quiet."}]},
+                ],
+            }],
+        )
+        self.assertEqual(fabric["slides"][0]["background"], "#3E5348")
+        heading = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("infinityLayerRole") == "heading")
+        photo = next(obj for obj in fabric["slides"][0]["objects"] if obj.get("type") == "image")
+        width, height = compose.canvas_size("presentation")
+        self.assertAlmostEqual(float(heading["left"]) / width, 0.62, places=2)
+        self.assertAlmostEqual(float(photo["width"]) / width, 0.58, places=2)
+        self.assertAlmostEqual(float(photo["height"]) / height, 1.00, places=2)
+
+
+if __name__ == "__main__":
+    unittest.main()

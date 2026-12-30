@@ -82,7 +82,6 @@ _FALLBACK = {
 _BLOCK = "transparent"
 _TIGHT_FORMATS = {"carousel", "presentation"}
 _TEXT_KINDS = {"kicker", "heading", "body", "list", "caption", "metric", "label", "cta", "quote", "code", "mark"}
-_COPY_GROUP_IDS = {"copy", "heading", "paragraph", "list"}
 _LIST_LINE = re.compile(r"^(?:[-*•–—]|\d+[.)])\s+")
 _CODE_LINE = re.compile(r"^(?:\$ |>>> |cargo |rustc |rustup |npm |pnpm |pip |python |git |curl )", re.I)
 _FENCE = re.compile(r"```(?:\w+)?\n?(.*?)```", re.S)
@@ -91,8 +90,6 @@ _SIZE = {
     "carousel": {"heading": 72, "body": 32, "list": 32, "kicker": 24, "metric": 80, "quote": 44, "code": 24, "mark": 24},
     "reel": {"heading": 76, "body": 32, "list": 32, "kicker": 24, "metric": 80, "quote": 48, "code": 24, "mark": 24},
 }
-_MINOR_KINDS = {"kicker", "caption", "label"}
-_WORD = re.compile(r"[^\W\d_]+", re.U)
 _PRESENTATION_MIN = {"heading": 84, "quote": 44, "metric": 64, "card": 32, "body": 32, "list": 32, "code": 24, "cta": 36, "mark": 22}
 _CAROUSEL_MIN = {"heading": 56, "quote": 36, "metric": 52, "body": 28, "list": 28, "card": 28, "cta": 28, "code": 22, "mark": 22}
 _DEFAULT_BOX = (0.08, 0.16, 0.84, 0.68)
@@ -112,10 +109,6 @@ _PAGE_PAD = re.compile(r"^0\d$")
 _PAGE_NUM = re.compile(r"^\d{1,2}$")
 _PAGE_SEQ = re.compile(r"^(?:0?\d{1,2})(?:\s+0?\d{1,2}){1,}$")
 _TEXT_LAYOUT_KINDS = {"heading", "body", "list", "quote", "cta", "card", "caption", "label", "kicker", "code", "mark"}
-_MIN_TEXT_BOX = {
-    "presentation": {"heading": (0.42, 0.26), "body": (0.36, 0.16), "list": (0.46, 0.28), "quote": (0.40, 0.18), "cta": (0.36, 0.14), "card": (0.36, 0.20)},
-    "carousel": {"heading": (0.70, 0.16), "body": (0.70, 0.14), "list": (0.72, 0.22), "quote": (0.70, 0.16), "cta": (0.70, 0.12), "card": (0.70, 0.18)},
-}
 _GRID = {
     "presentation": {"margin": 0.06, "step": 0.01, "gap": 0.016, "px": 8},
     "carousel": {"margin": 0.08, "step": 0.01, "gap": 0.014, "px": 8},
@@ -333,6 +326,13 @@ def unique_palette(raw: object, *, topic: str = "", style: str = "") -> dict[str
     return pick_palette(topic, style, mood=mood)
 
 
+def structure_palette(raw: object) -> dict[str, str]:
+    data = raw if isinstance(raw, dict) else {}
+    if not str(data.get("bg") or "").strip():
+        return palette_of(_FALLBACK)
+    return palette_of(data)
+
+
 def fonts_of(raw: object) -> dict[str, str]:
     data = raw if isinstance(raw, dict) else {}
     display = font_name(data.get("display") or data.get("displayFont"), "Manrope")
@@ -414,8 +414,6 @@ def _item(raw: object, fmt: str) -> dict[str, Any] | None:
         item["rounded"] = bool(data.get("rounded") or data.get("radius"))
     if kind in _MEDIA_KINDS and not item["prompt"] and not item["src"]:
         return None
-    if kind in _TEXT_KINDS and not item["text"]:
-        return None
     if kind == "body" and looks_like_list(item["text"]):
         item["kind"] = "list"
         item["text"] = _list_text(item["text"])
@@ -488,55 +486,6 @@ def _clone_groups(slide: dict[str, Any]) -> list[dict[str, Any]]:
     return [{**group, "box": dict(group["box"]), "items": [dict(item) for item in group.get("items") or []]} for group in slide.get("groups") or []]
 
 
-def _words(text: object) -> list[str]:
-    return _WORD.findall(str(text or ""))
-
-
-def _stray_label(item: dict[str, Any], heading: str, about: str) -> bool:
-    kind = str(item.get("kind") or "")
-    if kind in _MINOR_KINDS:
-        return True
-    if kind not in {"heading", "body", "quote"}:
-        return False
-    text = str(item.get("text") or "").strip()
-    words = _words(text)
-    if len(words) != 1 or any(ch.isdigit() for ch in text):
-        return False
-    folded = text.casefold()
-    if folded in {heading.casefold(), about.casefold()}:
-        return False
-    return bool(heading or about)
-
-
-def _drop_minor_items(groups: list[dict[str, Any]], heading: str = "", about: str = "") -> list[dict[str, Any]]:
-    cleaned = []
-    for group in groups:
-        items = [item for item in group.get("items") or [] if not _stray_label(item, heading, about)]
-        if items or _is_media(group):
-            cleaned.append({**group, "items": items})
-    return cleaned
-
-
-def _copy_anchor(slide: dict[str, Any]) -> tuple[str, str]:
-    heading = str(slide.get("heading") or "").strip()
-    if not heading:
-        heading = next((str(item.get("text") or "") for group in slide.get("groups") or [] for item in group.get("items") or [] if item.get("kind") == "heading"), "")
-    bodies = [
-        str(item.get("text") or "").strip()
-        for group in slide.get("groups") or []
-        for item in group.get("items") or []
-        if item.get("kind") in {"body", "quote", "list"} and str(item.get("text") or "").strip()
-    ]
-    about = max(bodies, key=lambda text: (len(_words(text)), len(text)), default=str(slide.get("about") or "").strip())
-    return heading, about
-
-
-def drop_noise_slide(slide: dict[str, Any]) -> dict[str, Any]:
-    heading, about = _copy_anchor(slide)
-    cleaned = {**slide, "groups": _drop_minor_items(_clone_groups(slide), heading, about)}
-    return without_page_marks(cleaned)
-
-
 def is_page_mark(text: object, box: dict[str, Any] | None = None, kind: str = "") -> bool:
     value = str(text or "").strip()
     if not value:
@@ -570,82 +519,6 @@ def without_page_marks(slide: dict[str, Any]) -> dict[str, Any]:
     return packed
 
 
-def _micro_text_group(group: dict[str, Any]) -> bool:
-    items = [item for item in group.get("items") or [] if isinstance(item, dict)]
-    if not items or any(item.get("kind") in _MEDIA_KINDS or item.get("kind") == "shape" for item in items):
-        return False
-    box = group.get("box") if isinstance(group.get("box"), dict) else {}
-    if float(box.get("h") or 1) > 0.12:
-        return False
-    texts = [str(item.get("text") or "").strip() for item in items if str(item.get("text") or "").strip()]
-    if not texts:
-        return False
-    if any(item.get("kind") == "heading" and len(str(item.get("text") or "")) > 28 for item in items):
-        return False
-    return all(str(item.get("kind") or "") in _TEXT_LAYOUT_KINDS for item in items)
-
-
-def salvage_micro_copy(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
-    groups = _clone_groups(slide)
-    micros = [group for group in groups if _micro_text_group(group)]
-    if len(micros) < 3:
-        return slide
-    texts: list[str] = []
-    for group in micros:
-        box = group.get("box") if isinstance(group.get("box"), dict) else {}
-        for item in group.get("items") or []:
-            text = str(item.get("text") or "").strip()
-            if not text or is_page_mark(text, box, str(item.get("kind") or "")):
-                continue
-            texts.append(text)
-    if len(texts) < 3:
-        return slide
-    micro_ids = {id(group) for group in micros}
-    kept = [group for group in groups if id(group) not in micro_ids]
-    about = "\n".join(text if _LIST_LINE.match(text) else f"• {text}" for text in texts[:7])
-    item = _item({"kind": "list", "text": about, "size": 36 if fmt == "presentation" else 32}, fmt)
-    if not item:
-        return slide
-    box = {"x": 0.08, "y": 0.36, "w": 0.84, "h": 0.52} if fmt == "presentation" else {"x": 0.08, "y": 0.42, "w": 0.84, "h": 0.46}
-    kept.append({"id": "list", "box": box, "items": [item]})
-    return {**slide, "about": item["text"], "groups": kept}
-
-
-def _fold_copy(text: object) -> str:
-    return re.sub(r"\s+", " ", str(text or "")).strip().casefold()
-
-
-def dedupe_slide_copy(slide: dict[str, Any]) -> dict[str, Any]:
-    seen: set[str] = set()
-    heading_kept = False
-    groups = []
-    for group in _clone_groups(slide):
-        items = []
-        for item in group.get("items") or []:
-            kind = str(item.get("kind") or "")
-            text = _fold_copy(item.get("text"))
-            if kind == "heading":
-                if heading_kept:
-                    continue
-                heading_kept = True
-            elif kind in {"body", "list", "quote", "cta", "card"} and text:
-                if text in seen:
-                    continue
-                seen.add(text)
-            items.append(item)
-        if items or _is_media(group):
-            groups.append({**group, "items": items})
-    return {**slide, "groups": groups}
-
-
-def _media_boxes(slide: dict[str, Any]) -> list[dict[str, float]]:
-    boxes = []
-    for group in slide.get("groups") or []:
-        if _is_media(group):
-            boxes.append(box_of(group.get("box"), (0.08, 0.16, 0.84, 0.68)))
-    return boxes
-
-
 def _overlap_ratio(left: dict[str, float], right: dict[str, float]) -> float:
     width = min(left["x"] + left["w"], right["x"] + right["w"]) - max(left["x"], right["x"])
     height = min(left["y"] + left["h"], right["y"] + right["h"]) - max(left["y"], right["y"])
@@ -655,194 +528,12 @@ def _overlap_ratio(left: dict[str, float], right: dict[str, float]) -> float:
     return (width * height) / area
 
 
-def clamp_media_boxes(slide: dict[str, Any]) -> dict[str, Any]:
-    margin = 0.04
-    groups = _clone_groups(slide)
-    for group in groups:
-        if not _is_media(group):
-            continue
-        box = box_of(group.get("box"), (0.08, 0.16, 0.84, 0.68))
-        width = min(box["w"], 1.0 - margin * 2)
-        height = min(box["h"], 1.0 - margin * 2)
-        x = min(max(margin, box["x"]), 1.0 - margin - width)
-        y = min(max(margin, box["y"]), 1.0 - margin - height)
-        group["box"] = {"x": x, "y": y, "w": width, "h": height}
-    return {**slide, "groups": groups}
-
-
-def _clear_text_box(text: dict[str, float], media: dict[str, float], fmt: str) -> dict[str, float]:
-    gap = 0.02
-    bands = [
-        {"x": 0.06, "y": 0.04, "w": 0.88, "h": max(0.0, media["y"] - 0.04 - gap)},
-        {"x": 0.06, "y": media["y"] + media["h"] + gap, "w": 0.88, "h": max(0.0, 0.96 - (media["y"] + media["h"] + gap))},
-        {"x": 0.04, "y": 0.08, "w": max(0.0, media["x"] - 0.04 - gap), "h": 0.84},
-        {"x": media["x"] + media["w"] + gap, "y": 0.08, "w": max(0.0, 0.96 - (media["x"] + media["w"] + gap)), "h": 0.84},
-    ]
-    ranked = sorted(bands, key=lambda band: band["w"] * band["h"], reverse=True)
-    if fmt == "carousel":
-        vertical = [band for band in bands[:2] if band["h"] >= 0.14 and band["w"] >= 0.40]
-        if vertical:
-            ranked = sorted(vertical, key=lambda band: band["h"], reverse=True) + ranked
-    for band in ranked:
-        if band["w"] < 0.32 or band["h"] < 0.12:
-            continue
-        width = min(max(text["w"], 0.36), band["w"])
-        height = min(max(text["h"], 0.14), band["h"])
-        x = min(max(band["x"], text["x"]), band["x"] + band["w"] - width)
-        y = band["y"] if fmt == "carousel" else min(max(band["y"], text["y"]), band["y"] + band["h"] - height)
-        return box_of({"x": x, "y": y, "w": width, "h": height}, (x, y, width, height))
-    return text
-
-
-def separate_copy_from_media(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
-    groups = _clone_groups(slide)
-    media = _media_boxes({"groups": groups})
-    if not media:
-        return slide
-    for group in groups:
-        if _is_media(group):
-            continue
-        if not any(str(item.get("kind") or "") in _TEXT_LAYOUT_KINDS for item in group.get("items") or []):
-            continue
-        box = box_of(group.get("box"), (0.08, 0.16, 0.84, 0.68))
-        for photo in media:
-            if _overlap_ratio(box, photo) < 0.02:
-                continue
-            box = _clear_text_box(box, photo, fmt)
-        group["box"] = box
-    return {**slide, "groups": groups}
-
-
-def expand_text_boxes(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
-    mins = _MIN_TEXT_BOX.get(fmt) or _MIN_TEXT_BOX["carousel"]
-    groups = _clone_groups(slide)
-    media = _media_boxes(slide)
-    for group in groups:
-        kinds = [str(item.get("kind") or "") for item in group.get("items") or []]
-        kind = next((name for name in ("heading", "list", "body", "quote", "cta", "card") if name in kinds), "")
-        if not kind:
-            continue
-        min_w, min_h = mins.get(kind, (0.34, 0.14))
-        if media and fmt == "carousel":
-            min_w = min(min_w, 0.40)
-        box = dict(group.get("box") or {})
-        width = float(box.get("w") or 0)
-        height = float(box.get("h") or 0)
-        x = float(box.get("x") or 0)
-        y = float(box.get("y") or 0)
-        if width < min_w:
-            width = min_w
-            if x + width > 0.98:
-                x = max(0.02, 0.98 - width)
-        if height < min_h:
-            height = min_h
-            if y + height > 0.96:
-                y = max(0.04, 0.96 - height)
-        grown = box_of({"x": x, "y": y, "w": width, "h": height}, (x, y, width, height))
-        if any(_overlap_ratio(grown, photo) >= 0.02 for photo in media):
-            group["box"] = box_of(box, (x, y, max(width, 0.32), max(height, 0.12)))
-            continue
-        group["box"] = grown
-    return {**slide, "groups": groups}
-
-
 def _grid_of(fmt: str) -> dict[str, float]:
     return _GRID.get(fmt) or _GRID["carousel"]
 
 
-def _snap_frac(value: float, step: float) -> float:
-    return round(value / step) * step
-
-
 def _snap_px(value: float, step: float) -> float:
     return round(value / step) * step
-
-
-def _group_text_height(group: dict[str, Any], fmt: str) -> float:
-    width, canvas_h = canvas_size(fmt)
-    box = box_of(group.get("box"), (0.08, 0.16, 0.84, 0.68))
-    inner_w = max(24.0, box["w"] * width)
-    sizes = _SIZE.get(fmt) or _SIZE["carousel"]
-    total = 0.0
-    for item in group.get("items") or []:
-        kind = str(item.get("kind") or "body")
-        text = str(item.get("text") or "")
-        if kind not in _TEXT_LAYOUT_KINDS or not text:
-            continue
-        size = max(_min_type(kind, fmt), int(item.get("size") or sizes.get(kind, sizes["body"])))
-        total += _text_height(text, size, inner_w, kind) + 8.0
-    return total / float(canvas_h) if canvas_h else box["h"]
-
-
-def _x_overlap_boxes(left: dict[str, float], right: dict[str, float]) -> bool:
-    return not (left["x"] + left["w"] <= right["x"] or right["x"] + right["w"] <= left["x"])
-
-
-def stack_copy_groups(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
-    groups = _clone_groups(slide)
-    gap = float(_grid_of(fmt)["gap"])
-    text_groups = [
-        group
-        for group in groups
-        if not _is_media(group) and any(str(item.get("kind") or "") in _TEXT_LAYOUT_KINDS for item in group.get("items") or [])
-    ]
-    text_groups.sort(key=lambda group: (float(group["box"]["y"]), float(group["box"]["x"])))
-    placed: list[dict[str, float]] = []
-    for group in text_groups:
-        box = box_of(group.get("box"), (0.08, 0.16, 0.84, 0.68))
-        kinds = [str(item.get("kind") or "") for item in group.get("items") or []]
-        floor = 0.12 if "heading" in kinds else 0.10 if any(kind in {"body", "list", "quote", "code"} for kind in kinds) else 0.08
-        need_h = max(_group_text_height(group, fmt), floor)
-        box["h"] = min(0.90, need_h)
-        for previous in placed:
-            if not _x_overlap_boxes(box, previous):
-                continue
-            box["y"] = previous["y"] + previous["h"] + gap
-        if box["y"] + box["h"] > 0.96:
-            box["y"] = max(0.04, 0.96 - box["h"])
-        group["box"] = box_of(box, (box["x"], box["y"], box["w"], box["h"]))
-        placed.append(group["box"])
-    return {**slide, "groups": groups}
-
-
-def align_copy_grid(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
-    grid = _grid_of(fmt)
-    margin = float(grid["margin"])
-    step = float(grid["step"])
-    groups = _clone_groups(slide)
-    photos = photo_boxes(slide)
-    text_groups = [
-        group
-        for group in groups
-        if not _is_media(group) and any(str(item.get("kind") or "") in _TEXT_LAYOUT_KINDS for item in group.get("items") or [])
-    ]
-    columns: list[list[dict[str, Any]]] = []
-    for group in sorted(text_groups, key=lambda item: float(item["box"]["x"])):
-        placed = False
-        for column in columns:
-            if abs(float(group["box"]["x"]) - float(column[0]["box"]["x"])) <= 0.12:
-                column.append(group)
-                placed = True
-                break
-        if not placed:
-            columns.append([group])
-    for column in columns:
-        left = min(float(group["box"]["x"]) for group in column)
-        left = max(margin, _snap_frac(left, step))
-        right = max(float(group["box"]["x"]) + float(group["box"]["w"]) for group in column)
-        for photo in photos:
-            if photo["x"] >= left + 0.08:
-                right = min(right, photo["x"] - 0.02)
-        width = max(0.28, min(1.0 - margin - left, right - left))
-        for group in column:
-            box = dict(group["box"])
-            box["x"] = left
-            box["w"] = width
-            box["y"] = max(margin * 0.6, _snap_frac(float(box["y"]), step))
-            if box["x"] + box["w"] > 1.0 - margin:
-                box["w"] = max(0.28, 1.0 - margin - box["x"])
-            group["box"] = box_of(box, (box["x"], box["y"], box["w"], box["h"]))
-    return {**slide, "groups": groups}
 
 
 def photo_boxes(slide: dict[str, Any]) -> list[dict[str, float]]:
@@ -890,56 +581,6 @@ def apply_photo_corners(slide: dict[str, Any]) -> dict[str, Any]:
                 item["rounded"] = bool(item.get("rounded"))
                 continue
             item["rounded"] = photo_should_round(box, photo_count)
-    return {**slide, "groups": groups}
-
-
-def stabilize_slide(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
-    current = without_page_marks(slide)
-    current = salvage_micro_copy(current, fmt)
-    current = dedupe_slide_copy(current)
-    current = clamp_media_boxes(current)
-    current = separate_copy_from_media(current, fmt)
-    current = expand_text_boxes(current, fmt)
-    current = separate_copy_from_media(current, fmt)
-    current = stack_copy_groups(current, fmt)
-    current = separate_copy_from_media(current, fmt)
-    current = align_copy_grid(current, fmt)
-    current = stack_copy_groups(current, fmt)
-    current = separate_copy_from_media(current, fmt)
-    current = clamp_media_boxes(current)
-    current = apply_photo_corners(current)
-    return without_page_marks(current)
-
-
-def _text_box(fmt: str) -> dict[str, float]:
-    if fmt == "presentation":
-        return {"x": 0.06, "y": 0.14, "w": 0.44, "h": 0.72}
-    return {"x": 0.08, "y": 0.56, "w": 0.84, "h": 0.32}
-
-
-def ensure_slide_copy(slide: dict[str, Any], fmt: str) -> dict[str, Any]:
-    groups = _clone_groups(slide)
-    heading = str(slide.get("heading") or "").strip()
-    about = str(slide.get("about") or "").strip()
-    has_heading = any(item.get("kind") == "heading" and str(item.get("text") or "").strip() for group in groups for item in group.get("items") or [])
-    has_thought = any(item.get("kind") in {"body", "list", "quote", "card"} and str(item.get("text") or item.get("about") or "").strip() for group in groups for item in group.get("items") or [])
-    target = next((group for group in groups if group.get("id") in _COPY_GROUP_IDS or not _is_media(group)), None)
-    if heading and not has_heading:
-        item = _item({"kind": "heading", "text": heading, "size": 112 if fmt == "presentation" else 72}, fmt)
-        if item:
-            if target:
-                target["items"].insert(0, item)
-            else:
-                groups.append({"id": "heading", "box": _text_box(fmt), "items": [item]})
-                target = groups[-1]
-    if about and not has_thought:
-        kind = "list" if looks_like_list(about) else "body"
-        item = _item({"kind": kind, "text": about, "size": 36 if fmt == "presentation" else 32}, fmt)
-        if item:
-            if target:
-                target["items"].append(item)
-            else:
-                groups.append({"id": "paragraph" if kind == "body" else "list", "box": _text_box(fmt), "items": [item]})
     return {**slide, "groups": groups}
 
 
@@ -1109,7 +750,7 @@ def slide_objects(meta: dict[str, Any], slide: dict[str, Any], index: int, total
     for group in slide.get("groups") or []:
         group_id = f"s{index}-{group['id']}"
         gx, gy, gw, gh = _px(group["box"], width, height)
-        items = [item for item in group.get("items") or [] if not (fmt in _TIGHT_FORMATS and item.get("kind") in _MINOR_KINDS)]
+        items = list(group.get("items") or [])
         media_only = items and all(item["kind"] in _MEDIA_KINDS for item in items)
         inset = 0.0 if media_only else min(float(pad), max(0.0, (gw - 40.0) / 2), max(0.0, (gh - 28.0) / 2))
         cursor = gy + inset
@@ -1216,102 +857,6 @@ def text_hits_photos(objects: list[dict[str, Any]]) -> bool:
     images = [obj for obj in objects if obj.get("type") == "image"]
     texts = [obj for obj in objects if obj.get("type") == "textbox" and obj.get("infinityLayerRole") != "page"]
     return any(_text_overlap(text, image) for text in texts for image in images)
-
-
-def lift_text_off_photos(objects: list[dict[str, Any]], width: int, height: int) -> list[dict[str, Any]]:
-    images = [obj for obj in objects if obj.get("type") == "image"]
-    if not images:
-        return objects
-    for obj in objects:
-        if obj.get("type") != "textbox" or obj.get("infinityLayerRole") == "page":
-            continue
-        for image in images:
-            if not _text_overlap(obj, image):
-                continue
-            image_top = float(image.get("top") or 0)
-            image_bottom = image_top + float(image.get("height") or 0)
-            text_h = float(obj.get("height") or 0)
-            below = image_bottom + 16
-            above = image_top - text_h - 16
-            if below + text_h <= height - 16:
-                obj["top"] = below
-            elif above >= 16:
-                obj["top"] = above
-            else:
-                image_left = float(image.get("left") or 0)
-                image_right = image_left + float(image.get("width") or 0)
-                text_w = float(obj.get("width") or 0)
-                if image_right + 16 + text_w <= width - 16:
-                    obj["left"] = image_right + 16
-                elif image_left - 16 - text_w >= 16:
-                    obj["left"] = image_left - 16 - text_w
-    return objects
-
-
-def align_text_columns(objects: list[dict[str, Any]], width: int, fmt: str) -> list[dict[str, Any]]:
-    grid = _grid_of(fmt)
-    step = float(grid["px"])
-    margin = float(grid["margin"]) * width
-    texts = [
-        obj for obj in objects
-        if obj.get("type") == "textbox" and obj.get("infinityLayerRole") not in {"page", "code"}
-    ]
-    columns: list[list[dict[str, Any]]] = []
-    for obj in sorted(texts, key=lambda item: float(item.get("left") or 0)):
-        placed = False
-        for column in columns:
-            if abs(float(obj.get("left") or 0) - float(column[0].get("left") or 0)) <= width * 0.12:
-                column.append(obj)
-                placed = True
-                break
-        if not placed:
-            columns.append([obj])
-    images = [obj for obj in objects if obj.get("type") == "image"]
-    for column in columns:
-        left = _snap_px(max(margin, min(float(obj.get("left") or 0) for obj in column)), step)
-        right = max(float(obj.get("left") or 0) + float(obj.get("width") or 0) for obj in column)
-        for image in images:
-            image_left = float(image.get("left") or 0)
-            if image_left >= left + 24:
-                right = min(right, image_left - 16)
-        box_w = max(120.0, min(width - margin - left, right - left))
-        for obj in column:
-            obj["left"] = left
-            obj["width"] = box_w
-            obj["top"] = _snap_px(float(obj.get("top") or 0), step)
-    return objects
-
-
-def tighten_text_stack(objects: list[dict[str, Any]], height: int, fmt: str) -> list[dict[str, Any]]:
-    gap = 16.0 if fmt == "presentation" else 12.0
-    texts = [
-        obj for obj in objects
-        if obj.get("type") == "textbox" and obj.get("infinityLayerRole") not in {"page", "mark"}
-    ]
-    images = [obj for obj in objects if obj.get("type") == "image"]
-    texts.sort(key=lambda obj: (float(obj.get("top") or 0), float(obj.get("left") or 0)))
-    for index, current in enumerate(texts):
-        previous = None
-        for candidate in reversed(texts[:index]):
-            if _text_overlap(
-                {"left": candidate["left"], "top": 0, "width": candidate["width"], "height": 1},
-                {"left": current["left"], "top": 0, "width": current["width"], "height": 1},
-            ):
-                previous = candidate
-                break
-        if previous is None:
-            continue
-        target = float(previous["top"]) + float(previous["height"]) + gap
-        if float(current["top"]) <= target + 4:
-            continue
-        moved = dict(current)
-        moved["top"] = target
-        if any(_text_overlap(moved, image) for image in images):
-            continue
-        if target + float(current["height"]) > height - 16:
-            continue
-        current["top"] = target
-    return objects
 
 
 def separate_text(objects: list[dict[str, Any]], height: int) -> list[dict[str, Any]]:
@@ -1584,25 +1129,12 @@ def build_fabric(meta: dict[str, Any], slides: list[dict[str, Any]]) -> dict[str
     fmt = str(meta.get("format") or "carousel")
     width, height = canvas_size(fmt)
     slides = [without_page_marks(normalize_slide(slide, index, fmt)) for index, slide in enumerate(slides)]
-    if fmt in _TIGHT_FORMATS:
-        slides = [stabilize_slide(slide, fmt) for slide in slides]
-        slides = [drop_noise_slide(slide) for slide in slides]
-        slides = [ensure_slide_copy(slide, fmt) for slide in slides]
-        slides = [stabilize_slide(slide, fmt) for slide in slides]
-        slides = [without_page_marks(slide) for slide in slides]
+    slides = [apply_photo_corners(slide) for slide in slides]
     fabric_slides = []
     for index, slide in enumerate(slides):
         objects = [_clamp_object(obj, width, height) for obj in slide_objects(meta, slide, index, len(slides))]
         if fmt in _TIGHT_FORMATS:
             objects = separate_text(objects, height)
-            objects = lift_text_off_photos(objects, width, height)
-            objects = [_clamp_object(obj, width, height) for obj in objects]
-            objects = separate_text(objects, height)
-            objects = lift_text_off_photos(objects, width, height)
-            objects = align_text_columns(objects, width, fmt)
-            objects = tighten_text_stack(objects, height, fmt)
-            objects = lift_text_off_photos(objects, width, height)
-            objects = align_text_columns(objects, width, fmt)
             objects = [_clamp_object(obj, width, height) for obj in objects]
             objects = contrast_text_on_photos(objects)
         objects = [obj for obj in objects if obj.get("type") != "textbox" or str(obj.get("text") or "").strip()]
@@ -1700,85 +1232,6 @@ def build_ad_fabric(meta: dict[str, Any], url: str) -> dict[str, Any]:
     if str(url or "").strip():
         objects.append(_image(str(url).strip(), 0, 0, width, height, "ad-image", "ad"))
     return loose_fabric({**meta, "format": "ad"}, objects, width, height)
-
-
-def _mark_text(heading: str, style: str) -> str:
-    words = [word for word in _WORD.findall(heading) if len(word) > 2][:3]
-    short = " ".join(words) or heading.strip()[:24]
-    if style == "arrow":
-        return f"→ {short}"[:40]
-    if style == "paren":
-        return f"({short})"[:40]
-    if style == "bracket":
-        return f"[{short}]"[:40]
-    return f"// {short}"[:40]
-
-
-def _free_mark_box(slide: dict[str, Any]) -> dict[str, float] | None:
-    pockets = (
-        {"x": 0.06, "y": 0.05, "w": 0.42, "h": 0.08},
-        {"x": 0.52, "y": 0.05, "w": 0.42, "h": 0.08},
-        {"x": 0.06, "y": 0.88, "w": 0.42, "h": 0.08},
-        {"x": 0.52, "y": 0.88, "w": 0.42, "h": 0.08},
-    )
-    occupied = [box_of(group.get("box"), (0.08, 0.16, 0.84, 0.68)) for group in slide.get("groups") or []]
-    for pocket in pockets:
-        if all(_overlap_ratio(pocket, box) < 0.08 and _overlap_ratio(box, pocket) < 0.08 for box in occupied):
-            return pocket
-    return None
-
-
-def add_carousel_marks(slides: list[dict[str, Any]], fmt: str) -> list[dict[str, Any]]:
-    if fmt != "carousel":
-        return slides
-    styles = ("arrow", "paren", "bracket", "slash")
-    out = []
-    for index, slide in enumerate(slides):
-        current = normalize_slide(slide, index, fmt)
-        if any(item.get("kind") == "mark" for group in current.get("groups") or [] for item in group.get("items") or []):
-            out.append(current)
-            continue
-        box = _free_mark_box(current)
-        heading = str(current.get("heading") or "").strip()
-        if not box or not heading:
-            out.append(current)
-            continue
-        item = _item({"kind": "mark", "text": _mark_text(heading, styles[index % 4]), "size": 24}, fmt)
-        if not item:
-            out.append(current)
-            continue
-        groups = list(current.get("groups") or [])
-        groups.append({"id": "mark", "box": box, "items": [item]})
-        current["groups"] = groups
-        out.append(normalize_slide(current, index, fmt))
-    return out
-
-
-def humanize_slides(slides: list[dict[str, Any]], fmt: str) -> list[dict[str, Any]]:
-    out = []
-    for index, slide in enumerate(slides):
-        current = normalize_slide(slide, index, fmt)
-        current["groups"] = [_humanize_group(group, index) for group in current.get("groups") or []]
-        out.append(current)
-    return out
-
-
-def _humanize_group(group: dict[str, Any], index: int) -> dict[str, Any]:
-    box = dict(group.get("box") or {})
-    media = all(item.get("kind") in {"image", "illustration"} for item in group.get("items") or []) and bool(group.get("items"))
-    items = []
-    for offset, item in enumerate(group.get("items") or []):
-        next_item = dict(item)
-        if next_item.get("kind") in {"image", "illustration"}:
-            angle = float(next_item.get("angle") or 0)
-            if abs(angle) < 0.2:
-                angle = ((index + offset) % 5) - 2
-            next_item["angle"] = max(-4.0, min(4.0, angle))
-        items.append(next_item)
-    if media and len(items) > 0 and float(box.get("w") or 1) < 0.98:
-        box["x"] = min(0.92, max(0.0, float(box.get("x") or 0) + (0.008 if index % 2 else -0.006)))
-        box["y"] = min(0.92, max(0.0, float(box.get("y") or 0) + (0.006 if index % 3 else -0.004)))
-    return {**group, "box": box, "items": items}
 
 
 def _hex(value: object, fallback: str) -> str:

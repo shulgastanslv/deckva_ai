@@ -131,11 +131,11 @@ ROUTES = {
 _TITLE_TASK = {
     "design-analyze": "analyze",
     "carousel-analyze": "analyze",
-    "design-reference-queries": "analyze",
+    "design-reference-queries": "director",
+    "design-reference-select": "director",
     "director-design": "director",
     "director-copy": "copy",
     "orchestrate-copy": "copy",
-    "font-language": "analyze",
     "illustration-plan": "copy",
     "agent-text": "copy",
     "agent-image": "copy",
@@ -168,9 +168,9 @@ def catalog() -> dict:
     return {
         "routes": dict(ROUTES),
         "why": {
-            "analyze": "Fast structured decisions: format, clarifying questions, and reference queries.",
+            "analyze": "Fast structured decisions: format and clarifying questions.",
             "copy": "Cheap model that fills slide copy after the design system is chosen.",
-            "director": "Strong model that picks a unique Pinterest Style reference for the topic and copies its design system.",
+            "director": "Strong model that searches designer references, selects them, and builds the deck structure.",
             "vision": "Reads attached photos when a dedicated vision pass is required.",
             "fallback": "Used when the primary chat model is blocked in the region.",
             "image": "FLUX 3 Klein generates about half of the photographs, plus isolated objects search cannot supply.",
